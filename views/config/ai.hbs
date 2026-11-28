@@ -218,9 +218,10 @@
                 {{/if}}
 
                 <span class="helper-text">Instructions for the AI, sent as the system message ahead of the email. They must
-                    say which JSON properties to return; the webhook carries the model's answer as it came. The built-in
-                    instructions ask for a summary, the sentiment, whether a reply is expected, a risk score, and the
-                    events and actions the email mentions.</span>
+                    say which JSON properties to return. The built-in instructions ask for a summary, the sentiment,
+                    whether a reply is expected, a risk score, and the events and actions the email mentions, and the
+                    webhook carries only those. Properties your own instructions add are passed on too, cut to size:
+                    text to 1000 characters, lists to 50 entries, nesting to four levels.</span>
             </div>
 
             <div>
