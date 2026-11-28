@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.91.1](https://github.com/postalsys/emailengine/compare/v2.91.0...v2.91.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* derive the MCP sender-content note from each tool's grant ([d00e1df](https://github.com/postalsys/emailengine/commit/d00e1df6e3c70c00b0f1cb41798aa25bff971675))
+* filter a suppression list by reason, source and account ([f94d6a5](https://github.com/postalsys/emailengine/commit/f94d6a59e87f864adb41629cf8bac25a619cda3e))
+* filter a suppression list by reason, source and account ([80b69e9](https://github.com/postalsys/emailengine/commit/80b69e9f6359771c40d0e62fb47497da6f14cc19))
+* filter pills on the other admin lists and bulk delete on access tokens ([31f6d11](https://github.com/postalsys/emailengine/commit/31f6d11fe8e5614a94c8955c285b0c2eafe57f9c))
+* filter pills on the other admin lists and bulk delete on the access tokens list ([781f71c](https://github.com/postalsys/emailengine/commit/781f71ccbc65fdf6bfcaf1aa730c9baabdc41bd4))
+* filter the accounts list and act on selected accounts in bulk ([4ad7cd4](https://github.com/postalsys/emailengine/commit/4ad7cd4e7703049c8a9591e27bfe3c1c427c388c))
+* filter the accounts list by status, type and domain, and act on selected accounts in bulk ([4cc6d3a](https://github.com/postalsys/emailengine/commit/4cc6d3ac9269d39814f6810d64a564ef8448864c))
+* harden the AI summary and the MCP guidance against content written by the sender ([1d924e2](https://github.com/postalsys/emailengine/commit/1d924e2ed24eb28e3c97607cc1cd5cbd33b5b1bf))
+* summarize with email-ai-tools 3.0.5 ([1173602](https://github.com/postalsys/emailengine/commit/117360224967983c03d74554420b71e0e43ac735))
+* summarize with email-ai-tools 3.0.6 ([bf65bd1](https://github.com/postalsys/emailengine/commit/bf65bd175cdf17da029c378016dffdc861b7724a))
+* summarize with email-ai-tools 3.0.6 ([d6ec687](https://github.com/postalsys/emailengine/commit/d6ec68708a08b3a26a66df8e3767ad276bd4ca57))
+* tell MCP agents that message content is written by its sender ([6d6af99](https://github.com/postalsys/emailengine/commit/6d6af99175e367a80c4eff07916769d91734b156))
+
 ## [2.91.0](https://github.com/postalsys/emailengine/compare/v2.90.0...v2.91.0) (2026-11-26)
 
 
