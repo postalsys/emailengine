@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.91.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.91.0-58760c91-001d-4e47-876d-785eb3682446",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.91.0-3f19d72a-e6bf-442e-ac0d-ce3475c0bb08",
   "creationInfo": {
-    "created": "2026-11-28T13:23:18.013Z",
+    "created": "2026-11-28T18:02:47.955Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -1571,11 +1571,11 @@
     },
     {
       "name": "@postalsys/email-ai-tools",
-      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
-      "versionInfo": "3.0.5",
+      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
+      "versionInfo": "3.0.6",
       "packageFileName": "node_modules/@postalsys/email-ai-tools",
       "description": "Summarize and risk-score email messages with an OpenAI-compatible chat model",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.0.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.0.6.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/email-ai-tools#readme",
       "licenseDeclared": "MIT",
@@ -1583,13 +1583,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.0.5"
+          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.0.6"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "49bec1a0d35b3c5074ef535164b3b2e3ac082bae5437bb8d54158c672edfa6b3135a65c179641e69d3c2f75e58cfa6785199748e32de477ff2c7f77533e66025"
+          "checksumValue": "8e6ff061b5c042bf936515865c2e44a5983d813483cb41dbe15e0cfb93b4a449a62ad7c54d7043d632bf9dcf281a875a00748b5ec7b172074237050ff5d4cf47"
         }
       ]
     },
@@ -2985,6 +2985,78 @@
       ]
     },
     {
+      "name": "parse5",
+      "SPDXID": "SPDXRef-Package-parse5-7.3.0",
+      "versionInfo": "7.3.0",
+      "packageFileName": "node_modules/parse5",
+      "description": "HTML parser and serializer.",
+      "downloadLocation": "https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://parse5.js.org",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/parse5@7.3.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "2089ef53b7da6e5df8aa68bd818f17395c61632332b87db150da5bdaaf3f63eef9e762a57a3911beabc3d7d9cca145bfb901866ea36903a4ee7eee452f905983"
+        }
+      ]
+    },
+    {
+      "name": "parse5-htmlparser2-tree-adapter",
+      "SPDXID": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
+      "versionInfo": "7.1.0",
+      "packageFileName": "node_modules/parse5-htmlparser2-tree-adapter",
+      "description": "htmlparser2 tree adapter for parse5.",
+      "downloadLocation": "https://registry.npmjs.org/parse5-htmlparser2-tree-adapter/-/parse5-htmlparser2-tree-adapter-7.1.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://parse5.js.org",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/parse5-htmlparser2-tree-adapter@7.1.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "aeec39c722acea5ae9a3dc7dac266a6599c8527b480a34007745ac9a9dfde9497d94dfe1fa27e0555d71d606478bc7ae7a3eb04dfa6a5fc8fe045431174352fe"
+        }
+      ]
+    },
+    {
+      "name": "entities",
+      "SPDXID": "SPDXRef-Package-entities-6.0.1",
+      "versionInfo": "6.0.1",
+      "packageFileName": "node_modules/parse5/node_modules/entities",
+      "description": "Encode & decode XML and HTML entities with ease & speed",
+      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/entities@6.0.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "68df7b357585e805814da85f54e22b07f352864ce2e47ec5f6bd6cf660f77038f82a8e5fdaa86156860c89b5c5ec694bbde6ff0f68a859acbc97123ded57a7de"
+        }
+      ]
+    },
+    {
       "name": "parseley",
       "SPDXID": "SPDXRef-Package-parseley-0.13.1",
       "versionInfo": "0.13.1",
@@ -3658,11 +3730,11 @@
     },
     {
       "name": "tldts",
-      "SPDXID": "SPDXRef-Package-tldts-7.6.2",
-      "versionInfo": "7.6.2",
+      "SPDXID": "SPDXRef-Package-tldts-7.6.3",
+      "versionInfo": "7.6.3",
       "packageFileName": "node_modules/tldts",
       "description": "Library to work against complex domain names, subdomains and URIs.",
-      "downloadLocation": "https://registry.npmjs.org/tldts/-/tldts-7.6.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tldts/-/tldts-7.6.3.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/remusao/tldts#readme",
       "licenseDeclared": "MIT",
@@ -3670,23 +3742,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/tldts@7.6.2"
+          "referenceLocator": "pkg:npm/tldts@7.6.3"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2329512c809a71698f55fe6d4083af2a46737f6569f2a253ddb019a31fb76d65e3e4ffe99f8e4f0b56bd97cea5a0fec3ff2c1b4adfe1fcd9f22284747e0e2eb4"
+          "checksumValue": "c7fa1c3b43da810558407a00935f52b11f63ff296744b53cdacba031497d786747187830e3a34bce8a6f7180d4096fe481517025efecc94f5d3236eb4b67b971"
         }
       ]
     },
     {
       "name": "tldts-core",
-      "SPDXID": "SPDXRef-Package-tldts-core-7.6.2",
-      "versionInfo": "7.6.2",
+      "SPDXID": "SPDXRef-Package-tldts-core-7.6.3",
+      "versionInfo": "7.6.3",
       "packageFileName": "node_modules/tldts-core",
       "description": "tldts core primitives (internal module)",
-      "downloadLocation": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.3.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/remusao/tldts#readme",
       "licenseDeclared": "MIT",
@@ -3694,13 +3766,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/tldts-core@7.6.2"
+          "referenceLocator": "pkg:npm/tldts-core@7.6.3"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "fd91be8228273f37e0b6958d9db4bb00a714d69b6df630ea84896beef1ce6b0fcfb33e878d7c81d827854b746b506630111fd0e05e884bcfbdad9b987d1533f9"
+          "checksumValue": "1e3422121cb1a1fa91d8633570ea7c092c0c6282a99b3fe0ba19999e24d46b2a3b5bff1deae5de6cc7a535a9cc170473d2329c308a6b4f34032ee3dd0f24c134"
         }
       ]
     },
@@ -3935,7 +4007,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.91.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4100,7 +4172,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-tldts-7.6.2",
+      "spdxElementId": "SPDXRef-Package-tldts-7.6.3",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.91.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5021,41 +5093,46 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-css-select-5.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-css-what-6.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-htmlparser2-10.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-parse5-7.3.0",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tldts-7.6.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-undici-8.13.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-tldts-core-7.6.2",
+      "spdxElementId": "SPDXRef-Package-tldts-core-7.6.3",
       "relatedSpdxElement": "SPDXRef-Package-tldts-7.6.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5515,6 +5592,16 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-entities-6.0.1",
+      "relatedSpdxElement": "SPDXRef-Package-parse5-7.3.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-parse5-7.3.0",
+      "relatedSpdxElement": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-leac-0.7.0",
       "relatedSpdxElement": "SPDXRef-Package-parseley-0.13.1",
       "relationshipType": "DEPENDENCY_OF"
@@ -5615,8 +5702,8 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-tldts-core-7.6.2",
-      "relatedSpdxElement": "SPDXRef-Package-tldts-7.6.2",
+      "spdxElementId": "SPDXRef-Package-tldts-core-7.6.3",
+      "relatedSpdxElement": "SPDXRef-Package-tldts-7.6.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
