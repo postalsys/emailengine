@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-11-26 10:33+0000\n"
+"POT-Creation-Date: 2026-11-28 13:23+0000\n"
 
 #: lib/autodetect-imap-settings.js:172
 msgid ""
@@ -10,19 +10,19 @@ msgid ""
 "account using Microsoft sign-in."
 msgstr ""
 
-#: lib/tools.js:1790
+#: lib/tools.js:1791
 #: lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr ""
 
-#: lib/tools.js:2753
+#: lib/tools.js:2754
 msgid "Signature validation failed"
 msgstr ""
 
-#: lib/tools.js:2776
-#: lib/tools.js:2782
-#: lib/tools.js:2787
+#: lib/tools.js:2777
+#: lib/tools.js:2783
+#: lib/tools.js:2788
 #: lib/ui-routes/account-setup.js:80
 msgid "Invalid or expired account setup URL"
 msgstr ""
@@ -30,13 +30,13 @@ msgstr ""
 #: lib/ui-routes/account-page.js:170
 #: lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
-#: lib/ui-routes/admin-entities-routes.js:1984
+#: lib/ui-routes/admin-entities-routes.js:1880
 msgid "Server hostname was not found"
 msgstr ""
 
 #: lib/ui-routes/account-page.js:172
 #: lib/ui-routes/account-page.js:194
-#: lib/ui-routes/admin-entities-routes.js:1987
+#: lib/ui-routes/admin-entities-routes.js:1883
 msgid "Invalid username or password"
 msgstr ""
 
@@ -44,7 +44,7 @@ msgstr ""
 #: lib/ui-routes/account-page.js:174
 #: lib/ui-routes/account-page.js:175
 #: lib/ui-routes/account-page.js:198
-#: lib/ui-routes/admin-entities-routes.js:2004
+#: lib/ui-routes/admin-entities-routes.js:1900
 msgid "Connection timed out"
 msgstr ""
 
@@ -53,7 +53,7 @@ msgstr ""
 #: lib/ui-routes/account-page.js:178
 #: lib/ui-routes/account-page.js:179
 #: lib/ui-routes/account-page.js:199
-#: lib/ui-routes/admin-entities-routes.js:2007
+#: lib/ui-routes/admin-entities-routes.js:1903
 msgid "Could not connect to server"
 msgstr ""
 
@@ -66,33 +66,33 @@ msgstr ""
 #: lib/ui-routes/account-page.js:188
 #: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/account-page.js:209
-#: lib/ui-routes/admin-entities-routes.js:1996
-#: lib/ui-routes/admin-entities-routes.js:2000
+#: lib/ui-routes/admin-entities-routes.js:1892
+#: lib/ui-routes/admin-entities-routes.js:1896
 msgid "TLS protocol error"
 msgstr ""
 
 #: lib/ui-routes/account-page.js:195
-#: lib/ui-routes/admin-entities-routes.js:1990
+#: lib/ui-routes/admin-entities-routes.js:1886
 msgid "Authentication credentials were not provided"
 msgstr ""
 
 #: lib/ui-routes/account-page.js:196
-#: lib/ui-routes/admin-entities-routes.js:1993
+#: lib/ui-routes/admin-entities-routes.js:1889
 msgid "OAuth2 authentication failed"
 msgstr ""
 
 #: lib/ui-routes/account-page.js:200
-#: lib/ui-routes/admin-entities-routes.js:2010
+#: lib/ui-routes/admin-entities-routes.js:1906
 msgid "Unexpected server response"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:227
-#: lib/ui-routes/account-routes.js:789
-#: lib/ui-routes/account-routes.js:936
-#: lib/ui-routes/account-routes.js:949
-#: lib/ui-routes/account-routes.js:997
-#: lib/ui-routes/account-routes.js:1127
-#: lib/ui-routes/account-routes.js:1280
+#: lib/ui-routes/account-routes.js:219
+#: lib/ui-routes/account-routes.js:726
+#: lib/ui-routes/account-routes.js:873
+#: lib/ui-routes/account-routes.js:886
+#: lib/ui-routes/account-routes.js:934
+#: lib/ui-routes/account-routes.js:1064
+#: lib/ui-routes/account-routes.js:1217
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:350
 #: lib/ui-routes/route-helpers.js:373
@@ -100,18 +100,18 @@ msgstr ""
 msgid "Email Account Setup"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:374
+#: lib/ui-routes/account-routes.js:366
 msgid "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:814
-#: lib/ui-routes/account-routes.js:848
+#: lib/ui-routes/account-routes.js:751
+#: lib/ui-routes/account-routes.js:785
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:984
-#: lib/ui-routes/account-routes.js:1263
+#: lib/ui-routes/account-routes.js:921
+#: lib/ui-routes/account-routes.js:1200
 msgid "Couldn't set up your account. Try again."
 msgstr ""
 
@@ -123,11 +123,11 @@ msgstr ""
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:266
+#: lib/ui-routes/oauth-config-routes.js:241
 msgid "Unknown"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:273
+#: lib/ui-routes/oauth-config-routes.js:248
 #: views/config/license.hbs:28
 #: views/partials/queue_retention_note.hbs:10
 #: views/queues/index.hbs:54
@@ -137,7 +137,7 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ui-routes/oauth-config-routes.js:275
+#: lib/ui-routes/oauth-config-routes.js:250
 msgid "Indefinite"
 msgstr ""
 
