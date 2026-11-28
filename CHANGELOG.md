@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.91.2](https://github.com/postalsys/emailengine/compare/v2.91.1...v2.91.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* convert HTML holding an element named "constructor" ([0ba609a](https://github.com/postalsys/emailengine/commit/0ba609a82c0306b08bca3def910abd429c82c958))
+* summarize with email-ai-tools 3.0.7 ([3ba8b48](https://github.com/postalsys/emailengine/commit/3ba8b4850e2dbb4c2f4c64147378c0376c6af830))
+* summarize with email-ai-tools 3.0.8 and convert with email-text-tools 3.1.3 ([fd85907](https://github.com/postalsys/emailengine/commit/fd85907bac38cf27d7e22a4bb7d55947a81c3dd4))
+
 ## [2.91.1](https://github.com/postalsys/emailengine/compare/v2.91.0...v2.91.1) (2026-11-28)
 
 
