@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.91.3](https://github.com/postalsys/emailengine/compare/v2.91.2...v2.91.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* summarize with email-ai-tools 3.0.9 ([d7777e4](https://github.com/postalsys/emailengine/commit/d7777e417f72a6a3e9a285a0d6eb77f51a5ccc33))
+* summarize with email-ai-tools 3.0.9 ([46097a9](https://github.com/postalsys/emailengine/commit/46097a91e444b366b68c7f41ec1272062cc758db))
+
 ## [2.91.2](https://github.com/postalsys/emailengine/compare/v2.91.1...v2.91.2) (2026-11-28)
 
 
