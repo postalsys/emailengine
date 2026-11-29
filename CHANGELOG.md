@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.91.5](https://github.com/postalsys/emailengine/compare/v2.91.4...v2.91.5) (2026-11-29)
+
+
+### Bug Fixes
+
+* summarize with email-ai-tools 3.1.0 and convert with email-text-tools 3.1.5 ([01a44a5](https://github.com/postalsys/emailengine/commit/01a44a5185d2e993406725c854eba8121263b47e))
+* summarize with email-ai-tools 3.1.0 and convert with email-text-tools 3.1.5 ([5711036](https://github.com/postalsys/emailengine/commit/57110367e7106dcb8f241b5e400d40324adba673))
+
 ## [2.91.4](https://github.com/postalsys/emailengine/compare/v2.91.3...v2.91.4) (2026-11-29)
 
 
