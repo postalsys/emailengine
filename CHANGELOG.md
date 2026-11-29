@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.91.4](https://github.com/postalsys/emailengine/compare/v2.91.3...v2.91.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* convert HTML holding a table cell span in the thousands ([2cd6779](https://github.com/postalsys/emailengine/commit/2cd6779d7eb126ec2f899a3cdfdaf92da6d41c9f))
+* summarize with email-ai-tools 3.0.10 ([d997afb](https://github.com/postalsys/emailengine/commit/d997afb7addf91fbbc203a42d00e1fef3c75712b))
+* summarize with email-ai-tools 3.0.11 ([0cd2502](https://github.com/postalsys/emailengine/commit/0cd25024b91e0a3a705fb1c91a229dd8e120afe2))
+* summarize with email-ai-tools 3.0.12 ([a9bf091](https://github.com/postalsys/emailengine/commit/a9bf09125f1cf964f54f40c2b600e7cd290b34c1))
+* summarize with email-ai-tools 3.0.13 and convert with email-text-tools 3.1.4 ([c25a9da](https://github.com/postalsys/emailengine/commit/c25a9daac3d0f4c66bbd2ac3c0a8804613dd88c4))
+
 ## [2.91.3](https://github.com/postalsys/emailengine/compare/v2.91.2...v2.91.3) (2026-11-28)
 
 
