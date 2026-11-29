@@ -1,6 +1,6 @@
 {
     "name": "emailengine-app",
-    "version": "2.91.3",
+    "version": "2.91.4",
     "private": false,
     "productTitle": "EmailEngine",
     "description": "Email Sync Engine",
