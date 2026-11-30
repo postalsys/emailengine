@@ -18,13 +18,16 @@ const FLUSH_TIMEOUT = Number(process.env.EE_DRAIN_FLUSH_TIMEOUT) || 10 * 1000;
 // Not in a worker thread, where process.exit() ends only the thread and stdout is not the process's
 if (isMainThread) {
     const exit = process.exit;
-    process.exit = function (code) {
+    // The arguments are handed on exactly as they came. A forced exit calls process.exit() with
+    // none, which keeps the failing process.exitCode the test runner has set; process.exit(undefined)
+    // is a different call that resets the code to 0, and a run with failed tests then ends as a pass
+    process.exit = function (...args) {
         if (!process.stdout.writableLength) {
-            return exit.call(process, code);
+            return exit.apply(process, args);
         }
         // a write's callback runs once everything queued before it is written, or the pipe failed;
         // whichever comes first ends the process, so the other never runs
-        process.stdout.write('', () => exit.call(process, code));
+        process.stdout.write('', () => exit.apply(process, args));
         setTimeout(() => {
             // report it, or the cut-off output would look complete
             try {
@@ -35,7 +38,7 @@ if (isMainThread) {
             } catch {
                 // nowhere to say it, the exit still has to happen
             }
-            exit.call(process, code);
+            exit.apply(process, args);
         }, FLUSH_TIMEOUT);
     };
 }

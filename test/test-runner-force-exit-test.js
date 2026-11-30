@@ -152,6 +152,39 @@ test('process.exit() under the drain helper', async t => {
         assert.equal(bytes, SIZE);
     });
 
+    // process.exit() with no argument is how a forced exit ends a run, and it must keep the code a
+    // failed test has set: handing it on as process.exit(undefined) reset the code to 0, and for
+    // four weeks no failing test could fail a tier
+    await t.test('keeps a failing process.exitCode when called without a code', async () => {
+        for (const queued of ['', "process.stdout.write('x'.repeat(" + SIZE + ')); ']) {
+            const child = spawn(process.execPath, [...DRAIN_RESULTS_FLAGS, '-e', queued + 'process.exitCode = 7; process.exit();'], {
+                stdio: ['ignore', 'pipe', 'ignore']
+            });
+            child.stdout.resume();
+            const [code] = await once(child, 'close');
+            assert.equal(code, 7, queued ? 'with stdout still queued' : 'with nothing queued');
+        }
+    });
+
+    await t.test('a run with a failing test ends with a failing exit code', async t => {
+        const dir = fs.mkdtempSync(pathlib.join(os.tmpdir(), 'ee-drain-fail-'));
+        t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+        const file = pathlib.join(dir, 'failing-test.js');
+        fs.writeFileSync(file, "require('node:test')('fails', () => { throw new Error('expected to fail'); });\n");
+        const env = { ...process.env };
+        // a nested run of its own, see test/test-runner-stall-watchdog-test.js
+        delete env.NODE_TEST_CONTEXT;
+        delete env.NODE_TEST_WORKER_ID;
+        // the same flags the tiers run with
+        const child = spawn(process.execPath, ['--test', '--test-force-exit', ...EXIT_SAFE_V8_FLAGS, ...DRAIN_RESULTS_FLAGS, file], {
+            stdio: ['ignore', 'pipe', 'ignore'],
+            env
+        });
+        child.stdout.resume();
+        const [code] = await once(child, 'close');
+        assert.equal(code, 1);
+    });
+
     await t.test('still ends the process when the reader stops reading', async () => {
         // the timeout itself is what is tested, not its length
         const child = run({ EE_DRAIN_FLUSH_TIMEOUT: '500' });
