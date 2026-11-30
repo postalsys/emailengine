@@ -423,7 +423,11 @@
         "process_cpu_seconds_total counter",
         "process_cpu_system_seconds_total counter",
         "process_cpu_user_seconds_total counter",
+        "process_heap_bytes gauge",
+        "process_max_fds gauge",
+        "process_open_fds gauge",
         "process_resident_memory_bytes gauge",
-        "process_start_time_seconds gauge"
+        "process_start_time_seconds gauge",
+        "process_virtual_memory_bytes gauge"
     ]
 }

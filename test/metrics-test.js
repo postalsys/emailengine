@@ -35,12 +35,27 @@ async function describeMetrics() {
     return { custom, defaults };
 }
 
+// Process metrics the client library reads from /proc, so they exist on Linux only. The golden file
+// records the Linux list, which is what an instance in production serves, and every other platform
+// is compared without them. The file was first recorded on macOS without them, and the test failed
+// on every Linux run of the tier from then on
+const LINUX_ONLY_DEFAULTS = ['process_heap_bytes gauge', 'process_max_fds gauge', 'process_open_fds gauge', 'process_virtual_memory_bytes gauge'];
+
 test('the metrics keep their names, types, help texts, labels and buckets', async () => {
     const actual = await describeMetrics();
+    const onLinux = process.platform === 'linux';
     if (process.env.UPDATE_METRICS_GOLDEN === 'true') {
-        fs.writeFileSync(GOLDEN, JSON.stringify(actual, null, 4) + '\n');
+        const recorded = onLinux ? actual : { ...actual, defaults: [...actual.defaults, ...LINUX_ONLY_DEFAULTS].sort() };
+        fs.writeFileSync(GOLDEN, JSON.stringify(recorded, null, 4) + '\n');
     }
-    assert.deepEqual(actual, JSON.parse(fs.readFileSync(GOLDEN, 'utf8')));
+    const expected = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
+    for (const name of LINUX_ONLY_DEFAULTS) {
+        assert.ok(expected.defaults.includes(name), `the golden file records ${name}`);
+    }
+    if (!onLinux) {
+        expected.defaults = expected.defaults.filter(name => !LINUX_ONLY_DEFAULTS.includes(name));
+    }
+    assert.deepEqual(actual, expected);
 });
 
 test('the exposition text names and types every metric', async () => {
