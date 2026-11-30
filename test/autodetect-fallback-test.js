@@ -413,6 +413,22 @@ test('mail server probe', async t => {
         }
     });
 
+    // An MX or CNAME record may name an address outright. An address is no TLS server name, and
+    // from Node 26 tls.connect() throws on one, so the probe sends none and still checks the
+    // certificate against the address
+    await t.test('probes an address literal without a server name, and still checks its certificate', async () => {
+        const addressCertificate = await createSelfSignedCertificate({ hostnames: ['127.0.0.1'], keyType: 'ec' });
+        const good = await startTlsServer(addressCertificate, socket => socket.write('* OK ready\r\n'));
+        const wrong = await startTlsServer(certificate, socket => socket.write('* OK ready\r\n'));
+        try {
+            assert.equal(await probeMailServer('127.0.0.1', 993, probeCtx(good.port, { tlsOptions: { ca: [addressCertificate.cert] } })), true);
+            assert.equal(await probeMailServer('127.0.0.1', 993, probeCtx(wrong.port)), false);
+        } finally {
+            await good.close();
+            await wrong.close();
+        }
+    });
+
     await t.test('a silent server passes on 465 after a good handshake, never on 993', async () => {
         const server = await startTlsServer(certificate, () => false);
         try {
