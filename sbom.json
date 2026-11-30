@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.91.5",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.91.5-8a8a6d07-d67e-49bf-9533-29d3196f1860",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.91.5-f2964a75-91cc-4de5-87fb-5d1341a9618c",
   "creationInfo": {
-    "created": "2026-11-30T07:43:19.331Z",
+    "created": "2026-11-30T08:56:00.006Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -1523,11 +1523,11 @@
     },
     {
       "name": "@postalsys/certs",
-      "SPDXID": "SPDXRef-Package-postalsys.certs-3.0.2",
-      "versionInfo": "3.0.2",
+      "SPDXID": "SPDXRef-Package-postalsys.certs-3.0.3",
+      "versionInfo": "3.0.3",
       "packageFileName": "node_modules/@postalsys/certs",
       "description": "Manage Let's Encrypt certificates",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/certs/-/certs-3.0.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/certs/-/certs-3.0.3.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/certs#readme",
       "licenseDeclared": "ISC",
@@ -1535,37 +1535,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/certs@3.0.2"
+          "referenceLocator": "pkg:npm/%40postalsys/certs@3.0.3"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c8d369905f9703d07d565bff5ff57c3f9c161475c79ec783ccbe825f4bce7c802a46b3008947f74af15abe5a40eb85fcd38e5ece8e37e17a55fcd45db973e934"
-        }
-      ]
-    },
-    {
-      "name": "undici",
-      "SPDXID": "SPDXRef-Package-undici-8.13.1",
-      "versionInfo": "8.13.1",
-      "packageFileName": "node_modules/@postalsys/certs/node_modules/undici",
-      "description": "An HTTP/1.1 client, written from scratch for Node.js",
-      "downloadLocation": "https://registry.npmjs.org/undici/-/undici-8.13.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://undici.nodejs.org",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/undici@8.13.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "2adec468f8e1d2cf779491ff3e65b7779ae191ca546ba7d2de3a99efe606c4d77d2fb5f2fe2f36ef17b80b6ba186afa925e6cce2d40e9790201e65b5d46e5292"
+          "checksumValue": "551961c8a5556779a2f8b017fa970acd16b622bb3b5fefd79c0c4d381ce7db553bcfe03e7fbb9258514402d58ea1ce2bdff8a8ee07f377e8c3cc4efb76f5a1bf"
         }
       ]
     },
@@ -3978,7 +3954,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "spdxElementId": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.91.5",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5039,32 +5015,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpack.msgpack-3.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredfour-2.2.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-joi-18.3.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-pino-10.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-punycode.js-2.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-undici-8.13.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.2",
+      "spdxElementId": "SPDXRef-Package-undici-8.14.0",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
