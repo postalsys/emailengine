@@ -111,6 +111,7 @@
         }
     },
     "devDependencies": {
+        "@anthropic-ai/sdk": "1.16.0",
         "@eslint/js": "10.0.1",
         "@iconify-json/tabler": "1.2.48",
         "@iconify/tailwind4": "1.2.3",
