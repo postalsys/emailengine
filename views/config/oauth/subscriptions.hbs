@@ -65,9 +65,9 @@
                         {{#if meta.pubSubFlag}}
                         {{#> ui/tooltip text=meta.pubSubFlag.message class="relative z-[1]"}}{{> ui/badge label="Error" variant="error"}}{{/ui/tooltip}}
                         {{else if meta.authFlag}}
-                        {{#> ui/tooltip text=meta.authFlag.message class="relative z-[1]"}}{{> ui/badge label="Setup Failed" variant="warning"}}{{/ui/tooltip}}
+                        {{#> ui/tooltip text=meta.authFlag.message class="relative z-[1]"}}{{> ui/badge label="Setup failed" variant="warning"}}{{/ui/tooltip}}
                         {{else if meta.ttlWarning}}
-                        {{#> ui/tooltip text=meta.ttlWarning.message class="relative z-[1]"}}{{> ui/badge label="TTL Update Failed" variant="warning"}}{{/ui/tooltip}}
+                        {{#> ui/tooltip text=meta.ttlWarning.message class="relative z-[1]"}}{{> ui/badge label="TTL update failed" variant="warning"}}{{/ui/tooltip}}
                         {{else if pubSubSubscription}}
                         {{> ui/badge label="OK" variant="success"}}
                         {{else}}
@@ -90,7 +90,7 @@
 {{> ui/list-empty noun="Gmail Pub/Sub apps" firstPage=firstPage}}
 {{/if}}
 
-{{#> ui/card title="Subscription Settings"}}
+{{#> ui/card title="Subscription settings"}}
         <form method="post" action="/admin/config/oauth/subscriptions" class="space-y-4">
             <input type="hidden" name="crumb" value="{{crumb}}" />
             {{#> ui/form-field id="gmailSubscriptionTtl" label="Subscription TTL"}}

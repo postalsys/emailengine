@@ -10,7 +10,7 @@ class="mb-1"}}
 {{#if webhookErrorFlag}}
 {{#> ui/clear-alert alert="webhook-default" class="mb-6"}}
 
-    <p><strong>Webhook Error</strong></p>
+    <p><strong>Webhook error</strong></p>
     <p>The last webhook attempt failed with:</p>
     <hr class="my-2">
     <p class="mb-0">
@@ -35,11 +35,11 @@ class="mb-1"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">Webhook Processing</h6>
+            <h6 class="card-title text-primary">Webhook processing</h6>
         </div>
 
         <div class="px-6 py-4 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="webhooks_enabled" name="webhooksEnabled" label="Enable Webhooks"
+            {{> ui/checkbox id="webhooks_enabled" name="webhooksEnabled" label="Enable webhooks"
             checked=values.webhooksEnabled error=errors.webhooksEnabled
             hint="Turn on webhook notifications for email events."}}
 
@@ -51,7 +51,7 @@ class="mb-1"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">Default Webhook</h6>
+            <h6 class="card-title text-primary">Default webhook</h6>
             {{!-- keeps the webhooks-status hook: the or-else-all rule on the
                   URL input disables this button while the URL is empty --}}
             {{> ui/btn label="Send test webhook" variant="info" style="soft" size="sm"
@@ -70,7 +70,7 @@ class="mb-1"}}
                 {{/ui/form-field}}
             </div>
 
-            <p><strong>Event Types</strong><br>
+            <p><strong>Event types</strong><br>
                 <small>Choose which events go to the default webhook URL or account-specific URLs. Webhook routes use their own filters.</small>
             </p>
 
@@ -103,7 +103,7 @@ class="mb-1"}}
         </div>
     </div>
 
-    {{#> ui/details summary="Delivery Retries" summarySmall="(All webhooks)"
+    {{#> ui/details summary="Delivery retries" summarySmall="(All webhooks)"
     class="card bg-base-100 shadow-md mb-6" open=values.webhooksDeliveryAttempts}}
 
     <p class="mb-4">How a failed webhook delivery is retried. The delay doubles with every attempt. Changes apply to events queued after saving.</p>
@@ -131,7 +131,7 @@ class="mb-1"}}
 
     {{/ui/details}}
 
-    {{#> ui/details summary="Custom Headers" summarySmall="(Default webhook only)"
+    {{#> ui/details summary="Custom headers" summarySmall="(Default webhook only)"
     class="card bg-base-100 shadow-md mb-6" open=values.customHeaders}}
 
     <p class="mb-4">Add authentication tokens or other headers to requests sent to the webhook URL above. An account that overrides the URL is sent its own account-level headers instead of these.</p>
@@ -150,7 +150,7 @@ class="mb-1"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">Email Headers
+            <h6 class="card-title text-primary">Email headers
                 <small class="text-base-content/60 font-normal">(All webhooks)</small>
             </h6>
         </div>
@@ -167,7 +167,7 @@ class="mb-1"}}
 
             <div>
                 {{> ui/setting-ref name="notifyHeaders"}}
-                {{#> ui/form-field id="settingsNotifyHeaders" label="Specific Headers" error=errors.notifyHeaders}}
+                {{#> ui/form-field id="settingsNotifyHeaders" label="Specific headers" error=errors.notifyHeaders}}
                 <textarea class="textarea w-full header-list{{#if errors.notifyHeaders}} is-invalid{{/if}}"
                     id="settingsNotifyHeaders" name="notifyHeaders" rows="3" data-enable-grammarly="false"
                     spellcheck="false"
@@ -180,7 +180,7 @@ class="mb-1"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">Email Content <small class="text-base-content/60 font-normal">(All
+            <h6 class="card-title text-primary">Email content <small class="text-base-content/60 font-normal">(All
                     webhooks)</small>
             </h6>
         </div>
@@ -213,7 +213,7 @@ class="mb-1"}}
 
             <div>
                 {{> ui/setting-ref name="notifyTextSize"}}
-                {{#> ui/form-field id="settingsNotifyTextSize" label="Content Size Limit" error=errors.notifyTextSize}}
+                {{#> ui/form-field id="settingsNotifyTextSize" label="Content size limit" error=errors.notifyTextSize}}
                 <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
                     id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
                     placeholder="1MB" />
@@ -251,7 +251,7 @@ class="mb-1"}}
 
             <div>
                 {{> ui/setting-ref name="notifyAttachmentSize"}}
-                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment Size Limit"
+                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment size limit"
                 error=errors.notifyAttachmentSize}}
                 <input type="text" class="input attachment-list{{#if errors.notifyAttachmentSize}} is-invalid{{/if}}"
                     id="settingsNotifyAttachmentSize" min="0" name="notifyAttachmentSize"
@@ -263,7 +263,7 @@ class="mb-1"}}
     </div>
 
 
-    {{#> ui/card title="Webhook Scripts" id="script_settings" bodyClass="space-y-4"}}
+    {{#> ui/card title="Webhook scripts" id="script_settings" bodyClass="space-y-4"}}
 
 
             <p>Global settings for filter and map functions in <a href="/admin/webhooks"
@@ -273,7 +273,7 @@ class="mb-1"}}
 
                 {{> ui/setting-ref name="scriptEnv"}}
 
-                <label class="label-text">Script Variables (JSON)</label>
+                <label class="label-text">Script variables (JSON)</label>
 
                 <input type="hidden" class="{{#if errors.scriptEnv}}is-invalid{{/if}}" id="scriptEnvElement"
                     name="scriptEnv" value="{{values.scriptEnv}}">

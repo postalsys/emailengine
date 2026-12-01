@@ -277,15 +277,14 @@
 
                 {{!-- Rendered as a visibly refused option rather than omitted: leaving it out
                       entirely reads as an oversight, and the reason is the point. --}}
-                <div class="mt-3 alert alert-soft alert-warning text-sm flex items-start gap-3">
-                    <span class="icon-[tabler--lock] size-5 shrink-0"></span>
+                {{#> ui/alert-banner variant="warning" icon="icon-[tabler--lock]" class="mt-3 text-sm"}}
                     <span>
                         Some endpoints are never available to a restricted token, whatever you select here:
                         creating access tokens, reading an account's live OAuth2 credential, and the settings
                         that would let a token widen itself ({{privilegedSettingsSummary}}). A token that
                         could reach those could grant itself more.
                     </span>
-                </div>
+                {{/ui/alert-banner}}
             </div>
         </div>
 

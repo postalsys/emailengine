@@ -8,14 +8,14 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card title="Proxy Settings" bodyClass="space-y-4"}}
+    {{#> ui/card title="Proxy settings" bodyClass="space-y-4"}}
             <p>Route all outbound connections through a proxy: IMAP and SMTP sessions, Gmail API and Microsoft
                 Graph requests, OAuth2 token exchange, webhook delivery, and EmailEngine's own requests such as
                 license validation. Supports HTTP CONNECT, SOCKS4, and SOCKS5.</p>
 
             <div>
                 {{> ui/setting-ref name="proxyEnabled"}}
-                {{> ui/checkbox id="proxy_enabled" name="proxyEnabled" label="Enable Global Proxy" class="proxy-status"
+                {{> ui/checkbox id="proxy_enabled" name="proxyEnabled" label="Enable global proxy" class="proxy-status"
                 checked=values.proxyEnabled error=errors.proxyEnabled
                 hint="Routes all outbound connections through the proxy below. Individual accounts can override it for their IMAP and SMTP connections."}}
             </div>
@@ -34,7 +34,7 @@
 
             <div>
                 {{> ui/setting-ref name="smtpEhloName"}}
-                {{#> ui/form-field id="smtpEhloName" label="SMTP Greeting Name" error=errors.smtpEhloName}}
+                {{#> ui/form-field id="smtpEhloName" label="SMTP greeting name" error=errors.smtpEhloName}}
                 <input type="text" class="input{{#if errors.smtpEhloName}} is-invalid{{/if}}" id="smtpEhloName"
                     placeholder="mail.example.com" value="{{values.smtpEhloName}}" name="smtpEhloName">
                 <span class="helper-text" id="smtpEhloNameBlock">Hostname used in SMTP EHLO/HELO greetings. Defaults to
@@ -44,21 +44,21 @@
         
     {{/ui/card}}
 
-    {{#> ui/card title="HTTP Proxy Settings" bodyClass="space-y-4"}}
+    {{#> ui/card title="HTTP proxy settings" bodyClass="space-y-4"}}
             <p>Optional. Use a different proxy for HTTP/HTTPS requests only: webhook delivery, OAuth2 token exchange,
                 Gmail API and Microsoft Graph calls, and license validation. When disabled, these requests use the
                 global proxy above.</p>
 
             <div>
                 {{> ui/setting-ref name="httpProxyEnabled"}}
-                {{> ui/checkbox id="http_proxy_enabled" name="httpProxyEnabled" label="Enable HTTP Proxy"
+                {{> ui/checkbox id="http_proxy_enabled" name="httpProxyEnabled" label="Enable HTTP proxy"
                 class="http-proxy-status" checked=values.httpProxyEnabled error=errors.httpProxyEnabled
                 hint="Routes outbound HTTP/HTTPS requests through the proxy below instead of the global proxy."}}
             </div>
 
             <div>
                 {{> ui/setting-ref name="httpProxyUrl"}}
-                {{#> ui/form-field id="httpProxyUrl" label="HTTP Proxy URL" error=errors.httpProxyUrl}}
+                {{#> ui/form-field id="httpProxyUrl" label="HTTP proxy URL" error=errors.httpProxyUrl}}
                 <input type="text" class="input or-else-all{{#if errors.httpProxyUrl}} is-invalid{{/if}}"
                     id="httpProxyUrl" placeholder="http://proxy:8080" value="{{values.httpProxyUrl}}"
                     name="httpProxyUrl" data-target="http-proxy-status">
@@ -71,14 +71,14 @@
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">IP Address Strategy</h6>
+            <h6 class="card-title text-primary">IP address strategy</h6>
         </div>
         <div class="card-body">
             <p class="mb-2">Choose how EmailEngine selects IP addresses when your server has multiple IPs:</p>
             <ul class="list-disc ps-6 space-y-1">
                 <li><strong>Dedicated</strong> - Each account always uses the same IP from your pool</li>
                 <li><strong>Random</strong> - Each connection uses a randomly selected IP</li>
-                <li><strong>Server Default</strong> - Uses your server's default network configuration</li>
+                <li><strong>Default</strong> - Uses your server's default network configuration</li>
             </ul>
         </div>
 
@@ -87,7 +87,7 @@
                 <thead>
                     <tr>
                         <th>Traffic</th>
-                        <th>Selection Method</th>
+                        <th>Selection method</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -136,7 +136,7 @@
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">Available IP Addresses</h6>
+            <h6 class="card-title text-primary">Available IP addresses</h6>
             {{> ui/btn label="Scan for IPs" id="reload-btn" icon="icon-[tabler--refresh] reload-icon"}}
         </div>
 
@@ -180,7 +180,7 @@
 </form>
 
 
-{{#> ui/confirm-modal id="deleteAddress" title="Remove IP Address" titleId="deleteAddressLabel"
+{{#> ui/confirm-modal id="deleteAddress" title="Remove IP address" titleId="deleteAddressLabel"
 action="/admin/config/network/delete" fieldName="localAddress" submitLabel="Remove"}}
 Remove this IP from the list? It will be re-added if found during the next scan.
 {{/ui/confirm-modal}}

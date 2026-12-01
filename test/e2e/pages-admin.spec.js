@@ -1002,10 +1002,10 @@ test.describe('admin shell', () => {
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/smtp');
-        await expect(page.locator('h1', { hasText: 'SMTP Server' })).toBeVisible();
+        await expect(page.locator('h1', { hasText: 'SMTP server' })).toBeVisible();
         await expect(page.locator('h1 .state-info')).toBeVisible();
 
-        await page.locator('summary', { hasText: 'Integration Examples' }).click();
+        await page.locator('summary', { hasText: 'Integration examples' }).click();
         await expect(page.locator('#example-nodemailer-code')).toContainText('createTransport');
         await expectSelectedTab(page, 'example-nodemailer-tab', ['example-phpmailer-tab']);
         await page.locator('#example-phpmailer-tab').click();
@@ -1093,9 +1093,9 @@ test.describe('admin shell', () => {
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/imap-proxy');
-        await expect(page.locator('h1', { hasText: 'IMAP Proxy' })).toBeVisible();
+        await expect(page.locator('h1', { hasText: 'IMAP proxy' })).toBeVisible();
 
-        await page.locator('summary', { hasText: 'Client Configuration Examples' }).click();
+        await page.locator('summary', { hasText: 'Client configuration examples' }).click();
         await expect(page.locator('#example-node-imap-code')).toContainText('new Imap');
 
         await page.fill('#imapProxyServerPassword', 'e2e-secret');
@@ -1214,7 +1214,7 @@ test.describe('admin shell', () => {
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/email-processing');
-        await expect(page.locator('h1', { hasText: 'Email Processing' })).toBeVisible();
+        await expect(page.locator('h1', { hasText: 'Email processing' })).toBeVisible();
         await expect(page.locator('#settingsImapIndexer')).toBeVisible();
         await expect(page.locator('#trackOpens')).toBeVisible();
         // the export batch inputs render the effective defaults (they were
@@ -1262,7 +1262,7 @@ test.describe('admin shell', () => {
         await expect(page.locator('h1', { hasText: 'License' })).toBeVisible();
         // the add-license panel is collapsible; the e2e instance runs on a
         // trial so it starts collapsed
-        const details = page.locator('details', { has: page.locator('summary', { hasText: 'Add License Key' }) });
+        const details = page.locator('details', { has: page.locator('summary', { hasText: 'Add license key' }) });
         if (!(await details.evaluate(d => d.open))) {
             await details.locator('summary').click();
         }
@@ -1280,7 +1280,7 @@ test.describe('admin shell', () => {
         await page.goto('/admin/config/oauth');
         await expect(page.locator('h1', { hasText: 'OAuth2 Apps' })).toBeVisible();
         await page.locator('#create-app-dropdown').click();
-        await expect(page.locator('#create-app-dropdown ~ ul .dropdown-item', { hasText: 'Gmail Service Accounts' })).toBeVisible();
+        await expect(page.locator('#create-app-dropdown ~ ul .dropdown-item', { hasText: 'Gmail service accounts' })).toBeVisible();
         await page.keyboard.press('Escape');
 
         // create a Gmail app with dummy credentials through the converted form; the base-scope radios

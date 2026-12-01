@@ -1,4 +1,4 @@
-{{> ui/page-header title="Email Processing" icon="icon-[tabler--mail-cog]" class="mb-1"}}
+{{> ui/page-header title="Email processing" icon="icon-[tabler--mail-cog]" class="mb-1"}}
 
 <p class="mb-6">Control how EmailEngine delivers, indexes, and tracks email messages.</p>
 
@@ -8,7 +8,7 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card title="Email Delivery" id="submission_settings"}}
+    {{#> ui/card title="Email delivery" id="submission_settings"}}
             <div>
                 {{> ui/setting-ref name="deliveryAttempts"}}
                 {{#> ui/form-field id="settingsDeliveryAttempts" label="Delivery attempts" error=errors.deliveryAttempts}}
@@ -21,10 +21,10 @@
 
     {{/ui/card}}
 
-    {{#> ui/card title="IMAP Processing" id="imap_settings"}}
+    {{#> ui/card title="IMAP processing" id="imap_settings"}}
             <div>
                 {{> ui/setting-ref name="imapIndexer"}}
-                {{#> ui/form-field id="settingsImapIndexer" label="Indexing Method" error=errors.imapIndexer}}
+                {{#> ui/form-field id="settingsImapIndexer" label="Indexing method" error=errors.imapIndexer}}
                 <select id="settingsImapIndexer" class="select max-w-md{{#if errors.imapIndexer}} is-invalid{{/if}}"
                     name="imapIndexer">
                     {{#each imapIndexers}}
@@ -42,20 +42,20 @@
 
     <div class="card bg-base-100 shadow-md mb-6" id="tracking">
         <div class="card-header">
-            <h6 class="card-title text-primary">Email Tracking</h6>
+            <h6 class="card-title text-primary">Email tracking</h6>
         </div>
         <div class="card-body space-y-4">
 
             <div>
                 {{> ui/setting-ref name="trackClicks"}}
-                {{> ui/checkbox id="trackClicks" name="trackClicks" label="Track Link Clicks"
+                {{> ui/checkbox id="trackClicks" name="trackClicks" label="Track link clicks"
                 checked=values.trackClicks error=errors.trackClicks
                 hint="Rewrite links to track when recipients click them."}}
             </div>
 
             <div>
                 {{> ui/setting-ref name="trackOpens"}}
-                {{> ui/checkbox id="trackOpens" name="trackOpens" label="Track Email Opens" checked=values.trackOpens
+                {{> ui/checkbox id="trackOpens" name="trackOpens" label="Track email opens" checked=values.trackOpens
                 error=errors.trackOpens hint="Add a tracking pixel to detect when emails are opened."}}
             </div>
         </div>
@@ -69,12 +69,12 @@
         </div>
     </div>
 
-    {{#> ui/card title="Gmail Features" id="gmail"}}
+    {{#> ui/card title="Gmail features" id="gmail"}}
 
             <div>
                 {{> ui/setting-ref name="resolveGmailCategories"}}
                 {{> ui/checkbox id="resolveGmailCategories" name="resolveGmailCategories"
-                label="Detect Gmail Categories (IMAP)" checked=values.resolveGmailCategories
+                label="Detect Gmail categories (IMAP)" checked=values.resolveGmailCategories
                 error=errors.resolveGmailCategories}}
                 <span class="helper-text">Identify which Gmail tab (Primary, Social, Promotions, Updates, Forums) new
                     emails belong to. Included as the <code>category</code> property in <code>messageNew</code> webhooks.
@@ -83,12 +83,12 @@
 
     {{/ui/card}}
 
-    {{#> ui/card title="Export Settings" id="export_settings" bodyClass="space-y-4"}}
+    {{#> ui/card title="Export settings" id="export_settings" bodyClass="space-y-4"}}
             <p>Configure batch sizes for bulk message export operations.</p>
 
             <div>
                 {{> ui/setting-ref name="gmailExportBatchSize"}}
-                {{#> ui/form-field id="settingsGmailExportBatchSize" label="Gmail Export Batch Size"
+                {{#> ui/form-field id="settingsGmailExportBatchSize" label="Gmail export batch size"
                 error=errors.gmailExportBatchSize}}
                 <input type="number" min="1" max="50" class="input{{#if errors.gmailExportBatchSize}} is-invalid{{/if}}"
                     id="settingsGmailExportBatchSize" name="gmailExportBatchSize"
@@ -100,7 +100,7 @@
 
             <div>
                 {{> ui/setting-ref name="outlookExportBatchSize"}}
-                {{#> ui/form-field id="settingsOutlookExportBatchSize" label="Outlook Export Batch Size"
+                {{#> ui/form-field id="settingsOutlookExportBatchSize" label="Outlook export batch size"
                 error=errors.outlookExportBatchSize}}
                 <input type="number" min="1" max="20"
                     class="input{{#if errors.outlookExportBatchSize}} is-invalid{{/if}}"

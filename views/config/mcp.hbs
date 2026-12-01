@@ -5,18 +5,16 @@
     EmailEngine instance, work with email, or both. Access tokens control which tools and accounts it can use.
 </p>
 
-<div class="mb-6 alert alert-soft alert-info flex items-start gap-3">
-    <span class="icon-[tabler--flask] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="info" icon="icon-[tabler--flask]"}}
     <span>MCP support is in beta. The endpoint is off by default and the tool set may still change between releases -
         feedback is welcome.</span>
-</div>
+{{/ui/alert-banner}}
 
 {{#unless mcpFeatureEnabled}}
-<div class="mb-6 alert alert-soft alert-warning flex items-start gap-3">
-    <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="warning"}}
     <span>The MCP endpoint is disabled for this deployment (<code>EENGINE_MCP_ENABLED</code> or <code>[mcp]
             enabled</code> in the configuration file), so the settings below take effect only after MCP is enabled at startup and EmailEngine is restarted.</span>
-</div>
+{{/ui/alert-banner}}
 {{/unless}}
 
 {{!-- Two jobs share this page: configuring the instance (a settings form, done once) and
@@ -78,11 +76,10 @@
      switch that will not help would contradict it --}}
 {{#if mcpFeatureEnabled}}
 {{#unless values.mcpEnabled}}
-<div class="mb-6 alert alert-soft alert-warning flex items-start gap-3">
-    <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="warning"}}
     <span>Enable the MCP endpoint before connecting a client. Turn it on under
         <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button> first.</span>
-</div>
+{{/ui/alert-banner}}
 {{/unless}}
 {{/if}}
 
@@ -108,10 +105,9 @@
     the MCP endpoint and nothing else.</p>
 
 {{#unless canProvision}}
-<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
-    <span class="icon-[tabler--lock] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="warning" icon="icon-[tabler--lock]" class="text-sm"}}
     <span>Generating a token requires an authenticated admin session. Set an admin password and sign in first.</span>
-</div>
+{{/ui/alert-banner}}
 {{/unless}}
 
 <div id="mcpTokenGen" data-mcp-url="{{mcpUrl}}" class="space-y-4">
@@ -152,12 +148,11 @@
     </div>
 
     <div id="mcpGenResult" class="hidden space-y-4">
-        <div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
-            <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
-            {{!-- Just the one-time warning: the standing footer below already carries the
-                  Access Tokens review/revoke pointer --}}
+        {{!-- Just the one-time warning: the standing footer below already carries the
+              Access Tokens review/revoke pointer --}}
+        {{#> ui/alert-banner variant="warning" class="text-sm"}}
             <span>The token below is shown only once.</span>
-        </div>
+        {{/ui/alert-banner}}
 
         {{#> ui/code-block id="mcpGenJsonCfg" label="JSON configuration" copy=true}}
         For clients configured through a JSON file, for example Cursor or a project-level <code>.mcp.json</code>. Some
@@ -187,12 +182,11 @@
     </div>
 
     {{#unless serviceUrlConfigured}}
-    <div class="alert alert-soft alert-info text-sm flex items-start gap-3">
-        <span class="icon-[tabler--info-circle] size-5 shrink-0"></span>
+    {{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]" class="text-sm"}}
         <span>No Service URL is configured, so the address above is how this browser reached the instance. Set the
             Service URL on the <a href="/admin/config/service" class="link">General</a> page to pin the public
             endpoint address.</span>
-    </div>
+    {{/ui/alert-banner}}
     {{/unless}}
 
     {{> ui/code-block id="mcpManualJsonCfg" label="JSON configuration"}}
@@ -222,20 +216,18 @@
 {{!-- One blocking precondition at a time, keyed on the same oauthMethodBlocker the tab badge
       reads, so the badge and its "matching warning" cannot disagree --}}
 {{#equals oauthMethodBlocker 'setting'}}
-<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
-    <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="warning" class="text-sm"}}
     <span>OAuth sign-in is not enabled yet, so a connector cannot sign itself in. Turn on "Enable OAuth sign-in for
         MCP clients" under <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button>
         first.</span>
-</div>
+{{/ui/alert-banner}}
 {{/equals}}
 {{#equals oauthMethodBlocker 'serviceUrl'}}
-<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
-    <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
+{{#> ui/alert-banner variant="warning" class="text-sm"}}
     <span>No Service URL is configured, and OAuth sign-in stays inactive without one - the sign-in flow has to
         publish a fixed public address. Set it on the <a href="/admin/config/service" class="link">General</a>
         page.</span>
-</div>
+{{/ui/alert-banner}}
 {{/equals}}
 
 <div>
@@ -251,7 +243,7 @@
 </div>
 
 <div>
-    <span class="label-text">OAuth Client ID and Client Secret</span>
+    <span class="label-text">OAuth client ID and client secret</span>
     <p class="text-base-content/60 text-sm">Leave both empty - there is no pre-made client ID to copy. EmailEngine
         supports automatic client registration, so the connector creates its own credentials when it first connects.
         Some clients, claude.ai among them, keep these fields behind an "Advanced settings" toggle.</p>

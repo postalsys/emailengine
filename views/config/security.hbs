@@ -8,12 +8,12 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card title="Access Control" id="access" bodyClass="space-y-4"}}
+    {{#> ui/card title="Access control" id="access" bodyClass="space-y-4"}}
 
             <div>
                 {{> ui/setting-ref name="EENGINE_REQUIRE_API_AUTH" plain=true}}
 
-                {{#> ui/checkbox id="enableTokens" label="Require API Authentication" checked=values.enableTokens
+                {{#> ui/checkbox id="enableTokens" label="Require API authentication" checked=values.enableTokens
                 error=errors.enableTokens}}
                 {{> ui/badge label=(when values.enableTokens "enabled" "disabled") variant=(when values.enableTokens "success" "error")}}
                 {{/ui/checkbox}}
@@ -24,7 +24,7 @@
             <div>
                 {{> ui/setting-ref name="EENGINE_ADMIN_ACCESS_ADDRESSES" plain=true}}
 
-                {{#> ui/checkbox id="adminAccessLimit" label="Admin IP Restrictions" checked=adminAccessLimit
+                {{#> ui/checkbox id="adminAccessLimit" label="Admin IP restrictions" checked=adminAccessLimit
                 disabled=true}}
                 {{> ui/badge label=(when adminAccessLimit "enabled" "disabled") variant=(when adminAccessLimit "success" "error")}}
                 {{/ui/checkbox}}
@@ -35,7 +35,7 @@
             <div>
                 {{> ui/setting-ref name="dbscEnabled"}}
 
-                {{#> ui/checkbox id="dbscEnabled" name="dbscEnabled" label="Device-Bound Admin Sessions"
+                {{#> ui/checkbox id="dbscEnabled" name="dbscEnabled" label="Device-bound admin sessions"
                 checked=values.dbscEnabled error=errors.dbscEnabled}}
                 {{> ui/badge label="Beta" variant="info" soft=true}}
                 {{#if values.dbscEnabled}}
@@ -75,7 +75,7 @@
                       without, which read as if it had no state worth showing. Error-coloured when
                       on, as for insecure certificates below: it hands out live provider tokens. --}}
                 {{#> ui/checkbox id="enableOAuthTokensApi" name="enableOAuthTokensApi"
-                label="Allow OAuth2 Token Access via API" checked=values.enableOAuthTokensApi
+                label="Allow OAuth2 token access via API" checked=values.enableOAuthTokensApi
                 error=errors.enableOAuthTokensApi}}
                 {{> ui/badge label=(when values.enableOAuthTokensApi "enabled" "disabled") variant=(when values.enableOAuthTokensApi "error" "success")}}
                 {{/ui/checkbox}}
@@ -88,7 +88,7 @@
             <div>
                 {{> ui/setting-ref name="tokenAuditLog"}}
 
-                {{#> ui/checkbox id="tokenAuditLog" name="tokenAuditLog" label="Access Token Audit Log"
+                {{#> ui/checkbox id="tokenAuditLog" name="tokenAuditLog" label="Access token audit log"
                 checked=values.tokenAuditLog error=errors.tokenAuditLog}}
                 {{> ui/badge label=(when values.tokenAuditLog "enabled" "disabled") variant=(when values.tokenAuditLog "success" "neutral")}}
                 {{/ui/checkbox}}
@@ -125,11 +125,11 @@
 
     {{/ui/card}}
 
-    {{#> ui/card title="Secrets and Encryption" id="secrets" bodyClass="space-y-4"}}
+    {{#> ui/card title="Secrets and encryption" id="secrets" bodyClass="space-y-4"}}
 
             <div>
                 {{> ui/setting-ref name="serviceSecret"}}
-                {{#> ui/form-field id="settingsServiceSecret" label="Service Secret" error=errors.serviceSecret}}
+                {{#> ui/form-field id="settingsServiceSecret" label="Service secret" error=errors.serviceSecret}}
                 {{> ui/secret-field id="settingsServiceSecret" name="serviceSecret" value=values.serviceSecret
                 error=errors.serviceSecret toggleId="showServiceSecret" toggleLabel="Show secret"}}
                 <span class="helper-text">HMAC key for signing public requests. Changing this invalidates all existing
@@ -140,7 +140,7 @@
             <div>
                 {{> ui/setting-ref name="EENGINE_SECRET" href="https://learn.emailengine.app/docs/deployment/encryption"}}
 
-                {{#> ui/checkbox id="encryption" label="Data Encryption" checked=encryption disabled=true}}
+                {{#> ui/checkbox id="encryption" label="Data encryption" checked=encryption disabled=true}}
                 {{> ui/badge label=(when encryption "enabled" "disabled") variant=(when encryption "success" "error")}}
                 {{/ui/checkbox}}
                 <span class="helper-text">Set <code>EENGINE_SECRET</code> environment variable at startup to enable. <a
@@ -151,12 +151,12 @@
 
     {{/ui/card}}
 
-    {{#> ui/card title="Connection Security" id="connections" bodyClass="space-y-4"}}
+    {{#> ui/card title="Connection security" id="connections" bodyClass="space-y-4"}}
 
             <div>
                 {{> ui/setting-ref name="ignoreMailCertErrors"}}
 
-                {{#> ui/checkbox id="ignoreMailCertErrors" label="Allow Insecure Email Certificates"
+                {{#> ui/checkbox id="ignoreMailCertErrors" label="Allow insecure email certificates"
                 checked=values.ignoreMailCertErrors error=errors.ignoreMailCertErrors}}
                 {{> ui/badge label=(when values.ignoreMailCertErrors "enabled" "disabled") variant=(when values.ignoreMailCertErrors "error" "success")}}
                 {{/ui/checkbox}}

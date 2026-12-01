@@ -1,6 +1,6 @@
 {{!-- live state badge: app.js updates the badge-{type} class, text and error
       tooltip through the /admin/changes SSE feed (targets .state-info[data-type]) --}}
-{{> ui/page-header title="SMTP Server" icon="icon-[tabler--server]" stateLabel=serverState.label stateType="smtp" class="mb-1"}}
+{{> ui/page-header title="SMTP server" icon="icon-[tabler--server]" stateLabel=serverState.label stateType="smtp" class="mb-1"}}
 
 <p>Let applications submit email through EmailEngine using SMTP. You can also send email with the <a
         href="/admin/reference/submit#postV1AccountAccountSubmit" target="_blank" rel="noopener noreferrer"
@@ -15,11 +15,11 @@
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">Server Configuration</h6>
+            <h6 class="card-title text-primary">Server configuration</h6>
         </div>
 
         <div class="px-6 py-4 border-b border-base-content/10 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="smtpServerEnabled" name="smtpServerEnabled" label="Enable SMTP Server"
+            {{> ui/checkbox id="smtpServerEnabled" name="smtpServerEnabled" label="Enable SMTP server"
             checked=values.smtpServerEnabled error=errors.smtpServerEnabled
             hint="Start the SMTP server to accept email submissions."}}
 
@@ -43,7 +43,7 @@
 
             <div>
                 {{> ui/setting-ref name="smtpServerHost"}}
-                {{#> ui/form-field id="smtpServerHost" label="Listen Address" error=errors.smtpServerHost}}
+                {{#> ui/form-field id="smtpServerHost" label="Listen address" error=errors.smtpServerHost}}
                 <input type="text"
                     class="input basicAutoComplete trigger-example-render{{#if errors.smtpServerHost}} is-invalid{{/if}}"
                     id="smtpServerHost" name="smtpServerHost" value="{{values.smtpServerHost}}" data-lpignore="true"
@@ -54,7 +54,7 @@
 
             <div>
                 {{> ui/setting-ref name="smtpServerProxy"}}
-                {{> ui/checkbox id="smtpServerProxy" name="smtpServerProxy" label="Enable PROXY Protocol"
+                {{> ui/checkbox id="smtpServerProxy" name="smtpServerProxy" label="Enable PROXY protocol"
                 checked=values.smtpServerProxy error=errors.smtpServerProxy}}
                 <span class="helper-text">Required when using HAProxy with <code>send-proxy</code>. The PROXY header is trusted from any peer, so only enable this when the port is reachable through the load balancer alone.</span>
             </div>
@@ -68,14 +68,14 @@
         <div class="card-body space-y-4">
             <div>
                 {{> ui/setting-ref name="smtpServerAuthEnabled"}}
-                {{> ui/checkbox id="smtpServerAuthEnabled" name="smtpServerAuthEnabled" label="Require Authentication"
+                {{> ui/checkbox id="smtpServerAuthEnabled" name="smtpServerAuthEnabled" label="Require authentication"
                 class="trigger-example-render" checked=values.smtpServerAuthEnabled
                 error=errors.smtpServerAuthEnabled}}
             </div>
 
             <div>
                 {{> ui/setting-ref name="smtpServerPassword"}}
-                {{#> ui/form-field id="smtpServerPassword" label="Global Password" error=errors.smtpServerPassword}}
+                {{#> ui/form-field id="smtpServerPassword" label="Global password" error=errors.smtpServerPassword}}
                 {{> ui/secret-field id="smtpServerPassword" value=values.smtpServerPassword
                 error=errors.smtpServerPassword placeholder="No global password set"
                 inputClass="trigger-example-render" toggleId="showPassword"}}
@@ -98,7 +98,7 @@
 
     {{> tls_security_card field="smtpServerTLSEnabled"}}
 
-    {{#> ui/details summary="Integration Examples" class="card bg-base-100 shadow-md mb-6"}}
+    {{#> ui/details summary="Integration examples" class="card bg-base-100 shadow-md mb-6"}}
 
     <p><strong>With authentication enabled:</strong> Use the account ID as the username. Use an access token with
         SMTP scope or the global password as the password.</p>

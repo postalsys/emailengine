@@ -1,13 +1,13 @@
 {{!-- live state badge: app.js updates the badge-{type} class, text and error
       tooltip through the /admin/changes SSE feed (targets .state-info[data-type]) --}}
-{{> ui/page-header title="IMAP Proxy" icon="icon-[tabler--server]" stateLabel=serverState.label stateType="imapProxy" class="mb-1"}}
+{{> ui/page-header title="IMAP proxy" icon="icon-[tabler--server]" stateLabel=serverState.label stateType="imapProxy" class="mb-1"}}
 
 <p>Connect an IMAP client to an account managed by EmailEngine. The proxy authenticates with the email server
     using the account's stored credentials. Your client signs in with an access token or the global password.</p>
 
 <div class="alert alert-soft alert-info mb-6">
     <span class="icon-[tabler--info-circle] size-5 shrink-0"></span>
-    <span><strong>Compatibility Note:</strong> IMAP proxy only works with accounts that
+    <span><strong>Compatibility note:</strong> IMAP proxy only works with accounts that
         connect via IMAP protocol. This includes Gmail and Microsoft 365 accounts using OAuth2 authentication with IMAP
         access. Accounts using Microsoft Graph or Gmail API as their mail backend are not supported through the
         proxy.</span>
@@ -23,11 +23,11 @@
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">
-            <h6 class="card-title text-primary">Server Configuration</h6>
+            <h6 class="card-title text-primary">Server configuration</h6>
         </div>
 
         <div class="px-6 py-4 border-b border-base-content/10 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="imapProxyServerEnabled" name="imapProxyServerEnabled" label="Enable IMAP Proxy"
+            {{> ui/checkbox id="imapProxyServerEnabled" name="imapProxyServerEnabled" label="Enable IMAP proxy"
             checked=values.imapProxyServerEnabled error=errors.imapProxyServerEnabled}}
 
             <div class="text-end">
@@ -49,7 +49,7 @@
 
             <div>
                 {{> ui/setting-ref name="imapProxyServerHost"}}
-                {{#> ui/form-field id="imapProxyServerHost" label="Listen Address" error=errors.imapProxyServerHost}}
+                {{#> ui/form-field id="imapProxyServerHost" label="Listen address" error=errors.imapProxyServerHost}}
                 <input type="text"
                     class="input basicAutoComplete trigger-example-render{{#if errors.imapProxyServerHost}} is-invalid{{/if}}"
                     id="imapProxyServerHost" name="imapProxyServerHost" value="{{values.imapProxyServerHost}}"
@@ -60,7 +60,7 @@
 
             <div>
                 {{> ui/setting-ref name="imapProxyServerProxy"}}
-                {{> ui/checkbox id="imapProxyServerProxy" name="imapProxyServerProxy" label="Enable PROXY Protocol"
+                {{> ui/checkbox id="imapProxyServerProxy" name="imapProxyServerProxy" label="Enable PROXY protocol"
                 checked=values.imapProxyServerProxy error=errors.imapProxyServerProxy}}
                 <span class="helper-text">Required when using HAProxy with <code>send-proxy</code>. The PROXY header is trusted from any peer, so only enable this when the port is reachable through the load balancer alone.</span>
             </div>
@@ -75,7 +75,7 @@
 
             <div>
                 {{> ui/setting-ref name="imapProxyServerPassword"}}
-                {{#> ui/form-field id="imapProxyServerPassword" label="Global Password"
+                {{#> ui/form-field id="imapProxyServerPassword" label="Global password"
                 error=errors.imapProxyServerPassword}}
                 {{> ui/secret-field id="imapProxyServerPassword" value=values.imapProxyServerPassword
                 error=errors.imapProxyServerPassword placeholder="No global password set"
@@ -91,7 +91,7 @@
                 <span class="icon-[tabler--info-circle] size-4 align-text-bottom"></span>
 
                 <strong>How to connect:</strong> Use account IDs as usernames. For passwords, use either the global
-                password above or <a href="/admin/tokens" class="link link-animated">access tokens</a> with IMAP Proxy
+                password above or <a href="/admin/tokens" class="link link-animated">access tokens</a> with IMAP proxy
                 scope.
             </small>
         </div>
@@ -100,7 +100,7 @@
 
     {{> tls_security_card field="imapProxyServerTLSEnabled"}}
 
-    {{#> ui/details summary="Client Configuration Examples" class="card bg-base-100 shadow-md mb-6"}}
+    {{#> ui/details summary="Client configuration examples" class="card bg-base-100 shadow-md mb-6"}}
 
     <p class="mb-4">Connect to the proxy using the account ID as your IMAP username.</p>
 

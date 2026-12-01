@@ -14,7 +14,7 @@
     {{#> ui/card bodyClass="space-y-4"}}
             <div>
                 {{> ui/setting-ref name="logs.all"}}
-                {{> ui/checkbox id="settingsLogsAll" name="all" label="Enable Logging for All Accounts"
+                {{> ui/checkbox id="settingsLogsAll" name="all" label="Enable logging for all accounts"
                 checked=values.all error=errors.all}}
                 <span class="helper-text">Record logs for every connected account. Logging many accounts increases memory use and can affect performance.<br>
                     <strong>Restart required</strong> after changing this setting.</span>
@@ -22,7 +22,7 @@
 
             <div>
                 {{> ui/setting-ref name="logs.maxLogLines"}}
-                {{#> ui/form-field id="settingsLogsMaxLogLines" label="Log Storage Limit (per account)"
+                {{#> ui/form-field id="settingsLogsMaxLogLines" label="Log storage limit (per account)"
                 error=errors.maxLogLines}}
                 <input type="number" class="input{{#if errors.maxLogLines}} is-invalid{{/if}}"
                     id="settingsLogsMaxLogLines" min="0" max="10000000" name="maxLogLines"
@@ -33,7 +33,7 @@
         
     {{/ui/card}}
 
-    {{#> ui/card title="Error Reporting" bodyClass="space-y-4"}}
+    {{#> ui/card title="Error reporting" bodyClass="space-y-4"}}
 
             {{#if sentryEnvManaged}}
             <div class="alert alert-soft alert-info">Error reporting is currently managed by the
@@ -50,7 +50,7 @@
             <div>
                 {{> ui/setting-ref name="sentryEnabled"}}
                 {{> ui/checkbox id="settingsSentryEnabled" name="sentryEnabled"
-                label="Report Unhandled Errors to Sentry" checked=sentryChecked error=errors.sentryEnabled
+                label="Report unhandled errors to Sentry" checked=sentryChecked error=errors.sentryEnabled
                 disabled=sentryEnvManaged
                 hint="Send unhandled errors to a Sentry server. Reports include stack traces, account IDs, and error details, but never credentials or message content. Changes apply within a minute - no restart needed."}}
             </div>

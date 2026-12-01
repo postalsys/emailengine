@@ -10,7 +10,7 @@
 
     <div id="templates_settings" class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">Public Page Customization</h6>
+            <h6 class="card-title text-primary">Public page customization</h6>
             {{> ui/btn label="Preview" variant="neutral" style="soft" size="sm" icon="icon-[tabler--eye]"
             id="preview-header-btn"}}
         </div>
@@ -18,7 +18,7 @@
 
             <div>
                 {{> ui/setting-ref name="pageBrandName"}}
-                {{#> ui/form-field id="settingsPageBrandName" label="Brand Name" error=errors.pageBrandName}}
+                {{#> ui/form-field id="settingsPageBrandName" label="Brand name" error=errors.pageBrandName}}
                 <input type="text" class="input{{#if errors.pageBrandName}} is-invalid{{/if}}"
                     id="settingsPageBrandName" name="pageBrandName" value="{{values.pageBrandName}}"
                     data-lpignore="true" autocomplete="off" placeholder="EmailEngine" />
@@ -29,7 +29,7 @@
             <div>
                 {{> ui/setting-ref name="templateHeader"}}
 
-                <label class="label-text">Page Header HTML</label>
+                <label class="label-text">Page header HTML</label>
 
                 <input type="hidden" class="{{#if errors.templateHeader}}is-invalid{{/if}}" id="templateHeaderElement"
                     name="templateHeader" value="{{values.templateHeader}}">

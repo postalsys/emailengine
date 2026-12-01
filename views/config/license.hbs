@@ -63,7 +63,7 @@ class="mb-1"}}
 {{#if licenseInfo.details}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="card-header flex flex-wrap items-center justify-between gap-3">
-        <h6 class="card-title text-primary">Current License</h6>
+        <h6 class="card-title text-primary">Current license</h6>
         <div class="flex flex-wrap gap-2">
             {{#if isSubscriptionLicense}}{{#unless licenseInfo.subscription}}
             <form method="post" action="/admin/config/license/recheck" class="inline">
@@ -80,10 +80,10 @@ class="mb-1"}}
 
         <dl class="ee-dl">
 
-            <dt>License Key</dt>
+            <dt>License key</dt>
             <dd>{{licenseInfo.details.key}} ({{licenseInfo.type}})</dd>
 
-            <dt>Licensed To</dt>
+            <dt>Licensed to</dt>
             <dd>{{licenseInfo.details.licensedTo}}</dd>
 
             <dt>Environment</dt>
@@ -113,7 +113,7 @@ class="mb-1"}}
 
 
 
-{{#> ui/details summary="Add License Key" class="card bg-base-100 shadow-md mb-6" open=showLicenseText}}
+{{#> ui/details summary="Add license key" class="card bg-base-100 shadow-md mb-6" open=showLicenseText}}
 
 {{#if licenseInfo.active}}<p class="mb-4">Replace your existing license with a new one. Get license keys from <a
         href="https://postalsys.com/licenses" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"

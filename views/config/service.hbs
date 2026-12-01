@@ -8,7 +8,7 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card title="System Configuration" bodyClass="space-y-4"}}
+    {{#> ui/card title="System configuration" bodyClass="space-y-4"}}
 
             <div>
                 {{> ui/setting-ref name="serviceUrl"}}
@@ -21,7 +21,7 @@
 
             <div>
                 {{> ui/setting-ref name="enableApiProxy"}}
-                {{> ui/checkbox id="enableApiProxy" name="enableApiProxy" label="Behind Reverse Proxy"
+                {{> ui/checkbox id="enableApiProxy" name="enableApiProxy" label="Behind reverse proxy"
                 checked=values.enableApiProxy error=errors.enableApiProxy}}
                 <span class="helper-text">Enable if using Nginx, Caddy, or similar. Uses
                     <code>X-Forwarded-For</code> headers to identify client IPs.</span>
@@ -48,7 +48,7 @@
     {{#> ui/card title="Language" id="language" bodyClass="space-y-4"}}
             <div>
                 {{> ui/setting-ref name="locale"}}
-                {{#> ui/form-field id="settingsServiceLocale" label="Default Language" error=errors.locale}}
+                {{#> ui/form-field id="settingsServiceLocale" label="Default language" error=errors.locale}}
                 <select id="settingsServiceLocale" class="select max-w-md{{#if errors.locale}} is-invalid{{/if}}"
                     name="locale">
                     {{#each locales}}
@@ -68,7 +68,7 @@
                             class="icon-[tabler--chevron-down] size-3.5 transition-transform duration-200 group-open:rotate-180"></span>
                     </summary>
                     <div class="alert alert-soft alert-info mt-2 block">
-                        <h6 class="font-bold mb-2">Override Language Settings</h6>
+                        <h6 class="font-bold mb-2">Override language settings</h6>
                         <p class="mb-2">Set language per request (highest to lowest priority):</p>
                         <ol class="list-decimal ps-6 mb-4 space-y-1">
                             <li><strong>URL parameter:</strong> <code>?locale=xx</code></li>
@@ -99,7 +99,7 @@
 
     <div id="queue_settings" class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">Queue Management</h6>
+            <h6 class="card-title text-primary">Queue management</h6>
             {{> ui/btn label="Clear completed jobs" variant="neutral" style="soft" size="sm" id="clean-queues-btn"
             icon="icon-[tabler--trash] clean-icon"}}
         </div>

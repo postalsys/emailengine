@@ -1,6 +1,6 @@
 'use strict';
 
-// The TLS Certificates page (/admin/config/tls) and its upload subpage.
+// The TLS certificates page (/admin/config/tls) and its upload subpage.
 //
 // This page replaces a checkbox on two other pages that ordered a Let's Encrypt certificate in the
 // foreground when it was ticked. The behaviors worth driving through a browser are the ones that
@@ -70,7 +70,7 @@ test.describe('TLS certificates', () => {
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/tls');
-        await expect(page.locator('h1', { hasText: 'TLS Certificates' })).toBeVisible();
+        await expect(page.locator('h1', { hasText: 'TLS certificates' })).toBeVisible();
 
         // Nothing on the throwaway instance serves TLS, so the header badge says so instead of
         // painting the page red, and each listener tile points at where TLS is switched on.

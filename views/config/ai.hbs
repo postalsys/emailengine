@@ -1,4 +1,4 @@
-{{> ui/page-header title="AI Processing" icon="icon-[tabler--robot]" class="mb-1"}}
+{{> ui/page-header title="AI processing" icon="icon-[tabler--robot]" class="mb-1"}}
 
 <p class="mb-6">Analyze new Inbox emails with AI and include the model's answer as <code>summary</code> in
     <code>messageNew</code> webhooks. EmailEngine sends email content to the AI provider configured below.
@@ -13,7 +13,7 @@
 
     <div class="card bg-base-100 shadow-md mb-6" id="openai_settings">
         <div class="card-header">
-            <h6 class="card-title text-primary">AI Configuration</h6>
+            <h6 class="card-title text-primary">AI configuration</h6>
         </div>
 
         {{#if openAiError}}
@@ -31,10 +31,10 @@
 
         <div class="px-6 py-4 border-b border-base-content/10 ee-toggle-row flex items-start justify-between gap-4">
             <div>
-                {{#> ui/checkbox id="generateEmailSummary" label="Enable AI Email Processing"
+                {{#> ui/checkbox id="generateEmailSummary" label="Enable AI email processing"
                 checked=values.generateEmailSummary error=errors.generateEmailSummary}}
                 {{#> ui/tooltip-rich icon="icon-[tabler--info-circle]"}}
-                <strong>Privacy Notice</strong><br>
+                <strong>Privacy notice</strong><br>
                 Email content is sent to the configured AI provider. Review that provider's data handling terms
                 before enabling processing.
                 {{/ui/tooltip-rich}}
@@ -92,12 +92,12 @@
         </div>
     </div>
 
-    {{#> ui/card title="Email Filtering" id="filtering_settings"}}
+    {{#> ui/card title="Email filtering" id="filtering_settings"}}
 
             {{#if errorLog}}
             {{#> ui/tabs label="Email filtering" class="mb-4"}}
-            {{> ui/tab target="fn" label="Filter Rules" active=true}}
-            {{> ui/tab target="errors" label="Error Log"}}
+            {{> ui/tab target="fn" label="Filter rules" active=true}}
+            {{> ui/tab target="errors" label="Error log"}}
             {{/ui/tabs}}
             {{/if}}
 
@@ -113,7 +113,7 @@
                             [<a href="/admin/reference/settings#postV1Settings" target="_blank" rel="noopener noreferrer"
                                 referrerpolicy="no-referrer" class="link link-animated">openAiPreProcessingFn</a>]
                         </div>
-                        <label class="label-text" for="editor-fn">Filter Function</label>
+                        <label class="label-text" for="editor-fn">Filter function</label>
                         <div class="mb-2 leading-tight">
                             <small>JavaScript code to decide which emails to process. Return <code>true</code> to
                                 process the email, <code>false</code> to skip. The email data is available as
@@ -154,7 +154,7 @@
                                 <tr>
                                     <th>Time</th>
                                     <th width="40%">Error</th>
-                                    <th width="40%">Email Data</th>
+                                    <th width="40%">Email data</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -192,7 +192,7 @@
 
     <div id="prompt_settings" class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">AI Instructions</h6>
+            <h6 class="card-title text-primary">AI instructions</h6>
             {{> ui/btn label="Reset to default" variant="neutral" style="soft" size="sm"
             icon="icon-[tabler--arrow-back-up]" id="prompt-reset-btn"}}
         </div>
@@ -293,7 +293,7 @@
 
 </form>
 
-{{#> ui/modal id="testPromptModal" title="Test AI Processing" titleId="testPromptModalLabel" dialogClass="max-w-3xl"}}
+{{#> ui/modal id="testPromptModal" title="Test AI processing" titleId="testPromptModalLabel" dialogClass="max-w-3xl"}}
 <div class="modal-body">
     <p class="mb-2">
         Upload an email file (.eml) to test your AI configuration.
@@ -319,7 +319,7 @@
 </div>
 {{/ui/modal}}
 
-{{> filter_editor_js formId="settings-form" modalTitle="Test Filter" payloadLabel="Sample email data (JSON)"
+{{> filter_editor_js formId="settings-form" modalTitle="Test filter" payloadLabel="Sample email data (JSON)"
 payloadHelp="Edit the test data to see if your filter matches." selectPlaceholder="Load example..."
 defaultTestPayload='{"account":"test","path":"INBOX","subject":"test email"}'}}
 
