@@ -906,12 +906,18 @@ window.uiMcpToolCount = (elm, record) => {
     }
 
     let bound = !!(record.account || '').trim();
-    let reachable = record.surfaces ? tools.filter(tool => (tool.surfaces || []).some(scope => record.surfaces.includes(scope))) : tools;
-    let offered = bound ? reachable.filter(tool => tool.accountScoped) : reachable;
-    let available = offered.filter(tool => window.uiMcpRecordAllows(record, tool.action, tool.group));
+    // A builtin tool (search_docs) wraps no route: every credential is offered it, whatever its
+    // scopes, binding or permissions, so only the granted tools go through the filters
+    let builtins = tools.filter(tool => tool.builtin);
+    let granted = tools.filter(tool => !tool.builtin);
+    let reachable = record.surfaces ? granted.filter(tool => (tool.surfaces || []).some(scope => record.surfaces.includes(scope))) : granted;
+    let offered = (bound ? reachable.filter(tool => tool.accountScoped) : reachable).concat(builtins);
+    let usable = offered.filter(tool => !tool.builtin && window.uiMcpRecordAllows(record, tool.action, tool.group));
+    let available = usable.concat(builtins);
 
-    // Nothing selected is its own sentence: "0 of 0 MCP tools available" read as a fault
-    if (!available.length) {
+    // Nothing selected is its own sentence: "0 of 0 MCP tools available" read as a fault. The
+    // documentation search alone does not count as access
+    if (!usable.length) {
         let none = document.createElement('div');
         let noneLabel = document.createElement('strong');
         noneLabel.textContent = 'No MCP tools available';

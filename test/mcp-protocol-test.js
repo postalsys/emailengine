@@ -32,6 +32,8 @@ function ctx(overrides) {
             callTool: async name => ({ content: [{ type: 'text', text: `called ${name}` }] }),
             listResources: async () => [],
             readResource: async () => [],
+            listPrompts: async () => [{ name: 'demo-prompt', title: 'Demo', description: 'demo', arguments: [] }],
+            getPrompt: async name => ({ description: 'demo', messages: [{ role: 'user', content: { type: 'text', text: `prompt ${name}` } }] }),
             // The route always supplies per-credential instructions; the stub does the same
             instructions: serverInstructions({ surfaces: ['mcp-manage', 'mcp'] }),
             acceptsEventStream: false
@@ -268,6 +270,8 @@ test('MCP protocol', async t => {
             'resources/templates/list': {},
             'resources/read': { params: { uri: 'emailengine://account/a' }, name: 'emailengine://account/a' },
             ping: {},
+            'prompts/list': {},
+            'prompts/get': { params: { name: 'demo-prompt' }, name: 'demo-prompt' },
             'tools/call': { params: { name: 'demo_tool', arguments: {} }, name: 'demo_tool' }
         };
         assert.deepEqual(Object.keys(CACHE_TTLS).sort(), Object.keys(requestOpts).sort());
@@ -290,10 +294,34 @@ test('MCP protocol', async t => {
     });
 
     await t.test('modern: unknown methods are 404 with a method-not-found error', async () => {
-        const { body, headers } = modernRequest('prompts/list');
+        const { body, headers } = modernRequest('completion/complete');
         const outcome = await processMcpRequest({ body, headers, ctx: ctx() });
         assert.equal(outcome.httpStatus, 404);
         assert.equal(outcome.body.error.code, ERROR_CODES.METHOD_NOT_FOUND);
+    });
+
+    await t.test('modern: prompts/get mirrors the prompt name in Mcp-Name and passes the arguments on', async () => {
+        let seen;
+        const recording = ctx({
+            getPrompt: async (name, args) => {
+                seen = { name, args };
+                return { messages: [] };
+            }
+        });
+
+        const good = modernRequest('prompts/get', { params: { name: 'demo-prompt', arguments: { folder: 'INBOX' } }, name: 'demo-prompt' });
+        assert.equal((await processMcpRequest({ body: good.body, headers: good.headers, ctx: recording })).httpStatus, 200);
+        assert.deepEqual(seen, { name: 'demo-prompt', args: { folder: 'INBOX' } });
+
+        const mismatched = modernRequest('prompts/get', { params: { name: 'demo-prompt' }, name: 'other' });
+        const outcome = await processMcpRequest({ body: mismatched.body, headers: mismatched.headers, ctx: recording });
+        assert.equal(outcome.httpStatus, 400);
+        assert.equal(outcome.body.error.code, ERROR_CODES.HEADER_MISMATCH);
+
+        const unnamed = modernRequest('prompts/get', { params: {}, name: '' });
+        delete unnamed.headers['mcp-name'];
+        const missing = await processMcpRequest({ body: unnamed.body, headers: unnamed.headers, ctx: recording });
+        assert.equal(missing.body.error.code, ERROR_CODES.INVALID_PARAMS);
     });
 
     await t.test('modern: notifications are answered 202 with no body', async () => {
@@ -328,6 +356,7 @@ test('MCP protocol', async t => {
             assert.equal(outcome.body.result.protocolVersion, proposed);
             assert.deepEqual(outcome.body.result.serverInfo, SERVER_INFO);
             assert.equal(outcome.body.result.capabilities.resources.subscribe, false);
+            assert.equal(outcome.body.result.capabilities.prompts.listChanged, false);
         }
 
         const countered = await processMcpRequest({

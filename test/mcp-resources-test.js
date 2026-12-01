@@ -14,6 +14,10 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 
 const { listResources, readResource, parseAccountUri, accountUri, isRepresentableAccountId, ACCOUNT_URI_PREFIX } = require('../lib/mcp/resources');
+const { DOCS_URI_PREFIX, DOC_SLUGS } = require('../lib/mcp/docs');
+
+// The listing ends with the documentation bundle for every caller; these tests are about the accounts before it
+const accountsOf = resources => resources.filter(entry => !entry.uri.startsWith(DOCS_URI_PREFIX));
 
 // A stub Hapi server whose inject() answers from a route map, recording every dispatched URL.
 // The shape mirrors what lib/mcp/inject.js consumes from a real injection response.
@@ -94,7 +98,7 @@ test('MCP resource listing and reads', async t => {
             }
         });
 
-        const resources = await listResources({ server, request: stubRequest() });
+        const resources = accountsOf(await listResources({ server, request: stubRequest() }));
 
         assert.deepEqual(
             resources.map(entry => entry.uri),
@@ -111,7 +115,7 @@ test('MCP resource listing and reads', async t => {
             'get /v1/account/bound-1': { statusCode: 200, result: { account: 'bound-1', name: 'Bound', email: 'bound@example.com' } }
         });
 
-        const resources = await listResources({ server, request: stubRequest('bound-1') });
+        const resources = accountsOf(await listResources({ server, request: stubRequest('bound-1') }));
 
         assert.equal(resources.length, 1);
         assert.equal(resources[0].uri, accountUri('bound-1'));
@@ -124,10 +128,38 @@ test('MCP resource listing and reads', async t => {
 
     await t.test('a refused or failed listing answers empty rather than erroring', async () => {
         const denied = stubServer({ 'get /v1/accounts?page=0&pageSize=500': { statusCode: 403, result: { message: 'Unauthorized scope' } } });
-        assert.deepEqual(await listResources({ server: denied, request: stubRequest() }), []);
+        assert.deepEqual(accountsOf(await listResources({ server: denied, request: stubRequest() })), []);
 
         const deniedBound = stubServer({ 'get /v1/account/bound-1': { statusCode: 403, result: { message: 'Unauthorized account' } } });
-        assert.deepEqual(await listResources({ server: deniedBound, request: stubRequest('bound-1') }), []);
+        assert.deepEqual(accountsOf(await listResources({ server: deniedBound, request: stubRequest('bound-1') })), []);
+    });
+
+    await t.test('every caller is listed the documentation bundle after its accounts, even when the account listing is refused', async () => {
+        const denied = stubServer({ 'get /v1/accounts?page=0&pageSize=500': { statusCode: 403, result: { message: 'Unauthorized scope' } } });
+        const resources = await listResources({ server: denied, request: stubRequest() });
+        assert.deepEqual(
+            resources.map(entry => entry.uri),
+            DOC_SLUGS.map(slug => DOCS_URI_PREFIX + slug)
+        );
+        for (const entry of resources) {
+            assert.equal(entry.mimeType, 'text/markdown');
+            assert.ok(entry.title && entry.description, entry.uri);
+        }
+    });
+
+    await t.test('a doc resource is read without any API request', async () => {
+        const server = stubServer({});
+        const contents = await readResource({ server, request: stubRequest(), uri: DOCS_URI_PREFIX + 'sending' });
+        assert.equal(contents.length, 1);
+        assert.equal(contents[0].mimeType, 'text/markdown');
+        assert.match(contents[0].text, /^# /);
+        assert.equal(server.injected.length, 0);
+    });
+
+    await t.test('an unknown or path-shaped doc URI is not found', async () => {
+        for (const uri of [DOCS_URI_PREFIX + 'nope', DOCS_URI_PREFIX + '../package', DOCS_URI_PREFIX + 'sending.md', DOCS_URI_PREFIX]) {
+            await assert.rejects(readResource({ server: stubServer({}), request: stubRequest(), uri }), err => err.rpcCode === -32002, uri);
+        }
     });
 
     await t.test('reads one account as JSON contents', async () => {

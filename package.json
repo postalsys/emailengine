@@ -111,7 +111,6 @@
         }
     },
     "devDependencies": {
-        "@anthropic-ai/sdk": "1.16.0",
         "@eslint/js": "10.0.1",
         "@iconify-json/tabler": "1.2.48",
         "@iconify/tailwind4": "1.2.3",
@@ -147,6 +146,7 @@
             "static/**/*",
             "views/**/*",
             "lib/lua/**/*",
+            "lib/mcp/docs/*.md",
             "translations/**/*",
             "node_modules/@postalsys/joi-messages/translations/*",
             "node_modules/@postalsys/bounce-classifier/model/**/*",

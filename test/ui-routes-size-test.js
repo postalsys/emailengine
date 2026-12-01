@@ -65,8 +65,8 @@ const MODULE_BUDGETS = {
     'account-listing.js': 12,
     'account-page.js': 49,
     'account-setup.js': 32,
-    // 306: the license page moved to license-routes.js
-    'admin-config-routes.js': 306,
+    // 291: the MCP tool catalog moved to mcp-tool-catalog.js
+    'admin-config-routes.js': 291,
     // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js
     'admin-entities-routes.js': 505,
     'ai-options.js': 22,
@@ -76,8 +76,9 @@ const MODULE_BUDGETS = {
     // 38: the Node.js runtime notice on the dashboard and the upgrade page (its require)
     'dashboard-routes.js': 38,
     'dbsc-routes.js': 6,
-    // the filter pills of the gateways, webhook routes, templates, tokens and OAuth2 apps lists
-    'entity-list-filters.js': 22,
+    // the filter pills of the gateways, webhook routes, templates, tokens and OAuth2 apps lists,
+    // and the scope labels the tokens list shares with its filter
+    'entity-list-filters.js': 23,
     'export-routes.js': 49,
     'form-lists.js': 8,
     'gmail-service-auth.js': 12,
@@ -88,6 +89,8 @@ const MODULE_BUDGETS = {
     'list-filters.js': 62,
     'internals-routes.js': 146,
     'mcp-consent-routes.js': 87,
+    // the MCP configuration page's tool catalog, grouped by access section
+    'mcp-tool-catalog.js': 25,
     'network-config-routes.js': 121,
     // 285: the OAuth2 apps list's paging and filter live in list-filters.js
     'oauth-config-routes.js': 285,

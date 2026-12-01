@@ -284,8 +284,8 @@
         scopes, permissions, and account restriction.</p>
     {{#each toolCatalog.sections}}
     <div>
-        <h6 class="mb-2 font-bold">{{label}} <span class="text-base-content/60 font-normal">({{tools.length}} tools,
-                <code>{{scope}}</code>)</span></h6>
+        <h6 class="mb-2 font-bold">{{label}} <span class="text-base-content/60 font-normal">({{tools.length}} tools{{#if scope}},
+                <code>{{scope}}</code>{{/if}})</span></h6>
         <div class="space-y-3">
             {{#each tools}}
             <div class="flex flex-wrap items-baseline gap-2">
