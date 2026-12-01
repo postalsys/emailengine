@@ -1,0 +1,106 @@
+'use strict';
+
+// The access token pages and the settings around them, rendered from the real templates and the
+// real route schema: the scope-less mint the form used to allow, how the listing names scopes and
+// MCP-minted tokens, and the shared option primitives the MCP access levels are built from.
+
+const test = require('node:test');
+const assert = require('node:assert').strict;
+
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
+const exitWhenStandalone = require('./helpers/exit-standalone');
+const { captureRouteConfigs } = require('./helpers/capture-ui-routes');
+const { compileView } = require('./helpers/admin-templates');
+const tokenPermissionView = require('../lib/token-permission-view');
+const { TOKEN_SCOPE_OPTIONS, ADMIN_TOKEN_SCOPES } = require('../lib/ui-routes/entity-list-filters');
+
+registerRedisTeardown(redis);
+exitWhenStandalone();
+
+const mintRoute = () => captureRouteConfigs().find(cfg => cfg.method === 'POST' && cfg.path === '/admin/tokens/new');
+
+test('POST /admin/tokens/new refuses a token without a scope', () => {
+    // Unticking every scope posted an empty list, and the token minted from it authenticated and
+    // was then refused on every surface
+    const schema = mintRoute().options.validate.payload;
+
+    const empty = schema.validate({ description: 'nothing', scopes: [] });
+    assert.ok(empty.error, 'an empty scope list must not validate');
+    assert.match(empty.error.message, /Select at least one scope/);
+
+    const one = schema.validate({ description: 'api only', scopes: ['api'] });
+    assert.ifError(one.error);
+});
+
+test('every scope the form can mint has a label for the listing', () => {
+    // The Scopes column reads its names from TOKEN_SCOPE_OPTIONS; a scope missing there would show
+    // its slug on the listing while the form and the filter show a label
+    assert.deepEqual(
+        TOKEN_SCOPE_OPTIONS.map(option => option.value),
+        ADMIN_TOKEN_SCOPES
+    );
+    assert.ok(TOKEN_SCOPE_OPTIONS.every(option => option.label && option.label !== option.value));
+});
+
+test('the token listing', async t => {
+    const template = compileView('tokens/index.hbs');
+
+    const row = (overrides = {}) =>
+        Object.assign(
+            {
+                id: 'a'.repeat(64),
+                idShort: 'aaaaaaaa',
+                description: 'Row',
+                access: {},
+                scopes: false,
+                permissionSummary: null
+            },
+            overrides
+        );
+
+    const render = rows => template({ data: { tokens: rows, total: rows.length }, canProvision: true, filterBar: { active: false } });
+
+    await t.test('wraps prose cells so a long description cannot push the row actions out of reach', () => {
+        const html = render([row({ description: 'A description long enough to have widened the whole table' })]);
+        assert.match(html, /<table class="table ee-table-wrap ee-table-stack">/);
+    });
+
+    await t.test('shows scope labels with the stored slug as a tooltip', () => {
+        const html = render([row({ scopes: [{ name: 'MCP management', slug: 'mcp-manage', first: true }] })]);
+        assert.match(html, /<span title="mcp-manage">MCP management<\/span>/);
+    });
+
+    await t.test('says so when a token holds no scope at all', () => {
+        assert.match(render([row()]), /No scopes/);
+    });
+
+    await t.test('names an MCP-minted token by its access levels', () => {
+        const permissionSummary = tokenPermissionView.summarize(tokenPermissionView.mcpGrantsFor({ manage: 'observe', mail: 'read' }).permissions);
+        const html = render([row({ scopes: [{ name: 'MCP management', slug: 'mcp-manage', first: true }], permissionSummary })]);
+        assert.match(html, /Instance management: Observe; Email access: Read-only/);
+        // the old spelling listed every section the level reaches
+        assert.doesNotMatch(html, /Failed webhook deliveries/);
+    });
+});
+
+test('option hints sit under their label, not under the control', () => {
+    // In a radio group the hint belongs to the option above it; flush with the control it read as
+    // a caption for the whole group (the MCP access levels, the TLS certificate source)
+    const radio = compileView('partials/ui/radio.hbs')({ id: 'r', name: 'n', value: 'v', label: 'Option', hint: 'What it does' });
+    assert.match(radio, /<span class="helper-text ps-7">What it does<\/span>/);
+
+    const checkbox = compileView('partials/ui/checkbox.hbs')({ id: 'c', label: 'Option', hint: 'What it does' });
+    assert.match(checkbox, /<span class="helper-text ps-7">What it does<\/span>/);
+});
+
+test('the security page shows the state of the OAuth2 token API switch', () => {
+    const template = compileView('config/security.hbs');
+    const render = enableOAuthTokensApi => template({ values: { enableOAuthTokensApi, tokenAuditLog: false }, errors: {} });
+
+    // Every other switch on the card carries a state badge; this one was the exception
+    // Within the switch's own row: the label, then the badge, before the row closes
+    const badgeOf = html => (html.match(/for="enableOAuthTokensApi"[^<]*>[^<]*<\/label>\s*<span class="badge ([^"]+)">([^<]+)<\/span>/) || []).slice(1);
+    assert.deepEqual(badgeOf(render(true)), ['badge-error', 'enabled']);
+    assert.deepEqual(badgeOf(render(false)), ['badge-success', 'disabled']);
+});

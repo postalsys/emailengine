@@ -32,10 +32,12 @@
             class="icon-[tabler--help-circle] size-4 text-base-content/50"></span>{{/ui/tooltip}}
         {{/if}}
     </div>
+    {{!-- Indented to the label (control + gap): in a group the hint belongs to the option above
+          it, and flush with the control it read as a caption for the whole group --}}
     {{#if error}}
-    <span class="helper-text text-error">{{error}}</span>
+    <span class="helper-text text-error ps-7">{{error}}</span>
     {{/if}}
     {{#if hint}}
-    <span class="helper-text">{{hint}}</span>
+    <span class="helper-text ps-7">{{hint}}</span>
     {{/if}}
 </div>

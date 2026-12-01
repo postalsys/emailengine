@@ -299,5 +299,52 @@ describe('token permission view', () => {
                 assert.equal(summarize(permissions).unreadable, true, `${JSON.stringify(permissions)} was not flagged`);
             }
         });
+
+        it('names a record minted from the MCP access levels by its levels', () => {
+            // Spelled out pair by pair, an Observe grant listed fourteen sections and turned its row
+            // on the token list into a column of single words
+            const summary = summarize(mcpGrantsFor({ manage: 'observe', mail: 'read' }).permissions);
+            assert.equal(summary.sentence, `${MCP_SECTIONS.manage.label}: Observe; ${MCP_SECTIONS.mail.label}: Read-only`);
+            assert.deepEqual(summary.mcpLevels, [
+                { section: MCP_SECTIONS.manage.label, level: 'Observe' },
+                { section: MCP_SECTIONS.mail.label, level: 'Read-only' }
+            ]);
+            assert.equal(summary.unreadable, false);
+
+            assert.equal(summarize(mcpGrantsFor({ manage: 'none', mail: 'full' }).permissions).sentence, `${MCP_SECTIONS.mail.label}: Full access`);
+        });
+
+        it('recognises every combination of levels the MCP pages can mint', () => {
+            for (const manage of mcpLevelNames(MCP_SECTIONS.manage)) {
+                for (const mail of mcpLevelNames(MCP_SECTIONS.mail)) {
+                    if (manage === 'none' && mail === 'none') {
+                        continue;
+                    }
+                    const summary = summarize(mcpGrantsFor({ manage, mail }).permissions);
+                    assert.ok(summary.mcpLevels, `${manage}/${mail} was not named by its levels`);
+                    assert.equal(summary.mcpLevels.length, [manage, mail].filter(value => value !== 'none').length);
+                }
+            }
+        });
+
+        it('does not name a record that only resembles a level', () => {
+            // One pair short of Read-only is a custom record, and must read as one
+            const grants = mcpGrantsFor({ mail: 'read' }).permissions.grants.slice(1);
+            const summary = summarize({ grants });
+            assert.equal(summary.mcpLevels, undefined);
+            assert.doesNotMatch(summary.sentence, /Read-only/);
+        });
+    });
+
+    describe('grant wording', () => {
+        it('lowers ordinary words but keeps the acronyms a label starts with', () => {
+            // A blanket toLowerCase() printed "oauth2 applications" and "smtp gateways" on the
+            // consent prompt
+            const observe = mcpLevel(MCP_SECTIONS.manage, 'observe');
+            assert.match(observe.groups, /OAuth2 applications/);
+            assert.match(observe.groups, /SMTP gateways/);
+            assert.match(observe.groups, /^accounts, /);
+            assert.equal(mcpLevel(MCP_SECTIONS.mail, 'mail').actions, 'read, create and modify, and send email');
+        });
     });
 });

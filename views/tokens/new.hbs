@@ -45,6 +45,9 @@
                       description a reader got, and a slug is an identifier rather than an
                       explanation - "MCP" in particular says nothing about what the token would then
                       be able to reach, or that it is not REST API access. --}}
+                {{!-- The bracketed slugs are the API spelling of each choice, for readers matching
+                      the form against API calls. Hidden on a phone, where beside a w-full label
+                      they took the width the description needed. --}}
                 <ul class="divide-y divide-base-content/10 rounded-box border border-base-content/10">
                     <li class="p-4">
                         <div class="flex items-center gap-2">
@@ -52,7 +55,7 @@
                                 data-target="scope-list" id="scopesAll" data-scope="*" name="scopesAll" {{#if
                                 values.scopesAll}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesAll">All scopes</label>
-                            <div class="text-base-content/60 code-link">["*"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["*"]</div>
                         </div>
                         <p class="helper-text ms-7">All interfaces below, including any added in future releases.</p>
                     </li>
@@ -62,7 +65,7 @@
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesAPI"
                                 name="scopesAPI" data-scope="api" {{#if values.scopesAPI}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesAPI">API</label>
-                            <div class="text-base-content/60 code-link">["api"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["api"]</div>
                         </div>
                         <p class="helper-text ms-7">The REST API under <code>/v1</code>.</p>
                     </li>
@@ -72,7 +75,7 @@
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesSMTP"
                                 name="scopesSMTP" data-scope="smtp" {{#if values.scopesSMTP}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesSMTP">SMTP</label>
-                            <div class="text-base-content/60 code-link">["smtp"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["smtp"]</div>
                         </div>
                         <p class="helper-text ms-7">Submit mail through EmailEngine's own SMTP server.</p>
                     </li>
@@ -82,7 +85,7 @@
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesImapProxy"
                                 name="scopesImapProxy" data-scope="imap-proxy" {{#if values.scopesImapProxy}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesImapProxy">IMAP Proxy</label>
-                            <div class="text-base-content/60 code-link">["imap-proxy"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["imap-proxy"]</div>
                         </div>
                         <p class="helper-text ms-7">Open connected mailboxes with an ordinary IMAP client.</p>
                     </li>
@@ -92,7 +95,7 @@
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesMetrics"
                                 name="scopesMetrics" data-scope="metrics" {{#if values.scopesMetrics}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesMetrics">Metrics</label>
-                            <div class="text-base-content/60 code-link">["metrics"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["metrics"]</div>
                         </div>
                         <p class="helper-text ms-7">Read the Prometheus metrics endpoint and nothing else.</p>
                     </li>
@@ -106,7 +109,7 @@
                                 name="scopesMcpManage" data-scope="mcp-manage" {{#if values.scopesMcpManage}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesMcpManage">MCP management
                                 {{> ui/badge label="Beta" variant="info" soft=true class="badge-sm align-middle" icon="" elId=""}}</label>
-                            <div class="text-base-content/60 code-link">["mcp-manage"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["mcp-manage"]</div>
                         </div>
                         <p class="helper-text ms-7">Let an AI agent manage this instance through the MCP tools at
                             <code>/mcp</code>: accounts, settings, OAuth2 applications, gateways, tokens and the license.
@@ -119,7 +122,7 @@
                                 name="scopesMcp" data-scope="mcp" {{#if values.scopesMcp}}checked{{/if}} />
                             <label class="label-text grow p-0" for="scopesMcp">MCP mail
                                 {{> ui/badge label="Beta" variant="info" soft=true class="badge-sm align-middle" icon="" elId=""}}</label>
-                            <div class="text-base-content/60 code-link">["mcp"]</div>
+                            <div class="text-base-content/60 code-link max-sm:hidden">["mcp"]</div>
                         </div>
                         <p class="helper-text ms-7">Let an AI agent work with mailbox contents through the MCP tools at
                             <code>/mcp</code>: list, read, organize and send mail. This scope does not grant REST API access.</p>
@@ -240,7 +243,7 @@
                     {{#each permissionActions}}
                     <li class="flex items-center gap-2 p-4" data-axis-row="action:{{value}}">
                         {{> ui/checkbox id=inputId label=label checked=checked noName=true dataValue=value class="permission-axis permission-action"}}
-                        <div class="text-base-content/60 code-link ms-auto self-start">["{{value}}"]</div>
+                        <div class="text-base-content/60 code-link ms-auto self-start max-sm:hidden">["{{value}}"]</div>
                     </li>
                     {{/each}}
                 </ul>
@@ -256,7 +259,7 @@
                             {{#each groups}}
                             <li class="flex items-center gap-2 p-4" data-axis-row="group:{{value}}">
                                 {{> ui/checkbox id=inputId label=label checked=checked hint=description noName=true dataValue=value class="permission-axis permission-group"}}
-                                <div class="text-base-content/60 code-link ms-auto self-start">["{{value}}"]</div>
+                                <div class="text-base-content/60 code-link ms-auto self-start max-sm:hidden">["{{value}}"]</div>
                             </li>
                             {{/each}}
                         </ul>
@@ -274,7 +277,7 @@
 
                 {{!-- Rendered as a visibly refused option rather than omitted: leaving it out
                       entirely reads as an oversight, and the reason is the point. --}}
-                <div class="mt-3 alert alert-soft alert-warning text-sm">
+                <div class="mt-3 alert alert-soft alert-warning text-sm flex items-start gap-3">
                     <span class="icon-[tabler--lock] size-5 shrink-0"></span>
                     <span>
                         Some endpoints are never available to a restricted token, whatever you select here:
@@ -296,7 +299,7 @@
 
 {{!-- Wider than the default: the token is 64 characters and this is the only time it is shown, so
       it has to be readable in full rather than scrolled through a 32-character window. --}}
-{{#> ui/modal id="showToken" title="Your access token" static=true dialogClass="max-w-2xl"}}
+{{#> ui/modal id="showToken" title="Your access token" titleId="showTokenTitle" static=true dialogClass="max-w-2xl"}}
 <div class="modal-body">
     <div id="showTokenLoader" class="py-2 text-center">
         <span class="loading loading-spinner loading-sm align-middle"></span> Generating token&hellip;
@@ -322,6 +325,17 @@
     document.addEventListener('DOMContentLoaded', () => {
 
         let showTokenValueElm = document.getElementById('showTokenValue');
+
+        // One dialog for three states - generating, the one-time reveal, and a refusal - so its
+        // heading follows the state: an error under "Your access token" read as if a token had
+        // been issued after all
+        let showTokenTitleElm = document.getElementById('showTokenTitle');
+        let setRevealState = state => {
+            document.getElementById('showTokenLoader').classList.toggle('hidden', state !== 'loading');
+            document.getElementById('showTokenContent').classList.toggle('hidden', state !== 'shown');
+            document.getElementById('showTokenError').classList.toggle('hidden', state !== 'error');
+            showTokenTitleElm.textContent = state === 'error' ? 'Token not created' : 'Your access token';
+        };
 
         // Read by the tool count as well as by the submit handler: binding a token to an account
         // changes which MCP tools it is offered, so the field is an input to the editor and not
@@ -766,9 +780,7 @@
             let wasShown = false;
 
             document.getElementById('showToken').addEventListener('close.overlay', () => {
-                document.getElementById('showTokenLoader').classList.remove('hidden');
-                document.getElementById('showTokenContent').classList.add('hidden');
-                document.getElementById('showTokenError').classList.add('hidden');
+                setRevealState('loading');
                 showTokenValueElm.value = '';
 
                 if (wasShown) {
@@ -776,9 +788,7 @@
                 }
             }, { once: true });
 
-            document.getElementById('showTokenLoader').classList.remove('hidden');
-            document.getElementById('showTokenContent').classList.add('hidden');
-            document.getElementById('showTokenError').classList.add('hidden');
+            setRevealState('loading');
             uiModal.open('#showToken');
 
             // Omitting the field is what "not narrowed" means on the record, so an unchecked toggle
@@ -789,12 +799,18 @@
             let permissions = record.unrestricted ? null : record.grants ? { grants: record.grants } : { actions: record.actions, groups: record.groups };
 
             let refuse = message => {
-                document.getElementById('showTokenLoader').classList.add('hidden');
-                document.getElementById('showTokenContent').classList.add('hidden');
-                document.getElementById('showTokenError').classList.remove('hidden');
+                setRevealState('error');
                 document.getElementById('showTokenError').textContent = message;
                 uiModal.open('#showToken');
             };
+
+            // Unticking every scope used to post an empty list, and the token that came back
+            // authenticated and was then refused on every surface - a credential that looked
+            // issued and did nothing. The route refuses it too; this says which box to tick.
+            if (!scopes.length) {
+                refuse('Select at least one scope. A token without a scope cannot be used anywhere.');
+                return;
+            }
 
             // The section table failed to load, so the levels on screen cannot be resolved to the
             // record they promise. Refused rather than posted, as the MCP config page's generator
@@ -829,17 +845,12 @@
                     throw new Error(`${data.error}\n${data.message}`);
                 }
 
-                document.getElementById('showTokenLoader').classList.add('hidden');
-                document.getElementById('showTokenContent').classList.remove('hidden');
-                document.getElementById('showTokenError').classList.add('hidden');
+                setRevealState('shown');
                 showTokenValueElm.value = data.token;
 
                 wasShown = true
             }).catch(err => {
-                document.getElementById('showTokenLoader').classList.add('hidden');
-                document.getElementById('showTokenContent').classList.add('hidden');
-                document.getElementById('showTokenError').classList.remove('hidden');
-
+                setRevealState('error');
                 document.getElementById('showTokenError').textContent = err.message;
             });
         });

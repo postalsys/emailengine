@@ -537,12 +537,29 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens?query=${encodeURIComponent(description)}`);
         const row = page.locator('tr', { hasText: description });
         await expect(row).toBeVisible();
-        await expect(row).toContainText('mcp');
-        // The mail agent level is the non-destructive subset of the mail surface, minted as an
-        // explicit pair list: it can send, and it cannot reach the delete tool. The listing reads a
-        // pair list out section by section, so "delete" being absent from the Messages entry is the
-        // assertion (a `not.toContainText` would match the row's own Delete button instead).
-        await expect(row).toContainText('Messages: read and create and modify; Sending: send email');
+        // Scopes read in the words the form uses, the stored slug kept as a tooltip
+        await expect(row).toContainText('MCP mail');
+        // A pair list minted from a level is named by that level on the listing rather than read
+        // out section by section, which for a management level was a list of fourteen sections.
+        // What the level holds is asserted on the stored record in test/e2e/pages-mcp.spec.js and
+        // in the unit tier (test/token-permission-view-test.js).
+        await expect(row).toContainText('Email access: Mail agent');
+    });
+
+    test('a token without any scope is refused rather than minted', async ({ page }) => {
+        await page.goto(`${BASE_URL}/admin/tokens/new`);
+
+        await page.locator('#description').fill(`e2e no scope ${Date.now()}`);
+        await page.locator('#scopesAll').uncheck();
+
+        await page.getByRole('button', { name: 'Create access token' }).click();
+
+        // A token holding no scope authenticates and is then refused on every surface; the form
+        // used to mint one anyway. The dialog is titled for the refusal, not for a token.
+        await expect(page.locator('#showTokenError')).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#showTokenError')).toContainText('Select at least one scope');
+        await expect(page.locator('#showTokenTitle')).toHaveText('Token not created');
+        await expect(page.locator('#showTokenValue')).toHaveValue('');
     });
 
     test('unticking every box is refused rather than minting a token that can do nothing', async ({ page }) => {

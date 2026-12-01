@@ -27,8 +27,12 @@
         </div>
     </div>
     {{/if}}
+    {{!-- ee-table-wrap: a description is free text, and as a nowrap cell a long one widened the
+          table past its card, which pushed the row actions out of reach behind a horizontal
+          scroll and squeezed the Scopes column into one word per line. Cells that must stay on
+          one line say so with whitespace-nowrap inside the cell. --}}
     <div class="overflow-x-auto">
-        <table class="table ee-table-stack">
+        <table class="table ee-table-wrap ee-table-stack">
             <thead>
                 <tr>
                     <th>
@@ -38,10 +42,10 @@
                         </span>
                     </th>
                     {{#if showAccountColumn}}
-                    <th>Bound to</th>
+                    <th><span class="whitespace-nowrap">Bound to</span></th>
                     {{/if}}
                     <th>Scopes</th>
-                    <th>Last used</th>
+                    <th><span class="whitespace-nowrap">Last used</span></th>
                     <th class="w-12"><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
@@ -49,7 +53,7 @@
             <tbody>
                 {{#each data.tokens}}
                 <tr>
-                    <td>
+                    <td class="align-top md:min-w-56">
                         <div class="flex items-start gap-3">
                             <input type="checkbox" class="checkbox checkbox-sm mt-0.5 ee-bulk-select" value="{{id}}" autocomplete="off"
                                 data-name="{{when description description idShort}}" aria-label="Select {{when description description idShort}}">
@@ -72,7 +76,7 @@
                     <td class="align-top" data-label="Bound to">
                         {{#if account}}
                         {{#if accountKnown}}
-                        <a href="/admin/accounts/{{urlpart account}}" class="link link-animated">{{account}}</a>
+                        <a href="/admin/accounts/{{urlpart account}}" class="link link-animated whitespace-nowrap">{{account}}</a>
                         {{else}}
                         <div>{{account}}</div>
                         {{!-- Deleting an account leaves its tokens behind and they still
@@ -80,14 +84,18 @@
                         {{> ui/badge label="Account deleted" variant="warning" soft=true icon="" class="mt-1"}}
                         {{/if}}
                         {{else}}
-                        <span class="text-base-content/60">All accounts</span>
+                        <span class="text-base-content/60 whitespace-nowrap">All accounts</span>
                         {{/if}}
                     </td>
                     {{/if}}
 
-                    <td class="align-top" data-label="Scopes">
+                    <td class="align-top md:min-w-56" data-label="Scopes">
                         {{#if scopes}}
-                        <div class="max-w-xs whitespace-normal">{{#each scopes}}{{#unless first}}, {{/unless}}{{name}}{{/each}}</div>
+                        <div class="max-w-xs">{{#each scopes}}{{#unless first}}, {{/unless}}<span title="{{slug}}">{{name}}</span>{{/each}}</div>
+                        {{else}}
+                        {{!-- A token minted with no scope authenticates and is refused everywhere;
+                              older releases let the form do that, so such rows can exist --}}
+                        <span class="text-base-content/60">No scopes</span>
                         {{/if}}
 
                         {{#if permissionSummary}}
@@ -98,20 +106,22 @@
                         {{> ui/badge label="Restricted" variant="info" soft=true icon="" class="mt-1"}}
                         {{!-- Wraps and is width-capped: a token granted several sections produced one
                               long line that pushed the whole table into horizontal scroll. --}}
-                        <div class="text-base-content/60 text-xs max-w-xs whitespace-normal">{{permissionSummary.sentence}}</div>
+                        <div class="text-base-content/60 text-xs max-w-xs">{{permissionSummary.sentence}}</div>
                         {{/if}}
                         {{/if}}
                     </td>
 
-                    <td data-label="Last used">
+                    <td class="align-top" data-label="Last used">
+                        <span class="whitespace-nowrap">
                         {{#if access.timeStr}}
                         <span class="relative-time" data-time="{{access.timeStr}}"></span>
                         {{else}}
-                        <span>Never used</span>
+                        Never used
                         {{/if}}
+                        </span>
                     </td>
 
-                    <td class="ee-stack-actions text-end">
+                    <td class="ee-stack-actions align-top text-end">
                         {{> ui/row-actions label="Token actions" deleteModal="#deleteToken" deleteId=id deleteName=description}}
                     </td>
 

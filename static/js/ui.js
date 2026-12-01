@@ -910,16 +910,45 @@ window.uiMcpToolCount = (elm, record) => {
     let offered = bound ? reachable.filter(tool => tool.accountScoped) : reachable;
     let available = offered.filter(tool => window.uiMcpRecordAllows(record, tool.action, tool.group));
 
-    let count = document.createElement('div');
-    let countLabel = document.createElement('strong');
-    countLabel.textContent = available.length + ' of ' + offered.length + ' MCP tools available';
-    count.append(countLabel);
-    elm.append(count);
+    // Nothing selected is its own sentence: "0 of 0 MCP tools available" read as a fault
+    if (!available.length) {
+        let none = document.createElement('div');
+        let noneLabel = document.createElement('strong');
+        noneLabel.textContent = 'No MCP tools available';
+        none.append(noneLabel, document.createTextNode(' - a connected agent would see no tools at all.'));
+        elm.append(none);
+    } else {
+        // The count is the answer; the names are the evidence, and at forty or more of them they
+        // were the largest thing on the consent prompt. Folded behind the count, open state kept
+        // across repaints so a reader comparing levels does not have to reopen it every time.
+        let wasOpen = elm.mcpNamesOpen === true;
+        let details = document.createElement('details');
+        details.open = wasOpen;
 
-    let names = document.createElement('div');
-    names.className = 'text-base-content/60 break-words';
-    names.textContent = available.length ? available.map(tool => tool.name).join(', ') : 'A connected agent would see no tools at all.';
-    elm.append(names);
+        let summary = document.createElement('summary');
+        summary.className = 'cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden';
+        let countLabel = document.createElement('strong');
+        countLabel.textContent = available.length + ' of ' + offered.length + ' MCP tools available';
+        let toggleLabel = document.createElement('span');
+        toggleLabel.className = 'link link-primary ms-2 text-xs';
+        let syncToggleLabel = () => {
+            toggleLabel.textContent = details.open ? 'Hide tool names' : 'Show tool names';
+        };
+        syncToggleLabel();
+        summary.append(countLabel, toggleLabel);
+
+        details.addEventListener('toggle', () => {
+            elm.mcpNamesOpen = details.open;
+            syncToggleLabel();
+        });
+
+        let names = document.createElement('div');
+        names.className = 'text-base-content/60 break-words mt-1';
+        names.textContent = available.map(tool => tool.name).join(', ');
+
+        details.append(summary, names);
+        elm.append(details);
+    }
 
     // Said out loud rather than left as a smaller total: the tools a binding takes away are the
     // ones an agent would otherwise use to discover what it is connected to.

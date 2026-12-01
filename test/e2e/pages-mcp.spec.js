@@ -122,6 +122,8 @@ test.describe('MCP consent and generator pages', () => {
         // Nothing to mint: the page says so and stays put
         await expect(page.getByText('Choose at least one kind of access')).toBeVisible();
         expect(page.url()).toContain('/admin/mcp/authorize');
+        // and the count says there is nothing, rather than "0 of 0 MCP tools available"
+        await expect(page.locator('#consentToolCount')).toContainText('No MCP tools available');
 
         await page.locator('#manage_operate').check();
         await page.locator('#mail_read').check();
@@ -157,6 +159,13 @@ test.describe('MCP consent and generator pages', () => {
         expect(observe.available).toBeGreaterThan(0);
         expect(observe.available).toBeLessThan(observe.offered);
 
+        // The names are folded behind the count, and stay open across a repaint once opened
+        const names = count.locator('details');
+        await expect(names).not.toHaveAttribute('open', '');
+        await count.getByText('Show tool names').click();
+        await expect(names).toHaveAttribute('open', '');
+        await expect(count.getByText('get_instance_stats')).toBeVisible();
+
         // Adding read-only mail brings the mailbox tools in
         await page.locator('#mcpGen_mail_read').check();
         const withMail = await counted();
@@ -168,6 +177,7 @@ test.describe('MCP consent and generator pages', () => {
         await page.locator('#mcpGen_mail_full').check();
         const everything = await counted();
         expect(everything.available).toBe(everything.offered);
+        await expect(count.locator('details')).toHaveAttribute('open', '');
 
         // And limiting the client to one account takes the instance-wide tools away from it
         await setPickedAccount(page, '#mcpGenAccount', 'some-account');
@@ -197,6 +207,8 @@ test.describe('MCP consent and generator pages', () => {
         await page.locator('#mcpGenSubmit').click();
         await expect(page.locator('#mcpGenResult')).toBeVisible({ timeout: 15000 });
         await expect(page.locator('#mcpGenJsonCfg')).toContainText('Authorization');
+        // A second press mints a second token, and the button now says so
+        await expect(page.locator('#mcpGenSubmit')).toHaveText('Generate another token');
 
         // What reached Redis: both scopes, and the union of the two levels as an explicit list
         const listing = await request.get(`${BASE_URL}/v1/tokens?query=${encodeURIComponent(description)}`, {

@@ -71,9 +71,14 @@
 
             <div>
                 {{> ui/setting-ref name="EENGINE_ENABLE_OAUTH_TOKENS_API" plain=true}}
-                {{> ui/checkbox id="enableOAuthTokensApi" name="enableOAuthTokensApi"
+                {{!-- Carries a state badge like every other switch on this card; it was the one
+                      without, which read as if it had no state worth showing. Error-coloured when
+                      on, as for insecure certificates below: it hands out live provider tokens. --}}
+                {{#> ui/checkbox id="enableOAuthTokensApi" name="enableOAuthTokensApi"
                 label="Allow OAuth2 Token Access via API" checked=values.enableOAuthTokensApi
                 error=errors.enableOAuthTokensApi}}
+                {{> ui/badge label=(when values.enableOAuthTokensApi "enabled" "disabled") variant=(when values.enableOAuthTokensApi "error" "success")}}
+                {{/ui/checkbox}}
                 <span class="helper-text">Enable <a href="/admin/reference/account#getV1AccountAccountOauthtoken"
                         target="_blank" rel="noopener noreferrer" class="link link-animated">API endpoint</a> to
                     retrieve accounts' live OAuth2 access tokens. Set <code>EENGINE_ENABLE_OAUTH_TOKENS_API=true</code> at startup to enable
@@ -92,7 +97,11 @@
                         rel="noopener noreferrer" class="link link-animated">the token log endpoint</a>. Logging starts when enabled and adds a storage write to each authenticated request.</span>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            {{!-- Nested under the audit log switch, the way the MCP page nests OAuth sign-in
+                  under the endpoint: these two bound the log and decide nothing while it is off.
+                  Presentational only - the fields stay editable, so a limit can be set before
+                  the log is switched on. --}}
+            <div class="grid gap-4 sm:grid-cols-2 ps-6">
                 <div>
                     {{> ui/setting-ref name="tokenLogEntries"}}
                     {{#> ui/form-field id="settingsTokenLogEntries" label="Requests kept per token" error=errors.tokenLogEntries}}

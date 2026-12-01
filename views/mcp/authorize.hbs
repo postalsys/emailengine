@@ -31,7 +31,7 @@
 </div>
 
 {{#unless canProvision}}
-<div class="alert alert-soft alert-warning mb-6 text-sm">
+<div class="alert alert-soft alert-warning mb-6 text-sm flex items-start gap-3">
     <span class="icon-[tabler--lock] size-5 shrink-0"></span>
     <span>Authorizing a client requires an authenticated admin session.
         <a href="/admin/account/password" target="_blank" rel="noopener noreferrer" class="link">Set an admin
@@ -66,7 +66,7 @@
 
         {{#each levels}}
         <div data-section="{{@../key}}" data-level="{{value}}"
-            class="consent-grant alert alert-soft alert-{{variant}} text-sm{{#equals (lookup ../../selectedLevels @../key) value}}{{else}} hidden{{/equals}}">
+            class="consent-grant alert alert-soft alert-{{variant}} text-sm flex items-start gap-3{{#equals (lookup ../../selectedLevels @../key) value}}{{else}} hidden{{/equals}}">
             <span class="{{#equals variant 'info'}}icon-[tabler--info-circle]{{else}}icon-[tabler--alert-triangle]{{/equals}} size-5 shrink-0"></span>
             <span>{{../lead}} <strong>{{actions}}</strong> across {{groups}}. {{caveat}}</span>
         </div>
@@ -74,7 +74,7 @@
         {{/each}}
 
         {{#if errors.access}}
-        <div class="alert alert-soft alert-error text-sm">
+        <div class="alert alert-soft alert-error text-sm flex items-start gap-3">
             <span class="icon-[tabler--alert-circle] size-5 shrink-0"></span>
             <span>{{errors.access}}</span>
         </div>
@@ -92,13 +92,13 @@
         {{> mcp_tool_count id="consentToolCount" autoWire=true levelPrefix="" accountId="account"}}
 
         <div class="flex gap-3 pt-2">
-            <button type="submit" name="decision" value="deny" class="btn btn-neutral btn-outline grow">
+            <button type="submit" name="decision" value="deny" class="btn btn-neutral btn-outline flex-1">
                 <span class="icon-[tabler--x] size-4 shrink-0"></span>Deny
             </button>
             {{!-- Denying needs no admin session, so that button works in every state the page
                   renders in --}}
             {{#if canProvision}}
-            <button type="submit" name="decision" value="approve" class="btn btn-primary grow">
+            <button type="submit" name="decision" value="approve" class="btn btn-primary flex-1">
                 <span class="icon-[tabler--check] size-4 shrink-0"></span>Approve
             </button>
             {{/if}}

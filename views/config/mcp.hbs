@@ -5,14 +5,14 @@
     EmailEngine instance, work with email, or both. Access tokens control which tools and accounts it can use.
 </p>
 
-<div class="mb-6 alert alert-soft alert-info">
+<div class="mb-6 alert alert-soft alert-info flex items-start gap-3">
     <span class="icon-[tabler--flask] size-5 shrink-0"></span>
     <span>MCP support is in beta. The endpoint is off by default and the tool set may still change between releases -
         feedback is welcome.</span>
 </div>
 
 {{#unless mcpFeatureEnabled}}
-<div class="mb-6 alert alert-soft alert-warning">
+<div class="mb-6 alert alert-soft alert-warning flex items-start gap-3">
     <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
     <span>The MCP endpoint is disabled for this deployment (<code>EENGINE_MCP_ENABLED</code> or <code>[mcp]
             enabled</code> in the configuration file), so the settings below take effect only after MCP is enabled at startup and EmailEngine is restarted.</span>
@@ -78,7 +78,7 @@
      switch that will not help would contradict it --}}
 {{#if mcpFeatureEnabled}}
 {{#unless values.mcpEnabled}}
-<div class="mb-6 alert alert-soft alert-warning">
+<div class="mb-6 alert alert-soft alert-warning flex items-start gap-3">
     <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
     <span>Enable the MCP endpoint before connecting a client. Turn it on under
         <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button> first.</span>
@@ -108,7 +108,7 @@
     the MCP endpoint and nothing else.</p>
 
 {{#unless canProvision}}
-<div class="alert alert-soft alert-warning text-sm">
+<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
     <span class="icon-[tabler--lock] size-5 shrink-0"></span>
     <span>Generating a token requires an authenticated admin session. Set an admin password and sign in first.</span>
 </div>
@@ -145,14 +145,14 @@
     <div class="flex items-center gap-3">
         {{#if canProvision}}
         <button type="button" id="mcpGenSubmit" class="btn btn-primary">
-            <span class="icon-[tabler--key] size-4 shrink-0"></span>Generate connection command
+            <span class="icon-[tabler--key] size-4 shrink-0"></span><span id="mcpGenSubmitLabel">Generate connection command</span>
         </button>
         {{/if}}
         <span id="mcpGenError" class="text-error text-sm hidden"></span>
     </div>
 
     <div id="mcpGenResult" class="hidden space-y-4">
-        <div class="alert alert-soft alert-warning text-sm">
+        <div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
             <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
             {{!-- Just the one-time warning: the standing footer below already carries the
                   Access Tokens review/revoke pointer --}}
@@ -187,7 +187,7 @@
     </div>
 
     {{#unless serviceUrlConfigured}}
-    <div class="alert alert-soft alert-info text-sm">
+    <div class="alert alert-soft alert-info text-sm flex items-start gap-3">
         <span class="icon-[tabler--info-circle] size-5 shrink-0"></span>
         <span>No Service URL is configured, so the address above is how this browser reached the instance. Set the
             Service URL on the <a href="/admin/config/service" class="link">General</a> page to pin the public
@@ -222,7 +222,7 @@
 {{!-- One blocking precondition at a time, keyed on the same oauthMethodBlocker the tab badge
       reads, so the badge and its "matching warning" cannot disagree --}}
 {{#equals oauthMethodBlocker 'setting'}}
-<div class="alert alert-soft alert-warning text-sm">
+<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
     <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
     <span>OAuth sign-in is not enabled yet, so a connector cannot sign itself in. Turn on "Enable OAuth sign-in for
         MCP clients" under <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button>
@@ -230,7 +230,7 @@
 </div>
 {{/equals}}
 {{#equals oauthMethodBlocker 'serviceUrl'}}
-<div class="alert alert-soft alert-warning text-sm">
+<div class="alert alert-soft alert-warning text-sm flex items-start gap-3">
     <span class="icon-[tabler--alert-triangle] size-5 shrink-0"></span>
     <span>No Service URL is configured, and OAuth sign-in stays inactive without one - the sign-in flow has to
         publish a fixed public address. Set it on the <a href="/admin/config/service" class="link">General</a>
@@ -383,7 +383,14 @@
                 document.getElementById('mcpGenJsonCfg').textContent = jsonConfig(data.token);
                 document.getElementById('mcpGenClaudeCmd').textContent = claudeCommand(data.token);
 
-                document.getElementById('mcpGenResult').classList.remove('hidden');
+                let resultElm = document.getElementById('mcpGenResult');
+                resultElm.classList.remove('hidden');
+
+                // The result lands below the fold on most screens, and the button staying as it
+                // was read as if nothing had happened - a second press quietly minted a second
+                // token. It now says what pressing it again does.
+                document.getElementById('mcpGenSubmitLabel').textContent = 'Generate another token';
+                resultElm.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (err) {
                 errorElm.textContent = err.message;
                 errorElm.classList.remove('hidden');
