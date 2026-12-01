@@ -31,6 +31,7 @@ const {
     toolGrants,
     listToolsFor,
     isBuiltinTool,
+    catalogSurfaces,
     MAX_TOOL_RESULT_BYTES,
     MAX_TOOL_BINARY_BYTES
 } = require('../lib/mcp/tools');
@@ -262,7 +263,18 @@ test('MCP tool registry', async t => {
         // The admin pages count it through the same grants list
         assert.deepEqual(
             toolGrants(server).find(grant => grant.name === SEARCH_DOCS_TOOL.name),
-            { name: SEARCH_DOCS_TOOL.name, builtin: true }
+            { name: SEARCH_DOCS_TOOL.name, builtin: true, accountScoped: false, surfaces: [] }
+        );
+
+        // and the instructions are written from the granted tools alone
+        const catalog = listToolsFor(server, { tokenData: mcpGrantsFor({ manage: 'none', mail: 'read' }), boundAccount: null });
+        assert.deepEqual(catalogSurfaces(server, catalog), ['mcp']);
+        assert.deepEqual(
+            catalogSurfaces(
+                server,
+                catalog.filter(tool => isBuiltinTool(tool.name))
+            ),
+            []
         );
 
         // Dispatched in-process, with the same argument checks as every other tool

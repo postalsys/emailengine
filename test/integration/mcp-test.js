@@ -155,6 +155,34 @@ test('MCP endpoint', async t => {
         assertListAccountsOk(await legacyRpc('tools/call', { name: 'list_accounts', arguments: {} }));
     });
 
+    await t.test('documentation, search_docs and prompts through the real endpoint', async () => {
+        const init = await legacyRpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'it', version: '1' } });
+        assert.equal(init.status, 200, JSON.stringify(init.body).slice(0, 512));
+        assert.ok(init.body.result.capabilities.prompts);
+        assert.match(init.body.result.instructions, /emailengine:\/\/docs\/getting-started/);
+
+        const resources = await legacyRpc('resources/list');
+        assert.equal(resources.status, 200);
+        assert.ok(resources.body.result.resources.some(entry => entry.uri === 'emailengine://docs/sending'));
+
+        const doc = await legacyRpc('resources/read', { uri: 'emailengine://docs/sending' });
+        assert.equal(doc.status, 200);
+        assert.match(doc.body.result.contents[0].text, /^# /);
+
+        const search = await legacyRpc('tools/call', { name: 'search_docs', arguments: { query: 'verify webhook signature' } });
+        assert.equal(search.status, 200);
+        assert.ok(!search.body.result.isError);
+        assert.match(search.body.result.content[0].text, /emailengine:\/\/docs\/webhooks/);
+
+        const prompts = await legacyRpc('prompts/list');
+        assert.equal(prompts.status, 200);
+        assert.ok(prompts.body.result.prompts.some(prompt => prompt.name === 'triage-inbox'));
+
+        const prompt = await legacyRpc('prompts/get', { name: 'triage-inbox', arguments: { folder: 'INBOX' } });
+        assert.equal(prompt.status, 200);
+        assert.match(prompt.body.result.messages[0].content.text, /INBOX/);
+    });
+
     await t.test('modern era: discover, tools/call, header enforcement', async () => {
         const discover = await modernRpc('server/discover');
         assert.equal(discover.status, 200);
@@ -225,10 +253,11 @@ test('MCP endpoint', async t => {
             assert.match(outbox.body.result.content[0].text, /permission/i);
 
             // and the narrowing shapes the advertised catalog: read across the account group
-            // is exactly these tools, so the agent never plans around a tool it cannot call
+            // is exactly these tools, so the agent never plans around a tool it cannot call, plus
+            // the documentation search every credential is offered
             const list = await modernRpc('tools/list', {}, { token: mcpToken });
             assert.equal(list.status, 200);
-            assert.deepEqual(toolNames(list), ['get_account', 'get_server_signatures', 'list_accounts']);
+            assert.deepEqual(toolNames(list), ['get_account', 'get_server_signatures', 'list_accounts', 'search_docs']);
         } finally {
             await tokens.delete(mcpToken);
         }
