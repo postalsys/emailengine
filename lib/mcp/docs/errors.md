@@ -59,6 +59,7 @@ Provider refusals also arrive as 403: Graph `AccessDenied`, `SendAsDenied` (no r
 | `Account record was not found for requested ID` (no code) | No such account id | Call `list_accounts` and use an exact id |
 | `MessageNotFound` | The message id does not exist (any more) | It may have been moved or deleted; IMAP and Graph ids change on move. List or search again |
 | `FolderNotFound`, or `NotFound` with `info.response` naming the path | Unknown folder | Take paths from `list_mailboxes` |
+| `AllMailNotAvailable` | `"\\All"` on an IMAP account with no All Mail folder | Read or search one folder at a time |
 | `ReferenceNotFound` | The message or attachment named in `reference` is gone | Re-find it, or set `reference.ignoreMissing` if sending anyway is right |
 | `TemplateNotFound` | Unknown template id, or another account's template | Call `list_templates` |
 | `SMTPUnavailable` | The account has no way to send (no SMTP settings, OAuth2 or gateway) | Report it; the operator has to configure sending |

@@ -19,7 +19,9 @@ How an agent should find accounts, folders and messages, page through results, a
 { "account": "user123", "path": "INBOX", "pageSize": 20 }
 ```
 
-Folder paths may also be special-use names such as `"\\Sent"`. The value `"\\All"` (all mail) works for Gmail over IMAP, Gmail API and Microsoft Graph accounts only.
+Folder paths may also be special-use names such as `"\\Sent"`. The value `"\\All"` (all mail) covers the whole account on Gmail API and Microsoft Graph accounts, and on IMAP accounts whose server has an All Mail folder (Gmail and some others). Elsewhere it answers 404 `AllMailNotAvailable`; read one folder at a time then.
+
+`list_messages`, `search_messages` and `get_thread` return each message in a short form (ids, date, subject, sender, the first recipients, flags, labels, preview, attachment names). Call `get_message` for the body and the full headers of the messages that matter.
 
 ## Identifiers
 

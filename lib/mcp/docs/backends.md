@@ -15,7 +15,7 @@ What changes for an agent depending on whether an account uses IMAP/SMTP, the Gm
 | --- | --- | --- | --- |
 | What a folder is | IMAP mailbox | Gmail label | Mail folder |
 | A message can be in | one folder | several labels at once | one folder |
-| `\All` path | Gmail over IMAP only | yes | yes |
+| `\All` path | only with an All Mail folder (Gmail and some others) | yes | yes |
 | Folder subscription (`subscribed`) | yes | ignored | ignored |
 | `mailboxReset` events | yes (UIDVALIDITY) | no | no |
 
@@ -66,7 +66,7 @@ Summary (details in `emailengine://docs/search`):
 
 - IMAP and Graph build reply threads from the In-Reply-To/References headers that `reference` adds.
 - Gmail API places a reply in the Gmail thread of the referenced message; `reference.threadId` names a Gmail thread directly.
-- To read a conversation, search with the `threadId` of one of its messages (see search docs for the IMAP requirement).
+- To read a conversation, call `get_thread` with the `threadId` of one of its messages. It searches the whole account where it can, and Inbox plus Sent on IMAP servers without All Mail.
 
 ## Drafts
 

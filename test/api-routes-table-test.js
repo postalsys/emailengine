@@ -77,6 +77,7 @@ const GOLDEN_ROUTES = [
     'GET /v1/account/{account}/outbox/{queueId}',
     'GET /v1/account/{account}/server-signatures',
     'GET /v1/account/{account}/text/{text}',
+    'GET /v1/account/{account}/thread/{thread}',
     'GET /v1/account/{account}/webhooks/failed',
     'GET /v1/accounts',
     'GET /v1/autoconfig',
@@ -416,6 +417,7 @@ test('API route table and authentication', async t => {
             [GROUP.MESSAGE]: [
                 'GET /v1/account/{account}/messages',
                 'POST /v1/account/{account}/search',
+                'GET /v1/account/{account}/thread/{thread}',
                 'GET /v1/account/{account}/message/{message}',
                 'PUT /v1/account/{account}/message/{message}',
                 'DELETE /v1/account/{account}/message/{message}',

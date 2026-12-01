@@ -4,7 +4,7 @@ The search criteria object, which fields each backend honors, date handling, and
 
 ## Scope
 
-- A search runs against ONE folder (`path`), never the whole account. To search everything use `"\\All"` where it exists (Gmail over IMAP, Gmail API, Microsoft Graph); on other IMAP servers search each folder you need.
+- A search runs against the folder given as `path`. To search the whole account set `path` to `"\\All"`: it works on every Gmail API and Microsoft Graph account and on IMAP servers with an All Mail folder (Gmail and some others). Other IMAP servers answer 404 `AllMailNotAvailable`; search each folder you need there.
 - MCP: `search_messages` with `{ account, path, search, cursor?, page?, pageSize?, useOutlookSearch? }`.
 - REST: `POST /v1/account/{account}/search?path=INBOX` with body `{ "search": { ... } }`.
 - Results have the same shape and paging as `list_messages`, newest first (except Graph `$search`, see below).
@@ -101,10 +101,10 @@ Find a message by its Message-ID header (all three backends):
 
 On a generic IMAP server without `\All`, search the likely folders (INBOX, Sent) one by one.
 
-All messages of a conversation (after reading one message and taking its `threadId`):
+All messages of a conversation, oldest first: call `get_thread` with the `threadId` of one of its messages.
 
 ```json
-{ "account": "user123", "path": "\\All", "search": { "threadId": "1694936993596975454" } }
+{ "account": "user123", "thread": "1694936993596975454" }
 ```
 
 Gmail raw query (Gmail API, or Gmail over IMAP):

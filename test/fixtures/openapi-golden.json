@@ -7385,6 +7385,30 @@
           }
         }
       },
+      "ThreadMessages": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MessageListEntry"
+        }
+      },
+      "MessageThread": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Thread identifier for email conversations (when supported by the email server)",
+            "example": "1694936993596975454"
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many messages of the conversation were found",
+            "example": 4
+          },
+          "messages": {
+            "$ref": "#/components/schemas/ThreadMessages"
+          }
+        }
+      },
       "FailedWebhookDeliveryRoute": {
         "type": "object",
         "description": "The custom webhook route the delivery was for. Null for the default webhook target",
@@ -17114,10 +17138,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
               "example": "INBOX"
             },
-            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
             "required": true
           },
           {
@@ -17162,6 +17186,16 @@
               "maximum": 1000
             },
             "description": "How many entries per page"
+          },
+          {
+            "name": "compact",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "default": false
+            },
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
           }
         ],
         "tags": [
@@ -17289,10 +17323,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
               "example": "INBOX"
             },
-            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
             "required": true
           }
         ],
@@ -17435,10 +17469,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
               "example": "INBOX"
             },
-            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
             "required": true
           },
           {
@@ -17592,10 +17626,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
               "example": "INBOX"
             },
-            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
             "required": true
           }
         ],
@@ -18719,7 +18753,7 @@
       "post": {
         "summary": "Search for messages",
         "operationId": "postV1AccountAccountSearch",
-        "description": "Filter messages from a mailbox folder by search options. Search is performed against a specific folder and not for the entire account.",
+        "description": "Filter messages from a mailbox folder by search options. Search is performed against one folder; the special path \"\\All\" searches the whole account where the account supports it (see `path`).",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18753,10 +18787,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+              "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
               "example": "INBOX"
             },
-            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". Special value \"\\All\" is available for Gmail IMAP, Gmail API, MS Graph API accounts.",
+            "description": "Mailbox folder path. Can use special use labels like \"\\Sent\". The special value \"\\All\" covers the whole account: every Gmail API and MS Graph API account, and IMAP accounts whose server has an All Mail folder (Gmail and some others). An IMAP account without one answers 404 and has to be read one folder at a time.",
             "required": true
           },
           {
@@ -18813,6 +18847,16 @@
               }
             },
             "description": "MS Graph only. Use the $search parameter for search queries instead of $filter"
+          },
+          {
+            "name": "compact",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "default": false
+            },
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
           }
         ],
         "tags": [
@@ -19502,6 +19546,176 @@
             }
           }
         },
+        "x-ee-action": "read",
+        "x-ee-group": "message"
+      }
+    },
+    "/v1/account/{account}/thread/{thread}": {
+      "get": {
+        "summary": "Get a conversation",
+        "operationId": "getV1AccountAccountThreadThread",
+        "description": "Lists the messages of one conversation, oldest first, by the `threadId` that message listings report. The whole account is searched where it has a whole-account view (Gmail API, MS Graph API, IMAP with an All Mail folder); other IMAP accounts are searched in their Inbox and Sent folders. Each entry carries the envelope, flags and labels, not the message body.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Unique identifier for the email account",
+              "example": "user123",
+              "maxLength": 256,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "Unique identifier for the email account",
+            "required": true
+          },
+          {
+            "name": "thread",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Thread identifier for email conversations (when supported by the email server)",
+              "example": "1694936993596975454",
+              "maxLength": 256,
+              "pattern": "^(?!\\.{1,2}$)[^\\s/\\\\?#%\\u0000-\\u001f\\u007f]+$"
+            },
+            "description": "Thread identifier for email conversations (when supported by the email server)",
+            "required": true
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Search only this folder. Omit to search the whole account",
+              "example": "INBOX"
+            },
+            "description": "Search only this folder. Omit to search the whole account"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "How many messages to return at most, the oldest first",
+              "example": 50,
+              "default": 100,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "How many messages to return at most, the oldest first"
+          },
+          {
+            "name": "compact",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "default": false
+            },
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
+          }
+        ],
+        "tags": [
+          "Message"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the messages of the conversation, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageThread"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable - the worker processing this account is not available, try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-impact": "readonly",
         "x-ee-action": "read",
         "x-ee-group": "message"
       }
