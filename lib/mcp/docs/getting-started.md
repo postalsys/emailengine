@@ -81,7 +81,7 @@ Rules that follow from this:
 
 A token that can send may also carry send restrictions, which the server instructions mention when present:
 
-- Reply-only: only replies to stored messages, to their original recipients. See `emailengine://docs/sending`.
+- Reply-only: only replies to stored messages, to their original recipients; it can not store messages or drafts. See `emailengine://docs/sending`.
 - Send limit: at most N messages per time window (a mail merge counts each recipient). Over the limit a send answers 429 until the window passes.
 
 ## Account-bound credentials

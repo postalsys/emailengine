@@ -50,10 +50,16 @@ test('SMTP send restrictions', async t => {
         assert.deepStrictEqual([verdict.authenticated, verdict.reason], [false, 'replyOnly']);
     });
 
-    await t.test('a reply-only token still opens the IMAP proxy, which sends nothing', async () => {
+    await t.test('a reply-only token is refused by the IMAP proxy too, where it could store a message to reply to', async () => {
         const token = await provision({ scopes: ['imap-proxy'], restrictions: { replyOnly: true } });
         const verdict = await validateAuthToken({ password: token, account: ACCOUNT, requiredScope: 'imap-proxy', remoteAddress: '203.0.113.72' });
-        assert.strictEqual(verdict.authenticated, true);
+        assert.strictEqual(verdict.authenticated, false);
+        assert.strictEqual(verdict.reason, 'replyOnly');
+
+        // a send limit alone does not keep a token off the IMAP proxy
+        const limited = await provision({ scopes: ['imap-proxy'], restrictions: { sendRateLimit: { maxMessages: 5, timeWindow: 3600 } } });
+        const allowed = await validateAuthToken({ password: limited, account: ACCOUNT, requiredScope: 'imap-proxy', remoteAddress: '203.0.113.72' });
+        assert.strictEqual(allowed.authenticated, true);
     });
 
     await t.test('an accepted login keeps the token id and restrictions on the session', async () => {

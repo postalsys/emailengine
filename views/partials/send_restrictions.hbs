@@ -29,7 +29,7 @@
 
     <div>
         {{> ui/checkbox id=(concat prefix "ReplyOnly") name="replyOnly" label="Reply-only" checked=values.replyOnly
-            hint="Can only reply to stored messages, and only to their original recipients. New recipients, forwarding, attachments, templates, mail merge and sending stored drafts are refused."}}
+            hint="Can only reply to stored messages, and only to their original recipients. New recipients, forwarding, attachments, templates, mail merge, storing messages and sending stored drafts are refused, and the SMTP server and IMAP proxy do not accept the token."}}
         {{#if smtpNote}}
         <p id="{{prefix}}ReplyOnlySmtpNote" class="helper-text text-warning ms-7 hidden">Not available with the SMTP scope,
             which lets a client choose its own recipients. Untick SMTP to use reply-only.</p>

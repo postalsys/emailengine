@@ -239,6 +239,7 @@ test('smtpLoginRefusal, replyOnlyScopeConflict and the MCP instruction', () => {
     assert.match(replyOnlyScopeConflict(['api', 'smtp'], { replyOnly: true }), /SMTP scope/);
     assert.match(replyOnlyScopeConflict(['*'], { replyOnly: true }), /SMTP scope/);
     assert.match(replyOnlyScopeConflict(undefined, { replyOnly: true }), /SMTP scope/, 'no scope list is every scope');
+    assert.match(replyOnlyScopeConflict(['api', 'imap-proxy'], { replyOnly: true }), /IMAP proxy scope/);
     assert.equal(replyOnlyScopeConflict(['api', 'mcp'], { replyOnly: true }), null);
     assert.equal(replyOnlyScopeConflict(['smtp'], { replyOnly: false }), null);
 

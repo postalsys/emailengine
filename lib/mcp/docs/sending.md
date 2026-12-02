@@ -75,7 +75,7 @@ A token can be limited to replies (the operator's "Reply-only" option). Then eve
 - set `reference.message` to a stored message and `reference.action` to `reply` or `reply-all`;
 - leave out `to`, `cc`, `bcc`, `replyTo`, `envelope`, `headers` (any custom header), `attachments`, `mailMerge`, `template` and `raw`, and not use `reference.forwardAttachments`, `reference.ignoreMissing` or `action: "forward"`.
 
-The recipients and threading come from the referenced message. `subject`, `text`, `html`, `from`, `reference.inline` and `sendAt` are allowed. `send_draft` and `create_delivery_test` are refused. A refused field answers 403 with `code: "ReplyOnly"` and `field` naming it: drop that field and send again.
+The recipients and threading come from the referenced message. `subject`, `text`, `html`, `from`, `reference.inline` and `sendAt` are allowed. `send_draft`, `create_delivery_test` and `create_draft` are refused (a stored message could name the recipients of a reply to it), and the token can not log in to the SMTP server or the IMAP proxy. A refused field answers 403 with `code: "ReplyOnly"` and `field` naming it: drop that field and send again.
 
 ```json
 { "account": "user123", "reference": { "message": "AAAAAQAACnA", "action": "reply", "inline": true },

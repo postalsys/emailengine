@@ -84,6 +84,13 @@ test('the send guard on live requests', async t => {
     registerSendGuard(server, { reserve });
     await submitRoutes(buildMockArgs(server));
     await deliveryTestRoutes(buildMockArgs(server));
+    // Stands in for the message upload route: the guard decides on its key before any handler runs
+    server.route({
+        method: 'POST',
+        path: '/v1/account/{account}/message',
+        options: { auth: { strategy: 'api-token', mode: 'required' } },
+        handler: () => ({ id: 'stored' })
+    });
     await server.initialize();
 
     const queued = [];
@@ -132,6 +139,15 @@ test('the send guard on live requests', async t => {
         assert.equal(deliveryTest.result.code, 'ReplyOnly');
 
         assert.equal(queued.length, 1, 'only the reply reached the queue');
+    });
+
+    await t.test('a reply-only token can not store a message it could then reply to', async () => {
+        const stored = await send({ replyOnly: true }, '/v1/account/acct/message', {});
+        assert.equal(stored.statusCode, 403);
+        assert.equal(stored.result.code, 'ReplyOnly');
+
+        assert.equal((await send({ sendRateLimit: { maxMessages: 5, timeWindow: 3600 } }, '/v1/account/acct/message', {})).statusCode, 200);
+        assert.equal((await send(null, '/v1/account/acct/message', {})).statusCode, 200);
     });
 
     await t.test('the rules see the validated payload: an invalid one is a 400, not a reply-only refusal', async () => {
