@@ -118,7 +118,8 @@ test('MCP tool registry', async t => {
         for (const [name, tool] of routeEntries) {
             const route = routes.find(entry => entry.path === tool.path && entry.method === tool.method);
             const grant = routeGrant(route);
-            if (!perRequestSurfaceAdmits([...PER_REQUEST_SURFACES], grant)) {
+            // with a record, as every MCP token minted now carries one (RECORD_ONLY_SURFACE_GRANTS)
+            if (!perRequestSurfaceAdmits([...PER_REQUEST_SURFACES], grant, { hasRecord: true })) {
                 outside.push(`${name} (${tool.method.toUpperCase()} ${tool.path} -> ${grant.action}/${grant.group})`);
             }
 
@@ -157,16 +158,28 @@ test('MCP tool registry', async t => {
             assert.ok(!mail.includes(tool.name), `a mail token must not see ${tool.name}`);
         }
 
+        // A record-less token is not offered the pairs the management table gained after such
+        // tokens were minted (RECORD_ONLY_SURFACE_GRANTS); it sees the rest
+        const recordOnly = tool =>
+            !perRequestSurfaceAdmits(['mcp-manage'], byName.get(tool.name).grant) && surfaceAdmits('mcp-manage', byName.get(tool.name).grant);
+        assert.ok(manageOnly.some(recordOnly), 'the record-only pairs are exercised');
         const manage = visible(['mcp-manage']);
         for (const tool of manageOnly.concat(shared)) {
-            assert.ok(manage.includes(tool.name), `a management token must see ${tool.name}`);
+            assert.equal(manage.includes(tool.name), !recordOnly(tool), `a record-less management token and ${tool.name}`);
         }
         for (const tool of mailOnly) {
             assert.ok(!manage.includes(tool.name), `a management token must not see ${tool.name}`);
         }
 
         // Both scopes, the api scope, every scope and no scope list at all see the whole catalog
-        for (const scopes of [['mcp', 'mcp-manage'], ['api'], ['*'], undefined]) {
+        assert.deepEqual(
+            visible(['mcp', 'mcp-manage']).sort(),
+            tools
+                .filter(tool => !recordOnly(tool))
+                .map(tool => tool.name)
+                .sort()
+        );
+        for (const scopes of [['api'], ['*'], undefined]) {
             assert.deepEqual(visible(scopes).sort(), tools.map(tool => tool.name).sort(), `${JSON.stringify(scopes)} must see every tool`);
         }
     });

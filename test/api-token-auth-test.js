@@ -151,6 +151,43 @@ test('api-token strategy decision', async t => {
         assert.equal((await validate(messagesRequest(), 'tok')).isValid, true);
     });
 
+    await t.test('a record-less mcp-manage token does not reach the webhook route writes, a record naming them does', async () => {
+        const create = () => makeRequest('post /v1/webhookRoutes', { app: { mcpInternal: true } });
+        const remove = () =>
+            makeRequest('delete /v1/webhookRoutes/webhookRoute/{webhookRoute}', { params: { webhookRoute: 'r1' }, app: { mcpInternal: true } });
+
+        // minted before every MCP token carried an explicit grant list: bounded by the surface table
+        // alone, which gained these pairs later
+        const legacy = makeDeps({ tokens: { tok: { id: 't1', scopes: ['mcp-manage'] } } }).validate;
+        await rejects(legacy(create(), 'tok'), 403, 'Unauthorized scope');
+        await rejects(legacy(remove(), 'tok'), 403, 'Unauthorized scope');
+        // what it always had still works
+        assert.equal((await legacy(makeRequest('get /v1/webhookRoutes', { app: { mcpInternal: true } }), 'tok')).isValid, true);
+
+        const named = makeDeps({
+            tokens: {
+                tok: {
+                    id: 't2',
+                    scopes: ['mcp-manage'],
+                    permissions: {
+                        grants: [
+                            { action: 'write', group: 'webhook-routes' },
+                            { action: 'destructive', group: 'webhook-routes' }
+                        ]
+                    }
+                }
+            }
+        }).validate;
+        assert.equal((await named(create(), 'tok')).isValid, true);
+        assert.equal((await named(remove(), 'tok')).isValid, true);
+
+        // a record that does not name the group is refused by the record
+        const other = makeDeps({
+            tokens: { tok: { id: 't3', scopes: ['mcp-manage'], permissions: { grants: [{ action: 'read', group: 'webhook' }] } } }
+        }).validate;
+        await rejects(other(create(), 'tok'), 403, 'Unauthorized permission');
+    });
+
     await t.test('an MCP surface scope is only honored on requests the MCP endpoint dispatched', async () => {
         const tokenData = { id: 't1', scopes: ['mcp'] };
         const { validate } = makeDeps({ tokens: { tok: tokenData } });
@@ -200,6 +237,39 @@ test('api-token strategy decision', async t => {
         assert.equal((await validate(makeRequest(key, { params: { template: 'mine' } }), 'tok')).isValid, true);
         await rejects(validate(makeRequest(key, { params: { template: 'theirs' } }), 'tok'), 403, 'Unauthorized account');
         assert.deepEqual(state.templateLookups[0], { key: `${REDIS_PREFIX}tpl:acc1:i`, member: 'mine' });
+    });
+
+    await t.test('a bound token reaches a webhook route only when the route is bound to its account', async () => {
+        const { validate, state } = makeDeps({ tokens: { tok: { id: 't1', account: 'acc1' } }, ownTemplates: ['r1'] });
+        for (const key of [
+            'get /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+            'put /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+            'delete /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+            'post /v1/webhookRoutes/webhookRoute/{webhookRoute}/test'
+        ]) {
+            const request = makeRequest(key, { params: { webhookRoute: 'r1' } });
+            assert.equal((await validate(request, 'tok')).isValid, true, key);
+            // the handler holds the route to the account once more
+            assert.equal(request.app.enforceAccount, 'acc1');
+            await rejects(validate(makeRequest(key, { params: { webhookRoute: 'r2' } }), 'tok'), 403, 'Unauthorized account');
+        }
+        assert.deepEqual(state.templateLookups[0], { key: `${REDIS_PREFIX}wh:a:acc1`, member: 'r1' });
+    });
+
+    await t.test('a bound token lists and creates webhook routes held to its account', async () => {
+        const { validate } = makeDeps({ tokens: { tok: { id: 't1', account: 'acc1' } } });
+        for (const key of ['get /v1/webhookRoutes', 'post /v1/webhookRoutes']) {
+            const request = makeRequest(key);
+            assert.equal((await validate(request, 'tok')).isValid, true, key);
+            assert.equal(request.app.enforceAccount, 'acc1', key);
+        }
+    });
+
+    await t.test('an unbound token sets no account hold on the webhook routes', async () => {
+        const { validate } = makeDeps({ tokens: { tok: { id: 't1' } } });
+        const request = makeRequest('get /v1/webhookRoutes');
+        assert.equal((await validate(request, 'tok')).isValid, true);
+        assert.equal(request.app.enforceAccount, undefined);
     });
 
     await t.test('a bound token creating a template is pinned to its account', async () => {

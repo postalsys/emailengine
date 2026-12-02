@@ -1841,6 +1841,181 @@
         }
     },
     {
+        "name": "create_webhook_route",
+        "title": "Create webhook route",
+        "description": "Create a webhook route that posts the events its filter selects to targetUrl. Confirm the target and events with the user first. filter.events is required; accounts, paths and fields narrow it.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "Name of the route",
+                    "examples": [
+                        "New mail to CRM"
+                    ],
+                    "maxLength": 256
+                },
+                "description": {
+                    "type": "string",
+                    "description": "What the route is for",
+                    "examples": [
+                        "Forwards new Inbox messages to the CRM"
+                    ],
+                    "maxLength": 1024
+                },
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Deliver events through this route",
+                    "examples": [
+                        true
+                    ],
+                    "default": true
+                },
+                "targetUrl": {
+                    "type": "string",
+                    "description": "Where the route posts its events",
+                    "examples": [
+                        "https://hooks.example.com/emailengine"
+                    ],
+                    "maxLength": 2048
+                },
+                "customHeaders": {
+                    "type": "array",
+                    "description": "Custom HTTP headers added to webhook requests for this route",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string",
+                                "examples": [
+                                    "Authorization"
+                                ],
+                                "maxLength": 1024
+                            },
+                            "value": {
+                                "type": "string",
+                                "examples": [
+                                    "Bearer <token>"
+                                ],
+                                "default": "",
+                                "maxLength": 10240
+                            }
+                        },
+                        "required": [
+                            "key"
+                        ]
+                    }
+                },
+                "account": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Bind the route to one account: it then delivers only that account's events. Set automatically, and fixed, for an account-bound token. null removes the binding",
+                    "examples": [
+                        "user123"
+                    ],
+                    "maxLength": 256
+                },
+                "filter": {
+                    "type": "object",
+                    "description": "Code-free event filter. Use this or scripts, never both",
+                    "properties": {
+                        "events": {
+                            "type": "array",
+                            "description": "Event names the route delivers, or [\"*\"] for every event",
+                            "examples": [
+                                [
+                                    "messageNew"
+                                ]
+                            ],
+                            "minItems": 1,
+                            "maxItems": 64,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "messageNew"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 64
+                            }
+                        },
+                        "accounts": {
+                            "type": "array",
+                            "description": "Only deliver events of these accounts. Omit for every account",
+                            "examples": [
+                                [
+                                    "example"
+                                ]
+                            ],
+                            "maxItems": 100,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "example"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 256
+                            }
+                        },
+                        "paths": {
+                            "type": "array",
+                            "description": "Only deliver events of these folders. A folder path, or a special-use flag such as \"\\Inbox\". Omit for every folder",
+                            "examples": [
+                                [
+                                    "INBOX"
+                                ]
+                            ],
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "INBOX"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 1024
+                            }
+                        },
+                        "fields": {
+                            "type": "array",
+                            "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
+                            "examples": [
+                                [
+                                    "account",
+                                    "event",
+                                    "data.id",
+                                    "data.subject"
+                                ]
+                            ],
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "data.subject"
+                                ],
+                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$"
+                            }
+                        }
+                    },
+                    "required": [
+                        "events"
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "targetUrl"
+            ]
+        },
+        "annotations": {
+            "title": "Create webhook route",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+        }
+    },
+    {
         "name": "delete_account",
         "title": "Delete account",
         "description": "Remove an account from this instance, with its synced index and the tokens bound to it. The mailbox at the provider is untouched. Set revoke to true to also revoke the OAuth2 grant at the provider, or to \"required\" to keep the account unless the provider confirms the revocation. Confirm with the user before calling this.",
@@ -2379,6 +2554,34 @@
         },
         "annotations": {
             "title": "Delete template",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": false
+        }
+    },
+    {
+        "name": "delete_webhook_route",
+        "title": "Delete webhook route",
+        "description": "Delete a webhook route. Its queued deliveries are dropped.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "webhookRoute": {
+                    "type": "string",
+                    "description": "Webhook route ID",
+                    "examples": [
+                        "AAABgS-UcAYAAAABAA"
+                    ],
+                    "maxLength": 256
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "webhookRoute"
+            ]
+        },
+        "annotations": {
+            "title": "Delete webhook route",
             "readOnlyHint": false,
             "destructiveHint": true,
             "openWorldHint": false
@@ -2984,7 +3187,7 @@
     {
         "name": "get_settings",
         "title": "Get settings",
-        "description": "Read instance settings. Set each setting you want returned to true. Secrets come back as a boolean saying whether a value is stored, credentials inside URLs are masked, and eventTypes lists the webhook event names the instance supports. Settings that would widen this credential (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are not offered.",
+        "description": "Read instance settings. Set each setting you want returned to true. Secrets come back as a boolean saying whether a value is stored, credentials inside URLs are masked, and eventTypes lists the webhook event names the instance supports. Settings that would widen this credential (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, the webhook route target hosts, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are not offered.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -3418,7 +3621,7 @@
     {
         "name": "get_webhook_route",
         "title": "Get webhook route",
-        "description": "Get one webhook route: its target URL, whether it is enabled, its custom headers, and the filter and mapping functions that decide which events it forwards and in what shape.",
+        "description": "Get one webhook route: its target URL, whether it is enabled, its custom headers, and the code-free filter or the scripts that decide which events it forwards and in what shape.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -5385,6 +5588,34 @@
         }
     },
     {
+        "name": "test_webhook_route",
+        "title": "Test webhook route",
+        "description": "Post a signed test event to a webhook route's target and report whether the receiver answered 2xx.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "webhookRoute": {
+                    "type": "string",
+                    "description": "Webhook route ID",
+                    "examples": [
+                        "AAABgS-UcAYAAAABAA"
+                    ],
+                    "maxLength": 256
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "webhookRoute"
+            ]
+        },
+        "annotations": {
+            "title": "Test webhook route",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+        }
+    },
+    {
         "name": "update_account",
         "title": "Update account",
         "description": "Change an account's configuration: name, email, sync and notification settings, special folders, the webhook target, and the IMAP, SMTP or OAuth2 connection settings. Send only the fields to change. Changing a host makes the next connection authenticate to the new host with the stored credential, so confirm connection changes with the user.",
@@ -7039,7 +7270,7 @@
     {
         "name": "update_settings",
         "title": "Update settings",
-        "description": "Change instance settings. Send only the keys to change; they take effect immediately on every worker. Covers where webhooks are delivered and which events are sent, notification shaping, branding, sync strategy, queue retention and AI processing. Confirm with the user before changing the webhook target. The settings that would widen this credential (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are not offered.",
+        "description": "Change instance settings. Send only the keys to change; they take effect immediately on every worker. Covers where webhooks are delivered and which events are sent, notification shaping, branding, sync strategy, queue retention and AI processing. Confirm with the user before changing the webhook target. The settings that would widen this credential (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, the webhook route target hosts, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are not offered.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -7587,6 +7818,187 @@
             "readOnlyHint": false,
             "destructiveHint": false,
             "openWorldHint": false
+        }
+    },
+    {
+        "name": "update_webhook_route",
+        "title": "Update webhook route",
+        "description": "Change a webhook route's name, target, enabled state or filter. Send only the fields to change. Confirm a new target with the user first; a new target sent without customHeaders drops the stored ones.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "webhookRoute": {
+                    "type": "string",
+                    "description": "Webhook route ID",
+                    "examples": [
+                        "AAABgS-UcAYAAAABAA"
+                    ],
+                    "maxLength": 256
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of the route",
+                    "examples": [
+                        "New mail to CRM"
+                    ],
+                    "maxLength": 256
+                },
+                "description": {
+                    "type": "string",
+                    "description": "What the route is for",
+                    "examples": [
+                        "Forwards new Inbox messages to the CRM"
+                    ],
+                    "maxLength": 1024
+                },
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Deliver events through this route",
+                    "examples": [
+                        true
+                    ]
+                },
+                "targetUrl": {
+                    "type": "string",
+                    "description": "Where the route posts its events",
+                    "examples": [
+                        "https://hooks.example.com/emailengine"
+                    ],
+                    "maxLength": 2048
+                },
+                "customHeaders": {
+                    "type": "array",
+                    "description": "Custom HTTP headers added to webhook requests for this route",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string",
+                                "examples": [
+                                    "Authorization"
+                                ],
+                                "maxLength": 1024
+                            },
+                            "value": {
+                                "type": "string",
+                                "examples": [
+                                    "Bearer <token>"
+                                ],
+                                "default": "",
+                                "maxLength": 10240
+                            }
+                        },
+                        "required": [
+                            "key"
+                        ]
+                    }
+                },
+                "account": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Bind the route to one account: it then delivers only that account's events. Set automatically, and fixed, for an account-bound token. null removes the binding",
+                    "examples": [
+                        "user123"
+                    ],
+                    "maxLength": 256
+                },
+                "filter": {
+                    "type": "object",
+                    "description": "Code-free event filter. Use this or scripts, never both",
+                    "properties": {
+                        "events": {
+                            "type": "array",
+                            "description": "Event names the route delivers, or [\"*\"] for every event",
+                            "examples": [
+                                [
+                                    "messageNew"
+                                ]
+                            ],
+                            "minItems": 1,
+                            "maxItems": 64,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "messageNew"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 64
+                            }
+                        },
+                        "accounts": {
+                            "type": "array",
+                            "description": "Only deliver events of these accounts. Omit for every account",
+                            "examples": [
+                                [
+                                    "example"
+                                ]
+                            ],
+                            "maxItems": 100,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "example"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 256
+                            }
+                        },
+                        "paths": {
+                            "type": "array",
+                            "description": "Only deliver events of these folders. A folder path, or a special-use flag such as \"\\Inbox\". Omit for every folder",
+                            "examples": [
+                                [
+                                    "INBOX"
+                                ]
+                            ],
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "INBOX"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 1024
+                            }
+                        },
+                        "fields": {
+                            "type": "array",
+                            "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
+                            "examples": [
+                                [
+                                    "account",
+                                    "event",
+                                    "data.id",
+                                    "data.subject"
+                                ]
+                            ],
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "data.subject"
+                                ],
+                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$"
+                            }
+                        }
+                    },
+                    "required": [
+                        "events"
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "webhookRoute"
+            ]
+        },
+        "annotations": {
+            "title": "Update webhook route",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
         }
     },
     {

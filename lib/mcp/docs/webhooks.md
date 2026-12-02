@@ -112,7 +112,7 @@ Use `data.id` with `get_message`, and `data.text.id` with `get_message_text`. Gm
 
 - `X-EE-Wh-Signature` is HMAC-SHA256 over the exact raw request body bytes, keyed with the instance's service secret (the `serviceSecret` setting, held by the operator), encoded as base64url without padding.
 - Compute it over the raw bytes you received. Parsing and re-serializing the JSON changes the bytes and breaks the check.
-- A custom route with a map script sends the mapped payload; the signature covers that body.
+- A custom route with a map script or a `fields` filter sends the reduced payload; the signature covers that body.
 
 ```js
 const crypto = require('crypto');
@@ -146,10 +146,10 @@ function verifyWebhook(rawBody, signatureHeader, serviceSecret) {
 
 ## Routing: where events go
 
-1. Custom webhook route: an operator-defined target with a JavaScript filter (`fn`) that decides which events it takes and an optional map script that rewrites the payload. Each matching route gets its own delivery, independent of `webhookEvents`. Custom routes are currently created and edited only in the admin UI; the API and MCP can only read them (`list_webhook_routes`, `get_webhook_route`). Route scripts run with full server privileges, so authoring them is reserved for operators.
+1. Custom webhook route: a target with its own selection of events, either a code-free filter or operator scripts (a filter `fn` and an optional map). Each matching route gets its own delivery, independent of `webhookEvents`. Routes can be created over MCP and REST with the code-free filter (`create_webhook_route`, see `emailengine://docs/webhook-routes`); scripts run with full server privileges, so only the admin interface and unrestricted API tokens may write them.
 2. Per-account target: the account's `webhooks` URL (set with `create_account` / `update_account`) replaces the global target for that account's events.
 3. Global target: the `webhooks` setting. It is a privileged setting: narrowed tokens, which includes every MCP token, cannot read or change it, and `update_settings` does not offer it.
 
 Custom headers: a custom route sends only its own headers. The global headers go only to the global target. An account's headers go with its deliveries to whichever default target (account or global) receives them.
 
-`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route.
+`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route; `test_webhook_route` does the same for one route.

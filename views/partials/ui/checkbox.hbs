@@ -12,6 +12,9 @@
       id         - control id (required; also the default for name)
       label      - label text (required)
       name       - input name (defaults to id)
+      checkboxValue - submitted value (optional; the browser sends "on" without one), for a
+                   group of boxes posting one list under one name. Not named `value`: a
+                   partial also reads keys of the caller's context, and many have a `value`
       noName     - true to render no name attribute at all (UI-only checkboxes
                     inside a form that must not submit a value)
       labelTitle - title attribute on the label, shown on hover (optional)
@@ -28,12 +31,12 @@
 <div class="w-full">
     <div class="flex items-center gap-2">
         <input type="checkbox" class="checkbox checkbox-sm{{#if error}} is-invalid{{/if}}{{#if class}} {{class}}{{/if}}"
-            id="{{id}}" {{#unless noName}}name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" {{/unless}}{{#if checked}}checked {{/if}}{{#if
+            id="{{id}}" {{#unless noName}}name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" {{/unless}}{{#if checkboxValue}}value="{{checkboxValue}}" {{/if}}{{#if checked}}checked {{/if}}{{#if
             dataTarget}}data-target="{{dataTarget}}" {{/if}}{{#if dataValue}}data-value="{{dataValue}}" {{/if}}{{#if dataReverse}}data-reverse="true" {{/if}}{{#if disabled}}disabled {{/if}}>
         <label class="label-text p-0" for="{{id}}" {{#if labelTitle}}title="{{labelTitle}}" {{/if}}>{{label}}</label>
         {{#if @partial-block}}
         {{!-- own hash params are neutralized so they cannot fall through into nested ui/* calls inside the block --}}
-        {{> @partial-block id="" label="" name="" noName="" labelTitle="" checked="" tooltip="" hint="" error="" dataTarget="" dataValue="" dataReverse="" disabled="" class=""}}
+        {{> @partial-block id="" label="" name="" checkboxValue="" noName="" labelTitle="" checked="" tooltip="" hint="" error="" dataTarget="" dataValue="" dataReverse="" disabled="" class=""}}
         {{/if}}
         {{#if tooltip}}
         {{!-- class="" blocks this partial's own class param (meant for the

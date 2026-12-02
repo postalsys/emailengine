@@ -1,0 +1,3 @@
+{{!-- Who created or changed a webhook route: an access token (linked while it exists), the admin
+      interface or the API. Param: writer - { label, href?, revoked? } from describeWriter() --}}
+{{#if writer.href}}<a href="{{writer.href}}" class="link link-animated">{{writer.label}}</a>{{> ui/badge label="Access token" variant="neutral" soft=true class="badge-sm ms-2"}}{{else}}{{writer.label}}{{#if writer.revoked}}{{> ui/badge label="Deleted token" variant="warning" soft=true class="badge-sm ms-2"}}{{/if}}{{/if}}

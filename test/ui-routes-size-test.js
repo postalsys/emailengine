@@ -66,11 +66,13 @@ const MODULE_BUDGETS = {
     'account-page.js': 49,
     'account-setup.js': 32,
     // 291: the MCP tool catalog moved to mcp-tool-catalog.js; 292: the MCP page's send
-    // safeguards view (its require of token-form.js)
-    'admin-config-routes.js': 292,
+    // safeguards view (its require of token-form.js); 295: the webhook route target hosts on the
+    // Webhooks page (the parsing lives in webhook-route-form.js)
+    'admin-config-routes.js': 295,
     // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js;
-    // 437: the access token pages moved to token-routes.js
-    'admin-entities-routes.js': 437,
+    // 437: the access token pages moved to token-routes.js; 313: the webhook route pages moved to
+    // webhook-route-pages.js
+    'admin-entities-routes.js': 313,
     'ai-options.js': 22,
     // 522: logout ends the device-bound session binding (require + call)
     'auth-routes.js': 522,
@@ -82,7 +84,8 @@ const MODULE_BUDGETS = {
     // and the scope labels the tokens list shares with its filter
     'entity-list-filters.js': 23,
     'export-routes.js': 49,
-    'form-lists.js': 8,
+    // 9: the one-entry-per-line splitter the webhook route form shares
+    'form-lists.js': 9,
     'gmail-service-auth.js': 12,
     'imap-idle-field.js': 11,
     // the license page, moved out of admin-config-routes.js with the subscription check
@@ -118,8 +121,16 @@ const MODULE_BUDGETS = {
     'token-form.js': 46,
     // the access token pages (list, create form, detail page with the audit log, delete), moved
     // out of admin-entities-routes.js when the detail page came in
-    'token-routes.js': 134,
-    'unsubscribe-routes.js': 64
+    // 136: the detail page lists the webhook routes the token created
+    'token-routes.js': 136,
+    'unsubscribe-routes.js': 64,
+    // the webhook route pages (list, create and edit forms, detail page, delete), moved out of
+    // admin-entities-routes.js; 147: the event filter as the form's default, provenance on the
+    // detail page, the target column on the list
+    'webhook-route-pages.js': 146,
+    // the webhook route form's event filter, the detail page's description of a route, and the
+    // target host list of the Webhooks configuration page
+    'webhook-route-form.js': 62
 };
 
 // Statements that carry no code of their own: a block is only braces, and a function or class

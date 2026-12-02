@@ -35,7 +35,7 @@
         <dl class="ee-dl">
 
             {{#if webhook.targetUrlShort}}
-            <dt>Webhook Target</dt>
+            <dt>Target</dt>
             <dd>
                 {{#> ui/tooltip text=webhook.targetUrl}}<em>{{webhook.targetUrlShort}}</em>{{/ui/tooltip}}
             </dd>
@@ -71,8 +71,55 @@
                 {{/if}}
             </dd>
 
+            {{#if webhook.account}}
+            <dt>Account</dt>
+            <dd>
+                <a href="/admin/accounts/{{urlpart webhook.account}}" class="link link-animated font-mono text-sm">{{webhook.account}}</a>
+                <span class="text-sm text-base-content/60 ms-1">Only this account's events are sent</span>
+            </dd>
+            {{/if}}
+
+            {{#if webhook.createdByView}}
+            <dt>Created by</dt>
+            <dd>
+                {{> webhook_writer writer=webhook.createdByView}}
+            </dd>
+            {{/if}}
+
+            {{#if webhook.updatedByView}}
+            <dt>Last changed by</dt>
+            <dd>
+                {{> webhook_writer writer=webhook.updatedByView}}
+            </dd>
+            {{/if}}
+
         </dl>
 
+        {{#if webhook.filterSummary}}
+        <div class="mt-6">
+            <h6 class="font-semibold mb-3">Event filter</h6>
+            <dl class="ee-dl">
+                <dt>Events</dt>
+                <dd>
+                    {{#if webhook.filterSummary.allEvents}}
+                    All events
+                    {{else}}
+                    <div class="flex flex-wrap gap-1">
+                    {{#each webhook.filterSummary.events}}
+                    {{#> ui/tooltip text=description}}{{> ui/badge label=name variant="neutral" soft=true class="font-mono"}}{{/ui/tooltip}}
+                    {{/each}}
+                    </div>
+                    {{/if}}
+                </dd>
+                <dt>Accounts</dt>
+                <dd>{{#if webhook.filterSummary.accounts}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.accounts}}</span>{{else}}<span class="text-base-content/60">Every account</span>{{/if}}</dd>
+                <dt>Folders</dt>
+                <dd>{{#if webhook.filterSummary.paths}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.paths}}</span>{{else}}<span class="text-base-content/60">Every folder</span>{{/if}}</dd>
+                <dt>Payload</dt>
+                <dd>{{#if webhook.filterSummary.fields}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.fields}}</span>{{else}}<span class="text-base-content/60">The whole event payload</span>{{/if}}</dd>
+            </dl>
+        </div>
+        {{else}}
         <div class="mt-6">
             {{#> ui/tabs label="Webhook route functions"}}
             {{> ui/tab target="fn" label="Filter function" active=true}}
@@ -145,7 +192,8 @@
 
             </div>
         </div>
-    
+        {{/if}}
+
 {{/ui/card}}
 
 {{#> ui/confirm-modal id="deleteModal" title="Delete webhook route" action="/admin/webhooks/delete"
@@ -160,8 +208,10 @@ fieldName="webhook" fieldValue=webhook.id submitLabel="Delete route"}}
 
         {{!-- useWorker is false, so the JSHint options machinery the editable
               variants carry would be inert here - plain read-only previews --}}
-        uiAcePreview("fn-preview", "javascript", { useWorker: false });
-        uiAcePreview("map-preview", "javascript", { useWorker: false });
+        if (document.getElementById("fn-preview")) {
+            uiAcePreview("fn-preview", "javascript", { useWorker: false });
+            uiAcePreview("map-preview", "javascript", { useWorker: false });
+        }
 
     })
 </script>

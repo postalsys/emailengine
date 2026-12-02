@@ -18,6 +18,7 @@ const tokens = require('../lib/tokens');
 const tokenAuditLog = require('../lib/token-audit-log');
 const msgpack = require('../lib/msgpack');
 const tokenRoutes = require('../lib/ui-routes/token-routes');
+const { webhooks } = require('../lib/webhooks');
 const { parseTokenExpiry, sendRestrictionsRecord, consentRestrictionsFor, sendRestrictionsView, EXPIRY_PRESETS } = require('../lib/ui-routes/token-form');
 const { MCP_SECTIONS, mcpLevel } = require('../lib/token-permission-view');
 
@@ -270,6 +271,35 @@ test('the token detail page', async t => {
         assert.match(html, /Webhook routes created by this token/);
         assert.match(html, /No webhook routes/);
         assert.match(html, /name="token" value="[0-9a-f]{64}"/, 'the delete confirmation posts the token id');
+    });
+
+    await t.test('lists the webhook routes the token created, also once it is gone', async t => {
+        stubAuditSetting(t, false);
+        const token = await tokens.provision({ description: 'Route agent', scopes: ['api'], nolog: true });
+        created.push(token);
+        const tokenId = tokens.tokenId(token);
+
+        const webhookRoute = await webhooks.create(
+            { name: 'Agent route', enabled: false, targetUrl: 'https://hooks.example.com/in', account: 'acc-x', createdBy: tokenId, createdByToken: tokenId },
+            { filter: { events: ['*'] } }
+        );
+        t.after(() => webhooks.del(webhookRoute.id));
+
+        const h = toolkit();
+        await route.handler(request({ params: { token: tokenId }, query: { page: 1 } }), h);
+        const ctx = h.answers.views[0].context;
+        assert.deepEqual(ctx.createdRoutes, [{ id: webhookRoute.id, name: 'Agent route', enabled: false, account: 'acc-x', targetHost: 'hooks.example.com' }]);
+
+        const html = template(ctx);
+        assert.ok(html.includes(`href="/admin/webhooks/webhook/${webhookRoute.id}"`));
+        assert.match(html, /hooks\.example\.com/);
+        assert.doesNotMatch(html, /No webhook routes/);
+
+        // the route outlives its token
+        assert.deepEqual(
+            (await webhooks.listByToken(tokenId)).map(entry => entry.id),
+            [webhookRoute.id]
+        );
     });
 
     await t.test('lists the audit log newest first with the setting on', async t => {

@@ -163,17 +163,22 @@
     {{/if}}
 </div>
 
-{{!-- Webhook routes a token creates through the API. Tokens cannot create routes yet; the view
-      model carries createdRoutes for when they can. --}}
+{{!-- Webhook routes this token created through the API. A route outlives its token, so a
+      revoked token's routes are still listed on its page. --}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="card-header">
         <h6 class="card-title text-primary">Webhook routes created by this token</h6>
     </div>
     <div class="card-body pt-0">
         {{#if createdRoutes.length}}
-        <ul class="space-y-1">
+        <ul class="divide-y divide-base-content/10">
             {{#each createdRoutes}}
-            <li><a href="/admin/webhooks/webhook/{{urlpart id}}" class="link link-animated">{{name}}</a></li>
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <a href="/admin/webhooks/webhook/{{urlpart id}}" class="link link-animated font-medium">{{name}}</a>
+                {{#if targetHost}}<span class="text-sm text-base-content/60 break-all">{{targetHost}}</span>{{/if}}
+                {{#if account}}{{> ui/badge label=(concat "Account " account) variant="neutral" soft=true class="badge-sm"}}{{/if}}
+                {{#unless enabled}}{{> ui/badge label="Disabled" variant="warning" soft=true class="badge-sm"}}{{/unless}}
+            </li>
             {{/each}}
         </ul>
         {{else}}

@@ -416,7 +416,7 @@ test('webhook route forms', async t => {
         });
 
         const h = makeToolkit();
-        const request = makeRequest({ payload: { name: 'Route', contentFnJson: '{not json', contentMapJson: '', customHeaders: '' } });
+        const request = makeRequest({ payload: { name: 'Route', routeMode: 'scripts', contentFnJson: '{not json', contentMapJson: '', customHeaders: '' } });
         await route('POST', '/admin/webhooks/new').handler(request, h);
 
         assert.equal(created, false);
@@ -435,11 +435,130 @@ test('webhook route forms', async t => {
         });
 
         const h = makeToolkit();
-        const request = makeRequest({ payload: { webhook: 'w1', name: 'Route', contentFnJson: '', contentMapJson: '"x', customHeaders: '' } });
+        const request = makeRequest({
+            payload: { webhook: 'w1', name: 'Route', routeMode: 'scripts', contentFnJson: '', contentMapJson: '"x', customHeaders: '' }
+        });
         await route('POST', '/admin/webhooks/edit').handler(request, h);
 
         assert.equal(h.answers.views[0].template, 'webhooks/edit');
         assert.deepEqual(h.answers.views[0].context.errors, { contentMapJson: 'Invalid JSON' });
+    });
+
+    await t.test('the event filter is the default, and stores plain data with the admin as author', async t => {
+        let stored = null;
+        stub(t, webhooks, {
+            async create(meta, content) {
+                stored = { meta, content };
+                return { id: 'w9' };
+            }
+        });
+
+        const schema = route('POST', '/admin/webhooks/new').options.validate.payload;
+        const { value, error } = schema.validate(
+            {
+                name: 'Route',
+                targetUrl: 'https://hooks.example.com/in',
+                filterEvents: ['messageNew', 'messageBounce'],
+                filterAccounts: 'acc1\n\nacc2\n',
+                filterPaths: 'INBOX',
+                filterFields: 'data.subject'
+            },
+            { stripUnknown: true }
+        );
+        assert.equal(error, undefined);
+        assert.equal(value.routeMode, 'filter');
+
+        const h = makeToolkit();
+        await route('POST', '/admin/webhooks/new').handler(makeRequest({ payload: value }), h);
+        assert.deepEqual(h.answers.redirects, ['/admin/webhooks/webhook/w9']);
+        assert.deepEqual(stored.content, {
+            filter: { events: ['messageNew', 'messageBounce'], accounts: ['acc1', 'acc2'], paths: ['INBOX'], fields: ['data.subject'] }
+        });
+        assert.equal(stored.meta.createdBy, 'admin');
+        assert.equal(stored.meta.updatedBy, 'admin');
+    });
+
+    await t.test('an event filter with no events re-renders with the field error', async t => {
+        stub(t, webhooks, {
+            async create() {
+                throw new Error('not reached');
+            }
+        });
+        const h = makeToolkit();
+        await route('POST', '/admin/webhooks/new').handler(makeRequest({ payload: { name: 'Route', routeMode: 'filter', customHeaders: '' } }), h);
+        assert.equal(h.answers.views[0].template, 'webhooks/new');
+        assert.ok(h.answers.views[0].context.errors.filterEvents);
+        // the form keeps the filter section selected
+        assert.equal(h.answers.views[0].context.routeModeFilter, true);
+    });
+
+    await t.test('an invalid field path is reported on its field', async t => {
+        stub(t, webhooks, {
+            async create() {
+                throw new Error('not reached');
+            }
+        });
+        const h = makeToolkit();
+        await route('POST', '/admin/webhooks/new').handler(
+            makeRequest({ payload: { name: 'Route', routeMode: 'filter', filterAll: true, filterFields: 'data.a.b.c.d', customHeaders: '' } }),
+            h
+        );
+        assert.ok(h.answers.views[0].context.errors.filterFields);
+    });
+
+    await t.test('editing a bound route refuses a filter naming another account, and an operator retarget clears the restricted marker', async t => {
+        let saved = null;
+        stub(t, webhooks, {
+            async getMeta() {
+                return { id: 'w1', account: 'acc1', targetUrl: 'https://hooks.example.com/old', restrictedTarget: true };
+            },
+            async get(id) {
+                return { id, name: 'Route', account: 'acc1' };
+            },
+            async update(id, meta, content) {
+                saved = { id, meta, content };
+            }
+        });
+        const payload = extra =>
+            Object.assign(
+                { webhook: 'w1', name: 'Route', routeMode: 'filter', filterAll: true, targetUrl: 'https://other.example.com/new', customHeaders: '' },
+                extra
+            );
+
+        let h = makeToolkit();
+        await route('POST', '/admin/webhooks/edit').handler(makeRequest({ payload: payload({ filterAccounts: 'acc2' }) }), h);
+        assert.equal(saved, null);
+        assert.match(h.answers.views[0].context.errors.filterAccounts, /bound to the account "acc1"/);
+
+        h = makeToolkit();
+        await route('POST', '/admin/webhooks/edit').handler(makeRequest({ payload: payload() }), h);
+        assert.deepEqual(saved.content, { filter: { events: ['*'] } });
+        assert.equal(saved.meta.updatedBy, 'admin');
+        assert.ok('restrictedTarget' in saved.meta);
+        assert.equal(saved.meta.restrictedTarget, undefined);
+        assert.ok(!('account' in saved.meta), 'the admin form leaves the binding alone');
+    });
+
+    await t.test('the edit form opens on the section the route uses', async t => {
+        for (const [content, mode] of [
+            [{ fn: 'return true;', map: null }, 'scripts'],
+            [{ filter: { events: ['messageNew'], paths: ['INBOX'] } }, 'filter']
+        ]) {
+            stub(t, webhooks, {
+                async get(id) {
+                    return { id, name: 'Route', content };
+                }
+            });
+            const h = makeToolkit();
+            await route('GET', '/admin/webhooks/webhook/{webhook}/edit').handler(makeRequest({ params: { webhook: 'w1' } }), h);
+            const ctx = h.answers.views[0].context;
+            assert.equal(ctx.values.routeMode, mode);
+            assert.equal(ctx.routeModeScripts, mode === 'scripts');
+            if (mode === 'filter') {
+                assert.equal(ctx.values.filterPaths, 'INBOX');
+                assert.equal(ctx.eventOptions.find(option => option.name === 'messageNew').checked, true);
+            }
+        }
     });
 
     await t.test('a form posted without the headers field validates to an empty header list', () => {
@@ -449,6 +568,30 @@ test('webhook route forms', async t => {
             assert.equal(error, undefined);
             assert.equal(value.customHeaders, '', path);
         }
+    });
+});
+
+test('webhook route target hosts on the Webhooks configuration page', async t => {
+    const { targetHostsFromForm } = require('../lib/ui-routes/webhook-route-form');
+
+    await t.test('one host per line, blank lines and duplicates dropped', () => {
+        assert.deepEqual(targetHostsFromForm('hooks.example.com\n\n*.example.net\r\nhooks.example.com\ncrm.example.org:8443\n'), [
+            'hooks.example.com',
+            '*.example.net',
+            'crm.example.org:8443'
+        ]);
+        assert.deepEqual(targetHostsFromForm(''), []);
+    });
+
+    await t.test('an entry that is not a host is reported on the field', () => {
+        assert.throws(
+            () => targetHostsFromForm('hooks.example.com\nhttps://evil.example.com/x'),
+            err => /https:\/\/evil/.test(err.details.webhookRouteTargetHosts)
+        );
+    });
+
+    await t.test('the setting is privileged', () => {
+        assert.ok(settings.privilegedKeys.includes('webhookRouteTargetHosts'));
     });
 });
 

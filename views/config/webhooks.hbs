@@ -263,6 +263,22 @@ class="mb-1"}}
     </div>
 
 
+    {{#> ui/card title="Webhook routes from access tokens" id="route_target_hosts" bodyClass="space-y-4"}}
+
+            <p>Access tokens other than unrestricted API tokens - tokens with limited permissions, tokens bound to
+                one account, and every MCP token - can create <a href="/admin/webhooks" class="link link-animated">webhook
+                    routes</a> only to the hosts listed here, over https. They use the event filter, never scripts.</p>
+
+            <div>
+                {{> ui/setting-ref name="webhookRouteTargetHosts"}}
+                {{#> ui/form-field id="webhookRouteTargetHosts" label="Allowed target hosts" error=errors.webhookRouteTargetHosts hint="One host per line. Add :port for a port other than 443, or start with *. to allow every subdomain. Leave empty to stop these tokens from creating routes."}}
+                <textarea class="textarea font-mono w-full{{#if errors.webhookRouteTargetHosts}} is-invalid{{/if}}" id="webhookRouteTargetHosts"
+                    name="webhookRouteTargetHosts" rows="3" spellcheck="false" placeholder="hooks.example.com&#10;*.example.net&#10;crm.example.org:8443">{{values.webhookRouteTargetHosts}}</textarea>
+                {{/ui/form-field}}
+            </div>
+
+    {{/ui/card}}
+
     {{#> ui/card title="Webhook scripts" id="script_settings" bodyClass="space-y-4"}}
 
 

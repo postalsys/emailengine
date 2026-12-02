@@ -7,7 +7,7 @@
 
         {{> ui/form-field id="inputDescription" name="description" label="Description" value=values.description error=errors.description hint="Describe which events this route handles and where it sends them."}}
 
-        {{> ui/form-field id="inputTargetUrl" name="targetUrl" type="url" label="Target URL" value=values.targetUrl error=errors.targetUrl placeholder='URL like "https://myservice.com/imap/webhooks"' hint="Destination for matching events. Leave blank to use the default URL in Webhooks settings."}}
+        {{> ui/form-field id="inputTargetUrl" name="targetUrl" type="url" label="Target URL" value=values.targetUrl error=errors.targetUrl placeholder='URL like "https://myservice.com/imap/webhooks"' hint="Destination for matching events. A route without a target URL sends nothing."}}
 
         {{> ui/checkbox id="enabled" label="Enable this webhook route" checked=values.enabled error=errors.enabled hint="Send matching events to this route's target URL. New routes are disabled until you enable them."}}
 
@@ -24,6 +24,58 @@
 
         </div>
         {{/ui/details}}
+
+{{/ui/card}}
+
+{{#> ui/card title="Which events to send" bodyClass="space-y-4"}}
+
+        {{#if webhook.account}}
+        {{#> ui/alert-banner variant="info" icon="icon-[tabler--user-check]" class="mb-0"}}
+        <p>This route is bound to the account <a href="/admin/accounts/{{urlpart webhook.account}}" class="link link-animated font-mono">{{webhook.account}}</a>: it only sends that account's events, whatever the filter says.</p>
+        {{/ui/alert-banner}}
+        {{/if}}
+
+        {{#> ui/choice-tabs label="How this route picks events" elId="route-mode-tabs"}}
+        {{> ui/choice-tab id="routeModeFilter" name="routeMode" value="filter" label="Event filter" checked=routeModeFilter class="route-mode-radio"}}
+        {{> ui/choice-tab id="routeModeScripts" name="routeMode" value="scripts" label="Advanced: scripts" checked=routeModeScripts class="route-mode-radio"}}
+        {{/ui/choice-tabs}}
+
+        {{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
+        <div id="route-mode-filter" class="route-mode-section space-y-4{{#if routeModeScripts}} hidden{{/if}}">
+            <p class="text-sm text-base-content/70">Pick the events to send. The optional lists narrow them further; leave a list empty to not filter on it.</p>
+
+            <fieldset>
+                <legend class="label-text mb-2">Events</legend>
+                {{#if errors.filterEvents}}<p class="helper-text text-error mb-2">{{errors.filterEvents}}</p>{{/if}}
+                {{> ui/checkbox id="filterAll" label="All events" checked=values.filterAll hint="Includes event types added in later versions."}}
+                <div id="filter-event-list" class="grid grid-cols-1 gap-x-6 gap-y-2 mt-3 sm:grid-cols-2 lg:grid-cols-3{{#if values.filterAll}} opacity-50{{/if}}">
+                    {{#each eventOptions}}
+                    {{> ui/checkbox id=(concat "filterEvent_" name) name="filterEvents" checkboxValue=name label=label labelTitle=title class="filter-event" checked=checked hint="" error="" tooltip=""}}
+                    {{/each}}
+                </div>
+            </fieldset>
+
+            {{!-- a bound route's filter always names its own account, so there is nothing to pick --}}
+            {{#unless webhook.account}}
+            {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Leave empty for every account."}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
+            {{/ui/form-field}}
+            {{/unless}}
+
+            {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Leave empty for every folder. Events that are not about a folder are skipped when this is set."}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
+            {{/ui/form-field}}
+
+            {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="Send only these fields, one per line: a top-level name such as account, or a data path such as data.subject. The event name is always included. Leave empty to send the whole payload."}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterFields}} is-invalid{{/if}}" id="filterFields" name="filterFields" rows="4" spellcheck="false" placeholder="account&#10;data.id&#10;data.subject&#10;data.from">{{values.filterFields}}</textarea>
+            {{/ui/form-field}}
+        </div>
+
+        {{!-- Scripts: operator code, run with full server privileges --}}
+        <div id="route-mode-scripts" class="route-mode-section space-y-4{{#unless routeModeScripts}} hidden{{/unless}}">
+        {{#> ui/alert-banner variant="warning" class="mb-0"}}
+        <p>Scripts run inside EmailEngine with full server privileges. Use them only when the event filter cannot express what you need. Access tokens other than unrestricted API tokens cannot create or change routes that use scripts.</p>
+        {{/ui/alert-banner}}
 
         <div>
             <div class="text-base-content/60 float-right code-link">[<a
@@ -46,7 +98,7 @@
             <div class="editor-embed-content editor-embed-content-right">
                 {{> editor_scope_info}}
             </div>
-            
+
             {{/ui/code-editor}}
 
         </div>
@@ -65,7 +117,7 @@
                     <div class="editor-embed-content editor-embed-content-right">
                         {{> editor_scope_info}}
                     </div>
-                    
+
                     {{/ui/code-editor}}
                 </div>
                 <div class="sm:col-span-5">
@@ -73,11 +125,41 @@
                     <div class="editor-embed-content editor-embed-content-right">
                         <a href="#" id="test-send-btn">Send webhook preview</a>
                     </div>
-                    
+
                     {{/ui/code-editor}}
                 </div>
             </div>
         </div>
+        </div>
 
-    
 {{/ui/card}}
+
+<script data-cfasync="false" nonce="{{cspNonce}}">
+    document.addEventListener('DOMContentLoaded', () => {
+        {{!-- The two ways to pick events: show the chosen section. The ACE editors were laid
+              out while hidden, so they are told to measure again once shown. --}}
+        const showMode = () => {
+            const checked = document.querySelector('.route-mode-radio:checked');
+            const mode = checked ? checked.value : 'filter';
+            for (const section of document.querySelectorAll('.route-mode-section')) {
+                section.classList.toggle('hidden', section.id !== `route-mode-${mode}`);
+            }
+            if (mode === 'scripts' && window.ace) {
+                for (const id of ['editor-fn', 'editor-map', 'editor-map-preview']) {
+                    if (document.getElementById(id)) {
+                        ace.edit(id).resize();
+                    }
+                }
+            }
+        };
+        for (const radio of document.querySelectorAll('.route-mode-radio')) {
+            radio.addEventListener('change', showMode);
+        }
+
+        {{!-- "All events" makes the individual boxes moot; dim them rather than disable, so
+              the selection is kept if the box is unticked again --}}
+        const filterAll = document.getElementById('filterAll');
+        const eventList = document.getElementById('filter-event-list');
+        filterAll.addEventListener('change', () => eventList.classList.toggle('opacity-50', filterAll.checked));
+    });
+</script>

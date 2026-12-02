@@ -105,6 +105,10 @@ const GOLDEN_ROUTES = [
     'GET /v1/tokens/{token}/log',
     'GET /v1/webhookRoutes',
     'GET /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+    'POST /v1/webhookRoutes',
+    'PUT /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+    'DELETE /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+    'POST /v1/webhookRoutes/webhookRoute/{webhookRoute}/test',
     'GET /v1/webhooks/failed',
     'POST /mcp',
     'POST /mcp/oauth/register',
@@ -315,7 +319,8 @@ test('API route table and authentication', async t => {
             'template',
             'token',
             'webhook',
-            'webhook-deliveries'
+            'webhook-deliveries',
+            'webhook-routes'
         ]);
 
         assert.deepEqual(Object.values(ACTION).sort(), ['destructive', 'read', 'send', 'write']);

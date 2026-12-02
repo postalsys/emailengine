@@ -864,10 +864,14 @@ test.describe('admin shell', () => {
         await page.goto('/admin/webhooks');
         await expect(page.locator('h1', { hasText: 'Webhook Routes' })).toBeVisible();
 
-        // create through the ACE-backed editor form
+        // create through the ACE-backed editor form, the advanced option of the form
         await page.goto('/admin/webhooks/new');
         await page.fill('#inputName', 'E2E Smoke Route');
         await page.fill('#inputTargetUrl', 'https://example.com/e2e-webhook');
+        await expect(page.locator('#route-mode-filter')).toBeVisible();
+        await expect(page.locator('#route-mode-scripts')).toBeHidden();
+        await page.locator('#routeModeScripts').check();
+        await expect(page.locator('#route-mode-scripts')).toBeVisible();
         await expect(page.locator('#editor-fn .ace_content')).toBeAttached();
 
         // the filter function is evaluated live in the evaluation Web Worker
@@ -1920,6 +1924,7 @@ test.describe('admin shell', () => {
         await page.goto('/admin/webhooks/new');
         await page.fill('#inputName', 'E2E Edit Route');
         await page.fill('#inputTargetUrl', 'https://example.com/e2e-edit-webhook');
+        await page.locator('#routeModeScripts').check();
         await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
         await page.waitForURL(/\/admin\/webhooks\/webhook\//);
         const detailUrl = new URL(page.url()).pathname;
@@ -1934,6 +1939,115 @@ test.describe('admin shell', () => {
         await expect(page.getByRole('heading', { name: 'E2E Edited Route' })).toBeVisible();
 
         await deleteViaModal(page, /\/admin\/webhooks(\?|$)/);
+
+        expect(errors, errors.join('\n')).toHaveLength(0);
+    });
+
+    test('webhooks: the event filter is the default and the detail page describes it', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await ensureAdminSession(page);
+
+        await page.goto('/admin/webhooks/new');
+        await page.fill('#inputName', 'E2E Filter Route');
+        await page.fill('#inputTargetUrl', 'https://example.com/e2e-filter-webhook');
+        await expect(page.locator('#routeModeFilter')).toBeChecked();
+
+        // submitting with no event selected keeps the form, with the error on the events
+        await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
+        await expect(page.locator('#route-mode-filter .text-error')).toBeVisible();
+
+        await page.locator('#filterEvent_messageNew').check();
+        await page.fill('#filterPaths', 'INBOX');
+        await page.fill('#filterFields', 'account\ndata.subject');
+        await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
+        await page.waitForURL(/\/admin\/webhooks\/webhook\//);
+
+        await expect(page.getByText('Event filter', { exact: true })).toBeVisible();
+        await expect(page.locator('.badge', { hasText: 'messageNew' })).toBeVisible();
+        await expect(page.getByText('event, account, data.subject')).toBeVisible();
+        await expect(page.getByText('Admin interface')).toBeVisible();
+        // no script previews on a filter route
+        await expect(page.locator('#fn-preview')).toHaveCount(0);
+
+        // the edit form opens on the filter, prefilled
+        const detailUrl = new URL(page.url()).pathname;
+        await page.goto(`${detailUrl}/edit`);
+        await expect(page.locator('#routeModeFilter')).toBeChecked();
+        await expect(page.locator('#filterEvent_messageNew')).toBeChecked();
+        await expect(page.locator('#filterPaths')).toHaveValue('INBOX');
+
+        await page.goto(detailUrl);
+        await deleteViaModal(page, /\/admin\/webhooks(\?|$)/);
+
+        expect(errors, errors.join('\n')).toHaveLength(0);
+    });
+
+    test('webhooks: a route a restricted token created over the API shows in the admin UI', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await ensureAdminSession(page);
+
+        const bearer = await createApiToken(page, 'e2e webhook route admin token');
+        await dismissTokenReveal(page);
+        const admin = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${bearer}` } });
+
+        let agent = null;
+        let agentTokenId = null;
+        try {
+            // the allowlist is privileged: the unrestricted token sets it
+            expect((await admin.post('/v1/settings', { data: { webhookRouteTargetHosts: ['hooks.example.com'] } })).ok()).toBe(true);
+            const minted = await (
+                await admin.post('/v1/tokens', {
+                    data: {
+                        description: 'e2e route agent',
+                        scopes: ['api'],
+                        permissions: { actions: ['read', 'write', 'destructive'], groups: ['webhook', 'webhook-routes'] }
+                    }
+                })
+            ).json();
+            agent = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${minted.token}` } });
+
+            // scripts and unlisted hosts are refused to it
+            const scripted = await agent.post('/v1/webhookRoutes', {
+                data: { name: 'x', targetUrl: 'https://hooks.example.com/x', content: { fn: 'return true;' } }
+            });
+            expect(scripted.status()).toBe(403);
+            const elsewhere = await agent.post('/v1/webhookRoutes', {
+                data: { name: 'x', targetUrl: 'https://other.example.com/x', filter: { events: ['messageNew'] } }
+            });
+            expect(elsewhere.status()).toBe(403);
+
+            const created = await agent.post('/v1/webhookRoutes', {
+                data: { name: 'E2E Agent Route', targetUrl: 'https://hooks.example.com/e2e', filter: { events: ['messageNew', 'messageBounce'] } }
+            });
+            expect(created.status()).toBe(200);
+            const { id } = await created.json();
+
+            const tokens = await (await admin.get('/v1/tokens')).json();
+            agentTokenId = tokens.tokens.find(entry => entry.description === 'e2e route agent').id;
+
+            await page.goto('/admin/webhooks');
+            await expect(page.locator('tbody tr', { hasText: 'E2E Agent Route' })).toBeVisible();
+            await expect(page.locator('tbody tr', { hasText: 'E2E Agent Route' })).toContainText('hooks.example.com');
+
+            await page.goto(`/admin/webhooks/webhook/${id}`);
+            await expect(page.getByRole('link', { name: 'e2e route agent' })).toBeVisible();
+            await expect(page.locator('.badge', { hasText: 'messageBounce' })).toBeVisible();
+
+            // the token's page lists the route it created
+            await page.goto(`/admin/tokens/token/${agentTokenId}`);
+            await expect(page.getByRole('link', { name: 'E2E Agent Route' })).toBeVisible();
+
+            expect((await agent.delete(`/v1/webhookRoutes/webhookRoute/${id}`)).status()).toBe(200);
+        } finally {
+            if (agentTokenId) {
+                await admin.delete(`/v1/tokens/${agentTokenId}`).catch(() => {});
+            }
+            await admin.post('/v1/settings', { data: { webhookRouteTargetHosts: [] } }).catch(() => {});
+            if (agent) {
+                await agent.dispose();
+            }
+            await admin.dispose();
+        }
 
         expect(errors, errors.join('\n')).toHaveLength(0);
     });

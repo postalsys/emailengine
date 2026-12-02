@@ -16,10 +16,11 @@
 {{#if webhooks}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="overflow-x-auto">
-        <table class="table ee-table-stack">
+        <table class="table ee-table-stack ee-table-wrap">
             <thead>
                 <tr>
                     <th>Name</th>
+                    <th>Target</th>
                     <th>Description</th>
                     <th>Triggered</th>
                     <th>Status</th>
@@ -34,6 +35,11 @@
                         {{> ui/row-link href=(concat "/admin/webhooks/webhook/" id) label="Open webhook route"}}
                         <div><strong>{{name}}</strong></div>
                         {{> ui/entity-id id=id label="Webhook Route ID"}}
+                    </td>
+
+                    <td class="relative" data-label="Target">
+                        {{> ui/row-link href=(concat "/admin/webhooks/webhook/" id)}}{{#if targetHost}}<span class="whitespace-nowrap">{{targetHost}}</span>{{else}}<span class="text-base-content/60">Not set</span>{{/if}}
+                        {{#if account}}<div class="text-xs text-base-content/60 whitespace-nowrap">Account <span class="font-mono">{{account}}</span></div>{{/if}}
                     </td>
 
                     <td class="relative" data-label="Description">
@@ -68,9 +74,10 @@
 {{#> ui/details summary="How webhook routes work" class="card bg-base-100 shadow-md mb-6"}}
 <div>
     <p class="mb-2">
-        Each enabled route evaluates events with its filter function. When the filter returns <code>true</code>,
-            EmailEngine sends the event to the route's target URL. Add a map function to change the payload format.
-            Routes run independently of the default webhook target and its event selection.
+        Each enabled route sends the events its filter selects to the route's target URL. The event filter picks
+            events by type, account and folder, and can trim the payload to the fields you list. For anything it
+            cannot express, a route can run filter and map scripts instead. Routes run independently of the default
+            webhook target and its event selection, and can also be created through the API.
     </p>
     <p class="mb-0"><a href="https://learn.emailengine.app/docs/integrations/low-code" target="_blank"
             rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Learn more about webhook

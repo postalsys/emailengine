@@ -10433,6 +10433,28 @@
           "$ref": "#/components/schemas/WebhooksCustomHeader"
         }
       },
+      "SettingWebhookRouteTargetHosts": {
+        "type": "array",
+        "description": "Hosts that webhook routes created or changed with a restricted token may target, over https only. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes. Unrestricted tokens and the admin interface are not limited by it",
+        "example": [
+          "hooks.example.com",
+          "*.example.net",
+          "crm.example.org:8443"
+        ],
+        "nullable": true,
+        "maxItems": 100,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "hooks.example.com",
+          "maxLength": 256,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
       "SettingNotifyHeaders": {
         "type": "array",
         "description": "Email headers to include in webhook payloads for additional context. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
@@ -10653,6 +10675,9 @@
             "nullable": true,
             "minimum": 1000,
             "maximum": 3600000
+          },
+          "webhookRouteTargetHosts": {
+            "$ref": "#/components/schemas/SettingWebhookRouteTargetHosts"
           },
           "notifyHeaders": {
             "$ref": "#/components/schemas/SettingNotifyHeaders"
@@ -11323,6 +11348,27 @@
           "$ref": "#/components/schemas/WebhooksCustomHeader"
         }
       },
+      "WebhookRouteTargetHosts": {
+        "type": "array",
+        "description": "Hosts that webhook routes created or changed with a restricted token may target, over https only. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes. Unrestricted tokens and the admin interface are not limited by it",
+        "example": [
+          "hooks.example.com",
+          "*.example.net",
+          "crm.example.org:8443"
+        ],
+        "maxItems": 100,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "hooks.example.com",
+          "maxLength": 256,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
       "NotifyHeaders": {
         "type": "array",
         "description": "Email headers to include in webhook payloads for additional context. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
@@ -11523,6 +11569,9 @@
             "nullable": true,
             "minimum": 1000,
             "maximum": 3600000
+          },
+          "webhookRouteTargetHosts": {
+            "$ref": "#/components/schemas/WebhookRouteTargetHosts"
           },
           "notifyHeaders": {
             "$ref": "#/components/schemas/NotifyHeaders"
@@ -13047,12 +13096,13 @@
             "events": "Subscribe to the instance-wide change stream, which covers every account",
             "diagnostics": "Read statistics and service status",
             "logs": "Read the per-account connection log. Entries include the protocol or API trace, so they include folder names and message subjects",
-            "settings": "Read and change instance settings and pause or resume the queues. A write reaches the global webhook target. The keys that would widen a token beyond settings (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are refused to a restricted token, on reads and writes alike",
+            "settings": "Read and change instance settings and pause or resume the queues. A write reaches the global webhook target. The keys that would widen a token beyond settings (operator scripts, the link signing secret, the authentication server, proxy trust and local addresses, proxies, the built-in listeners, TLS certificates and provisioning, the service URL, mail certificate checking, the AI key and endpoint, the webhook target and its custom headers, the webhook route target hosts, hosted page markup, the MCP and audit switches, admin session binding, and error reporting) are refused to a restricted token, on reads and writes alike",
             "oauth2": "Manage OAuth2 applications. Client secrets are write-only, and a change can move where the provider sends authorization codes",
             "license": "Read, apply and remove the license key",
             "token": "List, inspect and revoke access tokens and read their audit logs, which record who read which account. Cannot create tokens",
             "provisioning": "Add and reconfigure email accounts and SMTP gateways, including where they connect. A stored credential is sent to whatever host the record names after the change",
-            "webhook-deliveries": "List, retry and remove the webhook deliveries that failed for good. A listing names the account, folder and message each failed event was about, across every account"
+            "webhook-deliveries": "List, retry and remove the webhook deliveries that failed for good. A listing names the account, folder and message each failed event was about, across every account",
+            "webhook-routes": "Create, change, test and delete custom webhook routes, which send events, message text included, to the URL they name. A restricted token writes the code-free filter only, never scripts, and only to hosts listed in the webhookRouteTargetHosts setting"
           }
         },
         "enum": [
@@ -13074,12 +13124,13 @@
           "license",
           "token",
           "webhook-deliveries",
+          "webhook-routes",
           "provisioning"
         ]
       },
       "TokenGroups": {
         "type": "array",
-        "description": "Which parts of the API this token may reach. Omitted, the token reaches every section except the instance sections (`settings`, `oauth2`, `license`, `token`, `webhook-deliveries`, `provisioning`), which have to be named",
+        "description": "Which parts of the API this token may reach. Omitted, the token reaches every section except the instance sections (`settings`, `oauth2`, `license`, `token`, `webhook-deliveries`, `webhook-routes`, `provisioning`), which have to be named",
         "example": [
           "message",
           "mailbox"
@@ -13877,6 +13928,110 @@
           "$ref": "#/components/schemas/WebhooksCustomHeader"
         }
       },
+      "WebhookRouteFilterEvents": {
+        "type": "array",
+        "description": "Event names the route delivers, or [\"*\"] for every event",
+        "example": [
+          "messageNew"
+        ],
+        "minItems": 1,
+        "maxItems": 64,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "messageNew",
+          "minLength": 1,
+          "maxLength": 64,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "WebhookRouteFilterAccounts": {
+        "type": "array",
+        "description": "Only deliver events of these accounts. Omit for every account",
+        "example": [
+          "example"
+        ],
+        "maxItems": 100,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "example",
+          "minLength": 1,
+          "maxLength": 256,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "WebhookRouteFilterPaths": {
+        "type": "array",
+        "description": "Only deliver events of these folders. A folder path, or a special-use flag such as \"\\Inbox\". Omit for every folder",
+        "example": [
+          "INBOX"
+        ],
+        "maxItems": 50,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "INBOX",
+          "minLength": 1,
+          "maxLength": 1024,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "WebhookRouteFilterFields": {
+        "type": "array",
+        "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
+        "example": [
+          "account",
+          "event",
+          "data.id",
+          "data.subject"
+        ],
+        "maxItems": 50,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "data.subject",
+          "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$",
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "WebhookRouteFilter": {
+        "type": "object",
+        "description": "Code-free event filter. Use this or scripts, never both",
+        "properties": {
+          "events": {
+            "$ref": "#/components/schemas/WebhookRouteFilterEvents"
+          },
+          "accounts": {
+            "$ref": "#/components/schemas/WebhookRouteFilterAccounts"
+          },
+          "paths": {
+            "$ref": "#/components/schemas/WebhookRouteFilterPaths"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/WebhookRouteFilterFields"
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
       "WebhookRoutesListEntry": {
         "type": "object",
         "properties": {
@@ -13939,6 +14094,25 @@
           },
           "customHeaders": {
             "$ref": "#/components/schemas/WebhookRouteCustomHeaders"
+          },
+          "account": {
+            "type": "string",
+            "description": "The account the route is bound to. A bound route delivers only that account's events",
+            "example": "example",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Who created the route: the id of the API token, or \"admin\" for the admin interface. Absent for routes created before this was recorded",
+            "example": "admin"
+          },
+          "updatedBy": {
+            "type": "string",
+            "description": "Who last changed the route, in the same form as createdBy",
+            "example": "admin"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/WebhookRouteFilter"
           }
         },
         "required": [
@@ -13972,6 +14146,115 @@
           },
           "webhooks": {
             "$ref": "#/components/schemas/WebhookRoutesList"
+          }
+        }
+      },
+      "WebhookRouteScripts": {
+        "type": "object",
+        "description": "Filter and map scripts. They run with full server privileges, so only an unrestricted API token may set them. Use filter or content, never both",
+        "properties": {
+          "fn": {
+            "type": "string",
+            "description": "Filter script",
+            "example": "return payload.event === \"messageNew\";",
+            "nullable": true,
+            "maxLength": 1048576
+          },
+          "map": {
+            "type": "string",
+            "description": "Map script",
+            "example": "return { id: payload.data.id };",
+            "nullable": true,
+            "maxLength": 1048576
+          }
+        }
+      },
+      "CreateWebhookRouteRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the route",
+            "example": "New mail to CRM",
+            "maxLength": 256,
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "What the route is for",
+            "example": "Forwards new Inbox messages to the CRM",
+            "maxLength": 1024
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Deliver events through this route",
+            "example": true,
+            "default": true
+          },
+          "targetUrl": {
+            "type": "string",
+            "description": "Where the route posts its events",
+            "example": "https://hooks.example.com/emailengine",
+            "maxLength": 2048,
+            "x-format": {
+              "uri": {
+                "scheme": [
+                  "http",
+                  "https"
+                ],
+                "allowRelative": false
+              }
+            }
+          },
+          "customHeaders": {
+            "$ref": "#/components/schemas/WebhookRouteCustomHeaders"
+          },
+          "account": {
+            "type": "string",
+            "description": "Bind the route to one account: it then delivers only that account's events. Set automatically, and fixed, for an account-bound token. null removes the binding",
+            "example": "user123",
+            "nullable": true,
+            "maxLength": 256,
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "filter": {
+            "$ref": "#/components/schemas/WebhookRouteFilter"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WebhookRouteScripts"
+          }
+        },
+        "required": [
+          "name",
+          "targetUrl"
+        ]
+      },
+      "WebhookRouteWriteResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Webhook route ID",
+            "example": "AAABgS-UcAYAAAABAA"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "Was the route created",
+            "example": true
+          },
+          "updated": {
+            "type": "boolean",
+            "description": "Was the route updated",
+            "example": true
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Was the route deleted",
+            "example": true
           }
         }
       },
@@ -14060,6 +14343,25 @@
           "customHeaders": {
             "$ref": "#/components/schemas/WebhookRouteCustomHeaders"
           },
+          "account": {
+            "type": "string",
+            "description": "The account the route is bound to. A bound route delivers only that account's events",
+            "example": "example",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Who created the route: the id of the API token, or \"admin\" for the admin interface. Absent for routes created before this was recorded",
+            "example": "admin"
+          },
+          "updatedBy": {
+            "type": "string",
+            "description": "Who last changed the route, in the same form as createdBy",
+            "example": "admin"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/WebhookRouteFilter"
+          },
           "content": {
             "$ref": "#/components/schemas/WebhookRouteContent"
           }
@@ -14068,6 +14370,107 @@
           "id",
           "name"
         ]
+      },
+      "UpdateWebhookRouteRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the route",
+            "example": "New mail to CRM",
+            "maxLength": 256,
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "What the route is for",
+            "example": "Forwards new Inbox messages to the CRM",
+            "maxLength": 1024
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Deliver events through this route",
+            "example": true
+          },
+          "targetUrl": {
+            "type": "string",
+            "description": "Where the route posts its events",
+            "example": "https://hooks.example.com/emailengine",
+            "maxLength": 2048,
+            "x-format": {
+              "uri": {
+                "scheme": [
+                  "http",
+                  "https"
+                ],
+                "allowRelative": false
+              }
+            }
+          },
+          "customHeaders": {
+            "$ref": "#/components/schemas/WebhookRouteCustomHeaders"
+          },
+          "account": {
+            "type": "string",
+            "description": "Bind the route to one account: it then delivers only that account's events. Set automatically, and fixed, for an account-bound token. null removes the binding",
+            "example": "user123",
+            "nullable": true,
+            "maxLength": 256,
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "filter": {
+            "$ref": "#/components/schemas/WebhookRouteFilter"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WebhookRouteScripts"
+          }
+        }
+      },
+      "TestWebhookRouteTarget": {
+        "type": "string",
+        "description": "Which configured target was tested",
+        "example": "route",
+        "enum": [
+          "route"
+        ]
+      },
+      "TestWebhookRouteResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Did the receiver accept the test event with a 2xx response",
+            "example": true
+          },
+          "target": {
+            "$ref": "#/components/schemas/TestWebhookRouteTarget"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "How long the delivery took, in milliseconds",
+            "example": 182
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the delivery failed. Only present if success=false",
+            "example": "Request failed with status 503"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code. Only present if success=false",
+            "example": "ECONNREFUSED"
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status the receiver answered with, when it answered with an error",
+            "example": 503
+          }
+        }
       },
       "TestWebhookRequest": {
         "type": "object",
@@ -24246,6 +24649,16 @@
             "description": "Include the `webhooksRetryDelay` setting in the response"
           },
           {
+            "name": "webhookRouteTargetHosts",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Include the `webhookRouteTargetHosts` setting in the response",
+              "default": false
+            },
+            "description": "Include the `webhookRouteTargetHosts` setting in the response"
+          },
+          {
             "name": "notifyHeaders",
             "in": "query",
             "schema": {
@@ -27167,6 +27580,111 @@
         },
         "x-ee-action": "read",
         "x-ee-group": "webhook"
+      },
+      "post": {
+        "summary": "Create webhook route",
+        "operationId": "postV1Webhookroutes",
+        "description": "Creates a custom webhook route: a target URL that receives the events its filter selects, beside the global webhook target. Filter and map scripts (`content`) run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. A route created with an account-bound token is bound to that account.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the id of the created route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "write",
+        "x-ee-group": "webhook-routes"
       }
     },
     "/v1/webhookRoutes/webhookRoute/{webhookRoute}": {
@@ -27277,6 +27795,342 @@
         },
         "x-ee-action": "read",
         "x-ee-group": "webhook"
+      },
+      "put": {
+        "summary": "Update webhook route",
+        "operationId": "putV1WebhookroutesWebhookrouteWebhookroute",
+        "description": "Changes a webhook route. Send only the fields to change; `filter` or `content` replaces the route's whole selection. Filter and map scripts (`content`) run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. When a restricted token changes the target URL without sending `customHeaders`, the stored headers are removed.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Webhook route ID",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "Webhook route ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the id of the updated route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "write",
+        "x-ee-group": "webhook-routes"
+      },
+      "delete": {
+        "summary": "Delete webhook route",
+        "operationId": "deleteV1WebhookroutesWebhookrouteWebhookroute",
+        "description": "Deletes a webhook route. Deliveries already queued for it are dropped.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Webhook route ID",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "Webhook route ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the id of the deleted route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-impact": "destructive",
+        "x-ee-action": "destructive",
+        "x-ee-group": "webhook-routes"
+      }
+    },
+    "/v1/webhookRoutes/webhookRoute/{webhookRoute}/test": {
+      "post": {
+        "summary": "Test webhook route",
+        "operationId": "postV1WebhookroutesWebhookrouteWebhookrouteTest",
+        "description": "Posts a `test` event to the route's target with its custom headers, signed like a real delivery, and reports whether the receiver accepted it.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Webhook route ID",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "Webhook route ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the result of the test delivery. A failed delivery is reported in the result, not as an error status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestWebhookRouteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "write",
+        "x-ee-group": "webhook-routes"
       }
     },
     "/v1/webhooks/failed": {
