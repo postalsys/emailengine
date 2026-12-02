@@ -1843,7 +1843,7 @@
     {
         "name": "create_webhook_route",
         "title": "Create webhook route",
-        "description": "Create a webhook route that posts the events its filter selects to targetUrl. Confirm the target and events with the user first. filter.events is required; accounts, paths and fields narrow it.",
+        "description": "Create a webhook route that posts the events its filter selects to targetUrl. Confirm the target and events with the user first. filter.events is required; accounts, paths and conditions narrow it, and fields or template shape the delivered body.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1976,6 +1976,82 @@
                                 "maxLength": 1024
                             }
                         },
+                        "conditions": {
+                            "type": "array",
+                            "description": "Payload tests that must all hold for an event to be delivered. Omit to deliver every event the other lists select",
+                            "examples": [
+                                [
+                                    {
+                                        "field": "data.from.address",
+                                        "op": "endsWith",
+                                        "values": [
+                                            "@example.com"
+                                        ]
+                                    }
+                                ]
+                            ],
+                            "maxItems": 20,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "field": {
+                                        "type": "string",
+                                        "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
+                                        "examples": [
+                                            "data.from.address"
+                                        ],
+                                        "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$"
+                                    },
+                                    "op": {
+                                        "type": "string",
+                                        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
+                                        "examples": [
+                                            "endsWith"
+                                        ],
+                                        "enum": [
+                                            "equals",
+                                            "notEquals",
+                                            "contains",
+                                            "notContains",
+                                            "startsWith",
+                                            "endsWith",
+                                            "exists",
+                                            "notExists"
+                                        ]
+                                    },
+                                    "values": {
+                                        "type": "array",
+                                        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
+                                        "examples": [
+                                            [
+                                                "@example.com"
+                                            ]
+                                        ],
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "string",
+                                            "examples": [
+                                                "@example.com"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                        }
+                                    },
+                                    "caseSensitive": {
+                                        "type": "boolean",
+                                        "description": "Compare letter case too. By default the case is ignored",
+                                        "examples": [
+                                            false
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "field",
+                                    "op"
+                                ]
+                            }
+                        },
                         "fields": {
                             "type": "array",
                             "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
@@ -1993,8 +2069,17 @@
                                 "examples": [
                                     "data.subject"
                                 ],
-                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$"
+                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$"
                             }
+                        },
+                        "template": {
+                            "type": "object",
+                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, and a quoted default may come last. A string that is only a placeholder keeps the value as it is (an object, a list, a number); inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
+                            "examples": [
+                                {
+                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"}}"
+                                }
+                            ]
                         }
                     },
                     "required": [
@@ -7963,6 +8048,82 @@
                                 "maxLength": 1024
                             }
                         },
+                        "conditions": {
+                            "type": "array",
+                            "description": "Payload tests that must all hold for an event to be delivered. Omit to deliver every event the other lists select",
+                            "examples": [
+                                [
+                                    {
+                                        "field": "data.from.address",
+                                        "op": "endsWith",
+                                        "values": [
+                                            "@example.com"
+                                        ]
+                                    }
+                                ]
+                            ],
+                            "maxItems": 20,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "field": {
+                                        "type": "string",
+                                        "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
+                                        "examples": [
+                                            "data.from.address"
+                                        ],
+                                        "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$"
+                                    },
+                                    "op": {
+                                        "type": "string",
+                                        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
+                                        "examples": [
+                                            "endsWith"
+                                        ],
+                                        "enum": [
+                                            "equals",
+                                            "notEquals",
+                                            "contains",
+                                            "notContains",
+                                            "startsWith",
+                                            "endsWith",
+                                            "exists",
+                                            "notExists"
+                                        ]
+                                    },
+                                    "values": {
+                                        "type": "array",
+                                        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
+                                        "examples": [
+                                            [
+                                                "@example.com"
+                                            ]
+                                        ],
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "string",
+                                            "examples": [
+                                                "@example.com"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                        }
+                                    },
+                                    "caseSensitive": {
+                                        "type": "boolean",
+                                        "description": "Compare letter case too. By default the case is ignored",
+                                        "examples": [
+                                            false
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "field",
+                                    "op"
+                                ]
+                            }
+                        },
                         "fields": {
                             "type": "array",
                             "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
@@ -7980,8 +8141,17 @@
                                 "examples": [
                                     "data.subject"
                                 ],
-                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$"
+                                "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$"
                             }
+                        },
+                        "template": {
+                            "type": "object",
+                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, and a quoted default may come last. A string that is only a placeholder keeps the value as it is (an object, a list, a number); inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
+                            "examples": [
+                                {
+                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"}}"
+                                }
+                            ]
                         }
                     },
                     "required": [

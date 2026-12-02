@@ -1,0 +1,38 @@
+{{!--
+    One condition row of the webhook route form. Every row posts all four fields, so the
+    server pairs them up by position (conditionsFromForm() in lib/ui-routes/webhook-route-form.js).
+    The add button clones the <template> copy, whose ids carry __INDEX__ for the script to fill.
+    Params: index, field, op, ops (from conditionRows()), values, caseMatch, valueless
+--}}
+<div class="condition-row grid grid-cols-1 gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-12">
+    <div class="sm:col-span-4">
+        <label class="label-text text-xs" for="conditionField_{{index}}">Field</label>
+        <input type="text" class="input font-mono w-full" id="conditionField_{{index}}" name="conditionField" value="{{field}}"
+            list="condition-field-suggestions" placeholder="data.subject" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="sm:col-span-3">
+        <label class="label-text text-xs" for="conditionOp_{{index}}">Test</label>
+        <select class="select w-full condition-op" id="conditionOp_{{index}}" name="conditionOp">
+            {{#each ops}}
+            <option value="{{value}}"{{#if selected}} selected{{/if}}{{#if valueless}} data-valueless="true"{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="condition-values sm:col-span-5{{#if valueless}} hidden{{/if}}">
+        <label class="label-text text-xs" for="conditionValues_{{index}}">Values <span class="text-base-content/60">(one per line, any of them matches)</span></label>
+        <textarea class="textarea font-mono w-full" id="conditionValues_{{index}}" name="conditionValues" rows="2" spellcheck="false">{{values}}</textarea>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-12">
+        <label class="flex items-center gap-2 text-sm condition-case{{#if valueless}} invisible{{/if}}">
+            <span class="text-base-content/70">Letter case</span>
+            <select class="select select-sm w-auto" name="conditionCase" aria-label="Letter case">
+                <option value="ignore"{{#unless caseMatch}} selected{{/unless}}>Ignore</option>
+                <option value="match"{{#if caseMatch}} selected{{/if}}>Must match</option>
+            </select>
+        </label>
+        <button type="button" class="btn btn-text btn-sm condition-remove">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            Remove condition
+        </button>
+    </div>
+</div>

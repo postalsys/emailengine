@@ -13,6 +13,13 @@
             settings</a>.</span></div>
 {{/unless}}
 
+{{#if scriptRouteCount}}
+{{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-6"}}
+<p><strong>{{ngettext "%d webhook route runs" "%d webhook routes run" scriptRouteCount}} JavaScript filter or map functions.</strong> Scripts are deprecated and stop running after {{scriptRemovalLabel}}. Open each route marked "Uses scripts" and rebuild it with the event filter: conditions replace the filter function, and selected fields or a custom JSON body replace the map function.
+<a href="{{scriptConversionUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">How to convert a route</a>.</p>
+{{/ui/alert-banner}}
+{{/if}}
+
 {{#if webhooks}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="overflow-x-auto">
@@ -35,6 +42,9 @@
                         {{> ui/row-link href=(concat "/admin/webhooks/webhook/" id) label="Open webhook route"}}
                         <div><strong>{{name}}</strong></div>
                         {{> ui/entity-id id=id label="Webhook Route ID"}}
+                        {{#if usesScripts}}
+                        <div class="mt-1">{{#> ui/tooltip text=(concat "Runs JavaScript filter or map functions, which stop running after " @root.scriptRemovalLabel)}}{{> ui/badge label="Uses scripts" variant="warning" soft=true icon="icon-[tabler--alert-triangle]" class=""}}{{/ui/tooltip}}</div>
+                        {{/if}}
                     </td>
 
                     <td class="relative" data-label="Target">
@@ -75,9 +85,9 @@
 <div>
     <p class="mb-2">
         Each enabled route sends the events its filter selects to the route's target URL. The event filter picks
-            events by type, account and folder, and can trim the payload to the fields you list. For anything it
-            cannot express, a route can run filter and map scripts instead. Routes run independently of the default
-            webhook target and its event selection, and can also be created through the API.
+            events by type, account, folder and conditions on the payload, and sends the whole payload, the fields
+            you list, or a JSON body you write. Routes run independently of the default webhook target and its
+            event selection, and can also be created through the API.
     </p>
     <p class="mb-0"><a href="https://learn.emailengine.app/docs/integrations/low-code" target="_blank"
             rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Learn more about webhook

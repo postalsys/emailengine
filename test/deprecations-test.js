@@ -275,3 +275,38 @@ test('deprecated() schema decorator', async t => {
         }
     });
 });
+
+test('webhook route scripts', async t => {
+    const { createScriptRouteReporter, SCRIPT_ROUTES_REMOVAL_DATE, LOG_INTERVAL: interval } = require('../lib/deprecations');
+
+    await t.test('a route is reported once an hour per source, each route on its own clock', () => {
+        const logger = createMockLogger();
+        let clock = 0;
+        const report = createScriptRouteReporter({ getLogger: () => logger, now: () => clock });
+        report('r1', 'load');
+        report('r1', 'load');
+        report('r1', 'write');
+        report('r2', 'load');
+        assert.equal(logger.entries.length, 3);
+        assert.deepEqual(logger.entries[0], {
+            level: 'warn',
+            msg: 'Deprecated webhook route scripts in use',
+            webhook: 'r1',
+            source: 'load',
+            successor: 'the code-free filter of the route (conditions, fields or template)',
+            removal: SCRIPT_ROUTES_REMOVAL_DATE
+        });
+        clock += interval;
+        report('r1', 'load');
+        assert.equal(logger.entries.length, 4);
+    });
+
+    await t.test('the API marks the script fields deprecated with the removal date', async () => {
+        const { buildOpenApiSpec } = require('./helpers/build-openapi-spec');
+        const spec = await buildOpenApiSpec();
+        const scripts = spec.components.schemas.WebhookRouteScripts;
+        assert.equal(scripts.deprecated, true);
+        assert.match(scripts.description, new RegExp(`^Deprecated: filter and map scripts stop running after ${SCRIPT_ROUTES_REMOVAL_DATE}`));
+        assert.equal(scripts['x-meta'], undefined, 'deprecated is the Schema Object keyword, not an extension');
+    });
+});

@@ -37,7 +37,7 @@
 
         {{#> ui/choice-tabs label="How this route picks events" elId="route-mode-tabs"}}
         {{> ui/choice-tab id="routeModeFilter" name="routeMode" value="filter" label="Event filter" checked=routeModeFilter class="route-mode-radio"}}
-        {{> ui/choice-tab id="routeModeScripts" name="routeMode" value="scripts" label="Advanced: scripts" checked=routeModeScripts class="route-mode-radio"}}
+        {{> ui/choice-tab id="routeModeScripts" name="routeMode" value="scripts" label="Scripts (deprecated)" checked=routeModeScripts class="route-mode-radio"}}
         {{/ui/choice-tabs}}
 
         {{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
@@ -66,15 +66,83 @@
             <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
             {{/ui/form-field}}
 
-            {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="Send only these fields, one per line: a top-level name such as account, or a data path such as data.subject. The event name is always included. Leave empty to send the whole payload."}}
+            <fieldset id="filter-conditions">
+                <legend class="label-text mb-1">Conditions</legend>
+                <p class="text-sm text-base-content/70 mb-3">Send an event only when every condition holds. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does. Leave this empty to send every event the choices above select.</p>
+                {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
+                <div id="condition-rows" class="space-y-3">
+                    {{#each conditionRows}}
+                    {{> webhook_condition_row}}
+                    {{/each}}
+                </div>
+                <template id="condition-row-template">
+                    {{> webhook_condition_row index="__INDEX__" field="" values="" caseMatch=false valueless=false ops=conditionOpsBlank}}
+                </template>
+                <datalist id="condition-field-suggestions">
+                    {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
+                </datalist>
+                {{> ui/btn id="condition-add" variant="secondary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
+            </fieldset>
+
+            <fieldset>
+                <legend class="label-text mb-2">What to send</legend>
+                <div class="space-y-2">
+                    {{> ui/radio id="outputPayload" name="outputMode" value="payload" label="The whole event payload" checked=outputPayload class="output-mode-radio"}}
+                    {{> ui/radio id="outputFields" name="outputMode" value="fields" label="Only selected fields" checked=outputFields class="output-mode-radio"}}
+                    {{> ui/radio id="outputTemplate" name="outputMode" value="template" label="A custom JSON body" checked=outputTemplate class="output-mode-radio" hint=""}}
+                </div>
+            </fieldset>
+
+            <div id="output-fields" class="output-mode-section{{#unless outputFields}} hidden{{/unless}}">
+            {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="One per line: a top-level name such as account, or a data path such as data.subject. The event name is always included."}}
             <textarea class="textarea font-mono w-full{{#if errors.filterFields}} is-invalid{{/if}}" id="filterFields" name="filterFields" rows="4" spellcheck="false" placeholder="account&#10;data.id&#10;data.subject&#10;data.from">{{values.filterFields}}</textarea>
             {{/ui/form-field}}
+            </div>
+
+            <div id="output-template" class="output-mode-section{{#unless outputTemplate}} hidden{{/unless}}">
+            {{#> ui/form-field id="filterTemplate" label="JSON body" error=errors.filterTemplate}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterTemplate}} is-invalid{{/if}}" id="filterTemplate" name="filterTemplate" rows="10" spellcheck="false" placeholder="{&#10;  &quot;text&quot;: &quot;New email from \{{data.from}}: \{{data.subject}}&quot;&#10;}">{{values.filterTemplate}}</textarea>
+            {{/ui/form-field}}
+            <div class="mt-2 space-y-1 text-xs text-base-content/70">
+                <p>Write the body your destination expects. Inside any string, <code>\{{data.subject}}</code> is replaced with the field's value. List fallbacks with <code>|</code> and end with a quoted default: <code class="break-all">\{{data.from.name|data.from.address|"someone"}}</code>.</p>
+                <p>A string that is only a placeholder keeps the value's type, such as a list or a number. Inside text, an address reads as <code>Name &lt;address&gt;</code> and a list is joined with commas.</p>
+                <p>Start from an example:
+                    <a href="#" class="link link-animated template-example" data-example="slack">Slack</a>,
+                    <a href="#" class="link link-animated template-example" data-example="discord">Discord</a>,
+                    <a href="#" class="link link-animated template-example" data-example="teams">Microsoft Teams</a>,
+                    <a href="#" class="link link-animated template-example" data-example="flat">flat JSON</a>.</p>
+            </div>
+            </div>
+
+            {{#> ui/details summary="Test the filter with a sample event" class="card border border-base-content/10" summaryClass="px-4 py-2" open=""}}
+            <div class="space-y-3">
+                <p class="text-sm text-base-content/70">Runs the filter above against an example event without sending anything. Edit the event to try your conditions.</p>
+                <div>
+                    <label class="label-text" for="filter-test-event">Example event</label>
+                    <select class="select w-full max-w-sm" id="filter-test-event">
+                        {{#each examplePayloadOptions}}
+                        <option value="{{key}}">{{name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div>
+                    <label class="label-text" for="filter-test-payload">Event payload</label>
+                    <textarea class="textarea font-mono w-full" id="filter-test-payload" rows="10" spellcheck="false"></textarea>
+                </div>
+                {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
+                <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
+                    <p id="filter-test-verdict" class="font-semibold"></p>
+                    <pre id="filter-test-body" class="hidden overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
+                </div>
+            </div>
+            {{/ui/details}}
         </div>
 
         {{!-- Scripts: operator code, run with full server privileges --}}
         <div id="route-mode-scripts" class="route-mode-section space-y-4{{#unless routeModeScripts}} hidden{{/unless}}">
-        {{#> ui/alert-banner variant="warning" class="mb-0"}}
-        <p>Scripts run inside EmailEngine with full server privileges. Use them only when the event filter cannot express what you need. Access tokens other than unrestricted API tokens cannot create or change routes that use scripts.</p>
+        {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-0"}}
+        <p><strong>Scripts are deprecated and stop running after {{scriptRemovalLabel}}.</strong> Use the event filter instead: its conditions replace the filter function, and selected fields or a custom JSON body replace the map function. <a href="{{scriptConversionUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">How to convert a route</a>.</p>
+        <p class="mt-2">Scripts run inside EmailEngine with full server privileges. Access tokens other than unrestricted API tokens cannot create or change routes that use scripts.</p>
         {{/ui/alert-banner}}
 
         <div>
@@ -134,32 +202,5 @@
 
 {{/ui/card}}
 
-<script data-cfasync="false" nonce="{{cspNonce}}">
-    document.addEventListener('DOMContentLoaded', () => {
-        {{!-- The two ways to pick events: show the chosen section. The ACE editors were laid
-              out while hidden, so they are told to measure again once shown. --}}
-        const showMode = () => {
-            const checked = document.querySelector('.route-mode-radio:checked');
-            const mode = checked ? checked.value : 'filter';
-            for (const section of document.querySelectorAll('.route-mode-section')) {
-                section.classList.toggle('hidden', section.id !== `route-mode-${mode}`);
-            }
-            if (mode === 'scripts' && window.ace) {
-                for (const id of ['editor-fn', 'editor-map', 'editor-map-preview']) {
-                    if (document.getElementById(id)) {
-                        ace.edit(id).resize();
-                    }
-                }
-            }
-        };
-        for (const radio of document.querySelectorAll('.route-mode-radio')) {
-            radio.addEventListener('change', showMode);
-        }
+<script data-cfasync="false" src="/static/js/webhook-route-form.js"></script>
 
-        {{!-- "All events" makes the individual boxes moot; dim them rather than disable, so
-              the selection is kept if the box is unticked again --}}
-        const filterAll = document.getElementById('filterAll');
-        const eventList = document.getElementById('filter-event-list');
-        filterAll.addEventListener('change', () => eventList.classList.toggle('opacity-50', filterAll.checked));
-    });
-</script>

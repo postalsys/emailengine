@@ -1,0 +1,241 @@
+/* global document, window */
+'use strict';
+
+// The code-free filter section of the webhook route form (views/partials/webhook_form.hbs):
+// condition rows, the "what to send" choice, the template examples and the filter test, which
+// asks the server to run the filter (POST /admin/webhooks/test-filter) so the page never
+// evaluates a filter differently from the delivery path.
+
+(() => {
+    // Bodies for common destinations, offered as a starting point for the JSON template
+    const TEMPLATE_EXAMPLES = {
+        slack: {
+            text: 'New email from {{data.from}}: {{data.subject|"(no subject)"}}',
+            blocks: [
+                { type: 'section', text: { type: 'mrkdwn', text: '*From:* {{data.from}}\n*Subject:* {{data.subject|"(no subject)"}}' } },
+                { type: 'context', elements: [{ type: 'mrkdwn', text: 'Account {{account}}' }] }
+            ]
+        },
+        discord: {
+            content: 'New email from {{data.from.name|data.from.address}}',
+            embeds: [{ title: '{{data.subject|"(no subject)"}}', description: '{{data.text.plain|""}}' }]
+        },
+        teams: {
+            text: '**{{data.subject|"(no subject)"}}** from {{data.from}}'
+        },
+        flat: {
+            event: '{{event}}',
+            account: '{{account}}',
+            messageId: '{{data.id}}',
+            from: '{{data.from.address}}',
+            to: '{{data.to.address}}',
+            subject: '{{data.subject}}',
+            receivedAt: '{{date}}'
+        }
+    };
+
+    const init = () => {
+        const form = document.getElementById('edit-form');
+        const rows = document.getElementById('condition-rows');
+        const rowTemplate = document.getElementById('condition-row-template');
+        if (!form || !rows || !rowTemplate) {
+            return;
+        }
+
+        // Condition rows. A valueless test (is set, is not set) hides the values and the case
+        // choice; the inputs stay in the form so every row still posts all four fields
+        let nextIndex = rows.querySelectorAll('.condition-row').length;
+
+        const syncRow = row => {
+            const select = row.querySelector('.condition-op');
+            // the server marks the tests that take no values (VALUELESS_OPS)
+            const valueless = !!select.selectedOptions[0] && select.selectedOptions[0].dataset.valueless === 'true';
+            row.querySelector('.condition-values').classList.toggle('hidden', valueless);
+            row.querySelector('.condition-case').classList.toggle('invisible', valueless);
+        };
+
+        const addRow = () => {
+            const fragment = rowTemplate.content.cloneNode(true);
+            const index = String(nextIndex++);
+            for (const element of fragment.querySelectorAll('[id], [for]')) {
+                for (const attr of ['id', 'for']) {
+                    if (element.hasAttribute(attr)) {
+                        element.setAttribute(attr, element.getAttribute(attr).replace('__INDEX__', index));
+                    }
+                }
+            }
+            const row = fragment.querySelector('.condition-row');
+            rows.appendChild(fragment);
+            row.querySelector('input[name="conditionField"]').focus();
+        };
+
+        rows.addEventListener('change', e => {
+            if (e.target.classList.contains('condition-op')) {
+                syncRow(e.target.closest('.condition-row'));
+            }
+        });
+
+        rows.addEventListener('click', e => {
+            const button = e.target.closest('.condition-remove');
+            if (!button) {
+                return;
+            }
+            e.preventDefault();
+            const row = button.closest('.condition-row');
+            if (rows.querySelectorAll('.condition-row').length > 1) {
+                row.remove();
+                return;
+            }
+            // the last row is cleared rather than removed, so the section keeps showing how a
+            // condition reads
+            row.querySelector('input[name="conditionField"]').value = '';
+            row.querySelector('textarea[name="conditionValues"]').value = '';
+            row.querySelector('.condition-op').value = 'equals';
+            row.querySelector('select[name="conditionCase"]').value = 'ignore';
+            syncRow(row);
+        });
+
+        const addButton = document.getElementById('condition-add');
+        if (addButton) {
+            addButton.addEventListener('click', e => {
+                e.preventDefault();
+                addRow();
+            });
+        }
+
+        // The two radio groups that show one section each: how the route picks events (the
+        // ACE editors were laid out while hidden, so they measure again once shown) and what a
+        // code-free route sends
+        const switchSections = (radioClass, sectionClass, prefix, fallback, onShow) => {
+            const show = () => {
+                const checked = document.querySelector(`.${radioClass}:checked`);
+                const mode = checked ? checked.value : fallback;
+                for (const section of document.querySelectorAll(`.${sectionClass}`)) {
+                    section.classList.toggle('hidden', section.id !== `${prefix}${mode}`);
+                }
+                if (onShow) {
+                    onShow(mode);
+                }
+            };
+            for (const radio of document.querySelectorAll(`.${radioClass}`)) {
+                radio.addEventListener('change', show);
+            }
+        };
+        switchSections('route-mode-radio', 'route-mode-section', 'route-mode-', 'filter', mode => {
+            if (mode === 'scripts' && window.ace) {
+                for (const id of ['editor-fn', 'editor-map', 'editor-map-preview']) {
+                    if (document.getElementById(id)) {
+                        window.ace.edit(id).resize();
+                    }
+                }
+            }
+        });
+        switchSections('output-mode-radio', 'output-mode-section', 'output-', 'payload');
+
+        // "All events" makes the individual boxes moot; dim them rather than disable, so the
+        // selection is kept if the box is unticked again
+        const filterAll = document.getElementById('filterAll');
+        const eventList = document.getElementById('filter-event-list');
+        if (filterAll && eventList) {
+            filterAll.addEventListener('change', () => eventList.classList.toggle('opacity-50', filterAll.checked));
+        }
+
+        // Template examples
+        const templateField = document.getElementById('filterTemplate');
+        for (const link of document.querySelectorAll('.template-example')) {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const example = TEMPLATE_EXAMPLES[link.dataset.example];
+                if (!example || !templateField) {
+                    return;
+                }
+                if (templateField.value.trim() && !window.confirm('Replace the current JSON body with this example?')) {
+                    return;
+                }
+                templateField.value = JSON.stringify(example, null, 2);
+                templateField.focus();
+            });
+        }
+
+        // The filter test
+        const eventSelect = document.getElementById('filter-test-event');
+        const payloadField = document.getElementById('filter-test-payload');
+        const runButton = document.getElementById('filter-test-run');
+        const examplesInput = document.getElementById('examplePayloadsJson');
+        let examples = [];
+        try {
+            examples = JSON.parse((examplesInput && examplesInput.value) || '[]');
+        } catch (err) {
+            examples = [];
+        }
+
+        const fillPayload = () => {
+            const example = examples.find(entry => entry.key === eventSelect.value);
+            if (example && payloadField) {
+                payloadField.value = JSON.stringify(example.content, null, 2);
+            }
+        };
+        if (eventSelect && payloadField) {
+            eventSelect.addEventListener('change', fillPayload);
+            fillPayload();
+        }
+
+        // The form as the server reads it: repeated names become lists
+        const formValues = () => {
+            const values = {};
+            for (const [key, value] of new FormData(form)) {
+                if (key === 'crumb') {
+                    continue;
+                }
+                if (Object.hasOwn(values, key)) {
+                    values[key] = [].concat(values[key], value);
+                } else {
+                    values[key] = value;
+                }
+            }
+            return values;
+        };
+
+        const resultBox = document.getElementById('filter-test-result');
+        const verdict = document.getElementById('filter-test-verdict');
+        const bodyBox = document.getElementById('filter-test-body');
+
+        const showResult = data => {
+            resultBox.classList.remove('hidden');
+            verdict.classList.remove('text-success', 'text-error', 'text-base-content/70');
+            bodyBox.classList.add('hidden');
+            if (data.error) {
+                verdict.textContent = data.error;
+                verdict.classList.add('text-error');
+                return;
+            }
+            if (!data.matches) {
+                verdict.textContent = data.reason ? `Not sent: ${data.reason}` : 'Not sent: the filter does not select this event.';
+                verdict.classList.add('text-base-content/70');
+                return;
+            }
+            verdict.textContent = 'Sent. The receiver gets this body:';
+            verdict.classList.add('text-success');
+            bodyBox.textContent = JSON.stringify(data.body, null, 2);
+            bodyBox.classList.remove('hidden');
+        };
+
+        if (runButton) {
+            runButton.addEventListener('click', e => {
+                e.preventDefault();
+                window.uiBusyAction(runButton, () =>
+                    window
+                        .uiPostJson('/admin/webhooks/test-filter', Object.assign(formValues(), { samplePayload: payloadField.value }))
+                        .then(showResult)
+                        .catch(err => showResult({ error: `The test could not run: ${err.message}` }))
+                );
+            });
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

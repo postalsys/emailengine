@@ -32,6 +32,16 @@
         {{/if}}
 
 
+        {{#if webhook.usesScripts}}
+        {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-6"}}
+        <p><strong>This route runs JavaScript filter and map functions, which are deprecated.</strong> They stop running after {{scriptRemovalLabel}}, and the route then sends nothing. Rebuild it with the event filter: conditions replace the filter function, and selected fields or a custom JSON body replace the map function.</p>
+        <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <a href="/admin/webhooks/webhook/{{urlpart webhook.id}}/edit" class="link link-animated">Edit this route</a>
+            <a href="{{scriptConversionUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">How to convert a route</a>
+        </p>
+        {{/ui/alert-banner}}
+        {{/if}}
+
         <dl class="ee-dl">
 
             {{#if webhook.targetUrlShort}}
@@ -115,8 +125,29 @@
                 <dd>{{#if webhook.filterSummary.accounts}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.accounts}}</span>{{else}}<span class="text-base-content/60">Every account</span>{{/if}}</dd>
                 <dt>Folders</dt>
                 <dd>{{#if webhook.filterSummary.paths}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.paths}}</span>{{else}}<span class="text-base-content/60">Every folder</span>{{/if}}</dd>
+                <dt>Conditions</dt>
+                <dd>
+                    {{#if webhook.filterSummary.conditions.length}}
+                    <ul class="space-y-1">
+                        {{#each webhook.filterSummary.conditions}}
+                        <li class="text-sm"><span class="font-mono">{{field}}</span> {{op}}{{#each values}}{{#if @first}} {{else}}{{#if @last}} or {{else}}, {{/if}}{{/if}}<span class="font-mono bg-base-200 rounded px-1">{{this}}</span>{{/each}}{{#if caseSensitive}} <span class="text-base-content/60">(case must match)</span>{{/if}}</li>
+                        {{/each}}
+                    </ul>
+                    {{else}}
+                    <span class="text-base-content/60">None, every selected event is sent</span>
+                    {{/if}}
+                </dd>
                 <dt>Payload</dt>
-                <dd>{{#if webhook.filterSummary.fields}}<span class="font-mono text-sm break-all">{{webhook.filterSummary.fields}}</span>{{else}}<span class="text-base-content/60">The whole event payload</span>{{/if}}</dd>
+                <dd>
+                    {{#if webhook.filterSummary.template}}
+                    <span class="text-sm">A custom JSON body:</span>
+                    <pre class="mt-2 overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono">{{webhook.filterSummary.template}}</pre>
+                    {{else if webhook.filterSummary.fields}}
+                    <span class="font-mono text-sm break-all">{{webhook.filterSummary.fields}}</span>
+                    {{else}}
+                    <span class="text-base-content/60">The whole event payload</span>
+                    {{/if}}
+                </dd>
             </dl>
         </div>
         {{else}}

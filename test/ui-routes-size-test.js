@@ -126,11 +126,16 @@ const MODULE_BUDGETS = {
     'unsubscribe-routes.js': 64,
     // the webhook route pages (list, create and edit forms, detail page, delete), moved out of
     // admin-entities-routes.js; 147: the event filter as the form's default, provenance on the
-    // detail page, the target column on the list
-    'webhook-route-pages.js': 146,
-    // the webhook route form's event filter, the detail page's description of a route, and the
-    // target host list of the Webhooks configuration page
-    'webhook-route-form.js': 62
+    // detail page, the target column on the list; 167: the filter test endpoint and the
+    // deprecation markers of script routes on the list and the detail page
+    'webhook-route-pages.js': 167,
+    // the detail page's description of a route, the scripts or filter choice, and the target host
+    // list of the Webhooks configuration page; 35: the filter section moved to
+    // webhook-route-filter-form.js
+    'webhook-route-form.js': 35,
+    // the webhook route form's code-free filter section: events, lists, condition rows and the
+    // "what to send" choice, parsed into a stored filter and read back into form values
+    'webhook-route-filter-form.js': 121
 };
 
 // Statements that carry no code of their own: a block is only braces, and a function or class

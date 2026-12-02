@@ -9,7 +9,7 @@ A custom webhook route posts the events it selects to its own target URL, indepe
 A route selects events in one of two ways:
 
 - The code-free `filter` (plain data, evaluated by EmailEngine): what agents and every restricted token use.
-- Filter and map scripts (`content.fn`, `content.map`): JavaScript that runs inside EmailEngine with full server privileges. Only the admin interface and an unrestricted API token may write them.
+- Filter and map scripts (`content.fn`, `content.map`): deprecated, they stop running after 2027-07-01. JavaScript that runs inside EmailEngine with full server privileges; only the admin interface and an unrestricted API token may write them. Never create one: everything below replaces them.
 
 ## Tools and endpoints
 
@@ -34,6 +34,10 @@ Over MCP the write tools come with the instance management scope at the Administ
   "filter": {
     "events": ["messageNew"],
     "paths": ["\\Inbox"],
+    "conditions": [
+      { "field": "data.from.address", "op": "endsWith", "values": ["@customer.example"] },
+      { "field": "data.subject", "op": "contains", "values": ["order", "invoice"] }
+    ],
     "fields": ["account", "data.id", "data.subject", "data.from"]
   },
   "customHeaders": [{ "key": "Authorization", "value": "Bearer <receiver token>" }]
@@ -43,8 +47,14 @@ Over MCP the write tools come with the instance management scope at the Administ
 - `events` (required): event names such as `messageNew`, `messageBounce`, `messageFailed`, or `["*"]` for every event, including ones added later. The names are listed in `emailengine://docs/webhooks`.
 - `accounts` (optional): only events of these account ids.
 - `paths` (optional): only events of these folders. A folder path (`INBOX` matches whatever case the server uses), or a special-use flag such as `\Inbox`, `\Sent` or `\Junk`, which also matches Gmail messages by their label. Events that are not about a folder (account and sending events) never match a route with `paths`.
-- `fields` (optional): deliver only these payload fields instead of the whole payload: top-level names (`account`, `path`, `date`) or `data.` paths up to three levels (`data.subject`, `data.from`, `data.text.plain`). `event` is always included. A field missing from an event is left out.
-- All conditions must match. There are no regular expressions and no expressions; for anything the filter can not express, an operator can use scripts in the admin interface.
+- `conditions` (optional, at most 20): payload tests that must all hold. Each is `{ field, op, values, caseSensitive }`:
+  - `field`: a top-level name (`account`, `path`) or a `data.` path up to three levels (`data.subject`, `data.from.address`, `data.headers.x-mailer`). A path through a list tests every entry, so `data.to.address` is each recipient and `data.attachments.contentType` each attachment.
+  - `op`: `equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `endsWith` (each with `values`), or `exists`, `notExists` (without). A positive test holds when any entry matches any value; a negated one when none does, which includes a missing field. Empty strings and empty lists count as not set.
+  - `values`: one or more strings, at most 50. Numbers and booleans in the payload compare as text (`"true"`, `"2048"`).
+  - `caseSensitive`: `true` to compare letter case; by default case is ignored.
+- `fields` (optional): deliver only these payload fields instead of the whole payload: top-level names or `data.` paths up to three levels. `event` is always included. A field missing from an event is left out.
+- `template` (optional, instead of `fields`): the JSON object to deliver. Strings may hold `{{data.subject}}` placeholders; `{{data.from.name|data.from.address|"someone"}}` falls back from one field to the next and ends with a quoted default. A string that is only a placeholder keeps the value's type (an object, a list, a number, or `null` when missing); inside text, an address reads as `Name <address>`, a list is joined with commas, and a missing value is empty. A Slack body, for example: `{ "text": "New email from {{data.from}}: {{data.subject|\"(no subject)\"}}" }`.
+- There are no regular expressions and no code. Headers are in `data.headers` only for the header names listed in the `notifyHeaders` setting.
 
 `enabled` defaults to `true` on create. Updates take only the fields you send; sending `filter` replaces the whole filter.
 

@@ -207,6 +207,7 @@ const GOLDEN_ROUTES = [
     'POST /admin/webhooks/delete',
     'POST /admin/webhooks/edit',
     'POST /admin/webhooks/new',
+    'POST /admin/webhooks/test-filter',
     'POST /unsubscribe/address'
 ];
 

@@ -1,0 +1,165 @@
+'use strict';
+
+// The webhook route form's code-free filter in a browser: condition rows added and removed, the
+// "what to send" choice, a template example, the filter test asking the server, the saved route
+// read back over the REST API and summarized on its page, a form error per section, and the
+// deprecation notices a script route carries on the list and on its own page.
+//
+// Shares the Playwright webServer and Redis db 14 with the other specs (files run alphabetically
+// with one worker); the `pages-` prefix keeps it after happy-path.spec.js.
+
+const { test, expect } = require('./helpers/test');
+const { useAdminSession, ensureAdminSession, createApiToken, dismissTokenReveal, trackConsoleErrors } = require('./helpers/bootstrap');
+
+const RUN = Date.now().toString(36);
+
+test.describe('webhook route filter form', () => {
+    useAdminSession(test, 'webhook-routes');
+
+    let auth;
+    const created = [];
+
+    test.beforeAll(async ({ browser }) => {
+        const page = await browser.newPage({ storageState: undefined });
+        await ensureAdminSession(page);
+        auth = { Authorization: `Bearer ${await createApiToken(page, `e2e routes api ${RUN}`)}` };
+        await dismissTokenReveal(page);
+        await page.close();
+    });
+
+    test.afterAll(async ({ request }) => {
+        for (const id of created) {
+            await request.delete(`/v1/webhookRoutes/webhookRoute/${id}`, { headers: auth });
+        }
+    });
+
+    test('conditions and a template are built, tested and saved', async ({ page, request }) => {
+        const errors = trackConsoleErrors(page);
+        const name = `E2E conditions ${RUN}`;
+
+        await page.goto('/admin/webhooks/new');
+        await page.fill('#inputName', name);
+        await page.fill('#inputTargetUrl', 'https://hooks.example.com/e2e');
+        await page.check('#filterEvent_messageNew');
+
+        await page.fill('#conditionField_0', 'data.from.address');
+        await page.selectOption('#conditionOp_0', 'endsWith');
+        await page.fill('#conditionValues_0', '@ops.example.com');
+
+        await page.click('#condition-add');
+        await page.fill('#conditionField_1', 'data.subject');
+        await page.selectOption('#conditionOp_1', 'contains');
+        await page.fill('#conditionValues_1', 'urgent\ncritical');
+        await page.locator('.condition-row').nth(1).locator('select[name="conditionCase"]').selectOption('match');
+
+        // a valueless test hides its values; a third row added and removed again leaves no trace
+        await page.click('#condition-add');
+        await page.selectOption('#conditionOp_2', 'notExists');
+        await expect(page.locator('.condition-row').nth(2).locator('.condition-values')).toBeHidden();
+        await page.locator('.condition-row').nth(2).locator('.condition-remove').click();
+        await expect(page.locator('.condition-row')).toHaveCount(2);
+
+        await page.check('#outputTemplate');
+        await expect(page.locator('#output-template')).toBeVisible();
+        await expect(page.locator('#output-fields')).toBeHidden();
+        await page.click('.template-example[data-example="flat"]');
+        expect(JSON.parse(await page.inputValue('#filterTemplate')).subject).toBe('{{data.subject}}');
+
+        // the filter test: the example event fails the first condition, then passes once edited
+        await page.click('summary:has-text("Test the filter")');
+        await page.click('#filter-test-run');
+        await expect(page.locator('#filter-test-verdict')).toContainText('condition 1 does not hold: data.from.address ends with "@ops.example.com"');
+
+        const payload = JSON.parse(await page.inputValue('#filter-test-payload'));
+        payload.data.from.address = 'alerts@ops.example.com';
+        payload.data.subject = 'URGENT: disk';
+        await page.fill('#filter-test-payload', JSON.stringify(payload));
+        await page.click('#filter-test-run');
+        await expect(page.locator('#filter-test-verdict')).toContainText('condition 2 does not hold', { timeout: 10000 });
+        payload.data.subject = 'urgent: disk';
+        await page.fill('#filter-test-payload', JSON.stringify(payload));
+        await page.click('#filter-test-run');
+        await expect(page.locator('#filter-test-verdict')).toHaveText('Sent. The receiver gets this body:');
+        const body = JSON.parse(await page.locator('#filter-test-body').textContent());
+        expect(body).toMatchObject({ event: 'messageNew', from: 'alerts@ops.example.com', subject: 'urgent: disk' });
+
+        await page.click('button[type="submit"]:has-text("Create webhook route")');
+        await expect(page.locator('.card-title')).toContainText(name);
+        const id = page.url().split('/').pop();
+        created.push(id);
+
+        // the page summarizes the conditions and the body
+        const conditions = page.locator('dd').filter({ has: page.locator('ul li') });
+        await expect(conditions.locator('li').nth(0)).toHaveText('data.from.address ends with @ops.example.com');
+        await expect(conditions.locator('li').nth(1)).toHaveText('data.subject contains urgent or critical (case must match)');
+        await expect(page.getByText('A custom JSON body:')).toBeVisible();
+
+        // stored as the API describes it
+        const stored = await request.get(`/v1/webhookRoutes/webhookRoute/${id}`, { headers: auth });
+        expect(stored.status()).toBe(200);
+        const route = await stored.json();
+        expect(route.filter.conditions).toEqual([
+            { field: 'data.from.address', op: 'endsWith', values: ['@ops.example.com'] },
+            { field: 'data.subject', op: 'contains', values: ['urgent', 'critical'], caseSensitive: true }
+        ]);
+        expect(route.filter.template.messageId).toBe('{{data.id}}');
+
+        // the edit form opens with the same rows and choice
+        await page.goto(`/admin/webhooks/webhook/${id}/edit`);
+        await expect(page.locator('.condition-row')).toHaveCount(2);
+        await expect(page.locator('#conditionField_1')).toHaveValue('data.subject');
+        await expect(page.locator('#outputTemplate')).toBeChecked();
+
+        expect(errors).toHaveLength(0);
+    });
+
+    test('a broken condition and a broken template are both reported', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await page.goto('/admin/webhooks/new');
+        await page.fill('#inputName', `E2E broken ${RUN}`);
+        await page.check('#filterEvent_messageNew');
+        await page.fill('#conditionField_0', 'data subject');
+        await page.fill('#conditionValues_0', 'x');
+        await page.check('#outputTemplate');
+        await page.fill('#filterTemplate', '{"a": "{{data.subject}"');
+        await page.click('button[type="submit"]:has-text("Create webhook route")');
+
+        await expect(page.locator('#filterConditions-error')).toContainText('"data subject" is not a field path');
+        await expect(page.locator('#output-template')).toContainText('This is not valid JSON');
+        // the values typed are kept
+        await expect(page.locator('#conditionField_0')).toHaveValue('data subject');
+        expect(errors).toHaveLength(0);
+    });
+
+    test('a route with scripts is marked deprecated on the list and on its page', async ({ page, request }) => {
+        const errors = trackConsoleErrors(page);
+        const name = `E2E script route ${RUN}`;
+        const res = await request.post('/v1/webhookRoutes', {
+            headers: auth,
+            data: { name, targetUrl: 'https://hooks.example.com/script', enabled: false, content: { fn: 'return true;' } }
+        });
+        expect(res.status()).toBe(200);
+        const { id } = await res.json();
+        created.push(id);
+
+        await page.goto('/admin/webhooks');
+        await expect(page.getByText('JavaScript filter or map functions.')).toBeVisible();
+        await expect(page.locator('tr', { hasText: name }).getByText('Uses scripts')).toBeVisible();
+        // a code-free route carries no badge
+        const plain = page.locator('tr', { hasText: `E2E conditions ${RUN}` });
+        if (await plain.count()) {
+            await expect(plain.getByText('Uses scripts')).toHaveCount(0);
+        }
+
+        await page.goto(`/admin/webhooks/webhook/${id}`);
+        await expect(page.getByText('This route runs JavaScript filter and map functions, which are deprecated.')).toBeVisible();
+        await page.goto(`/admin/webhooks/webhook/${id}/edit`);
+        await expect(page.locator('label[for="routeModeScripts"]')).toContainText('Scripts (deprecated)');
+        await expect(page.getByText('Scripts are deprecated and stop running after')).toBeVisible();
+        // switching to the event filter shows its section in place of the scripts
+        await page.click('label[for="routeModeFilter"]');
+        await expect(page.locator('#route-mode-filter')).toBeVisible();
+        await expect(page.locator('#route-mode-scripts')).toBeHidden();
+        expect(errors).toHaveLength(0);
+    });
+});

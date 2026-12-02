@@ -13989,6 +13989,85 @@
           }
         }
       },
+      "WebhookRouteConditionOperator": {
+        "type": "string",
+        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
+        "example": "endsWith",
+        "enum": [
+          "equals",
+          "notEquals",
+          "contains",
+          "notContains",
+          "startsWith",
+          "endsWith",
+          "exists",
+          "notExists"
+        ]
+      },
+      "WebhookRouteConditionValues": {
+        "type": "array",
+        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
+        "example": [
+          "@example.com"
+        ],
+        "minItems": 1,
+        "maxItems": 50,
+        "x-constraint": {
+          "single": true
+        },
+        "items": {
+          "type": "string",
+          "example": "@example.com",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "WebhookRouteFilterCondition": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
+            "example": "data.from.address",
+            "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$",
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "op": {
+            "$ref": "#/components/schemas/WebhookRouteConditionOperator"
+          },
+          "values": {
+            "$ref": "#/components/schemas/WebhookRouteConditionValues"
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "description": "Compare letter case too. By default the case is ignored",
+            "example": false
+          }
+        },
+        "required": [
+          "field",
+          "op"
+        ]
+      },
+      "WebhookRouteFilterConditions": {
+        "type": "array",
+        "description": "Payload tests that must all hold for an event to be delivered. Omit to deliver every event the other lists select",
+        "example": [
+          {
+            "field": "data.from.address",
+            "op": "endsWith",
+            "values": [
+              "@example.com"
+            ]
+          }
+        ],
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/components/schemas/WebhookRouteFilterCondition"
+        }
+      },
       "WebhookRouteFilterFields": {
         "type": "array",
         "description": "Payload fields to deliver: top-level names or data.* paths. \"event\" is always included. Omit to deliver the whole payload",
@@ -14005,10 +14084,17 @@
         "items": {
           "type": "string",
           "example": "data.subject",
-          "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,3})$",
+          "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$",
           "x-convert": {
             "trim": true
           }
+        }
+      },
+      "WebhookRouteFilterTemplate": {
+        "type": "object",
+        "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, and a quoted default may come last. A string that is only a placeholder keeps the value as it is (an object, a list, a number); inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
+        "example": {
+          "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"}}"
         }
       },
       "WebhookRouteFilter": {
@@ -14024,8 +14110,14 @@
           "paths": {
             "$ref": "#/components/schemas/WebhookRouteFilterPaths"
           },
+          "conditions": {
+            "$ref": "#/components/schemas/WebhookRouteFilterConditions"
+          },
           "fields": {
             "$ref": "#/components/schemas/WebhookRouteFilterFields"
+          },
+          "template": {
+            "$ref": "#/components/schemas/WebhookRouteFilterTemplate"
           }
         },
         "required": [
@@ -14151,7 +14243,8 @@
       },
       "WebhookRouteScripts": {
         "type": "object",
-        "description": "Filter and map scripts. They run with full server privileges, so only an unrestricted API token may set them. Use filter or content, never both",
+        "description": "Deprecated: filter and map scripts stop running after 2027-07-01. Use filter instead, whose conditions replace the filter script and whose fields or template replace the map script. Scripts run with full server privileges, so only an unrestricted API token may set them. Use filter or content, never both",
+        "deprecated": true,
         "properties": {
           "fn": {
             "type": "string",
@@ -27584,7 +27677,7 @@
       "post": {
         "summary": "Create webhook route",
         "operationId": "postV1Webhookroutes",
-        "description": "Creates a custom webhook route: a target URL that receives the events its filter selects, beside the global webhook target. Filter and map scripts (`content`) run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. A route created with an account-bound token is bound to that account.",
+        "description": "Creates a custom webhook route: a target URL that receives the events its filter selects, beside the global webhook target. Filter and map scripts (`content`) are deprecated and stop running after 2027-07-01: the filter's `conditions` replace a filter script, its `fields` or `template` a map script. Scripts run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. A route created with an account-bound token is bound to that account.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -27799,7 +27892,7 @@
       "put": {
         "summary": "Update webhook route",
         "operationId": "putV1WebhookroutesWebhookrouteWebhookroute",
-        "description": "Changes a webhook route. Send only the fields to change; `filter` or `content` replaces the route's whole selection. Filter and map scripts (`content`) run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. When a restricted token changes the target URL without sending `customHeaders`, the stored headers are removed.",
+        "description": "Changes a webhook route. Send only the fields to change; `filter` or `content` replaces the route's whole selection. Filter and map scripts (`content`) are deprecated and stop running after 2027-07-01: the filter's `conditions` replace a filter script, its `fields` or `template` a map script. Scripts run with full server privileges, so only an unrestricted API token may set them. Every other token, MCP tokens included, uses the code-free `filter`, may target only https hosts listed in the `webhookRouteTargetHosts` setting, and can not change a route that runs scripts. When a restricted token changes the target URL without sending `customHeaders`, the stored headers are removed.",
         "parameters": [
           {
             "name": "x-ee-timeout",
