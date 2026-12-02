@@ -101,6 +101,7 @@ const GOLDEN_ROUTES = [
     'GET /admin/templates/template/{template}/edit',
     'GET /admin/tokens',
     'GET /admin/tokens/new',
+    'GET /admin/tokens/token/{token}',
     'GET /admin/totp',
     'GET /admin/upgrade',
     'GET /admin/webhooks',

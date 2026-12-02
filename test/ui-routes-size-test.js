@@ -65,10 +65,12 @@ const MODULE_BUDGETS = {
     'account-listing.js': 12,
     'account-page.js': 49,
     'account-setup.js': 32,
-    // 291: the MCP tool catalog moved to mcp-tool-catalog.js
-    'admin-config-routes.js': 291,
-    // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js
-    'admin-entities-routes.js': 505,
+    // 291: the MCP tool catalog moved to mcp-tool-catalog.js; 292: the MCP page's send
+    // safeguards view (its require of token-form.js)
+    'admin-config-routes.js': 292,
+    // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js;
+    // 437: the access token pages moved to token-routes.js
+    'admin-entities-routes.js': 437,
     'ai-options.js': 22,
     // 522: logout ends the device-bound session binding (require + call)
     'auth-routes.js': 522,
@@ -88,7 +90,8 @@ const MODULE_BUDGETS = {
     // the filter pills view model shared by the admin lists
     'list-filters.js': 62,
     'internals-routes.js': 146,
-    'mcp-consent-routes.js': 87,
+    // 93: the send safeguards (reply-only, send limit) and the verified return address
+    'mcp-consent-routes.js': 93,
     // the MCP configuration page's tool catalog, grouped by access section
     'mcp-tool-catalog.js': 25,
     'network-config-routes.js': 121,
@@ -111,6 +114,11 @@ const MODULE_BUDGETS = {
     'tls-config-routes.js': 187,
     // bulk delete on the access tokens list
     'token-bulk.js': 14,
+    // the expiry presets and send restrictions the three token-minting pages parse alike
+    'token-form.js': 46,
+    // the access token pages (list, create form, detail page with the audit log, delete), moved
+    // out of admin-entities-routes.js when the detail page came in
+    'token-routes.js': 134,
     'unsubscribe-routes.js': 64
 };
 

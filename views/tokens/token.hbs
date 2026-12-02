@@ -1,0 +1,191 @@
+{{> tokens_header}}
+
+{{> ui/breadcrumb parentHref="/admin/tokens" parentLabel="Access Tokens" current=(when token.description token.description token.idShort) class="mt-6 mb-6"}}
+
+{{#if token.expired}}
+{{#> ui/alert-banner variant="warning" icon="icon-[tabler--clock-x]" title="This token has expired"}}
+<span class="text-sm">Every request made with it is refused. Delete it, and create a new token if the app still needs access.</span>
+{{/ui/alert-banner}}
+{{/if}}
+
+{{#> ui/card}}
+
+{{!-- One action, so a button beside the title rather than a menu holding a single item --}}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+        <h6 class="card-title mb-1 break-words">{{when token.description token.description "Access token"}}</h6>
+        {{> ui/entity-id id=token.id short=token.idShort label="Token ID"}}
+    </div>
+    {{> ui/btn label="Delete token" variant="error" style="soft" size="sm" icon="icon-[tabler--trash]" overlay="#deleteModal"}}
+</div>
+
+<dl class="ee-dl">
+    <dt>Bound to</dt>
+    <dd>
+        {{#if token.account}}
+        {{#if token.accountKnown}}
+        <a href="/admin/accounts/{{urlpart token.account}}" class="link link-animated">{{token.account}}</a>
+        {{#if token.accountName}}<span class="text-base-content/60">({{token.accountName}})</span>{{/if}}
+        {{else}}
+        {{token.account}}
+        {{> ui/badge label="Account deleted" variant="warning" soft=true icon="" class="ms-1"}}
+        {{/if}}
+        {{else}}
+        All accounts
+        {{/if}}
+    </dd>
+
+    <dt>Scopes</dt>
+    <dd>{{#each token.scopes}}{{#unless @first}}, {{/unless}}<span title="{{slug}}">{{name}}</span>{{/each}}</dd>
+
+    <dt>Permissions</dt>
+    <dd>
+        {{#if token.permissionSummary}}
+        {{#if token.permissionSummary.unreadable}}
+        {{> ui/badge label="Unreadable restriction" variant="error" soft=true icon=""}}
+        <div class="text-base-content/60 text-sm">The permissions could not be read, so every request is refused.</div>
+        {{else}}
+        {{token.permissionSummary.sentence}}
+        {{/if}}
+        {{else}}
+        <span class="text-base-content/60">Not restricted - everything its scopes and account binding allow</span>
+        {{/if}}
+    </dd>
+
+    <dt>Restrictions</dt>
+    <dd>
+        {{#if token.restrictions.length}}
+        <ul class="space-y-1">
+            {{#each token.restrictions}}
+            <li><span class="font-medium">{{label}}:</span> {{value}}</li>
+            {{/each}}
+        </ul>
+        {{else}}
+        <span class="text-base-content/60">None</span>
+        {{/if}}
+    </dd>
+
+    <dt>Created</dt>
+    <dd>
+        {{#if token.createdStr}}<span class="relative-time" data-time="{{token.createdStr}}"></span>{{else}}<span class="text-base-content/60">Unknown</span>{{/if}}
+        {{#if token.createdFrom}}<span class="text-base-content/60 text-sm">from {{token.createdFrom}}</span>{{/if}}
+    </dd>
+
+    <dt>Last used</dt>
+    <dd>
+        {{#if token.lastUsedStr}}<span class="relative-time" data-time="{{token.lastUsedStr}}"></span>
+        {{#if token.lastUsedIp}}<span class="text-base-content/60 text-sm">from {{token.lastUsedIp}}</span>{{/if}}
+        {{else}}Never used{{/if}}
+    </dd>
+
+    <dt>Expires</dt>
+    <dd>
+        {{#if token.expiresStr}}<span class="relative-time" data-time="{{token.expiresStr}}"></span>{{else}}Never{{/if}}
+    </dd>
+</dl>
+
+{{/ui/card}}
+
+{{!-- The requests the token made, newest first, from the same store GET /v1/tokens/{token}/log
+      reads. Entries recorded while the setting was on stay readable after it is switched off. --}}
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-header flex flex-wrap items-center justify-between gap-2">
+        <h6 class="card-title text-primary">Activity</h6>
+        {{#if log.total}}<span class="text-base-content/60 text-sm">{{ngettext "%d recorded request" "%d recorded requests" log.total}}</span>{{/if}}
+    </div>
+    {{#if log.entries.length}}
+    {{!-- "Allowed" is about the credential, not the outcome: the log is written when the token is
+          accepted, before the request runs --}}
+    <p class="text-base-content/60 px-6 pb-3 text-sm">Newest first. Allowed means the token was permitted to make the
+        request; the request itself can still have failed.</p>
+    {{/if}}
+
+    {{#unless auditLogEnabled}}
+    <div class="px-6">
+        {{#> ui/alert-banner variant="info" icon="icon-[tabler--list-search]" class="mb-4 text-sm"}}
+        <span>The access token audit log is off, so new requests are not recorded. Turn on the
+            <a href="/admin/config/security" class="link">access token audit log</a> under Security to see what this
+            token does.</span>
+        {{/ui/alert-banner}}
+    </div>
+    {{/unless}}
+
+    {{#if log.entries.length}}
+    <div class="overflow-x-auto">
+        <table class="table ee-table-wrap ee-table-stack">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Time</th>
+                    <th>Account</th>
+                    <th>Address</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each log.entries}}
+                <tr>
+                    <td class="align-top">
+                        <code class="text-sm break-all">{{#if method}}<span class="uppercase">{{method}}</span> {{/if}}{{path}}</code>
+                        {{#if action}}<div class="text-base-content/60 text-xs">{{action}} / {{group}}</div>{{/if}}
+                    </td>
+                    <td class="align-top" data-label="Time">
+                        {{#if timeStr}}<span class="whitespace-nowrap relative-time" data-time="{{timeStr}}"></span>{{/if}}
+                    </td>
+                    <td class="align-top" data-label="Account">{{#if account}}{{account}}{{else}}<span class="text-base-content/60">-</span>{{/if}}</td>
+                    <td class="align-top" data-label="Address">{{#if ip}}<span class="whitespace-nowrap">{{ip}}</span>{{else}}<span class="text-base-content/60">-</span>{{/if}}</td>
+                    <td class="align-top" data-label="Result">
+                        {{#if denied}}
+                        {{> ui/badge label="Refused" variant="error" soft=true icon=""}}
+                        {{#if reason}}<div class="text-base-content/60 text-xs">{{reason}}</div>{{/if}}
+                        {{else}}
+                        {{> ui/badge label="Allowed" variant="success" soft=true icon=""}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{> ui/pagination showPaging=log.showPaging prevPage=log.prevPage nextPage=log.nextPage pageLinks=log.pageLinks}}
+    {{else}}
+    <div class="card-body pt-0">
+        {{#if auditLogEnabled}}
+        {{#> ui/empty-state icon="icon-[tabler--activity]" title="No recorded requests yet"}}
+        Requests this token makes from now on are listed here, newest first.
+        {{/ui/empty-state}}
+        {{else}}
+        {{#> ui/empty-state icon="icon-[tabler--activity]" title="No activity recorded"}}
+        Nothing is recorded for this token while the audit log is off.
+        {{/ui/empty-state}}
+        {{/if}}
+    </div>
+    {{/if}}
+</div>
+
+{{!-- Webhook routes a token creates through the API. Tokens cannot create routes yet; the view
+      model carries createdRoutes for when they can. --}}
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-header">
+        <h6 class="card-title text-primary">Webhook routes created by this token</h6>
+    </div>
+    <div class="card-body pt-0">
+        {{#if createdRoutes.length}}
+        <ul class="space-y-1">
+            {{#each createdRoutes}}
+            <li><a href="/admin/webhooks/webhook/{{urlpart id}}" class="link link-animated">{{name}}</a></li>
+            {{/each}}
+        </ul>
+        {{else}}
+        {{#> ui/empty-state icon="icon-[tabler--webhook]" title="No webhook routes"}}
+        Webhook routes this token creates through the API are listed here.
+        {{/ui/empty-state}}
+        {{/if}}
+    </div>
+</div>
+
+{{#> ui/confirm-modal id="deleteModal" title="Delete access token" action="/admin/tokens/delete" fieldName="token" fieldValue=token.id
+submitLabel="Delete access token"}}
+<p>Delete "{{when token.description token.description token.idShort}}"? Apps and clients using this token lose access
+    immediately. This action cannot be undone.</p>
+{{/ui/confirm-modal}}

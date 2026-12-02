@@ -69,6 +69,25 @@ test('mintWidenings', async t => {
         assert.deepEqual(mintWidenings({}, { scopes: ['imap-proxy'] }), []);
     });
 
+    await t.test('a send limit must be repeated no higher', () => {
+        const creator = { restrictions: { sendRateLimit: { maxMessages: 20, timeWindow: 3600 } } };
+        assert.equal(mintWidenings(creator, {}).length, 1, 'no limit is wider');
+        assert.match(mintWidenings(creator, {})[0], /sendRateLimit/);
+        assert.equal(mintWidenings(creator, { restrictions: { sendRateLimit: { maxMessages: 21, timeWindow: 3600 } } }).length, 1, 'a larger burst');
+        assert.equal(mintWidenings(creator, { restrictions: { sendRateLimit: { maxMessages: 20, timeWindow: 60 } } }).length, 1, 'a faster rate');
+        assert.deepEqual(mintWidenings(creator, { restrictions: { sendRateLimit: { maxMessages: 20, timeWindow: 3600 } } }), []);
+        assert.deepEqual(mintWidenings(creator, { restrictions: { sendRateLimit: { maxMessages: 10, timeWindow: 7200 } } }), []);
+    });
+
+    await t.test('reply-only must be kept', () => {
+        const creator = { restrictions: { replyOnly: true } };
+        assert.equal(mintWidenings(creator, {}).length, 1);
+        assert.match(mintWidenings(creator, { restrictions: { replyOnly: false } })[0], /replyOnly/);
+        assert.deepEqual(mintWidenings(creator, { restrictions: { replyOnly: true } }), []);
+        // a creator without it may hand it out
+        assert.deepEqual(mintWidenings({ restrictions: {} }, { restrictions: { replyOnly: true } }), []);
+    });
+
     await t.test('the expiry may not be later than the creator expiry', () => {
         const expires = Date.now() + HOUR;
         const creator = { expires };
@@ -134,6 +153,27 @@ test('POST /v1/tokens refuses to widen the calling token', async t => {
             );
             assert.equal(result.token.length, 64);
             assert.equal(provisioned.length, 1);
+        });
+
+        await t.test(`${route.path}: a send-limited token can not mint an unlimited one`, async () => {
+            await assert.rejects(call(route, { restrictions: { sendRateLimit: { maxMessages: 5, timeWindow: 60 } } }), err => {
+                assert.equal(err.output.statusCode, 403);
+                assert.match(err.message, /sendRateLimit/);
+                return true;
+            });
+            assert.equal(provisioned.length, 0);
+        });
+
+        await t.test(`${route.path}: a reply-only token can not hold the SMTP scope`, async () => {
+            await assert.rejects(call(route, { id: 'root' }, { scopes: ['api', 'smtp'], restrictions: { replyOnly: true } }), err => {
+                assert.equal(err.output.statusCode, 400);
+                assert.match(err.message, /reply-only token can not use the SMTP scope/);
+                return true;
+            });
+            await assert.rejects(call(route, { id: 'root' }, { scopes: ['*'], restrictions: { replyOnly: true } }), err => err.output.statusCode === 400);
+            const result = await call(route, { id: 'root' }, { scopes: ['api'], restrictions: { replyOnly: true } });
+            assert.equal(result.token.length, 64);
+            assert.deepEqual(provisioned[0].restrictions, { replyOnly: true });
         });
 
         await t.test(`${route.path}: an unrestricted caller is unaffected`, async () => {

@@ -205,6 +205,48 @@ test('MCP protocol', async t => {
         }
     });
 
+    await t.test('the instructions name the send restrictions of a mail credential that has them', () => {
+        const restricted = serverInstructions({
+            surfaces: ['mcp'],
+            sendRestrictions: { replyOnly: true, sendRateLimit: { maxMessages: 20, timeWindow: 3600 } }
+        });
+        assert.match(restricted, /This credential can only reply to stored messages/);
+        assert.match(restricted, /at most 20 messages per hour/);
+
+        // None to name, or no mail tools to apply them to: no sentence
+        assert.doesNotMatch(serverInstructions({ surfaces: ['mcp'], sendRestrictions: { addresses: ['1.2.3.4'] } }), /This credential can only reply|at most/);
+        assert.doesNotMatch(serverInstructions({ surfaces: ['mcp-manage'], sendRestrictions: { replyOnly: true } }), /only reply/);
+    });
+
+    await t.test('tools/call hands the era and the params to the dispatcher, and passes an input_required result through', async () => {
+        let seen;
+        const inputRequired = {
+            resultType: 'input_required',
+            inputRequests: { confirm_send: { method: 'elicitation/create', params: {} } },
+            requestState: 's'
+        };
+        const c = ctx({
+            callTool: async (name, args, call) => {
+                seen = { name, args, call };
+                return inputRequired;
+            }
+        });
+        const { body, headers } = modernRequest('tools/call', { params: { name: 'demo_tool', arguments: { a: 1 }, requestState: 'x' }, name: 'demo_tool' });
+        const outcome = await processMcpRequest({ body, headers, ctx: c });
+        assert.equal(seen.call.era, 'modern');
+        assert.equal(seen.call.params.requestState, 'x');
+        assert.equal(outcome.body.result.resultType, 'input_required');
+        assert.equal(outcome.body.result.requestState, 's');
+
+        const legacy = await processMcpRequest({
+            body: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'demo_tool', arguments: {} } },
+            headers: {},
+            ctx: c
+        });
+        assert.equal(seen.call.era, 'legacy');
+        assert.ok(legacy.body.result);
+    });
+
     await t.test('the instructions cover the tool sets the credential holds, and no other', () => {
         // A management credential is told where to start and what to confirm; the mail lines
         // (message shape, the collapse marker, the send warning) describe tools it does not have

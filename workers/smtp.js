@@ -8,7 +8,7 @@ const logger = require('../lib/logger');
 
 const { getDuration, emitChangeEvent, readEnvValue, threadStats, loadTlsConfig, assertTlsCredentials, getByteSize } = require('../lib/tools');
 const { createTlsContext, applyTlsContext } = require('../lib/tls/context');
-const { createSmtpAuthHandler, createSmtpAccountResolver, sessionDisabledCommands } = require('../lib/smtp-auth');
+const { createSmtpAuthHandler, createSmtpAccountResolver, reserveSmtpSend, sessionDisabledCommands } = require('../lib/smtp-auth');
 
 const { initSentry } = require('../lib/sentry');
 initSentry('smtp');
@@ -172,10 +172,19 @@ async function init() {
                     raw: message
                 };
 
-                let res = await accountObject.queueMessage(payload, {
-                    source: 'smtp',
-                    idempotencyKey: messageMeta.idempotencyKey
-                });
+                // One message against the session token's send quota, given back if queueing fails
+                let releaseQuota = await reserveSmtpSend(session);
+
+                let res;
+                try {
+                    res = await accountObject.queueMessage(payload, {
+                        source: 'smtp',
+                        idempotencyKey: messageMeta.idempotencyKey
+                    });
+                } catch (err) {
+                    await releaseQuota().catch(() => false);
+                    throw err;
+                }
 
                 // queued for later
                 metrics(logger, 'events', 'inc', {

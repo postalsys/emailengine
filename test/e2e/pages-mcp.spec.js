@@ -71,7 +71,11 @@ test.describe('MCP consent and generator pages', () => {
         const errors = trackConsoleErrors(page);
         await page.goto(authorizeUrl());
 
-        await expect(page.getByRole('heading', { name: /e2e consent client wants to connect/ })).toBeVisible();
+        await expect(page.getByRole('heading', { name: /An MCP client wants to connect/ })).toBeVisible();
+        // The verified return address leads; the name the client gave itself is labelled
+        await expect(page.getByText('https://claude.ai', { exact: true })).toBeVisible();
+        await expect(page.getByText('e2e consent client')).toBeVisible();
+        await expect(page.getByText('Unverified')).toBeVisible();
         await expect(page.locator('#manage_observe')).toBeChecked();
         await expect(page.locator('#mail_none')).toBeChecked();
 
@@ -223,5 +227,72 @@ test.describe('MCP consent and generator pages', () => {
         expect(minted.permissions.grants.some(grant => grant.action === 'write' && grant.group === 'message')).toBe(false);
 
         expect(errors).toEqual([]);
+    });
+
+    test('the send safeguards are offered beside a mail level that can send', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await page.goto(authorizeUrl());
+        const block = page.locator('#consentSendRestrictions');
+
+        await expect(block).toBeHidden();
+        await page.locator('#mail_read').check();
+        await expect(block).toBeHidden();
+        // Drafts only saves drafts and sends nothing
+        await page.locator('#mail_drafts').check();
+        await expect(page.locator('[data-section="mail"][data-level="drafts"]')).toContainText('cannot send email');
+        await expect(block).toBeHidden();
+
+        await page.locator('#mail_mail').check();
+        await expect(block).toBeVisible();
+        await expect(page.locator('#consentReplyOnly')).not.toBeChecked();
+        await expect(page.locator('#consentSendLimitEnabled')).not.toBeChecked();
+        await page.locator('#consentSendLimitEnabled').check();
+        await expect(page.locator('#consentSendLimitMax')).toHaveValue('20');
+
+        expect(errors).toEqual([]);
+    });
+
+    test('the generator mints the send safeguards it offers', async ({ page, request }) => {
+        const errors = trackConsoleErrors(page);
+        await page.goto(`${BASE_URL}/admin/config/mcp`);
+        await page.locator('#mcp-connect-tab').click();
+
+        const block = page.locator('#mcpGenSendRestrictions');
+        await expect(block).toBeHidden();
+        await page.locator('#mcpGen_mail_mail').check();
+        await expect(block).toBeVisible();
+
+        await page.locator('#mcpGenReplyOnly').check();
+        await page.locator('#mcpGenSendLimitEnabled').check();
+        await page.locator('#mcpGenSendLimitWindow').selectOption('86400');
+
+        const description = `e2e generator safeguards ${Date.now()}`;
+        await page.locator('#mcpGenLabel').fill(description);
+        await page.locator('#mcpGenSubmit').click();
+        await expect(page.locator('#mcpGenResult')).toBeVisible({ timeout: 15000 });
+
+        const listing = await request.get(`${BASE_URL}/v1/tokens?query=${encodeURIComponent(description)}`, {
+            headers: { Authorization: `Bearer ${apiToken}` }
+        });
+        const minted = (await listing.json()).tokens.find(entry => entry.description === `MCP: ${description}`);
+        expect(minted.restrictions.replyOnly).toBe(true);
+        expect(minted.restrictions.sendRateLimit).toEqual({ maxMessages: 20, timeWindow: 86400 });
+
+        expect(errors).toEqual([]);
+    });
+
+    test('a signed-out admin is told why the sign-in stands before the consent prompt', async ({ browser }) => {
+        // Where the session gate sends a signed-out admin, asked for directly
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        const next = new URL(authorizeUrl());
+        await page.goto(`${BASE_URL}/admin/login?next=${encodeURIComponent(next.pathname + next.search)}`);
+        // Without an admin password (a standalone run) the login page sends everyone straight on
+        test.skip(!new URL(page.url()).pathname.startsWith('/admin/login'), 'this instance has no admin password, so it shows no login page');
+        await expect(page.getByText('Sign in to continue authorizing an MCP client')).toBeVisible();
+
+        await page.goto(`${BASE_URL}/admin/login?next=${encodeURIComponent('/admin/accounts')}`);
+        await expect(page.getByText('Sign in to continue authorizing an MCP client')).toHaveCount(0);
+        await context.close();
     });
 });

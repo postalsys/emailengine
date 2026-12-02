@@ -45,6 +45,7 @@
                     <th><span class="whitespace-nowrap">Bound to</span></th>
                     {{/if}}
                     <th>Scopes</th>
+                    <th>Created</th>
                     <th><span class="whitespace-nowrap">Last used</span></th>
                     <th class="w-12"><span class="sr-only">Actions</span></th>
                 </tr>
@@ -59,7 +60,7 @@
                                 data-name="{{when description description idShort}}" aria-label="Select {{when description description idShort}}">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <strong>{{description}}</strong>
+                                    <a href="{{detailHref}}" class="font-semibold hover:underline">{{when description description idShort}}</a>
                                     {{#if expiresStr}}
                                     {{> ui/badge label="Expires" variant="warning" soft=true icon="" class=""}}
                                     {{/if}}
@@ -109,6 +110,21 @@
                         <div class="text-base-content/60 text-xs max-w-xs">{{permissionSummary.sentence}}</div>
                         {{/if}}
                         {{/if}}
+
+                        {{#if sendSummary}}
+                        {{> ui/badge label="Send limits" variant="info" soft=true icon="" class="mt-1"}}
+                        <div class="text-base-content/60 text-xs max-w-xs">{{sendSummary}}</div>
+                        {{/if}}
+                    </td>
+
+                    <td class="align-top" data-label="Created">
+                        <span class="whitespace-nowrap">
+                        {{#if createdStr}}
+                        <span class="relative-time" data-time="{{createdStr}}"></span>
+                        {{else}}
+                        <span class="text-base-content/60">Unknown</span>
+                        {{/if}}
+                        </span>
                     </td>
 
                     <td class="align-top" data-label="Last used">
@@ -122,7 +138,7 @@
                     </td>
 
                     <td class="ee-stack-actions align-top text-end">
-                        {{> ui/row-actions label="Token actions" deleteModal="#deleteToken" deleteId=id deleteName=description}}
+                        {{> ui/row-actions label="Token actions" openHref=detailHref openLabel="View details" deleteModal="#deleteToken" deleteId=id deleteName=description}}
                     </td>
 
                 </tr>

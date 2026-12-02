@@ -49,6 +49,7 @@ The token is missing, unknown, revoked or expired (`Bad token`). The agent canno
 | `Unauthorized account` | An account-bound token named another account | Work only with the bound account |
 | `Unauthorized address` / `Unauthorized referrer` | The token is restricted to other client addresses or referrers | Operator configuration; report it |
 | `A token with restricted permissions can not ...` | A narrowed token sent a privileged setting or a network override (`proxy`) | Leave those fields out |
+| `This token can only send replies ...` (`code: ReplyOnly`, + `field`) | A reply-only token set a field a reply may not have, or sent a draft | Drop `field`; reply with `reference.message` and `action: "reply"` (see `emailengine://docs/sending`) |
 
 Provider refusals also arrive as 403: Graph `AccessDenied`, `SendAsDenied` (no right to send as that address), `MailboxNotEnabled` (mailbox has no REST access).
 
@@ -86,6 +87,7 @@ Read the message's current state with `get_queued_message` before deciding anyth
 ### 429 Too Many Requests
 
 - `Rate limit exceeded` with `ttl` (seconds) and a `Retry-After` header: the token's own rate limit. Wait `ttl` seconds, then continue at a slower pace. One MCP call counts once.
+- `Send limit reached` / `Send limit exceeded` (`code: SendRateLimited`, + `ttl`, `Retry-After`): the token's send limit. Nothing was queued. Tell the user; send again after `ttl` seconds. "Exceeded" means one request (a mail merge) is larger than the whole limit: split it.
 - `QuotaExceeded`: Microsoft Graph throttled the mailbox. Back off and retry later.
 
 ### 503 Service Unavailable

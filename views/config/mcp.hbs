@@ -131,12 +131,17 @@
     <p class="text-base-content/60 text-sm">The connected client may send email content to its AI model. Instructions in received emails can influence
         the agent. Grant permission to send or delete email only when the agent needs it.</p>
 
+    {{!-- Offered while the mail level can send; hidden at the default (no mail access) --}}
+    {{> send_restrictions prefix="mcpGen" hidden=true}}
+
     {{> mcp_account_limit id="mcpGenAccount"}}
 
     {{!-- What the selected levels actually leave the client able to call, which the level names
           alone cannot say: the count follows both sections and the account limit, exactly as
           tools/list will --}}
     {{> mcp_tool_count id="mcpGenToolCount" autoWire=true levelPrefix="mcpGen_" accountId="mcpGenAccount" class="pt-1"}}
+
+    {{> audit_log_notice class="mb-0"}}
 
     <div class="flex items-center gap-3">
         {{#if canProvision}}
@@ -335,6 +340,18 @@
 
         let errorElm = document.getElementById('mcpGenError');
 
+        // The send safeguards follow the mail level: offered only while it can send
+        let syncSendRestrictions = () => {
+            let choice = uiMcpLevelChoice(sections, 'mcpGen_');
+            let mailLevel = sections.mail && sections.mail.levels.find(level => level.value === choice.mail);
+            uiSendRestrictionsShow('mcpGen', !!(mailLevel && mailLevel.canSend));
+        };
+        for (let radio of document.querySelectorAll('input[name="mcpGen_mail"]')) {
+            radio.addEventListener('change', syncSendRestrictions);
+        }
+        // ui.js, which owns the helpers, loads after the page body
+        document.addEventListener('DOMContentLoaded', syncSendRestrictions);
+
         submitElm.addEventListener('click', async () => {
             errorElm.classList.add('hidden');
             uiButtonBusy(submitElm, true);
@@ -359,13 +376,18 @@
                     throw new Error('Choose at least one kind of access.');
                 }
 
+                // Throws with the message to show when the limit has no usable number
+                let restrictions = uiSendRestrictionsValue('mcpGen');
+
                 let data = await uiPostJson('/admin/tokens/new', {
                     description: 'MCP: ' + label,
                     scopes: record.surfaces,
                     // The empty string, not null: accountIdSchema is `Joi.string().empty('')`,
                     // which converts '' to the schema default and refuses an explicit null
                     account: account,
-                    permissions: { grants: record.grants }
+                    permissions: { grants: record.grants },
+                    // Reply-only and the send limit, when offered and turned on
+                    restrictions
                 });
 
                 if (!data.success) {

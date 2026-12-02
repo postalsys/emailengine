@@ -1,0 +1,55 @@
+{{!--
+    The send restriction controls - reply-only and the send limit - offered identically by the
+    three pages that mint a token (the MCP consent prompt, the MCP config page's generator and the
+    access token form) beside a selection that can send email. Both start off; turning the limit
+    on reveals its fields, prefilled with the suggested limit (defaultSendLimit). What the choices
+    mean is enforced in lib/send-restrictions.js. The limit's fields follow their checkbox through
+    static/js/ui.js; the page decides when the whole block shows (uiSendRestrictionsShow) and, for
+    a JSON post, reads it back with uiSendRestrictionsValue(prefix).
+    Params:
+      prefix   - id prefix of every control; the block is <prefix>SendRestrictions (required)
+      hidden   - true to render the block hidden (the page shows it when the selection can send)
+      values   - posted values for a re-render: replyOnly, sendLimitEnabled, sendLimitMax,
+                 sendLimitWindow (optional)
+      smtpNote - true to render the hidden "not with the SMTP scope" note under reply-only (the
+                 token form, the one page that offers the SMTP scope)
+      card     - true to render as a page card of its own (the token form) rather than a bordered
+                 box inside a form
+    Reads sendLimitWindows (with the selected one marked) and defaultSendLimit from the page context
+    (sendRestrictionsView()).
+--}}
+<div id="{{prefix}}SendRestrictions" data-send-restrictions="{{prefix}}"
+    class="{{#if card}}card bg-base-100 shadow-md mb-6{{else}}rounded-box border border-base-content/10{{/if}}{{#if hidden}} hidden{{/if}}">
+    <div class="space-y-3 {{#if card}}card-body{{else}}p-4{{/if}}">
+    <div>
+        <h6 class="{{#if card}}mb-1 font-bold{{else}}label-text font-medium{{/if}}">Sending safeguards</h6>
+        <p class="text-base-content/60 text-sm">Optional limits for a token that can send email. Both stay off unless you
+            turn them on.</p>
+    </div>
+
+    <div>
+        {{> ui/checkbox id=(concat prefix "ReplyOnly") name="replyOnly" label="Reply-only" checked=values.replyOnly
+            hint="Can only reply to stored messages, and only to their original recipients. New recipients, forwarding, attachments, templates, mail merge and sending stored drafts are refused."}}
+        {{#if smtpNote}}
+        <p id="{{prefix}}ReplyOnlySmtpNote" class="helper-text text-warning ms-7 hidden">Not available with the SMTP scope,
+            which lets a client choose its own recipients. Untick SMTP to use reply-only.</p>
+        {{/if}}
+    </div>
+
+    <div>
+        {{> ui/checkbox id=(concat prefix "SendLimitEnabled") name="sendLimitEnabled" label="Limit how much it can send"
+            checked=values.sendLimitEnabled hint="Over the limit, sending is refused until the time window has passed. A mail merge counts every recipient."}}
+        <div id="{{prefix}}SendLimitFields" class="ms-7 mt-2 flex flex-wrap items-center gap-2{{#unless values.sendLimitEnabled}} hidden{{/unless}}">
+            <input type="number" min="1" max="1000000" required class="input input-sm w-24" id="{{prefix}}SendLimitMax"
+                name="sendLimitMax" value="{{#if values.sendLimitMax}}{{values.sendLimitMax}}{{else}}{{defaultSendLimit.maxMessages}}{{/if}}"
+                aria-label="Maximum number of messages" />
+            <span class="text-sm">messages</span>
+            <select class="select select-sm w-auto" id="{{prefix}}SendLimitWindow" name="sendLimitWindow" aria-label="Time window">
+                {{#each sendLimitWindows}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+                {{/each}}
+            </select>
+        </div>
+    </div>
+</div>
+</div>

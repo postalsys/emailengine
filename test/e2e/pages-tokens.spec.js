@@ -336,6 +336,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
 
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesAPI').check();
         await page.locator('#scopesSMTP').check();
         await page.locator('#permissionsEnabled').check();
@@ -366,13 +367,20 @@ test.describe('access token pages', () => {
         // Not inside the scope list any more
         await expect(page.locator('ul', { has: page.locator('#scopesAPI') }).locator('#accessCard')).toHaveCount(0);
 
-        // "All scopes" carries both per-request surfaces with it
+        // The form starts from the API scope alone
+        await expect(page.locator('#scopesAPI')).toBeChecked();
+        await expect(page.locator('#scopesAll')).not.toBeChecked();
         await expect(card).toBeVisible();
+        await expect(appliesTo).toHaveText('Applies to REST API requests.');
+
+        // "All scopes" carries both per-request surfaces with it
+        await page.locator('#scopesAll').check();
         await expect(appliesTo).toContainText('REST API requests and MCP tool calls');
 
         // The login-time scopes are checked once against everything their surface can do, so a
         // narrowing either changes nothing or breaks them - there is nothing to edit
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesSMTP').check();
         await expect(card).toBeHidden();
 
@@ -389,6 +397,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
 
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesMcp').check();
 
         await expect(page.locator('#accessAppliesTo')).toHaveText('Applies to MCP tool calls.');
@@ -425,6 +434,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
 
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesMcpManage').check();
 
         await expect(page.locator('[data-mcp-scope="mcp-manage"]')).toBeVisible();
@@ -456,6 +466,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
 
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesMcp').check();
 
         const outcome = page.locator('#permissionOutcome');
@@ -488,6 +499,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
 
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesMcp').check();
         await page.locator('#mcpCustom').check();
 
@@ -527,6 +539,7 @@ test.describe('access token pages', () => {
         await page.goto(`${BASE_URL}/admin/tokens/new`);
         await page.locator('#description').fill(description);
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
         await page.locator('#scopesMcp').check();
         await page.locator('#mcpLevel_mail_mail').check();
 
@@ -551,6 +564,7 @@ test.describe('access token pages', () => {
 
         await page.locator('#description').fill(`e2e no scope ${Date.now()}`);
         await page.locator('#scopesAll').uncheck();
+        await page.locator('#scopesAPI').uncheck();
 
         await page.getByRole('button', { name: 'Create access token' }).click();
 
@@ -582,5 +596,77 @@ test.describe('access token pages', () => {
 
         // And the outcome panel says so before the request is even made
         await expect(page.locator('#permissionOutcome')).toContainText('would not be able to do anything');
+    });
+
+    test('the send safeguards follow what the token can send, and reach the minted token', async ({ page, request }) => {
+        const errors = trackConsoleErrors(page);
+        const description = `e2e send safeguards ${Date.now()}`;
+        await page.goto(`${BASE_URL}/admin/tokens/new`);
+
+        const block = page.locator('#tokenSendRestrictions');
+        // An unrestricted API token can send
+        await expect(block).toBeVisible();
+        await expect(page.locator('#tokenSendLimitFields')).toBeHidden();
+
+        // A read-only narrowing cannot, so there is nothing to limit
+        await page.locator('#permissionsEnabled').check();
+        await page.getByRole('button', { name: 'Read only' }).click();
+        await expect(block).toBeHidden();
+        await page.locator('#permissionsEnabled').uncheck();
+        await expect(block).toBeVisible();
+
+        // Reply-only is not offered beside the SMTP scope
+        await page.locator('#scopesSMTP').check();
+        await expect(page.locator('#tokenReplyOnly')).toBeDisabled();
+        await expect(page.locator('#tokenReplyOnlySmtpNote')).toBeVisible();
+        await page.locator('#scopesSMTP').uncheck();
+        await expect(page.locator('#tokenReplyOnly')).toBeEnabled();
+
+        await page.locator('#tokenReplyOnly').check();
+        await page.locator('#tokenSendLimitEnabled').check();
+        // The suggested limit is prefilled
+        await expect(page.locator('#tokenSendLimitMax')).toHaveValue('20');
+        await expect(page.locator('#tokenSendLimitWindow')).toHaveValue('3600');
+        await page.locator('#tokenSendLimitMax').fill('5');
+
+        await page.locator('#tokenExpiresIn').selectOption('30d');
+
+        await page.locator('#description').fill(description);
+        await page.getByRole('button', { name: 'Create access token' }).click();
+        await expect(page.locator('#showTokenValue')).not.toHaveValue('', { timeout: 15000 });
+        const token = await page.locator('#showTokenValue').inputValue();
+        await dismissTokenReveal(page);
+
+        // The listing names the safeguards and links the row to its details
+        await page.goto(`${BASE_URL}/admin/tokens?query=${encodeURIComponent(description)}`);
+        const row = page.locator('tbody tr', { hasText: description });
+        await expect(row).toContainText('Replies only; at most 5 messages per hour');
+        await expect(row).toContainText('Expires');
+        await row.getByRole('link', { name: description }).click();
+
+        await expect(page).toHaveURL(/\/admin\/tokens\/token\/[0-9a-f]{64}$/);
+        await expect(page.locator('.ee-dl')).toContainText('5 messages per hour');
+        await expect(page.locator('.ee-dl')).toContainText('Can only send replies');
+        await expect(page.getByText('Webhook routes created by this token')).toBeVisible();
+
+        // The token itself refuses a send that is not a reply
+        const res = await request.post(`${BASE_URL}/v1/account/no-such-account/submit`, {
+            headers: { Authorization: `Bearer ${token}` },
+            data: { to: [{ address: 'someone@example.com' }], subject: 'x', text: 'x' }
+        });
+        expect(res.status()).toBe(403);
+        expect((await res.json()).code).toBe('ReplyOnly');
+
+        expect(errors).toEqual([]);
+    });
+
+    test('a custom expiry needs a date', async ({ page }) => {
+        await page.goto(`${BASE_URL}/admin/tokens/new`);
+        await page.locator('#description').fill(`e2e expiry ${Date.now()}`);
+        await expect(page.locator('#tokenExpiresAt')).toBeHidden();
+        await page.locator('#tokenExpiresIn').selectOption('custom');
+        await expect(page.locator('#tokenExpiresAt')).toBeVisible();
+        await page.getByRole('button', { name: 'Create access token' }).click();
+        await expect(page.locator('#showTokenError')).toContainText('Choose the date the token should expire on', { timeout: 15000 });
     });
 });

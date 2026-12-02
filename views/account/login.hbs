@@ -2,6 +2,14 @@
     <h1 class="text-xl font-semibold text-base-content mb-6">Sign in to EmailEngine</h1>
 </div>
 
+{{!-- An MCP client sent the browser to the consent prompt, which needs an admin session: say why
+      the sign-in is in the way, so it does not read as having lost the client's request --}}
+{{#startsWith values.next "/admin/mcp/authorize"}}
+{{#> ui/alert-banner variant="info" icon="icon-[tabler--plug-connected]" class="mb-6 text-sm"}}
+<span>Sign in to continue authorizing an MCP client. You return to the authorization prompt afterwards.</span>
+{{/ui/alert-banner}}
+{{/startsWith}}
+
 {{#if loggedOut}}
 <div class="alert alert-soft alert-info justify-center mb-6" role="alert">You have been signed out.</div>
 {{/if}}

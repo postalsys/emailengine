@@ -12944,6 +12944,36 @@
           }
         }
       },
+      "SendRateLimit": {
+        "type": "object",
+        "description": "Limits how many messages this token may submit. Over the limit, a submission is refused with 429",
+        "example": {
+          "maxMessages": 20,
+          "timeWindow": 3600
+        },
+        "default": null,
+        "nullable": true,
+        "properties": {
+          "maxMessages": {
+            "type": "integer",
+            "description": "Maximum messages this token may submit in the time window",
+            "example": 20,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "timeWindow": {
+            "type": "integer",
+            "description": "Time window duration in seconds",
+            "example": 3600,
+            "minimum": 1,
+            "maximum": 31622400
+          }
+        },
+        "required": [
+          "maxMessages",
+          "timeWindow"
+        ]
+      },
       "TokenRestrictions": {
         "type": "object",
         "description": "Security restrictions for API token usage",
@@ -12957,6 +12987,14 @@
           },
           "rateLimit": {
             "$ref": "#/components/schemas/AddressRateLimit"
+          },
+          "sendRateLimit": {
+            "$ref": "#/components/schemas/SendRateLimit"
+          },
+          "replyOnly": {
+            "type": "boolean",
+            "description": "Only allow replies to stored messages: every submission has to reference a message with `reference.action` set to reply or reply-all, and may not set its own recipients, custom headers, attachments, template, raw message or mail merge. Stored drafts and delivery tests can not be sent and the token can not log in to the SMTP server",
+            "example": false
           }
         }
       },
@@ -26432,7 +26470,7 @@
       "post": {
         "summary": "Provision an access token",
         "operationId": "postV1Tokens",
-        "description": "Provisions a new access token. Either bind it to an account, or set `permissions` - an instance-wide token that is not narrowed reaches every account and every endpoint, so the API declines to mint one. A token can not mint one less restricted than itself: when the calling token has an address allowlist, a referrer allowlist, a rate limit or an expiry, the request has to repeat each of them at least as narrowly (addresses within its allowlist, referrers from its list, a rate no higher, an expiry no later), otherwise it is refused with 403.",
+        "description": "Provisions a new access token. Either bind it to an account, or set `permissions` - an instance-wide token that is not narrowed reaches every account and every endpoint, so the API declines to mint one. A token can not mint one less restricted than itself: when the calling token has an address allowlist, a referrer allowlist, a rate limit, a send limit, reply-only sending or an expiry, the request has to repeat each of them at least as narrowly (addresses within its allowlist, referrers from its list, a rate or send limit no higher, reply-only kept, an expiry no later), otherwise it is refused with 403. A reply-only token can not hold the SMTP scope.",
         "parameters": [
           {
             "name": "x-ee-timeout",

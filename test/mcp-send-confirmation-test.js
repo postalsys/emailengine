@@ -1,0 +1,214 @@
+'use strict';
+
+// Send confirmation through MCP elicitation (lib/mcp/send-confirmation.js): offered only on the
+// stateless 2026-07-28 revision to a client that declares form elicitation, for tools that send;
+// the requestState is signed and bound to the credential, the tool, the arguments and an expiry;
+// and the person's answer decides whether the send runs.
+
+const test = require('node:test');
+const assert = require('node:assert').strict;
+
+const {
+    needsConfirmation,
+    confirmationRequest,
+    readConfirmation,
+    describeSend,
+    argumentsDigest,
+    INPUT_KEY,
+    STATE_TTL_MS
+} = require('../lib/mcp/send-confirmation');
+
+const SEND_TOOL = {
+    name: 'send_message',
+    grant: { action: 'send', group: 'submit' },
+    method: 'post',
+    path: '/v1/account/{account}/submit',
+    sources: new Map([
+        ['account', 'params'],
+        ['to', 'payload'],
+        ['subject', 'payload'],
+        ['text', 'payload'],
+        ['reference', 'payload']
+    ]),
+    wireNames: new Map()
+};
+const DRAFT_TOOL = {
+    name: 'send_draft',
+    grant: { action: 'send', group: 'submit' },
+    method: 'post',
+    path: '/v1/account/{account}/message/{message}/submit',
+    sources: new Map([
+        ['account', 'params'],
+        ['message', 'params']
+    ]),
+    wireNames: new Map()
+};
+const READ_TOOL = { name: 'list_messages', grant: { action: 'read', group: 'message' } };
+const SECRET = 'unit-test-secret';
+const NOW = 1_800_000_000_000;
+const ARGS = { account: 'a1', to: [{ name: 'Ana', address: 'ana@example.com' }], subject: 'Hello', text: 'Hi' };
+
+const caps = elicitation => ({ _meta: { 'io.modelcontextprotocol/clientCapabilities': { elicitation } } });
+
+test('needsConfirmation', () => {
+    assert.equal(needsConfirmation({ era: 'modern', params: caps({}), tool: SEND_TOOL }), true, 'an empty object declares form mode');
+    assert.equal(needsConfirmation({ era: 'modern', params: caps({ form: {} }), tool: SEND_TOOL }), true);
+    assert.equal(needsConfirmation({ era: 'modern', params: caps({ url: {} }), tool: SEND_TOOL }), false, 'url mode only');
+    assert.equal(needsConfirmation({ era: 'modern', params: {}, tool: SEND_TOOL }), false, 'no capability declared');
+    assert.equal(needsConfirmation({ era: 'legacy', params: caps({}), tool: SEND_TOOL }), false, 'legacy revisions are not stateless-safe');
+    assert.equal(needsConfirmation({ era: 'modern', params: caps({}), tool: READ_TOOL }), false, 'only sending tools');
+    assert.equal(needsConfirmation({ era: 'modern', params: caps({}), tool: { name: 'search_docs', builtin: true } }), false);
+});
+
+test('the confirmation request', () => {
+    const result = confirmationRequest({ tool: SEND_TOOL, args: ARGS, principal: 'tok', secret: SECRET, now: NOW, nonce: 'n1' });
+    assert.equal(result.resultType, 'input_required');
+    const input = result.inputRequests[INPUT_KEY];
+    assert.equal(input.method, 'elicitation/create');
+    assert.equal(input.params.mode, 'form');
+    assert.match(input.params.message, /from account "a1"/);
+    assert.match(input.params.message, /To: Ana <ana@example.com>/);
+    assert.match(input.params.message, /Subject: Hello/);
+    assert.deepEqual(input.params.requestedSchema.required, ['confirm']);
+    assert.equal(input.params.requestedSchema.properties.confirm.type, 'boolean');
+    assert.equal(typeof result.requestState, 'string');
+});
+
+test('describeSend covers drafts, replies, mail merge and a bound account', () => {
+    assert.match(describeSend({ name: 'send_draft' }, { account: 'a', message: 'M1' }), /sends the stored draft M1/);
+    assert.match(
+        describeSend(SEND_TOOL, { reference: { message: 'M2', action: 'reply-all' } }, 'bound-1'),
+        /from account "bound-1"[\s\S]*Replies to everyone on message M2/
+    );
+    assert.match(describeSend(SEND_TOOL, { mailMerge: [{}, {}] }), /2 separate messages/);
+    assert.ok(describeSend(SEND_TOOL, { subject: 'x'.repeat(5000) }).length <= 1200);
+});
+
+test('readConfirmation', async t => {
+    const ask = () => confirmationRequest({ tool: SEND_TOOL, args: ARGS, principal: 'tok', secret: SECRET, now: NOW, nonce: 'n1' }).requestState;
+    const answer = (action, content) => ({ [INPUT_KEY]: Object.assign({ action }, content ? { content } : {}) });
+    const read = (params, overrides) =>
+        readConfirmation(Object.assign({ params, tool: SEND_TOOL, args: ARGS, principal: 'tok', secret: SECRET, now: NOW + 1000 }, overrides));
+
+    await t.test('a first call, or a retry without the answer, asks', () => {
+        assert.equal(read({}).status, 'ask');
+        assert.equal(read({ requestState: ask() }).status, 'ask');
+    });
+
+    await t.test('an accepted confirmation with confirm=true runs once, by its nonce', () => {
+        const verdict = read({ requestState: ask(), inputResponses: answer('accept', { confirm: true }) });
+        assert.equal(verdict.status, 'confirmed');
+        assert.equal(verdict.nonce, 'n1');
+        assert.ok(verdict.ttl > 0 && verdict.ttl <= STATE_TTL_MS / 1000);
+    });
+
+    await t.test('decline, cancel and an unticked box all decline', () => {
+        for (const response of [answer('decline'), answer('cancel'), answer('accept', { confirm: false }), answer('accept')]) {
+            assert.equal(read({ requestState: ask(), inputResponses: response }).status, 'declined');
+        }
+    });
+
+    await t.test('a state that does not verify for this call is invalid', () => {
+        const state = ask();
+        const accepted = answer('accept', { confirm: true });
+        assert.equal(read({ requestState: state.replace(/.$/, c => (c === 'a' ? 'b' : 'a')), inputResponses: accepted }).status, 'invalid', 'tampered');
+        assert.equal(read({ requestState: 'garbage', inputResponses: accepted }).status, 'invalid');
+        assert.equal(read({ requestState: state, inputResponses: accepted }, { principal: 'other-token' }).status, 'invalid', 'another credential');
+        assert.equal(
+            read({ requestState: state, inputResponses: accepted }, { tool: { name: 'send_draft', grant: SEND_TOOL.grant } }).status,
+            'invalid',
+            'another tool'
+        );
+        assert.equal(
+            read({ requestState: state, inputResponses: accepted }, { args: Object.assign({}, ARGS, { to: [{ address: 'evil@example.com' }] }) }).status,
+            'invalid',
+            'changed arguments'
+        );
+        assert.equal(read({ requestState: state, inputResponses: accepted }, { now: NOW + STATE_TTL_MS + 1 }).status, 'invalid', 'expired');
+        assert.equal(read({ requestState: state, inputResponses: accepted }, { secret: 'another-secret' }).status, 'invalid', 'another instance');
+    });
+
+    await t.test('argument order does not matter to the digest', () => {
+        assert.equal(argumentsDigest({ a: 1, b: { c: 2, d: [1, 2] } }), argumentsDigest({ b: { d: [1, 2], c: 2 }, a: 1 }));
+        assert.notEqual(argumentsDigest({ a: 1 }), argumentsDigest({ a: 2 }));
+    });
+});
+
+test('the MCP route runs a confirmed send once', async t => {
+    const { redis } = require('../lib/db');
+    const registerRedisTeardown = require('./helpers/redis-teardown');
+    const { confirmSend, toolPayload } = require('../lib/mcp/send-confirmation');
+    registerRedisTeardown(redis);
+
+    const request = { auth: { artifacts: { id: `tok-${Date.now()}-${Math.random()}` } } };
+    const params = caps({});
+    const call = extra => ({ era: 'modern', params: Object.assign({}, params, extra) });
+
+    await t.test('a send from a capable client is answered with the confirmation request', async () => {
+        const result = await confirmSend({ tool: SEND_TOOL, args: ARGS, call: call(), request });
+        assert.equal(result.resultType, 'input_required');
+    });
+
+    await t.test('a client without the capability, or a reading tool, runs at once', async () => {
+        assert.equal(await confirmSend({ tool: SEND_TOOL, args: ARGS, call: { era: 'modern', params: {} }, request }), null);
+        assert.equal(await confirmSend({ tool: READ_TOOL, args: {}, call: call(), request }), null);
+        assert.equal(await confirmSend({ tool: SEND_TOOL, args: ARGS, call: { era: 'legacy', params }, request }), null);
+    });
+
+    await t.test('the accepted retry runs, and the same acceptance can not run twice', async () => {
+        const { requestState } = await confirmSend({ tool: SEND_TOOL, args: ARGS, call: call(), request });
+        const retry = call({ requestState, inputResponses: { [INPUT_KEY]: { action: 'accept', content: { confirm: true } } } });
+        assert.equal(await confirmSend({ tool: SEND_TOOL, args: ARGS, call: retry, request }), null);
+        await assert.rejects(confirmSend({ tool: SEND_TOOL, args: ARGS, call: retry, request }), /already used/);
+    });
+
+    await t.test('a declined retry answers with a tool error and sends nothing', async () => {
+        const { requestState } = await confirmSend({ tool: SEND_TOOL, args: ARGS, call: call(), request });
+        const result = await confirmSend({
+            tool: SEND_TOOL,
+            args: ARGS,
+            call: call({ requestState, inputResponses: { [INPUT_KEY]: { action: 'decline' } } }),
+            request
+        });
+        assert.equal(result.isError, true);
+        assert.match(result.content[0].text, /declined to send/);
+    });
+
+    await t.test('a send the token would be refused is refused without asking the person', async () => {
+        const replyOnly = { auth: { artifacts: { id: 'reply-only-token', restrictions: { replyOnly: true } } } };
+        const refused = await confirmSend({ tool: SEND_TOOL, args: ARGS, call: call(), request: replyOnly });
+        assert.equal(refused.isError, true);
+        assert.match(refused.content[0].text, /ReplyOnly/);
+        assert.equal(refused.resultType, undefined, 'no confirmation was asked for');
+
+        const draft = await confirmSend({ tool: DRAFT_TOOL, args: { account: 'a1', message: 'M1' }, call: call(), request: replyOnly });
+        assert.match(draft.content[0].text, /does not send a reply/);
+
+        // a reply is still asked about
+        const reply = await confirmSend({
+            tool: SEND_TOOL,
+            args: { account: 'a1', reference: { message: 'M1', action: 'reply' }, text: 'ok' },
+            call: call(),
+            request: replyOnly
+        });
+        assert.equal(reply.resultType, 'input_required');
+    });
+
+    await t.test('the tool payload is what the route receives', () => {
+        assert.deepEqual(toolPayload(SEND_TOOL, ARGS), { to: ARGS.to, subject: 'Hello', text: 'Hi' });
+    });
+
+    await t.test('a state presented by another credential is refused', async () => {
+        const { requestState } = await confirmSend({ tool: SEND_TOOL, args: ARGS, call: call(), request });
+        const other = { auth: { artifacts: { id: 'another-token' } } };
+        await assert.rejects(
+            confirmSend({
+                tool: SEND_TOOL,
+                args: ARGS,
+                call: call({ requestState, inputResponses: { [INPUT_KEY]: { action: 'accept', content: { confirm: true } } } }),
+                request: other
+            }),
+            /issued for another call/
+        );
+    });
+});

@@ -1,0 +1,15 @@
+{{!--
+    The "audit log is off" notice, shown where an agent credential is minted (the MCP consent
+    prompt and the MCP config page's generator) while the tokenAuditLog setting is off: without it
+    nothing records what the connected client does with its token. Renders nothing when the log is
+    on. Reads auditLogEnabled from the page context (sendRestrictionsView()).
+    Params:
+      class - extra classes on the banner (optional)
+--}}
+{{#unless auditLogEnabled}}
+{{#> ui/alert-banner variant="info" icon="icon-[tabler--list-search]" class=(concat "text-sm " (when class class ""))}}
+<span>The access token audit log is off, so the requests this client makes are not recorded. Turn on the
+    <a href="/admin/config/security" class="link">access token audit log</a> under Security to review what an agent
+    did with its token.</span>
+{{/ui/alert-banner}}
+{{/unless}}

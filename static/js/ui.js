@@ -1033,6 +1033,68 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// The send restriction controls (views/partials/send_restrictions.hbs): reply-only and the send
+// limit, offered by the three pages that mint a token while the selection can send email. Each
+// block is found by its prefix; the limit's fields follow their checkbox here, and a page decides
+// when the whole block shows (uiSendRestrictionsShow) and reads the choice back
+// (uiSendRestrictionsValue) for its JSON post. The consent prompt posts the same controls as a
+// plain form.
+window.uiSendRestrictionsShow = (prefix, visible) => {
+    let block = document.getElementById(prefix + 'SendRestrictions');
+    if (block) {
+        block.classList.toggle('hidden', !visible);
+    }
+};
+
+// { replyOnly, sendRateLimit } for the post, or null when the block is hidden or nothing is on: a
+// hidden control must not decide anything about the token. Throws, with a message to show, when
+// the limit is on without a usable number, rather than posting one the API would refuse with a
+// bare validation error.
+window.uiSendRestrictionsValue = prefix => {
+    let block = document.getElementById(prefix + 'SendRestrictions');
+    if (!block || block.classList.contains('hidden')) {
+        return null;
+    }
+    let replyOnlyElm = document.getElementById(prefix + 'ReplyOnly');
+    let limitElm = document.getElementById(prefix + 'SendLimitEnabled');
+    let value = {};
+    if (replyOnlyElm && replyOnlyElm.checked && !replyOnlyElm.disabled) {
+        value.replyOnly = true;
+    }
+    if (limitElm && limitElm.checked) {
+        let maxMessages = Number(document.getElementById(prefix + 'SendLimitMax').value);
+        if (!Number.isInteger(maxMessages) || maxMessages < 1) {
+            throw new Error('Enter how many messages may be sent, or turn the send limit off.');
+        }
+        value.sendRateLimit = {
+            maxMessages,
+            timeWindow: Number(document.getElementById(prefix + 'SendLimitWindow').value)
+        };
+    }
+    return Object.keys(value).length ? value : null;
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    for (let block of document.querySelectorAll('[data-send-restrictions]')) {
+        let prefix = block.dataset.sendRestrictions;
+        let limitElm = document.getElementById(prefix + 'SendLimitEnabled');
+        let fieldsElm = document.getElementById(prefix + 'SendLimitFields');
+        if (!limitElm || !fieldsElm) {
+            continue;
+        }
+        let sync = () => {
+            fieldsElm.classList.toggle('hidden', !limitElm.checked);
+            // A hidden number field must not block a native form submission with its own
+            // validation message
+            for (let input of fieldsElm.querySelectorAll('input, select')) {
+                input.disabled = !limitElm.checked;
+            }
+        };
+        limitElm.addEventListener('change', sync);
+        sync();
+    }
+});
+
 // The pickers (views/partials/ui/picker.hbs): one control with two faces, a search box with
 // suggestions and a card naming what was picked, over whatever a page needs chosen from. Two
 // sources exist. The account picker asks the server as the person types, because the account

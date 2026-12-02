@@ -20,14 +20,36 @@
     <div class="bg-primary/10 text-primary mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
         <span class="icon-[tabler--plug-connected] size-6"></span>
     </div>
-    <h1 class="text-base-content text-xl font-semibold">{{clientName}} wants to connect
+    <h1 class="text-base-content text-xl font-semibold">An MCP client wants to connect
         {{!-- The same Beta label the config page, the side menu and the token form carry. This is
               the one MCP surface a person can reach without passing one of those first, so it is
               also the one where the label would otherwise be missing. --}}
         {{> ui/badge label="Beta" variant="info" soft=true class="badge-sm align-middle"}}</h1>
-    <p class="text-base-content/60 mt-2 text-sm">An MCP client is asking for access to this EmailEngine instance. Decide
-        what it may manage and which email actions it may perform. After you approve or deny access, you return to
-        <code>{{redirectHost}}</code>.</p>
+    <p class="text-base-content/60 mt-2 text-sm">Decide what it may manage on this EmailEngine instance and which email
+        actions it may perform.</p>
+</div>
+
+{{!-- Who is asking, verified part first. The return address is registered for the client and the
+      decision (and with approval, the access token) goes nowhere else, so it is the one fact on
+      this page the instance vouches for. The name is whatever the client called itself when it
+      registered - anyone can register as "Claude" - so it is shown second and labelled. --}}
+<div class="rounded-box border border-base-content/10 bg-base-200/40 mb-6 space-y-3 p-4 text-sm">
+    <div>
+        <div class="text-base-content/60 text-xs uppercase tracking-wide">Access goes to</div>
+        <div class="mt-1 flex flex-wrap items-center gap-2">
+            <code class="text-base-content break-all text-base font-semibold">{{redirectOrigin}}</code>
+            {{> ui/badge label="Verified" variant="success" soft=true icon="icon-[tabler--shield-check]" class="badge-sm"}}
+        </div>
+        <p class="text-base-content/60 mt-1 text-xs">The registered return address of this client. Your decision, and on
+            approval the access token, is sent here. Approve only if you recognize it.</p>
+    </div>
+    <div>
+        <div class="text-base-content/60 text-xs uppercase tracking-wide">Name the client gave</div>
+        <div class="mt-1 flex flex-wrap items-center gap-2">
+            {{#if clientName}}<span class="font-medium">{{clientName}}</span>{{else}}<span class="text-base-content/60">No name given</span>{{/if}}
+            {{> ui/badge label="Unverified" variant="warning" soft=true class="badge-sm" title="Chosen by the client when it registered, not checked by EmailEngine"}}
+        </div>
+    </div>
 </div>
 
 {{#unless canProvision}}
@@ -80,6 +102,10 @@
         </div>
         {{/if}}
 
+        {{!-- Beside the levels that can send, both off: the person approving decides whether an
+              agent that sends may only answer, and how much --}}
+        {{> send_restrictions prefix="consent" hidden=sendRestrictionsHidden values=values}}
+
         <div>
             {{> mcp_account_limit id="account" value=values.account selected=selectedAccount error=errors.account}}
         </div>
@@ -90,6 +116,8 @@
               takes the instance-wide tools away from it - what is left of a management grant is
               then the tools that operate that one account. --}}
         {{> mcp_tool_count id="consentToolCount" autoWire=true levelPrefix="" accountId="account"}}
+
+        {{> audit_log_notice class="mb-0"}}
 
         <div class="flex gap-3 pt-2">
             <button type="submit" name="decision" value="deny" class="btn btn-neutral btn-outline flex-1">
@@ -128,6 +156,10 @@
         let sync = () => {
             let choice = uiMcpLevelChoice(sections, '');
             grants.forEach(grant => grant.classList.toggle('hidden', grant.dataset.level !== choice[grant.dataset.section]));
+
+            // The send safeguards only mean something while the mail level can send
+            let mailLevel = sections.mail && sections.mail.levels.find(level => level.value === choice.mail);
+            uiSendRestrictionsShow('consent', !!(mailLevel && mailLevel.canSend));
         };
 
         document.querySelectorAll('input[type="radio"]').forEach(radio => radio.addEventListener('change', sync));

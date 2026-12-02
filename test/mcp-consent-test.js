@@ -339,6 +339,75 @@ test('MCP consent flow', async t => {
         }
     });
 
+    await t.test('the drafts level mints a mail token that can save drafts but not send or delete', async () => {
+        const { tokenResponse } = await approveAndRedeem({ manage: 'none', mail: 'drafts' });
+
+        const tokenData = await tokens.get(tokenResponse.access_token, false);
+        try {
+            assert.deepEqual(tokenData.scopes, ['mcp']);
+            assert.deepEqual(tokenData.permissions, mcpGrantsFor({ mail: 'drafts' }).permissions);
+            assert.ok(allowed(tokenData, 'read', 'message'));
+            assert.ok(allowed(tokenData, 'write', 'message'));
+            assert.ok(!allowed(tokenData, 'send', 'submit'));
+            assert.ok(!allowed(tokenData, 'destructive', 'message'));
+        } finally {
+            await tokens.delete(tokenResponse.access_token);
+        }
+    });
+
+    await t.test('the send safeguards reach the token when the mail level can send', async () => {
+        const { tokenResponse } = await approveAndRedeem({
+            manage: 'none',
+            mail: 'mail',
+            replyOnly: 'on',
+            sendLimitEnabled: 'on',
+            sendLimitMax: '15',
+            sendLimitWindow: '86400'
+        });
+
+        const tokenData = await tokens.get(tokenResponse.access_token, false);
+        try {
+            assert.deepEqual(tokenData.restrictions, { replyOnly: true, sendRateLimit: { maxMessages: 15, timeWindow: 86400 } });
+        } finally {
+            await tokens.delete(tokenResponse.access_token);
+        }
+    });
+
+    await t.test('the send safeguards are off unless turned on, and ignored for a level that cannot send', async () => {
+        for (const overrides of [
+            { manage: 'none', mail: 'mail' },
+            { manage: 'observe', mail: 'read', replyOnly: 'on', sendLimitEnabled: 'on' },
+            { manage: 'none', mail: 'drafts', replyOnly: 'on' }
+        ]) {
+            const { tokenResponse } = await approveAndRedeem(overrides);
+            const tokenData = await tokens.get(tokenResponse.access_token, false);
+            try {
+                assert.equal(tokenData.restrictions, undefined, JSON.stringify(overrides));
+            } finally {
+                await tokens.delete(tokenResponse.access_token);
+            }
+        }
+    });
+
+    await t.test('the prompt leads with the verified return address and offers the safeguards with a sending level', async () => {
+        const res = await server.inject({ method: 'GET', url: authorizeQuery({ scope: 'mcp' }), headers: { 'x-test-admin': '1' } });
+        const ctx = res.result.context;
+        assert.equal(ctx.redirectOrigin, 'https://claude.ai');
+        assert.equal(ctx.sendRestrictionsHidden, true, 'read-only, the hinted start, cannot send');
+        assert.deepEqual(ctx.defaultSendLimit, { maxMessages: 20, timeWindow: 3600 });
+        assert.equal(typeof ctx.auditLogEnabled, 'boolean');
+
+        // a re-render keeps the chosen level and shows the safeguards beside it
+        const rerender = await server.inject({
+            method: 'POST',
+            url: '/admin/mcp/authorize',
+            payload: approvalPayload({ manage: 'none', mail: 'mail', account: 'no-such-account-xyz', replyOnly: 'on' }),
+            headers: { 'x-test-admin': '1' }
+        });
+        assert.equal(rerender.result.context.sendRestrictionsHidden, false);
+        assert.equal(rerender.result.context.values.replyOnly, true);
+    });
+
     await t.test('a payload naming no level mints the observe-only token, never a wide one', async () => {
         // The fail-safe direction of the schema defaults: a stale form or a hand-crafted POST
         // that omits every field gets the narrowest useful credential

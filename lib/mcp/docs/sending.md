@@ -68,6 +68,24 @@ Forward with attachments:
 - A missing referenced message fails with 404 `ReferenceNotFound` unless `ignoreMissing` is set.
 - IMAP and Graph thread replies through the In-Reply-To/References headers; Gmail API places the reply in the referenced message's Gmail thread.
 
+## Reply-only tokens
+
+A token can be limited to replies (the operator's "Reply-only" option). Then every send must:
+
+- set `reference.message` to a stored message and `reference.action` to `reply` or `reply-all`;
+- leave out `to`, `cc`, `bcc`, `replyTo`, `envelope`, `headers` (any custom header), `attachments`, `mailMerge`, `template` and `raw`, and not use `reference.forwardAttachments`, `reference.ignoreMissing` or `action: "forward"`.
+
+The recipients and threading come from the referenced message. `subject`, `text`, `html`, `from`, `reference.inline` and `sendAt` are allowed. `send_draft` and `create_delivery_test` are refused. A refused field answers 403 with `code: "ReplyOnly"` and `field` naming it: drop that field and send again.
+
+```json
+{ "account": "user123", "reference": { "message": "AAAAAQAACnA", "action": "reply", "inline": true },
+  "text": "Thanks, confirmed for Tuesday." }
+```
+
+## Send limits
+
+A token can carry a send limit, for example 20 messages per hour, counted per message (a mail merge counts every recipient, a dry run counts nothing). Over the limit the send answers 429 with `code: "SendRateLimited"`, `ttl` (seconds) and a `Retry-After` header; nothing was queued. Tell the user, and wait `ttl` seconds before sending again. A send that fails for another reason does not use up the limit.
+
 ## Drafts: review before sending
 
 1. `create_draft` (REST `POST /v1/account/{account}/message`) stores a message in a folder. Use the Drafts folder path from `list_mailboxes` (special use `\Drafts`). It takes the same `reference` block, so replies and forwards can be drafted. Nothing is sent.

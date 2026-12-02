@@ -92,7 +92,8 @@
                 checked=values.tokenAuditLog error=errors.tokenAuditLog}}
                 {{> ui/badge label=(when values.tokenAuditLog "enabled" "disabled") variant=(when values.tokenAuditLog "success" "neutral")}}
                 {{/ui/checkbox}}
-                <span class="helper-text">Record requests made with each access token. Read the entries at <a
+                <span class="helper-text">Record requests made with each access token. Read the entries on each token's
+                    details page under <a href="/admin/tokens" class="link link-animated">Access Tokens</a>, or at <a
                         href="/admin/reference/access-tokens#getV1TokensTokenLog" target="_blank"
                         rel="noopener noreferrer" class="link link-animated">the token log endpoint</a>. Logging starts when enabled and adds a storage write to each authenticated request.</span>
             </div>

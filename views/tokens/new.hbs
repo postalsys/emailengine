@@ -35,6 +35,21 @@
                 placeholder="Leave empty to allow all accounts"
                 hint="Limit this token to one account. Leave blank to allow access to all accounts within the selected scopes and permissions."}}
 
+            {{!-- A lifetime is opt-in: an integration whose token silently dies is the worse
+                  surprise, but a token for one task should not outlive it --}}
+            <div>
+                <label class="label-text" for="tokenExpiresIn">Expires</label>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select class="select max-w-48" id="tokenExpiresIn" name="expiresIn">
+                        {{#each expiryPresets}}
+                        <option value="{{value}}">{{label}}</option>
+                        {{/each}}
+                    </select>
+                    <input type="date" class="input max-w-48 hidden" id="tokenExpiresAt" name="expiresAt" aria-label="Expiry date" />
+                </div>
+                <span class="helper-text">The token stops working after this. A custom date expires at the end of that day (UTC).</span>
+            </div>
+
             <div>
                 <h6 class="mb-1 font-bold">Allowed scopes</h6>
                 <p class="text-base-content/60 text-sm mb-3">
@@ -130,8 +145,8 @@
                               credential for something that is not serving and only find out in the
                               client. Both halves of the gate are folded into mcpReady. Revealed by
                               ticking the box rather than standing on the page: MCP being off is not
-                              news to someone provisioning a plain API token, and the default
-                              selection ("All scopes") technically carries the mcp scope too. --}}
+                              news to someone provisioning a plain API token, and "All scopes"
+                              technically carries the mcp scope too. --}}
                         {{#unless mcpReady}}
                         <p id="mcpDisabledHint" class="helper-text ms-7 text-warning hidden">The MCP endpoint is not
                             enabled on this instance. <a href="/admin/config/mcp" class="link">Enable MCP</a>
@@ -290,6 +305,10 @@
 
         {{/ui/card}}
     </div>
+
+    {{!-- After the access level, because whether the token can send is decided by the scopes and
+          the access chosen above; shown only while it can --}}
+    {{> send_restrictions prefix="token" hidden=true smtpNote=true card=true}}
 
     <div class="mb-6">
         {{> ui/btn label="Create access token" type="submit" icon="icon-[tabler--key]"}}
@@ -692,6 +711,32 @@
         let mcpDisabledHintElm = document.getElementById('mcpDisabledHint');
         let scopesMcpElms = [document.getElementById('scopesMcpManage'), document.getElementById('scopesMcp')];
 
+        // The send safeguards are offered while the token can send at all: over SMTP, or through
+        // a REST or MCP grant of send on Sending. Reply-only is off the table while the SMTP scope
+        // is held (named or through "All scopes"), because the SMTP server refuses such a token.
+        let replyOnlyElm = document.getElementById('tokenReplyOnly');
+        let replyOnlySmtpNoteElm = document.getElementById('tokenReplyOnlySmtpNote');
+        let syncSendRestrictions = () => {
+            let scopes = selectedScopes();
+            let smtp = scopes.includes('*') || scopes.includes('smtp');
+            let canSend = smtp || (narrowableScope() && uiMcpRecordAllows(effectiveRecord(), 'send', 'submit'));
+            uiSendRestrictionsShow('token', canSend);
+            replyOnlyElm.disabled = smtp;
+            if (smtp) {
+                replyOnlyElm.checked = false;
+            }
+            replyOnlySmtpNoteElm.classList.toggle('hidden', !smtp);
+        };
+
+        let expiresInElm = document.getElementById('tokenExpiresIn');
+        let expiresAtElm = document.getElementById('tokenExpiresAt');
+        expiresInElm.addEventListener('change', () => {
+            expiresAtElm.classList.toggle('hidden', expiresInElm.value !== 'custom');
+            if (expiresInElm.value === 'custom') {
+                expiresAtElm.focus();
+            }
+        });
+
         let syncAll = () => {
             syncAccessCard();
             syncPermissionWarning();
@@ -700,6 +745,8 @@
             if (mcpDisabledHintElm) {
                 mcpDisabledHintElm.classList.toggle('hidden', !scopesMcpElms.some(elm => elm.checked && !elm.disabled));
             }
+
+            syncSendRestrictions();
         };
 
         permissionsEnabledElm.addEventListener('change', () => {
@@ -833,11 +880,27 @@
                 return;
             }
 
+            let restrictions;
+            try {
+                restrictions = uiSendRestrictionsValue('token');
+            } catch (err) {
+                refuse(err.message);
+                return;
+            }
+
+            if (expiresInElm.value === 'custom' && !expiresAtElm.value) {
+                refuse('Choose the date the token should expire on.');
+                return;
+            }
+
             uiPostJson('/admin/tokens/new', {
                 description,
                 scopes,
                 permissions,
-                account
+                account,
+                restrictions,
+                expiresIn: expiresInElm.value,
+                expiresAt: expiresInElm.value === 'custom' ? expiresAtElm.value : ''
             }).then(data => {
 
                 if (!data.success) {
