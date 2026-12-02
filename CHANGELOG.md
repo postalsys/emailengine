@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.92.0](https://github.com/postalsys/emailengine/compare/v2.91.5...v2.92.0) (2026-12-02)
+
+
+### Features
+
+* code-free webhook route conditions and JSON templates, deprecate route scripts ([6d09ed4](https://github.com/postalsys/emailengine/commit/6d09ed43c91c5bf93b10e986d97e8bec4539d712))
+* create and change webhook routes through the API ([33508aa](https://github.com/postalsys/emailengine/commit/33508aa827e26b1e6a4a4131b45e358df812d93e))
+* take the MCP endpoint out of beta ([0e233bb](https://github.com/postalsys/emailengine/commit/0e233bb3f46d65144c679e3861e60223ca36044d))
+
+
+### Bug Fixes
+
+* add safety controls for agents that send mail ([113a6f3](https://github.com/postalsys/emailengine/commit/113a6f304138ef3ed5b83515d823cf589eec436b))
+* answer MCP initialize again when the builtin tool is in the catalog ([e173aa1](https://github.com/postalsys/emailengine/commit/e173aa15effc4d21e942b50f9625810a7de5e0da))
+* count outbox retries and send-now against a token's send limit ([63bfc20](https://github.com/postalsys/emailengine/commit/63bfc2033c0a16aaf228f47e7632d3d618fb532d))
+* document requiredPermission as the action and group pair it is ([1d17e54](https://github.com/postalsys/emailengine/commit/1d17e54cc9e1aff88e8141096eace6dd41651469))
+* guide agents to their own mailbox and a wake-up route ([47864d1](https://github.com/postalsys/emailengine/commit/47864d1b8e50f5758c05066f1fc1437cb5d46ee5))
+* keep reply-only tokens from storing a message to reply to ([a45f85e](https://github.com/postalsys/emailengine/commit/a45f85ec6be21c5a8f9457d80d5ed8c8e7d788de))
+* name a reply's recipients in the MCP send confirmation ([8eac36c](https://github.com/postalsys/emailengine/commit/8eac36c9172903d27977e569130949d4fd67208f))
+* offer a reply-only credential only the tools it can call ([5150230](https://github.com/postalsys/emailengine/commit/5150230fbfec8dd0108c0626a73d70b72a9b0334))
+* read a message the IMAP session has not seen yet ([81bd387](https://github.com/postalsys/emailengine/commit/81bd387ecf8a3c169912717ff52ace2b8279dea0))
+* read whole conversations and short message listings ([d79bc43](https://github.com/postalsys/emailengine/commit/d79bc433285df3be03fb0081b6fa3d4731737c40))
+* send no TLS server name for an address literal ([a3c34cc](https://github.com/postalsys/emailengine/commit/a3c34ccb9cdc212457fe1884bc172fa7114483ad))
+* serve agent documentation and prompts from the MCP endpoint ([5801f85](https://github.com/postalsys/emailengine/commit/5801f8568680c87fbea9075ce8a82ff8c3ca9ee2))
+* tidy the access token and MCP access pages ([35e9287](https://github.com/postalsys/emailengine/commit/35e9287bb204c6f1c2062d4a8331b069f7459c5f))
+* update dependencies ([4078249](https://github.com/postalsys/emailengine/commit/407824958fa60d781d5dbcb00cb56b1f75e10396))
+* update dependencies ([1e7ea9c](https://github.com/postalsys/emailengine/commit/1e7ea9cac3a4d522d8ad2a02c09190563ca64d9b))
+* update dependencies ([7bc01ce](https://github.com/postalsys/emailengine/commit/7bc01cec4eb0147cce24eba29ba11e34a03ef5f1))
+* use sentence case across the configuration pages ([c88a1c2](https://github.com/postalsys/emailengine/commit/c88a1c24ad5048a5b5d1e67f56931c3cfac2dfe3))
+
 ## [2.91.5](https://github.com/postalsys/emailengine/compare/v2.91.4...v2.91.5) (2026-11-29)
 
 
