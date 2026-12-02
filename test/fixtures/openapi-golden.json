@@ -1089,6 +1089,28 @@
           }
         }
       },
+      "RequiredPermission": {
+        "type": "object",
+        "description": "The permission grant the operation needed, as an action and group pair, when the token permissions do not include it",
+        "example": {
+          "action": "write",
+          "group": "message"
+        },
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "The kind of operation",
+            "example": "write",
+            "nullable": true
+          },
+          "group": {
+            "type": "string",
+            "description": "The section of the API",
+            "example": "message",
+            "nullable": true
+          }
+        }
+      },
       "AccessDeniedErrorResponse": {
         "type": "object",
         "description": "Access denied error",
@@ -1114,9 +1136,7 @@
             "example": "api"
           },
           "requiredPermission": {
-            "type": "string",
-            "description": "The permission grant the operation needed, when the token permissions do not include it",
-            "example": "messages:write"
+            "$ref": "#/components/schemas/RequiredPermission"
           },
           "remoteAddress": {
             "type": "string",
