@@ -67,6 +67,7 @@ function createMockContext({ fetchResult, flagsAddResult = true, flagsAddError }
         // way as in production
         lockForMessage: Mailbox.prototype.lockForMessage,
         fetchUnderLock: Mailbox.prototype.fetchUnderLock,
+        fetchOneSeeingNewMail: Mailbox.prototype.fetchOneSeeingNewMail,
         getMessageInfo: Mailbox.prototype.getMessageInfo,
         getAttachmentList: Mailbox.prototype.getAttachmentList,
         setMessageSpecialUse: Mailbox.prototype.setMessageSpecialUse

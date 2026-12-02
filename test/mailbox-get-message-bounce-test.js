@@ -39,6 +39,7 @@ function createContext() {
         },
         lockForMessage: Mailbox.prototype.lockForMessage,
         fetchUnderLock: Mailbox.prototype.fetchUnderLock,
+        fetchOneSeeingNewMail: Mailbox.prototype.fetchOneSeeingNewMail,
         getMailboxLock: async () => ({
             release() {
                 events.push('release');
