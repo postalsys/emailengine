@@ -67,6 +67,11 @@ const TIERS = {
         // against a live provider, and a running test reports nothing until it finishes, so anything
         // shorter would read a slow provider as a stall
         stallTimeout: TEST_TIMEOUT + 60000,
+        // Run after every other file. The test server holds no license, which leaves its workers
+        // running only until the first license check, and the smoke test's view of the license
+        // page runs one: from then on every worker but the API server is suspended, and a file
+        // sorting after it that needs a connected mailbox waits for one that never connects
+        runLast: ['ui-routes-smoke-test.js'],
         // Presence of this field is what makes the tier boot a server
         serverEnv: {
             // Short Gmail fallback-poll interval so gmail-polling-test can exercise the poller
@@ -101,11 +106,15 @@ const TIERS = {
 // (`test/*-test.js`, `test/integration/*-test.js`), resolved here so the order and the file rule
 // live in one place. The *-test.js suffix is what keeps test/helpers/* and
 // test/integration/test-config.js from being executed as tests.
-function findTestFiles(dir) {
-    let files = fs
+function findTestFiles(dir, runLast = []) {
+    let names = fs
         .readdirSync(path.join(PROJECT_ROOT, dir))
         .filter(name => name.endsWith('-test.js'))
-        .sort()
+        .sort();
+    // the named files keep their place among themselves and move behind the rest
+    let files = names
+        .filter(name => !runLast.includes(name))
+        .concat(names.filter(name => runLast.includes(name)))
         .map(name => path.join(dir, name));
 
     if (!files.length) {
@@ -196,7 +205,7 @@ async function main() {
         return;
     }
 
-    let files = findTestFiles(tier.dir);
+    let files = findTestFiles(tier.dir, tier.runLast);
 
     if (tier.serverEnv) {
         // Before the flush: a stale server on the port would be left running on an emptied database
@@ -285,4 +294,4 @@ if (require.main === module) {
         });
 }
 
-module.exports = { assertPortFree, TIERS, EXIT_SAFE_V8_FLAGS, DRAIN_RESULTS_FLAGS };
+module.exports = { assertPortFree, findTestFiles, TIERS, EXIT_SAFE_V8_FLAGS, DRAIN_RESULTS_FLAGS };

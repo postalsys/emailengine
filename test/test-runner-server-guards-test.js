@@ -14,7 +14,7 @@ const net = require('node:net');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 
-const { assertPortFree, TIERS } = require('./run-tests');
+const { assertPortFree, findTestFiles, TIERS } = require('./run-tests');
 const { waitForServer } = require('./helpers/wait-for-server');
 
 test('assertPortFree() refuses a port something is listening on', async () => {
@@ -54,4 +54,12 @@ test('every tier that boots a server has a stall budget and the dovecot tier ena
     assert.strictEqual(prepared.imapProxyServerEnabled, true);
     // The settings from config/test.toml are kept, not replaced
     assert.strictEqual(prepared.serviceSecret, 'a cat');
+});
+
+test('the integration tier runs the UI smoke test after every file that needs a working mailbox', () => {
+    // Its license page view suspends the unlicensed test server's workers (see TIERS.integration.runLast)
+    const files = findTestFiles(TIERS.integration.dir, TIERS.integration.runLast).map(file => file.split('/').pop());
+    assert.equal(files.at(-1), 'ui-routes-smoke-test.js');
+    assert.ok(files.includes('webhook-route-conditions-test.js'));
+    assert.deepEqual(files.slice(0, -1), files.slice(0, -1).toSorted(), 'the rest keep their sorted order');
 });
