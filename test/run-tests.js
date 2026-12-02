@@ -67,10 +67,11 @@ const TIERS = {
         // against a live provider, and a running test reports nothing until it finishes, so anything
         // shorter would read a slow provider as a stall
         stallTimeout: TEST_TIMEOUT + 60000,
-        // Run after every other file. The test server holds no license, which leaves its workers
-        // running only until the first license check, and the smoke test's view of the license
-        // page runs one: from then on every worker but the API server is suspended, and a file
-        // sorting after it that needs a connected mailbox waits for one that never connects
+        // Run after every other file, in a run of their own (testFileGroups()). The test server holds
+        // no license, which leaves its workers running only until the first license check, and the
+        // smoke test's view of the license page runs one: from then on every worker but the API
+        // server is suspended, and a later file that needs a connected mailbox waits for one that
+        // never connects
         runLast: ['ui-routes-smoke-test.js'],
         // Presence of this field is what makes the tier boot a server
         serverEnv: {
@@ -106,15 +107,11 @@ const TIERS = {
 // (`test/*-test.js`, `test/integration/*-test.js`), resolved here so the order and the file rule
 // live in one place. The *-test.js suffix is what keeps test/helpers/* and
 // test/integration/test-config.js from being executed as tests.
-function findTestFiles(dir, runLast = []) {
-    let names = fs
+function findTestFiles(dir) {
+    let files = fs
         .readdirSync(path.join(PROJECT_ROOT, dir))
         .filter(name => name.endsWith('-test.js'))
-        .sort();
-    // the named files keep their place among themselves and move behind the rest
-    let files = names
-        .filter(name => !runLast.includes(name))
-        .concat(names.filter(name => runLast.includes(name)))
+        .sort()
         .map(name => path.join(dir, name));
 
     if (!files.length) {
@@ -124,6 +121,15 @@ function findTestFiles(dir, runLast = []) {
     }
 
     return files;
+}
+
+// The runs a tier is made of: every file but the `runLast` ones, then those. Separate `node --test`
+// runs rather than one reordered list, because the runner sorts the files it is given
+function testFileGroups(tier) {
+    let runLast = tier.runLast || [];
+    let isLast = file => runLast.includes(path.basename(file));
+    let files = findTestFiles(tier.dir);
+    return [files.filter(file => !isLast(file)), files.filter(isLast)].filter(group => group.length);
 }
 
 let server = null;
@@ -205,7 +211,7 @@ async function main() {
         return;
     }
 
-    let files = findTestFiles(tier.dir, tier.runLast);
+    let groups = testFileGroups(tier);
 
     if (tier.serverEnv) {
         // Before the flush: a stale server on the port would be left running on an emptied database
@@ -246,23 +252,27 @@ async function main() {
     let testTimeout = tier.testTimeout || TEST_TIMEOUT;
 
     let runArgs = [`--test-timeout=${testTimeout}`, ...reporterArgs, ...tier.args];
-    let runner = spawn(process.execPath, ['--test', '--test-force-exit', ...EXIT_SAFE_V8_FLAGS, ...DRAIN_RESULTS_FLAGS, ...runArgs, ...files], {
-        cwd: PROJECT_ROOT,
-        stdio: 'inherit',
-        env: {
-            ...process.env,
-            // Read by the stall reporter: the files to account for, and how long a silence has to
-            // last before it gives up on them. A result lost on the way to the runner fails the run
-            // there (DRAIN_RESULTS_FLAGS is what keeps that from happening)
-            EE_TEST_FILES: JSON.stringify(files),
-            EE_TEST_STALL_TIMEOUT: String(tier.stallTimeout || 0)
-        }
-    });
 
-    // A child killed by a signal reports code=null; treat that as a failure
-    let [code, signal] = await once(runner, 'exit');
-    if (signal || code !== 0) {
-        process.exitCode = 1;
+    // Every group runs, so a failure in the first still lets the last report
+    for (let files of groups) {
+        let runner = spawn(process.execPath, ['--test', '--test-force-exit', ...EXIT_SAFE_V8_FLAGS, ...DRAIN_RESULTS_FLAGS, ...runArgs, ...files], {
+            cwd: PROJECT_ROOT,
+            stdio: 'inherit',
+            env: {
+                ...process.env,
+                // Read by the stall reporter: the files to account for, and how long a silence has to
+                // last before it gives up on them. A result lost on the way to the runner fails the run
+                // there (DRAIN_RESULTS_FLAGS is what keeps that from happening)
+                EE_TEST_FILES: JSON.stringify(files),
+                EE_TEST_STALL_TIMEOUT: String(tier.stallTimeout || 0)
+            }
+        });
+
+        // A child killed by a signal reports code=null; treat that as a failure
+        let [code, signal] = await once(runner, 'exit');
+        if (signal || code !== 0) {
+            process.exitCode = 1;
+        }
     }
 }
 
@@ -294,4 +304,4 @@ if (require.main === module) {
         });
 }
 
-module.exports = { assertPortFree, findTestFiles, TIERS, EXIT_SAFE_V8_FLAGS, DRAIN_RESULTS_FLAGS };
+module.exports = { assertPortFree, testFileGroups, TIERS, EXIT_SAFE_V8_FLAGS, DRAIN_RESULTS_FLAGS };

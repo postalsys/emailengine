@@ -14,7 +14,7 @@ const net = require('node:net');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 
-const { assertPortFree, findTestFiles, TIERS } = require('./run-tests');
+const { assertPortFree, testFileGroups, TIERS } = require('./run-tests');
 const { waitForServer } = require('./helpers/wait-for-server');
 
 test('assertPortFree() refuses a port something is listening on', async () => {
@@ -57,9 +57,15 @@ test('every tier that boots a server has a stall budget and the dovecot tier ena
 });
 
 test('the integration tier runs the UI smoke test after every file that needs a working mailbox', () => {
-    // Its license page view suspends the unlicensed test server's workers (see TIERS.integration.runLast)
-    const files = findTestFiles(TIERS.integration.dir, TIERS.integration.runLast).map(file => file.split('/').pop());
-    assert.equal(files.at(-1), 'ui-routes-smoke-test.js');
-    assert.ok(files.includes('webhook-route-conditions-test.js'));
-    assert.deepEqual(files.slice(0, -1), files.slice(0, -1).toSorted(), 'the rest keep their sorted order');
+    // Its license page view suspends the unlicensed test server's workers (see TIERS.integration.runLast).
+    // A run of its own: node --test sorts the files it is given, so moving it to the end of one list
+    // would change nothing
+    const groups = testFileGroups(TIERS.integration).map(group => group.map(file => file.split('/').pop()));
+    assert.equal(groups.length, 2);
+    assert.deepEqual(groups[1], ['ui-routes-smoke-test.js']);
+    assert.ok(groups[0].includes('webhook-route-conditions-test.js'));
+    assert.ok(!groups[0].includes('ui-routes-smoke-test.js'));
+
+    // a tier without the list is one run
+    assert.equal(testFileGroups(TIERS.unit).length, 1);
 });
