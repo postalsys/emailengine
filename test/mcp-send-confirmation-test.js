@@ -13,6 +13,7 @@ const {
     confirmationRequest,
     readConfirmation,
     describeSend,
+    replyRecipientsFor,
     argumentsDigest,
     INPUT_KEY,
     STATE_TTL_MS
@@ -211,4 +212,53 @@ test('the MCP route runs a confirmed send once', async t => {
             /issued for another call/
         );
     });
+});
+
+test('a reply confirmation names the recipients the reply will have', async () => {
+    const referenced = {
+        from: { name: 'Ann', address: 'ann@example.com' },
+        to: [{ address: 'me@example.com' }, { address: 'bob@example.com' }],
+        cc: [{ address: 'carol@example.com' }]
+    };
+    const request = {
+        auth: { credentials: { token: 'a'.repeat(64) }, artifacts: { id: 't1' } },
+        headers: {},
+        app: { ip: '127.0.0.1' },
+        server: {
+            async inject(opts) {
+                if (/\/message\/M7$/.test(opts.url)) {
+                    return { statusCode: 200, result: referenced };
+                }
+                if (/\/account\/acct-1$/.test(opts.url)) {
+                    return { statusCode: 200, result: { email: 'me@example.com' } };
+                }
+                return { statusCode: 404, result: {} };
+            }
+        }
+    };
+
+    const reply = await replyRecipientsFor({ request, args: { reference: { message: 'M7', action: 'reply' } }, boundAccount: 'acct-1' });
+    assert.deepEqual(
+        reply.to.map(entry => entry.address),
+        ['ann@example.com']
+    );
+
+    const all = await replyRecipientsFor({ request, args: { reference: { message: 'M7', action: 'reply-all' } }, boundAccount: 'acct-1' });
+    assert.deepEqual(
+        all.to.map(entry => entry.address),
+        ['ann@example.com', 'bob@example.com']
+    );
+    assert.deepEqual(
+        all.cc.map(entry => entry.address),
+        ['carol@example.com']
+    );
+
+    const text = describeSend(SEND_TOOL, { reference: { message: 'M7', action: 'reply-all' } }, 'acct-1', all);
+    assert.match(text, /It goes to: Ann <ann@example.com>, bob@example.com/);
+    assert.match(text, /Copied to: carol@example.com/);
+
+    // a forward, a missing message or no account says nothing it does not know
+    assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'M7', action: 'forward' } }, boundAccount: 'acct-1' }), null);
+    assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'nope' } }, boundAccount: 'acct-1' }), null);
+    assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'M7' } } }), null);
 });
