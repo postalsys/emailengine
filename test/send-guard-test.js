@@ -19,6 +19,9 @@ const submitRoutes = require('../lib/api-routes/submit-routes');
 const deliveryTestRoutes = require('../lib/api-routes/delivery-test-routes');
 const { registerSendGuard, sendsMail } = require('../lib/api-routes/send-guard');
 const { IMPACT } = require('../lib/api-routes/operation-impact');
+const { routeKey } = require('../lib/api-routes/permission-map');
+const { REQUEUE_ROUTES } = require('../lib/send-restrictions');
+const Boom = require('@hapi/boom');
 const { captureApiRoutes, buildMockArgs } = require('./helpers/capture-api-routes');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { gt } = require('../lib/translations');
@@ -91,6 +94,13 @@ test('the send guard on live requests', async t => {
         options: { auth: { strategy: 'api-token', mode: 'required' } },
         handler: () => ({ id: 'stored' })
     });
+    // and for the outbox retry, which re-queues a message without the route's own logic
+    server.route({
+        method: 'POST',
+        path: '/v1/outbox/{queueId}/retry',
+        options: { auth: { strategy: 'api-token', mode: 'required' } },
+        handler: request => (request.params.queueId === 'missing' ? Boom.notFound('no such entry') : { requeued: true })
+    });
     await server.initialize();
 
     const queued = [];
@@ -139,6 +149,28 @@ test('the send guard on live requests', async t => {
         assert.equal(deliveryTest.result.code, 'ReplyOnly');
 
         assert.equal(queued.length, 1, 'only the reply reached the queue');
+    });
+
+    await t.test('a retry from the outbox counts one against the send limit, and a failed one gives it back', async () => {
+        const restrictions = { sendRateLimit: { maxMessages: 1, timeWindow: 3600 } };
+        const artifacts = { id: crypto.randomBytes(8).toString('hex'), restrictions };
+        const retry = queueId => server.inject({ method: 'POST', url: `/v1/outbox/${queueId}/retry`, headers: tokenHeader(artifacts) });
+
+        assert.equal((await retry('missing')).statusCode, 404);
+        assert.equal((await retry('q1')).statusCode, 200);
+        const over = await retry('q2');
+        assert.equal(over.statusCode, 429);
+
+        // a token with no limit retries freely
+        assert.equal((await send(null, '/v1/outbox/q3/retry', undefined)).statusCode, 200);
+    });
+
+    await t.test('every re-queue route the limit counts is a registered API route', async () => {
+        const { routes } = await captureApiRoutes();
+        const keys = new Set(routes.map(route => routeKey(route.method, route.path)));
+        for (const key of REQUEUE_ROUTES) {
+            assert.ok(keys.has(key), `${key} is not a registered route`);
+        }
     });
 
     await t.test('a reply-only token can not store a message it could then reply to', async () => {
