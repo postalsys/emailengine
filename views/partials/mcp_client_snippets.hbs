@@ -1,0 +1,56 @@
+{{!--
+    mcp_client_snippets - per-client setup for a static-token MCP connection, one tab per
+    client. Rendered twice on the MCP configuration page: in the generator result (filled with
+    the minted token) and in the manual block (filled with a placeholder). The code elements
+    render empty; the page script fills every "<prefix>..." id from one set of builders, so the
+    two copies cannot drift apart.
+      {{> mcp_client_snippets prefix="mcpGen"}}
+    Params:
+      prefix - id prefix of the code blocks and tab panels (required, unique per page)
+    Claude Desktop and claude.ai get no snippet on purpose: their custom connectors take a URL
+    and sign in with OAuth, and have nowhere to put a static token.
+--}}
+<div class="space-y-3">
+    {{#> ui/tabs label="MCP client" variant="segment"}}
+    {{> ui/tab target=(concat prefix "ClientClaudeCode") label="Claude Code" active=true}}
+    {{> ui/tab target=(concat prefix "ClientCursor") label="Cursor"}}
+    {{> ui/tab target=(concat prefix "ClientClaudeApps") label="Claude Desktop"}}
+    {{> ui/tab target=(concat prefix "ClientOther") label="Other clients"}}
+    {{/ui/tabs}}
+
+    <div id="{{prefix}}ClientClaudeCode" role="tabpanel" aria-labelledby="{{prefix}}ClientClaudeCode-tab">
+        {{#> ui/code-block id=(concat prefix "ClaudeCmd") label="Terminal command" copy=true}}
+        Adds the server to the current project, for you only. Add <code>--scope user</code> to make it available in every project.
+        {{/ui/code-block}}
+    </div>
+
+    <div id="{{prefix}}ClientCursor" class="hidden" role="tabpanel" aria-labelledby="{{prefix}}ClientCursor-tab">
+        {{#> ui/code-block id=(concat prefix "CursorCfg") label="mcp.json" copy=true}}
+        Save as <code>.cursor/mcp.json</code> in the project, or as <code>~/.cursor/mcp.json</code> for every project.
+        If the file already exists, add the <code>emailengine</code> entry to its <code>mcpServers</code>.
+        {{/ui/code-block}}
+    </div>
+
+    <div id="{{prefix}}ClientClaudeApps" class="hidden" role="tabpanel" aria-labelledby="{{prefix}}ClientClaudeApps-tab">
+        <p class="text-sm">Claude Desktop and claude.ai add a remote MCP server as a custom connector (Settings -
+            Connectors - Add custom connector). A connector signs in with OAuth instead of an access token, and it
+            connects through Anthropic's servers, so this instance has to be reachable from the internet. See
+            <button type="button" class="link cursor-pointer" data-goto-tab="mcp-connect-oauth">Web connectors</button>
+            for what to enter.</p>
+    </div>
+
+    <div id="{{prefix}}ClientOther" class="hidden space-y-4" role="tabpanel" aria-labelledby="{{prefix}}ClientOther-tab">
+        {{#> ui/code-block id=(concat prefix "JsonCfg") label="JSON configuration" copy=true}}
+        The shape most JSON-configured clients read, for example a project-level <code>.mcp.json</code>. Some
+        clients, VS Code among them, name the top-level key <code>servers</code> instead of <code>mcpServers</code>.
+        {{/ui/code-block}}
+
+        {{#> ui/code-block id=(concat prefix "GenericCfg") label="Any Streamable HTTP client" copy=true}}
+        The endpoint speaks Streamable HTTP without sessions. Send the access token as a bearer token on every request.
+        {{/ui/code-block}}
+
+        {{#> ui/code-block id=(concat prefix "CurlCheck") label="Test the connection" copy=true}}
+        A working token answers with the server name and its instructions.
+        {{/ui/code-block}}
+    </div>
+</div>

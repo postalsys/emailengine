@@ -211,6 +211,28 @@ test.describe('MCP consent and generator pages', () => {
         await page.locator('#mcpGenSubmit').click();
         await expect(page.locator('#mcpGenResult')).toBeVisible({ timeout: 15000 });
         await expect(page.locator('#mcpGenJsonCfg')).toContainText('Authorization');
+
+        // One setup per client, every one carrying the same freshly minted token
+        const claudeCmd = page.locator('#mcpGenClaudeCmd');
+        await expect(claudeCmd).toBeVisible();
+        await expect(claudeCmd).toContainText('claude mcp add --transport http emailengine');
+        const minted64 = ((await claudeCmd.textContent()).match(/Bearer ([0-9a-f]{64})/) || [])[1];
+        expect(minted64).toBeTruthy();
+
+        await page.locator('#mcpGenClientCursor-tab').click();
+        const cursorCfg = JSON.parse(await page.locator('#mcpGenCursorCfg').textContent());
+        expect(cursorCfg.mcpServers.emailengine.url).toMatch(/\/mcp$/);
+        expect(cursorCfg.mcpServers.emailengine.headers.Authorization).toBe(`Bearer ${minted64}`);
+
+        await page.locator('#mcpGenClientClaudeApps-tab').click();
+        await expect(page.locator('#mcpGenClientClaudeApps')).toContainText('custom connector');
+
+        await page.locator('#mcpGenClientOther-tab').click();
+        await expect(page.locator('#mcpGenGenericCfg')).toContainText(`Authorization: Bearer ${minted64}`);
+        await expect(page.locator('#mcpGenCurlCheck')).toContainText('"method":"initialize"');
+        // The manual block shows the same snippets with a placeholder, never a real token
+        await expect(page.locator('#mcpManualClaudeCmd')).toContainText('Bearer <access token>');
+
         // A second press mints a second token, and the button now says so
         await expect(page.locator('#mcpGenSubmit')).toHaveText('Generate another token');
 

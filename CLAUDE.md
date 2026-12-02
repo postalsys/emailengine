@@ -10,7 +10,7 @@ Always use `npm run update` to bump dependencies - never edit versions in packag
 
 ## MCP endpoint
 
-EmailEngine serves the Model Context Protocol at `POST /mcp` (code in `lib/mcp/`; tools are declared per route in a `plugins.mcp` block and dispatched through `server.inject()` with the caller's own credential). It ships as a quiet beta: labelled Beta in the admin UI, off by default (`mcpEnabled` setting), absent from `/swagger.json` and the README, and commits touching MCP use the `fix:` prefix, never `feat:`, so release notes do not headline it. Keep that stance until the feature graduates, when the `feat:`-style announcement, public docs and badge removal happen together. The protocol, the two MCP scopes and their surfaces, the consent page and the grantable groups are in `.claude/rules/mcp.md`, which loads when you touch those files.
+EmailEngine serves the Model Context Protocol at `POST /mcp` (code in `lib/mcp/`; tools are declared per route in a `plugins.mcp` block and dispatched through `server.inject()` with the caller's own credential). It graduated out of its quiet beta in December 2026: no Beta label anywhere in the admin UI (`test/mcp-no-beta-label-test.js`), a section in the README, and commits touching MCP use the normal conventional prefixes (`feat:` for a new capability, `fix:` otherwise). It stays off by default (`mcpEnabled` setting) and out of `/swagger.json`, because it is not a REST endpoint. The protocol, the two MCP scopes and their surfaces, the consent page and the grantable groups are in `.claude/rules/mcp.md`, which loads when you touch those files.
 
 ## Queue browser
 
@@ -40,7 +40,7 @@ The document is a published surface: the README points at it, emailengine.dev mi
 
 ## Device-bound admin sessions (DBSC)
 
-`lib/dbsc/` binds an admin session to a device-held key behind the `dbscEnabled` setting (default off, Beta, quiet like MCP: `fix:` commits, no README). Several of its behaviors look like bugs and are deliberate (nothing deletes a binding, a session binds once); read `.claude/rules/dbsc.md` before changing it.
+`lib/dbsc/` binds an admin session to a device-held key behind the `dbscEnabled` setting (default off, a quiet beta: `fix:` commits, no README). Several of its behaviors look like bugs and are deliberate (nothing deletes a binding, a session binds once); read `.claude/rules/dbsc.md` before changing it.
 
 ## Releases
 

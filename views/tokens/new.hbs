@@ -116,14 +116,12 @@
                     </li>
 
                     {{!-- Two MCP scopes, management first: the endpoint is one door with two tool
-                          sets behind it, and each scope opens one of them. Both rows carry the Beta
-                          badge the MCP config page carries. --}}
+                          sets behind it, and each scope opens one of them. --}}
                     <li class="p-4">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesMcpManage"
                                 name="scopesMcpManage" data-scope="mcp-manage" {{#if values.scopesMcpManage}}checked{{/if}} />
-                            <label class="label-text grow p-0" for="scopesMcpManage">MCP management
-                                {{> ui/badge label="Beta" variant="info" soft=true class="badge-sm align-middle" icon="" elId=""}}</label>
+                            <label class="label-text grow p-0" for="scopesMcpManage">MCP management</label>
                             <div class="text-base-content/60 code-link max-sm:hidden">["mcp-manage"]</div>
                         </div>
                         <p class="helper-text ms-7">Let an AI agent manage this instance through the MCP tools at
@@ -135,8 +133,7 @@
                         <div class="flex items-center gap-2">
                             <input type="checkbox" class="checkbox checkbox-sm scope-entry scope-list" id="scopesMcp"
                                 name="scopesMcp" data-scope="mcp" {{#if values.scopesMcp}}checked{{/if}} />
-                            <label class="label-text grow p-0" for="scopesMcp">MCP mail
-                                {{> ui/badge label="Beta" variant="info" soft=true class="badge-sm align-middle" icon="" elId=""}}</label>
+                            <label class="label-text grow p-0" for="scopesMcp">MCP mail</label>
                             <div class="text-base-content/60 code-link max-sm:hidden">["mcp"]</div>
                         </div>
                         <p class="helper-text ms-7">Let an AI agent work with mailbox contents through the MCP tools at

@@ -24,6 +24,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   **Account onboarding.** A [hosted authentication form](https://learn.emailengine.app/docs/accounts/hosted-authentication) handles OAuth2 (Google, Microsoft) and IMAP credentials so you never touch the user's password.
 -   **Bulk export.** Export an account's mail to compressed NDJSON, optionally encrypted.
 -   **Protocol servers for legacy apps.** A built-in SMTP submission server (MSA) and an IMAP proxy let existing clients reach OAuth2-only mailboxes without implementing OAuth2 themselves.
+-   **AI agents.** A built-in [MCP endpoint](#ai-agents-and-mcp) gives agents scoped access to mail and instance management, off by default.
 -   **Admin interface.** Server-rendered dashboard with light and dark themes, an embedded API reference, queue inspection, and logs.
 -   **Admin authentication.** Password, passkeys (WebAuthn), TOTP two-factor, and SSO through Okta or any OpenID Connect provider (Keycloak, Authentik, Entra ID, Google).
 -   **Operations.** Prometheus metrics, structured logging, and a 7-language admin UI.
@@ -59,6 +60,18 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   [Documentation](https://learn.emailengine.app/)
 -   [API Reference](https://learn.emailengine.app/docs/api/emailengine-api)
 -   OpenAPI specification for Postman and code generators: every instance serves its own at `/swagger.json`. To work against a specific version instead, download [the copy published with each release](https://go.emailengine.app/swagger.json) - it describes exactly the release it ships with, while [emailengine.dev/swagger.json](https://emailengine.dev/swagger.json) tracks the latest build.
+
+## AI Agents and MCP
+
+EmailEngine serves the [Model Context Protocol](https://modelcontextprotocol.io/) at `/mcp`, so AI agents such as Claude Code, Cursor or a claude.ai connector can work with your email accounts and the instance itself through the same permission checks as the REST API.
+
+-   **Tools per credential level.** An agent sees only the tools its access token allows. Instance management (`mcp-manage` scope) comes in Observe, Operate and Administer levels; email access (`mcp` scope) in Read-only, Drafts only, Mail agent and Full access. A token can also be limited to a single account.
+-   **Drafts only.** An agent can read, organize and write drafts for a person to review and send, without being able to send anything itself.
+-   **Send restrictions.** A token that can send can be limited to replies to existing messages and to a number of messages per time window.
+-   **Documentation and prompts.** Every agent gets built-in documentation resources and ready-made prompts for common workflows, so it can look up how EmailEngine behaves instead of guessing.
+-   **Event-driven agents.** With the Administer level an agent can create its own [webhook routes](https://learn.emailengine.app/docs/webhooks/webhook-routing) that wake it up when matching email arrives. Agents write only code-free filters, and only to target hosts you allow.
+
+The endpoint is off by default. Turn it on under Configuration > MCP in the admin interface, where you can also generate access tokens with ready-to-paste client configuration, or enable OAuth sign-in for web connectors. See the [MCP documentation](https://learn.emailengine.app/docs/mcp) for details, and the [EmailEngine agent skills](https://github.com/postalsys/emailengine-skills) for coding agents that build on the EmailEngine API.
 
 ## Configuring EmailEngine
 

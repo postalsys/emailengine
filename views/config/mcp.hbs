@@ -1,13 +1,14 @@
-{{> ui/page-header title="MCP" icon="icon-[tabler--plug-connected]" badgeLabel="Beta" badgeVariant="info" class="mb-1"}}
+{{> ui/page-header title="MCP" icon="icon-[tabler--plug-connected]" class="mb-1"}}
 
 <p class="mb-6">
     Connect AI agents through the Model Context Protocol (MCP). Choose whether each agent can manage this
     EmailEngine instance, work with email, or both. Access tokens control which tools and accounts it can use.
 </p>
 
-{{#> ui/alert-banner variant="info" icon="icon-[tabler--flask]"}}
-    <span>MCP support is in beta. The endpoint is off by default and the tool set may still change between releases -
-        feedback is welcome.</span>
+{{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]"}}
+    <span>The endpoint at <code>/mcp</code> works with any MCP client. Besides the tools a token allows, every agent
+        gets built-in documentation and ready-made prompts, so it can look up how EmailEngine works instead of
+        guessing. The endpoint is off by default.</span>
 {{/ui/alert-banner}}
 
 {{#unless mcpFeatureEnabled}}
@@ -159,20 +160,17 @@
             <span>The token below is shown only once.</span>
         {{/ui/alert-banner}}
 
-        {{#> ui/code-block id="mcpGenJsonCfg" label="JSON configuration" copy=true}}
-        For clients configured through a JSON file, for example Cursor or a project-level <code>.mcp.json</code>. Some
-        clients name the top-level key <code>servers</code> instead of <code>mcpServers</code>.
-        {{/ui/code-block}}
-
-        {{#> ui/code-block id="mcpGenClaudeCmd" label="Command-line example (Claude Code)" copy=true}}
-        Other command-line clients register MCP servers with a similar command - check the client's documentation.
-        {{/ui/code-block}}
+        {{> mcp_client_snippets prefix="mcpGen"}}
     </div>
 
-    <div class="text-sm text-base-content/60">
-        Each agent connects using an access token with the <code>mcp-manage</code> or <code>mcp</code> scope.
-        Review or revoke these tokens on the <a href="/admin/tokens?scope=mcp-manage&amp;scope=mcp" class="link">Access
-            Tokens</a> page.
+    <div class="text-sm text-base-content/60 space-y-1">
+        <p>Each agent connects using an access token with the <code>mcp-manage</code> or <code>mcp</code> scope.
+            Review or revoke these tokens on the <a href="/admin/tokens?scope=mcp-manage&amp;scope=mcp" class="link">Access
+                Tokens</a> page.</p>
+        <p>Setup guides are in the <a href="https://learn.emailengine.app/docs/mcp" class="link" target="_blank"
+                rel="noopener noreferrer">MCP documentation</a>. Coding agents can also load the
+            <a href="https://github.com/postalsys/emailengine-skills" class="link" target="_blank"
+                rel="noopener noreferrer">EmailEngine agent skills</a>.</p>
     </div>
 </div>
 
@@ -194,9 +192,7 @@
     {{/ui/alert-banner}}
     {{/unless}}
 
-    {{> ui/code-block id="mcpManualJsonCfg" label="JSON configuration"}}
-
-    {{> ui/code-block id="mcpManualClaudeCmd" label="Command-line example (Claude Code)"}}
+    {{> mcp_client_snippets prefix="mcpManual"}}
 
     {{!-- No prompt-injection sentence here: the generator fieldset in this same panel already
           carries it, at the point where the access level is chosen --}}
@@ -321,15 +317,40 @@
         let mcpUrl = container.dataset.mcpUrl;
 
         // The one place each artifact is written; the manual block shows them with a
-        // placeholder, the generator repeats them with the real token. The mcpServers shape
-        // is what most JSON-configured clients read (Cursor, project-level .mcp.json files);
-        // "type" disambiguates the transport for clients that ask.
-        let claudeCommand = token => 'claude mcp add --transport http emailengine ' + mcpUrl + ' \\\n    --header "Authorization: Bearer ' + token + '"';
-        let jsonConfig = token =>
-            JSON.stringify({ mcpServers: { emailengine: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + token } } } }, null, 4);
+        // placeholder, the generator repeats them with the real token (mcp_client_snippets
+        // renders the same ids under both prefixes). The generic mcpServers shape carries
+        // "type" for the clients that ask which transport a URL speaks (a project-level
+        // .mcp.json); Cursor's documented remote shape is url plus headers alone.
+        let snippets = {
+            ClaudeCmd: token => 'claude mcp add --transport http emailengine ' + mcpUrl + ' \\\n    --header "Authorization: Bearer ' + token + '"',
+            CursorCfg: token => JSON.stringify({ mcpServers: { emailengine: { url: mcpUrl, headers: { Authorization: 'Bearer ' + token } } } }, null, 4),
+            JsonCfg: token =>
+                JSON.stringify({ mcpServers: { emailengine: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer ' + token } } } }, null, 4),
+            GenericCfg: token => 'URL:       ' + mcpUrl + '\nTransport: Streamable HTTP\nHeader:    Authorization: Bearer ' + token,
+            // A legacy initialize works without a session and needs nothing but the token, so
+            // it is the shortest request that proves the token and the URL both work
+            CurlCheck: token =>
+                'curl ' +
+                mcpUrl +
+                ' \\\n    -H "Authorization: Bearer ' +
+                token +
+                '" \\\n    -H "Content-Type: application/json" \\\n    -H "Accept: application/json, text/event-stream" \\\n' +
+                "    -d '" +
+                JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    method: 'initialize',
+                    params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'curl', version: '1.0' } }
+                }) +
+                "'"
+        };
+        let fillSnippets = (prefix, token) => {
+            for (let key of Object.keys(snippets)) {
+                document.getElementById(prefix + key).textContent = snippets[key](token);
+            }
+        };
 
-        document.getElementById('mcpManualJsonCfg').textContent = jsonConfig('<access token>');
-        document.getElementById('mcpManualClaudeCmd').textContent = claudeCommand('<access token>');
+        fillSnippets('mcpManual', '<access token>');
 
         // Cross-tab pointers on this page use data-goto-tab, handled centrally in ui.js
 
@@ -394,8 +415,7 @@
                     throw new Error(data.message || data.error || 'Failed to generate the token');
                 }
 
-                document.getElementById('mcpGenJsonCfg').textContent = jsonConfig(data.token);
-                document.getElementById('mcpGenClaudeCmd').textContent = claudeCommand(data.token);
+                fillSnippets('mcpGen', data.token);
 
                 let resultElm = document.getElementById('mcpGenResult');
                 resultElm.classList.remove('hidden');
