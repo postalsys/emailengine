@@ -52,7 +52,7 @@ test.describe('access token pages', () => {
         // grant nothing.
         await expect(page.locator('.permission-action:checked')).toHaveCount(4);
         // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js)
-        await expect(page.locator('.permission-group:checked')).toHaveCount(19);
+        await expect(page.locator('.permission-group:checked')).toHaveCount(20);
 
         await toggle.uncheck();
         await expect(section).toBeHidden();
