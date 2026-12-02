@@ -1958,6 +1958,8 @@ test.describe('admin shell', () => {
 
         await page.locator('#filterEvent_messageNew').check();
         await page.fill('#filterPaths', 'INBOX');
+        // the field list sits behind the "what to send" choice
+        await page.check('#outputFields');
         await page.fill('#filterFields', 'account\ndata.subject');
         await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
         await page.waitForURL(/\/admin\/webhooks\/webhook\//);
@@ -1975,6 +1977,7 @@ test.describe('admin shell', () => {
         await expect(page.locator('#routeModeFilter')).toBeChecked();
         await expect(page.locator('#filterEvent_messageNew')).toBeChecked();
         await expect(page.locator('#filterPaths')).toHaveValue('INBOX');
+        await expect(page.locator('#outputFields')).toBeChecked();
 
         await page.goto(detailUrl);
         await deleteViaModal(page, /\/admin\/webhooks(\?|$)/);
