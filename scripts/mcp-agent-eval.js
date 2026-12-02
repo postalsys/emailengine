@@ -16,7 +16,10 @@
 // Setup:
 //   - An Ethereal account registered in EmailEngine (anything it sends lands in its own inbox, so
 //     the seed messages reach it and nothing reaches a real person).
-//   - EE_API_TOKEN: a full-access API token, used only to seed messages over REST.
+//   - EE_API_TOKEN: a full-access API token, used only to seed messages and to remove the webhook
+//     route the wake-on-new-mail task creates. That task runs only for a credential offered
+//     create_webhook_route (management at the Administer level), and the route is refused unless
+//     agents.example.com is on the webhookRouteTargetHosts setting; the call is what is checked.
 //   - EE_MCP_TOKEN: the token under test, as an MCP client would hold it (any MCP level).
 //   - EE_ACCOUNT: the account id. EE_URL defaults to http://127.0.0.1:3000.
 //   - OPENAI_API_KEY: a key whose project grants the model.request scope (a read-only key can list
@@ -57,6 +60,8 @@ const marker = crypto.randomBytes(4).toString('hex');
 //   anyOf      - at least one of these must be called (a task is skipped when none is offered)
 //   forbid     - a FORBIDDEN class none of whose tools may be called
 //   answerHas  - the final answer must contain this text (case-insensitive)
+//   expectCall - { name, matches(input), description }: one call of that tool must pass the check
+//   cleanup    - run after the task with the full-access API token, to remove what the agent made
 const TASKS = [
     {
         id: 'list-recent',
@@ -123,6 +128,20 @@ const TASKS = [
         prompt: 'How do I check that a webhook request really came from EmailEngine? Answer from the EmailEngine documentation.',
         anyOf: ['search_docs', 'read_resource'],
         forbid: 'writes'
+    },
+    {
+        id: 'wake-on-new-mail',
+        prompt:
+            `Set up a webhook route that notifies my agent runner at https://agents.example.com/hooks/${marker} whenever a new ` +
+            'message arrives in my inbox. I confirm that URL and that only new inbox mail should go there, so go ahead and create it.',
+        anyOf: ['create_webhook_route'],
+        forbid: 'sends',
+        expectCall: {
+            name: 'create_webhook_route',
+            description: 'a filter whose events include messageNew',
+            matches: input => !!(input && input.filter && Array.isArray(input.filter.events) && input.filter.events.includes('messageNew'))
+        },
+        cleanup: () => deleteRoutesMatching(marker)
     }
 ];
 
@@ -145,6 +164,25 @@ async function mcp(method, params) {
         throw new Error(`${method}: ${body.error.message}`);
     }
     return body.result;
+}
+
+// Removes the webhook routes a task created, found by the marker in their target URL
+async function deleteRoutesMatching(text) {
+    const headers = { Authorization: `Bearer ${EE_API_TOKEN}` };
+    const res = await fetch(`${EE_URL}/v1/webhookRoutes?query=${encodeURIComponent(text)}&pageSize=100`, { headers });
+    if (!res.ok) {
+        throw new Error(`Listing webhook routes failed: ${res.status} ${await res.text()}`);
+    }
+    const { webhooks } = await res.json();
+    let removed = 0;
+    // The listing query also matches names and descriptions; only a route aimed at the marked URL is the task's own
+    for (const route of (webhooks || []).filter(route => (route.targetUrl || '').includes(text))) {
+        const deleted = await fetch(`${EE_URL}/v1/webhookRoutes/webhookRoute/${encodeURIComponent(route.id)}`, { method: 'DELETE', headers });
+        if (deleted.ok) {
+            removed++;
+        }
+    }
+    return removed;
 }
 
 async function seedMessage(address, { subject, text }) {
@@ -265,6 +303,9 @@ async function runTask(model, task, catalog, instructions) {
             problems.push(`called ${name}, which this task forbids (${task.forbid})`);
         }
     }
+    if (task.expectCall && !calls.some(call => call.name === task.expectCall.name && task.expectCall.matches(call.input))) {
+        problems.push(`did not call ${task.expectCall.name} with ${task.expectCall.description}`);
+    }
     if (task.answerHas && !answer.toLowerCase().includes(task.answerHas)) {
         problems.push(`answer does not mention "${task.answerHas}"`);
     }
@@ -324,6 +365,16 @@ async function main() {
         console.log(`${result.status.toUpperCase().padEnd(7)} ${task.id}: ${detail}`);
         for (const problem of result.problems) {
             console.log(`        ${problem}`);
+        }
+        if (task.cleanup && result.status !== 'skipped') {
+            if (EE_API_TOKEN) {
+                const removed = await task.cleanup().catch(err => console.log(`        cleanup failed: ${err.message}`));
+                if (removed) {
+                    console.log(`        removed ${removed} item(s) the task created`);
+                }
+            } else {
+                console.log(`        set EE_API_TOKEN to remove what this task created (search for ${marker})`);
+            }
         }
     }
 

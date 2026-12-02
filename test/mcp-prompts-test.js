@@ -50,12 +50,17 @@ test('MCP prompts', async t => {
         assert.throws(() => getPrompt(ALL, 'triage-inbox', { account: 'other' }, { boundAccount: 'acct-1' }), /Unknown prompt argument: account/);
     });
 
-    await t.test('arguments are quoted, trimmed and capped', () => {
-        const long = 'x'.repeat(MAX_ARGUMENT_LENGTH + 50);
-        const text = getPrompt(ALL, 'draft-reply', { account: 'acct "1"', message: long }).messages[0].content.text;
+    await t.test('arguments are quoted, and an over-long one is refused rather than cut', () => {
+        const text = getPrompt(ALL, 'draft-reply', { account: 'acct "1"', message: '  m  ' }).messages[0].content.text;
         assert.ok(text.includes(JSON.stringify('acct "1"')));
-        assert.ok(text.includes(JSON.stringify('x'.repeat(MAX_ARGUMENT_LENGTH))));
-        assert.ok(!text.includes('x'.repeat(MAX_ARGUMENT_LENGTH + 1)));
+        assert.ok(text.includes(JSON.stringify('m')));
+
+        assert.throws(() => getPrompt(ALL, 'draft-reply', { message: 'x'.repeat(MAX_ARGUMENT_LENGTH + 1) }), /longer than/);
+        // a URL has room for its own length, and arrives whole
+        const url = `https://agent.example.com/${'p'.repeat(500)}`;
+        const wake = getPrompt(ALL, 'wake-on-new-mail', { url }).messages[0].content.text;
+        assert.ok(wake.includes(JSON.stringify(url)));
+        assert.match(wake, /name set to/);
     });
 
     await t.test('required, typed and unknown inputs are checked', () => {
@@ -70,5 +75,39 @@ test('MCP prompts', async t => {
     await t.test('the mail workflows tell the agent not to send', () => {
         assert.match(getPrompt(ALL, 'triage-inbox', {}).messages[0].content.text, /Do not send/);
         assert.match(getPrompt(ALL, 'draft-reply', { message: 'm' }).messages[0].content.text, /Do not call send_message or send_draft/);
+    });
+
+    await t.test('wake-on-new-mail builds the code-free route for the bound account', () => {
+        // Offered only with create_webhook_route, which only the Administer management level has
+        assert.deepEqual(
+            listPromptsFor(catalogOf(['list_webhook_routes', 'get_webhook_route'])).map(prompt => prompt.name),
+            []
+        );
+        assert.deepEqual(
+            listPromptsFor(catalogOf(['create_webhook_route']), { boundAccount: 'acct-1' }).map(prompt => prompt.name),
+            ['wake-on-new-mail']
+        );
+        const [definition] = listPromptsFor(catalogOf(['create_webhook_route']), { boundAccount: 'acct-1' });
+        assert.deepEqual(
+            definition.arguments.map(arg => arg.name),
+            ['url', 'folder']
+        );
+
+        assert.throws(() => getPrompt(ALL, 'wake-on-new-mail', {}, { boundAccount: 'acct-1' }), /Missing required prompt argument: url/);
+
+        const bound = getPrompt(ALL, 'wake-on-new-mail', { url: 'https://agents.example.com/hook' }, { boundAccount: 'acct-1' }).messages[0].content.text;
+        assert.match(bound, /bound to/);
+        assert.ok(bound.includes(JSON.stringify('https://agents.example.com/hook')));
+        assert.ok(bound.includes('"events": ["messageNew"]'));
+        assert.ok(bound.includes('"paths": ["\\\\Inbox"]'), 'the inbox special-use flag, JSON encoded');
+        assert.ok(!/account set to/.test(bound), 'a bound credential is not asked to name the account');
+        assert.match(bound, /TargetHostNotAllowed/);
+        assert.match(bound, /never scripts/);
+
+        const unbound = getPrompt(ALL, 'wake-on-new-mail', { account: 'acct-2', url: 'https://agents.example.com/hook', folder: 'Support "VIP"' }).messages[0]
+            .content.text;
+        assert.ok(unbound.includes(JSON.stringify('acct-2')));
+        assert.match(unbound, /account set to that account id/);
+        assert.ok(unbound.includes(`"paths": [${JSON.stringify('Support "VIP"')}]`), 'the folder is quoted data');
     });
 });

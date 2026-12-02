@@ -77,7 +77,7 @@ const COMMANDS = {
                     {
                         name: '--scope, -s',
                         description:
-                            'Access scope, repeatable: "*", "api", "metrics", "smtp", "imap-proxy", "mcp-manage" or "mcp". An MCP scope requires an access level after a colon ("mcp-manage:observe", levels observe/operate/administer; "mcp:read", levels read/mail/full), and cannot be combined with the others',
+                            'Access scope, repeatable: "*", "api", "metrics", "smtp", "imap-proxy", "mcp-manage" or "mcp". An MCP scope requires an access level after a colon ("mcp-manage:observe", levels observe/operate/administer; "mcp:read", levels read/drafts/mail/full), and cannot be combined with the others',
                         type: 'string',
                         default: '*'
                     },

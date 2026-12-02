@@ -4,7 +4,7 @@ How to create, change, test and delete custom webhook routes over MCP or REST wi
 
 ## What a route is
 
-A custom webhook route posts the events it selects to its own target URL, independently of the global webhook target and the `webhookEvents` setting. Nothing is delivered while the instance-wide `webhooksEnabled` setting is off. Delivery, retries, headers and signatures work as described in `emailengine://docs/webhooks`.
+A custom webhook route posts the events it selects to its own target URL, independently of the global webhook target and the `webhookEvents` setting. Nothing is delivered while the instance-wide `webhooksEnabled` setting is off. Delivery, retries, headers and signatures work as described in `emailengine://docs/webhooks`. To wake an agent when its own mailbox receives mail, follow `emailengine://docs/agent-mailboxes`.
 
 A route selects events in one of two ways:
 
