@@ -301,6 +301,24 @@ test('MCP tool registry', async t => {
         );
     });
 
+    await t.test('a reply-only credential is not offered the tools reply-only always refuses', () => {
+        const server = { table: () => routes };
+        const grants = mcpGrantsFor({ manage: 'none', mail: 'full' });
+        const names = restrictions => listToolsFor(server, { tokenData: Object.assign({ restrictions }, grants), boundAccount: null }).map(tool => tool.name);
+
+        const plain = names(null);
+        const replyOnly = names({ replyOnly: true });
+        for (const name of ['create_draft', 'send_draft', 'create_delivery_test']) {
+            if (plain.includes(name)) {
+                assert.ok(!replyOnly.includes(name), `${name} must be hidden from a reply-only credential`);
+            }
+        }
+        assert.ok(replyOnly.includes('send_message'), 'a reply goes through send_message');
+        assert.ok(replyOnly.includes('get_message'));
+        // a send limit alone hides nothing
+        assert.deepEqual(names({ sendRateLimit: { maxMessages: 5, timeWindow: 3600 } }), plain);
+    });
+
     await t.test('the observe level leaves out the connection check, which operate offers', () => {
         // The level drops the read/provisioning pair, so that pair has to stay exactly the routes
         // the exclusion is about - a connection to a caller-named host, or to the autodiscovery host

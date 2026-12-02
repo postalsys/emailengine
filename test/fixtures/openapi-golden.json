@@ -26883,7 +26883,7 @@
       "post": {
         "summary": "Provision an access token",
         "operationId": "postV1Tokens",
-        "description": "Provisions a new access token. Either bind it to an account, or set `permissions` - an instance-wide token that is not narrowed reaches every account and every endpoint, so the API declines to mint one. A token can not mint one less restricted than itself: when the calling token has an address allowlist, a referrer allowlist, a rate limit, a send limit, reply-only sending or an expiry, the request has to repeat each of them at least as narrowly (addresses within its allowlist, referrers from its list, a rate or send limit no higher, reply-only kept, an expiry no later), otherwise it is refused with 403. A reply-only token can not hold the SMTP scope.",
+        "description": "Provisions a new access token. Either bind it to an account, or set `permissions` - an instance-wide token that is not narrowed reaches every account and every endpoint, so the API declines to mint one. A token can not mint one less restricted than itself: when the calling token has an address allowlist, a referrer allowlist, a rate limit, a send limit, reply-only sending or an expiry, the request has to repeat each of them at least as narrowly (addresses within its allowlist, referrers from its list, a rate or send limit no higher, reply-only kept, an expiry no later), otherwise it is refused with 403. A reply-only token can not hold the SMTP or IMAP proxy scope.",
         "parameters": [
           {
             "name": "x-ee-timeout",
