@@ -211,7 +211,7 @@ test('MCP endpoint', async t => {
         assert.equal(badName.body.error.code, -32020);
 
         // unknown method is a 404 in the modern era
-        const unknown = await modernRpc('prompts/list');
+        const unknown = await modernRpc('completion/complete');
         assert.equal(unknown.status, 404);
         assert.equal(unknown.body.error.code, -32601);
     });
