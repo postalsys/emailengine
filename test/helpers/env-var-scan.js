@@ -63,4 +63,10 @@ function scanEnvVars() {
     return { names, prefixes };
 }
 
-module.exports = { scanEnvVars, ROOT };
+// The variables ENVIRONMENT.md documents, by the variable in the first cell of each table row
+function documentedEnvNames() {
+    const doc = fs.readFileSync(pathlib.join(ROOT, 'ENVIRONMENT.md'), 'utf-8');
+    return new Set([...doc.matchAll(/^\|\s*`(EENGINE_[A-Z0-9_]+\*?)`\s*\|/gm)].map(match => match[1]));
+}
+
+module.exports = { scanEnvVars, documentedEnvNames, ROOT };

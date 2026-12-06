@@ -2024,5 +2024,467 @@
             "name": "Email open tracked",
             "description": "A recipient opened an email"
         }
+    ],
+    "settings": [
+        {
+            "key": "apiTLSCertificate",
+            "privileged": true
+        },
+        {
+            "key": "authServer",
+            "privileged": true
+        },
+        {
+            "key": "dbscEnabled",
+            "privileged": true
+        },
+        {
+            "key": "deliveryAttempts"
+        },
+        {
+            "key": "disableThreadCollapse"
+        },
+        {
+            "key": "documentStoreEnabled",
+            "hidden": true
+        },
+        {
+            "key": "enableApiProxy",
+            "privileged": true
+        },
+        {
+            "key": "exportMaxAge"
+        },
+        {
+            "key": "exportMaxConcurrent"
+        },
+        {
+            "key": "exportMaxGlobalConcurrent"
+        },
+        {
+            "key": "exportMaxMessageSize"
+        },
+        {
+            "key": "exportMaxMessages"
+        },
+        {
+            "key": "exportMaxSize"
+        },
+        {
+            "key": "generateEmailSummary"
+        },
+        {
+            "key": "generateRiskAssessment",
+            "hidden": true
+        },
+        {
+            "key": "gmailExportBatchSize"
+        },
+        {
+            "key": "gmailSubscriptionTtl"
+        },
+        {
+            "key": "httpProxyEnabled",
+            "privileged": true
+        },
+        {
+            "key": "httpProxyUrl",
+            "privileged": true
+        },
+        {
+            "key": "ignoreMailCertErrors",
+            "privileged": true
+        },
+        {
+            "key": "imapClientName"
+        },
+        {
+            "key": "imapClientSupportUrl"
+        },
+        {
+            "key": "imapClientVendor"
+        },
+        {
+            "key": "imapClientVersion"
+        },
+        {
+            "key": "imapIndexer"
+        },
+        {
+            "key": "imapProxyServerEnabled",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerHost",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerPassword",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerPort",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerProxy",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerTLSCertificate",
+            "privileged": true
+        },
+        {
+            "key": "imapProxyServerTLSEnabled",
+            "privileged": true
+        },
+        {
+            "key": "imapStrategy"
+        },
+        {
+            "key": "inboxNewOnly"
+        },
+        {
+            "key": "localAddresses",
+            "privileged": true
+        },
+        {
+            "key": "locale"
+        },
+        {
+            "key": "logs"
+        },
+        {
+            "key": "mcpEnabled",
+            "privileged": true
+        },
+        {
+            "key": "mcpOAuthEnabled",
+            "privileged": true
+        },
+        {
+            "key": "notificationBaseUrl"
+        },
+        {
+            "key": "notifyAttachmentSize"
+        },
+        {
+            "key": "notifyAttachments"
+        },
+        {
+            "key": "notifyCalendarEvents"
+        },
+        {
+            "key": "notifyHeaders"
+        },
+        {
+            "key": "notifyText"
+        },
+        {
+            "key": "notifyTextSize"
+        },
+        {
+            "key": "notifyWebSafeHtml"
+        },
+        {
+            "key": "openAiAPIKey",
+            "privileged": true
+        },
+        {
+            "key": "openAiAPIUrl",
+            "privileged": true
+        },
+        {
+            "key": "openAiGenerateEmbeddings",
+            "hidden": true
+        },
+        {
+            "key": "openAiMaxTokens"
+        },
+        {
+            "key": "openAiModel"
+        },
+        {
+            "key": "openAiPreProcessingFilter"
+        },
+        {
+            "key": "openAiPreProcessingFn",
+            "privileged": true
+        },
+        {
+            "key": "openAiPrompt"
+        },
+        {
+            "key": "openAiReasoningEffort"
+        },
+        {
+            "key": "openAiTemperature"
+        },
+        {
+            "key": "openAiTopP"
+        },
+        {
+            "key": "outlookExportBatchSize"
+        },
+        {
+            "key": "pageBrandName"
+        },
+        {
+            "key": "proxyEnabled",
+            "privileged": true
+        },
+        {
+            "key": "proxyUrl",
+            "privileged": true
+        },
+        {
+            "key": "queueKeep"
+        },
+        {
+            "key": "queueKeepFailed"
+        },
+        {
+            "key": "queueKeepFailedAge"
+        },
+        {
+            "key": "queueKeepFailedContent"
+        },
+        {
+            "key": "queueKeepFailedContentSize"
+        },
+        {
+            "key": "resolveGmailCategories"
+        },
+        {
+            "key": "scriptEnv",
+            "privileged": true
+        },
+        {
+            "key": "sentryDsn",
+            "privileged": true
+        },
+        {
+            "key": "sentryEnabled",
+            "privileged": true
+        },
+        {
+            "key": "serviceSecret",
+            "privileged": true
+        },
+        {
+            "key": "serviceUrl",
+            "privileged": true
+        },
+        {
+            "key": "smtpEhloName"
+        },
+        {
+            "key": "smtpServerAuthEnabled",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerEnabled",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerHost",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerPassword",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerPort",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerProxy",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerTLSCertificate",
+            "privileged": true
+        },
+        {
+            "key": "smtpServerTLSEnabled",
+            "privileged": true
+        },
+        {
+            "key": "smtpStrategy"
+        },
+        {
+            "key": "templateHeader",
+            "privileged": true
+        },
+        {
+            "key": "templateHtmlHead",
+            "privileged": true
+        },
+        {
+            "key": "timezone"
+        },
+        {
+            "key": "tlsHostnames",
+            "privileged": true
+        },
+        {
+            "key": "tlsProvisioning",
+            "privileged": true
+        },
+        {
+            "key": "tokenAuditLog",
+            "privileged": true
+        },
+        {
+            "key": "tokenLogAge",
+            "privileged": true
+        },
+        {
+            "key": "tokenLogEntries",
+            "privileged": true
+        },
+        {
+            "key": "trackClicks"
+        },
+        {
+            "key": "trackOpens"
+        },
+        {
+            "key": "trackSentMessages",
+            "hidden": true
+        },
+        {
+            "key": "webhookEvents"
+        },
+        {
+            "key": "webhookRouteTargetHosts",
+            "privileged": true
+        },
+        {
+            "key": "webhooks",
+            "privileged": true
+        },
+        {
+            "key": "webhooksCustomHeaders",
+            "privileged": true
+        },
+        {
+            "key": "webhooksDeliveryAttempts"
+        },
+        {
+            "key": "webhooksEnabled"
+        },
+        {
+            "key": "webhooksRetryDelay"
+        }
+    ],
+    "environment": [
+        "EENGINE_ACME_DIRECTORY_URL",
+        "EENGINE_ACME_ENVIRONMENT",
+        "EENGINE_ADMIN_ACCESS_ADDRESSES",
+        "EENGINE_API_PROXY",
+        "EENGINE_API_PROXY_ADDRESSES",
+        "EENGINE_API_TLS",
+        "EENGINE_API_TLS_*",
+        "EENGINE_BEACON_DISABLED",
+        "EENGINE_CHUNK_SIZE",
+        "EENGINE_CONNECTION_SETUP_DELAY",
+        "EENGINE_CORS_MAX_AGE",
+        "EENGINE_CORS_ORIGIN",
+        "EENGINE_CSP_MODE",
+        "EENGINE_DISABLE_COMPRESSION",
+        "EENGINE_DISABLE_MESSAGE_BROWSER",
+        "EENGINE_DISABLE_SETUP_WARNINGS",
+        "EENGINE_DISABLE_THREAD_COLLAPSE",
+        "EENGINE_DOCEAN",
+        "EENGINE_ENABLE_OAUTH_TOKENS_API",
+        "EENGINE_EXPORT_MAX_AGE",
+        "EENGINE_EXPORT_PATH",
+        "EENGINE_EXPORT_QC",
+        "EENGINE_EXPORT_TIMEOUT",
+        "EENGINE_FETCH_BATCH_SIZE",
+        "EENGINE_FETCH_TIMEOUT",
+        "EENGINE_GCP_METADATA_HOST",
+        "EENGINE_GMAIL_FALLBACK_POLL_INTERVAL",
+        "EENGINE_HOST",
+        "EENGINE_HTTP_PROXY_ENABLED",
+        "EENGINE_HTTP_PROXY_URL",
+        "EENGINE_IMAPPROXY_MAX_CLIENTS",
+        "EENGINE_IMAPPROXY_TLS_*",
+        "EENGINE_IMAP_PROXY_ENABLED",
+        "EENGINE_IMAP_PROXY_HOST",
+        "EENGINE_IMAP_PROXY_PORT",
+        "EENGINE_IMAP_PROXY_PROXY",
+        "EENGINE_IMAP_PROXY_SECRET",
+        "EENGINE_IMAP_SOCKET_TIMEOUT",
+        "EENGINE_IMAP_STALE_CHECK_INTERVAL",
+        "EENGINE_INSTALL_SCRIPT",
+        "EENGINE_LOG_LEVEL",
+        "EENGINE_LOG_RAW",
+        "EENGINE_LOG_REDACT_HEADERS",
+        "EENGINE_MAX_BODY_SIZE",
+        "EENGINE_MAX_IMAP_AUTH_FAILURE_TIME",
+        "EENGINE_MAX_PAYLOAD_TIMEOUT",
+        "EENGINE_MAX_SIZE",
+        "EENGINE_MAX_SMTP_MESSAGE_SIZE",
+        "EENGINE_MCP_ENABLED",
+        "EENGINE_NOTIFY_QC",
+        "EENGINE_OUTLOOK_FALLBACK_POLL_INTERVAL",
+        "EENGINE_PORT",
+        "EENGINE_PREPARED_LICENSE",
+        "EENGINE_PREPARED_PASSWORD",
+        "EENGINE_PREPARED_TOKEN",
+        "EENGINE_QUEUE_KEEP_FAILED",
+        "EENGINE_QUEUE_KEEP_FAILED_AGE",
+        "EENGINE_QUEUE_KEEP_FAILED_CONTENT",
+        "EENGINE_QUEUE_KEEP_FAILED_CONTENT_SIZE",
+        "EENGINE_QUEUE_REMOVE_AFTER",
+        "EENGINE_REDIS",
+        "EENGINE_REDIS_PREFIX",
+        "EENGINE_REDIS_TLS_REJECT_UNAUTHORIZED",
+        "EENGINE_REQUIRE_API_AUTH",
+        "EENGINE_SECRET",
+        "EENGINE_SETTINGS",
+        "EENGINE_SMTP_ENABLED",
+        "EENGINE_SMTP_HOST",
+        "EENGINE_SMTP_MAX_CLIENTS",
+        "EENGINE_SMTP_PORT",
+        "EENGINE_SMTP_PROXY",
+        "EENGINE_SMTP_SECRET",
+        "EENGINE_SMTP_TLS_*",
+        "EENGINE_SUBMIT_DELAY",
+        "EENGINE_SUBMIT_QC",
+        "EENGINE_TIMEOUT",
+        "EENGINE_TLS_CIPHERS",
+        "EENGINE_TLS_MIN_DH_SIZE",
+        "EENGINE_TLS_MIN_VERSION",
+        "EENGINE_TOKEN_LOG_AGE",
+        "EENGINE_TOKEN_LOG_ENTRIES",
+        "EENGINE_UPDATE_CHECK_DISABLED",
+        "EENGINE_WEBHOOK_EGRESS_POLICY",
+        "EENGINE_WEBHOOK_TIMEOUT",
+        "EENGINE_WORKERS",
+        "EENGINE_WORKERS_API",
+        "EENGINE_WORKERS_EXPORT",
+        "EENGINE_WORKERS_SUBMIT",
+        "EENGINE_WORKERS_WEBHOOKS"
+    ],
+    "cli": [
+        "(server)",
+        "check-bounce",
+        "encrypt",
+        "export",
+        "help",
+        "license",
+        "license export",
+        "license import",
+        "password",
+        "scan",
+        "tokens",
+        "tokens export",
+        "tokens import",
+        "tokens issue",
+        "version"
     ]
 }

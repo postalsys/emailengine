@@ -10,26 +10,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert').strict;
-const fs = require('fs');
-const pathlib = require('path');
 
-const { scanEnvVars, ROOT } = require('./helpers/env-var-scan');
-
-const DOC = fs.readFileSync(pathlib.join(ROOT, 'ENVIRONMENT.md'), 'utf-8');
+const { scanEnvVars, documentedEnvNames } = require('./helpers/env-var-scan');
 
 // Names that appear in the code as a string but are not variables of their own (a `_FILE` form
 // spelled out in a message, a member of a documented prefix family), name -> reason. Empty today:
 // the scanner strips comments, which is where such names have lived so far.
 const NOT_VARIABLES = new Map();
 
-// The table rows of the document, by the variable in their first cell
-function documentedNames() {
-    const names = new Set();
-    for (const match of DOC.matchAll(/^\|\s*`(EENGINE_[A-Z0-9_]+\*?)`\s*\|/gm)) {
-        names.add(match[1]);
-    }
-    return names;
-}
+const documentedNames = documentedEnvNames;
 
 test('every EENGINE_* variable the code reads is documented in ENVIRONMENT.md', () => {
     const documented = documentedNames();
