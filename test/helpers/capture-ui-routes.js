@@ -8,6 +8,8 @@
 
 // Registration runs once per process: routes-ui.js is required and invoked a single time, and
 // both accessors below read the same capture.
+const { createMockHapiServer, describeRoutes } = require('./mock-hapi-server');
+
 let capture = null;
 
 function captureAll() {
@@ -15,30 +17,7 @@ function captureAll() {
         return capture;
     }
 
-    const configs = [];
-
-    const record = cfg => {
-        if (Array.isArray(cfg)) {
-            cfg.forEach(record);
-            return;
-        }
-        configs.push(cfg);
-    };
-
-    const mockServer = new Proxy(
-        {
-            route: record,
-            auth: { settings: { default: null }, default() {} }
-        },
-        {
-            get(target, prop) {
-                if (prop in target) {
-                    return target[prop];
-                }
-                return () => {};
-            }
-        }
-    );
+    const { server: mockServer, configs } = createMockHapiServer();
 
     const mockCall = async () => ({});
 
@@ -52,7 +31,7 @@ function captureAll() {
 // "METHOD path" pairs in registration order, without de-duplication, so callers can detect a
 // route registered twice
 function captureRoutes() {
-    return captureAll().flatMap(cfg => [].concat(cfg.method).map(method => `${String(method).toUpperCase()} ${cfg.path}`));
+    return describeRoutes(captureAll()).map(route => `${route.method} ${route.path}`);
 }
 
 // The full route configurations, for guardrails that look past method and path (e.g. which

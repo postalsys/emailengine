@@ -15,6 +15,7 @@ const { imapSchema, smtpSchema, oauth2Schema, oauth2ProviderSchema, accountTypeS
 const { DEFAULT_MAX_ATTACHMENT_SIZE, DEFAULT_MAX_BODY_SIZE, DEFAULT_MAX_PAYLOAD_TIMEOUT } = require('../../lib/consts');
 const registerApiRoutes = require('../../lib/api-routes');
 const { routeKey } = require('../../lib/api-routes/permission-map');
+const { createMockHapiServer, describeAuth } = require('./mock-hapi-server');
 
 // Stand-ins for the values workers/api.js passes in. Only shape matters: these are read at
 // registration time to build Joi schemas and payload limits, never dereferenced deeply.
@@ -74,7 +75,7 @@ function describeRoute(cfg, method) {
         // (deliberately public) and no `auth` key (inherits server.auth.default(), which is the
         // conditionally-installed admin session) both leave the two fields above undefined, and
         // those are very different statements about a route.
-        authDeclared: auth === false ? 'false' : auth === undefined ? 'inherited' : `${auth.strategy}/${auth.mode}`,
+        authDeclared: describeAuth(auth),
         tags: options.tags || [],
         // The request-body schema as registered, so a guardrail can ask what fields a route accepts
         // rather than reading the route modules by hand. Undefined for routes that take no payload.
@@ -103,45 +104,11 @@ function describeRoute(cfg, method) {
  *                   future plugin quietly opt out of the guardrail.
  */
 async function captureApiRoutes(overrides) {
-    const routes = [];
-    const registeredPlugins = [];
-
-    const record = cfg => {
-        if (Array.isArray(cfg)) {
-            cfg.forEach(record);
-            return;
-        }
-        const methods = Array.isArray(cfg.method) ? cfg.method : [cfg.method];
-        for (const method of methods) {
-            routes.push(describeRoute(cfg, method));
-        }
-    };
-
-    const recordPlugin = registration => {
-        for (const entry of [].concat(registration || [])) {
-            const plugin = (entry && entry.plugin) || entry;
-            registeredPlugins.push((plugin && (plugin.name || (plugin.pkg && plugin.pkg.name))) || 'unnamed plugin');
-        }
-    };
-
-    const mockServer = new Proxy(
-        {
-            route: record,
-            register: recordPlugin,
-            auth: { settings: { default: null }, default() {} }
-        },
-        {
-            get(target, prop) {
-                if (prop in target) {
-                    return target[prop];
-                }
-                return () => {};
-            }
-        }
-    );
+    const { server: mockServer, configs, registeredPlugins } = createMockHapiServer();
 
     await registerApiRoutes(buildMockArgs(mockServer, overrides));
 
+    const routes = configs.flatMap(cfg => [].concat(cfg.method).map(method => describeRoute(cfg, method)));
     return { routes, registeredPlugins };
 }
 
