@@ -133,6 +133,7 @@ const GOLDEN_ROUTES = [
     'POST /admin/accounts/{account}/sync',
     'POST /admin/config/ai',
     'POST /admin/config/ai/reload-models',
+    'POST /admin/config/ai/test-filter',
     'POST /admin/config/ai/test-prompt',
     'POST /admin/config/branding',
     'POST /admin/config/branding/preview',

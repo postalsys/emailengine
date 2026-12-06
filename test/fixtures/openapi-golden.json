@@ -10643,6 +10643,155 @@
         "nullable": true,
         "maxLength": 100
       },
+      "AiFilterAccounts": {
+        "type": "array",
+        "description": "Only send messages of these accounts to the AI provider. Omit for every account",
+        "example": [
+          "example"
+        ],
+        "maxItems": 100,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "example",
+          "minLength": 1,
+          "maxLength": 256,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "AiFilterPaths": {
+        "type": "array",
+        "description": "Only send messages of these folders. A folder path, or a special-use flag such as \"\\Inbox\". Omit for every folder",
+        "example": [
+          "INBOX"
+        ],
+        "maxItems": 50,
+        "x-constraint": {
+          "unique": true
+        },
+        "items": {
+          "type": "string",
+          "example": "INBOX",
+          "minLength": 1,
+          "maxLength": 1024,
+          "x-convert": {
+            "trim": true
+          }
+        }
+      },
+      "WebhookRouteConditionOperator": {
+        "type": "string",
+        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
+        "example": "endsWith",
+        "enum": [
+          "equals",
+          "notEquals",
+          "contains",
+          "notContains",
+          "startsWith",
+          "endsWith",
+          "exists",
+          "notExists"
+        ]
+      },
+      "WebhookRouteConditionValues": {
+        "type": "array",
+        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
+        "example": [
+          "@example.com"
+        ],
+        "minItems": 1,
+        "maxItems": 50,
+        "x-constraint": {
+          "single": true
+        },
+        "items": {
+          "type": "string",
+          "example": "@example.com",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "WebhookRouteFilterCondition": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
+            "example": "data.from.address",
+            "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$",
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "op": {
+            "$ref": "#/components/schemas/WebhookRouteConditionOperator"
+          },
+          "values": {
+            "$ref": "#/components/schemas/WebhookRouteConditionValues"
+          },
+          "caseSensitive": {
+            "type": "boolean",
+            "description": "Compare letter case too. By default the case is ignored",
+            "example": false
+          }
+        },
+        "required": [
+          "field",
+          "op"
+        ]
+      },
+      "AiFilterConditions": {
+        "type": "array",
+        "description": "Tests on the message, as the messageNew webhook carries it (\"data.subject\", \"data.from.address\"), that must all hold for it to be sent. Omit to send every message the other lists select",
+        "example": [
+          {
+            "field": "data.from.address",
+            "op": "endsWith",
+            "values": [
+              "@example.com"
+            ]
+          }
+        ],
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/components/schemas/WebhookRouteFilterCondition"
+        }
+      },
+      "SettingOpenAiPreProcessingFilter": {
+        "type": "object",
+        "description": "Which new messages are sent to the AI provider. Replaces the deprecated openAiPreProcessingFn script",
+        "example": {
+          "paths": [
+            "\\Inbox"
+          ],
+          "conditions": [
+            {
+              "field": "data.from.address",
+              "op": "endsWith",
+              "values": [
+                "@example.com"
+              ]
+            }
+          ]
+        },
+        "nullable": true,
+        "properties": {
+          "accounts": {
+            "$ref": "#/components/schemas/AiFilterAccounts"
+          },
+          "paths": {
+            "$ref": "#/components/schemas/AiFilterPaths"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/AiFilterConditions"
+          }
+        }
+      },
       "EventTypesList": {
         "type": "array",
         "description": "Supported webhook event types",
@@ -11242,9 +11391,12 @@
             "nullable": true,
             "maxLength": 1024
           },
+          "openAiPreProcessingFilter": {
+            "$ref": "#/components/schemas/SettingOpenAiPreProcessingFilter"
+          },
           "openAiPreProcessingFn": {
             "type": "string",
-            "description": "JavaScript function to filter emails before AI processing (return true to process, false to skip)",
+            "description": "Deprecated: the script stops running after 2027-07-01. Use openAiPreProcessingFilter, whose accounts, folders and conditions replace it; while that is set, this script is not run. JavaScript function to filter emails before AI processing (return true to process, false to skip)",
             "example": "return true; // pass every email",
             "nullable": true,
             "maxLength": 524288
@@ -11546,6 +11698,36 @@
           "tr"
         ],
         "maxLength": 100
+      },
+      "AiPreProcessingFilter": {
+        "type": "object",
+        "description": "Which new messages are sent to the AI provider. Replaces the deprecated openAiPreProcessingFn script",
+        "example": {
+          "paths": [
+            "\\Inbox"
+          ],
+          "conditions": [
+            {
+              "field": "data.from.address",
+              "op": "endsWith",
+              "values": [
+                "@example.com"
+              ]
+            }
+          ]
+        },
+        "nullable": true,
+        "properties": {
+          "accounts": {
+            "$ref": "#/components/schemas/AiFilterAccounts"
+          },
+          "paths": {
+            "$ref": "#/components/schemas/AiFilterPaths"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/AiFilterConditions"
+          }
+        }
       },
       "Settings": {
         "type": "object",
@@ -12088,9 +12270,12 @@
             "nullable": true,
             "maxLength": 1024
           },
+          "openAiPreProcessingFilter": {
+            "$ref": "#/components/schemas/AiPreProcessingFilter"
+          },
           "openAiPreProcessingFn": {
             "type": "string",
-            "description": "JavaScript function to filter emails before AI processing (return true to process, false to skip)",
+            "description": "Deprecated: the script stops running after 2027-07-01. Use openAiPreProcessingFilter, whose accounts, folders and conditions replace it; while that is set, this script is not run. JavaScript function to filter emails before AI processing (return true to process, false to skip)",
             "example": "return true; // pass every email",
             "maxLength": 524288
           },
@@ -14008,68 +14193,6 @@
             "trim": true
           }
         }
-      },
-      "WebhookRouteConditionOperator": {
-        "type": "string",
-        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
-        "example": "endsWith",
-        "enum": [
-          "equals",
-          "notEquals",
-          "contains",
-          "notContains",
-          "startsWith",
-          "endsWith",
-          "exists",
-          "notExists"
-        ]
-      },
-      "WebhookRouteConditionValues": {
-        "type": "array",
-        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
-        "example": [
-          "@example.com"
-        ],
-        "minItems": 1,
-        "maxItems": 50,
-        "x-constraint": {
-          "single": true
-        },
-        "items": {
-          "type": "string",
-          "example": "@example.com",
-          "minLength": 1,
-          "maxLength": 1024
-        }
-      },
-      "WebhookRouteFilterCondition": {
-        "type": "object",
-        "properties": {
-          "field": {
-            "type": "string",
-            "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
-            "example": "data.from.address",
-            "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$",
-            "x-convert": {
-              "trim": true
-            }
-          },
-          "op": {
-            "$ref": "#/components/schemas/WebhookRouteConditionOperator"
-          },
-          "values": {
-            "$ref": "#/components/schemas/WebhookRouteConditionValues"
-          },
-          "caseSensitive": {
-            "type": "boolean",
-            "description": "Compare letter case too. By default the case is ignored",
-            "example": false
-          }
-        },
-        "required": [
-          "field",
-          "op"
-        ]
       },
       "WebhookRouteFilterConditions": {
         "type": "array",
@@ -25530,6 +25653,16 @@
               "default": false
             },
             "description": "Include the `pageBrandName` setting in the response"
+          },
+          {
+            "name": "openAiPreProcessingFilter",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Include the `openAiPreProcessingFilter` setting in the response",
+              "default": false
+            },
+            "description": "Include the `openAiPreProcessingFilter` setting in the response"
           },
           {
             "name": "openAiPreProcessingFn",

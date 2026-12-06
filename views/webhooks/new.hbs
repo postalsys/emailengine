@@ -2,7 +2,7 @@
 
 {{> ui/breadcrumb parentHref="/admin/webhooks" parentLabel="Webhook Routes" current="New" class="mt-6 mb-6"}}
 
-<form method="post" action="/admin/webhooks/new" id="edit-form">
+<form method="post" action="/admin/webhooks/new" id="edit-form" data-filter-test-url="/admin/webhooks/test-filter">
     {{!-- no id: the layout already renders the #crumb element scripts read --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 

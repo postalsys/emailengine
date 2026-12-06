@@ -221,6 +221,37 @@ test('filter handler', async t => {
         assert.equal(log[0].type, 'filter');
     });
 
+    await t.test('the code-free filter decides, and wins over a stored script', async () => {
+        await settings.set('generateEmailSummary', true);
+        await settings.set('openAiPreProcessingFn', 'return false;');
+        await settings.set('openAiPreProcessingFilter', {
+            paths: ['\\Inbox'],
+            conditions: [{ field: 'data.from.address', op: 'endsWith', values: ['@example.com'] }]
+        });
+
+        const message = { account: 'acc-1', path: 'INBOX', messageSpecialUse: '\\Inbox', from: { address: 'ann@example.com' } };
+        assert.equal(await llmPreProcess.run(message), true);
+        assert.equal(await llmPreProcess.run(Object.assign({}, message, { from: { address: 'bob@other.test' } })), false);
+        assert.equal(await llmPreProcess.run(Object.assign({}, message, { path: 'Archive', messageSpecialUse: null })), false);
+    });
+
+    await t.test('clearing the filter brings the script back', async () => {
+        await settings.set('openAiPreProcessingFilter', null);
+        await settings.set('openAiPreProcessingFn', 'return payload.subject === "yes";');
+
+        assert.equal(await llmPreProcess.run({ account: 'acc-1', subject: 'yes' }), true);
+        assert.equal(await llmPreProcess.run({ account: 'acc-1', subject: 'no' }), false);
+    });
+
+    await t.test('an empty filter is no filter: a stored script still decides', async () => {
+        await settings.set('openAiPreProcessingFilter', {});
+
+        assert.equal(await llmPreProcess.run({ account: 'acc-1', subject: 'no' }), false);
+        await settings.set('openAiPreProcessingFn', '');
+        assert.equal(await llmPreProcess.run({ account: 'acc-1', subject: 'no' }), true);
+        await settings.set('openAiPreProcessingFilter', null);
+    });
+
     await t.test('summaries off means no handler', async () => {
         await settings.set('openAiPreProcessingFn', 'return true;');
         await settings.set('generateEmailSummary', false);

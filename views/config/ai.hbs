@@ -6,7 +6,7 @@
 
 {{> ui/env-managed-alert}}
 
-<form method="post" id="settings-form" action="/admin/config/ai">
+<form method="post" id="settings-form" action="/admin/config/ai" data-filter-test-url="/admin/config/ai/test-filter">
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
     <input type="hidden" id="fn-content-element" name="contentFnJson" value="{{values.contentFnJson}}">
@@ -92,7 +92,85 @@
         </div>
     </div>
 
-    {{#> ui/card title="Email filtering" id="filtering_settings"}}
+    {{#> ui/card title="Which emails to send" id="filtering_settings" bodyClass="space-y-4"}}
+
+        <p class="text-sm text-base-content/70">Only new emails in the Inbox that have text are ever sent. Narrow them further here; leave every list empty to send all of them.</p>
+
+        {{#if hasFilterScript}}
+        {{#> ui/choice-tabs label="How emails are picked" elId="filter-mode-tabs"}}
+        {{> ui/choice-tab id="filterModeFilter" name="filterMode" value="filter" label="Conditions" checked=filterModeFilter class="route-mode-radio"}}
+        {{> ui/choice-tab id="filterModeScript" name="filterMode" value="script" label="Script (deprecated)" checked=filterModeScript class="route-mode-radio"}}
+        {{/ui/choice-tabs}}
+        {{else}}
+        <input type="hidden" name="filterMode" value="filter">
+        {{/if}}
+
+        {{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
+        <div id="route-mode-filter" class="route-mode-section space-y-4{{#if filterModeScript}} hidden{{/if}}">
+            {{#if hasFilterScript}}
+            {{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]" class="mb-0"}}
+            <p>Saving with <strong>Conditions</strong> selected replaces the stored script, which is deprecated and stops running after {{scriptRemovalLabel}}. Rebuild what the script checked as conditions below, and use the test to check them.</p>
+            {{/ui/alert-banner}}
+            {{/if}}
+
+            {{> ui/setting-ref name="openAiPreProcessingFilter"}}
+
+            {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Leave empty for every account."}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
+            {{/ui/form-field}}
+
+            {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Leave empty for every folder."}}
+            <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
+            {{/ui/form-field}}
+
+            <fieldset id="filter-conditions">
+                <legend class="label-text mb-1">Conditions</legend>
+                <p class="text-sm text-base-content/70 mb-3">Send an email only when every condition holds. Fields are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or <code>data.from.address</code>. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does.</p>
+                {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
+                <div id="condition-rows" class="space-y-3">
+                    {{#each conditionRows}}
+                    {{> webhook_condition_row}}
+                    {{/each}}
+                </div>
+                <template id="condition-row-template">
+                    {{> webhook_condition_row index="__INDEX__" field="" values="" caseMatch=false valueless=false ops=conditionOpsBlank}}
+                </template>
+                <datalist id="condition-field-suggestions">
+                    {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
+                </datalist>
+                {{> ui/btn id="condition-add" variant="secondary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
+            </fieldset>
+
+            {{#> ui/details summary="Test the filter with a sample email" class="card border border-base-content/10" summaryClass="px-4 py-2" open=""}}
+            <div class="space-y-3">
+                <p class="text-sm text-base-content/70">Runs the filter above against an example email without sending anything. Edit the email to try your conditions.</p>
+                <div>
+                    <label class="label-text" for="filter-test-event">Example email</label>
+                    <select class="select w-full max-w-sm" id="filter-test-event">
+                        {{#each examplePayloadOptions}}
+                        <option value="{{key}}">{{name}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div>
+                    <label class="label-text" for="filter-test-payload">Email data</label>
+                    <textarea class="textarea font-mono w-full" id="filter-test-payload" rows="10" spellcheck="false"></textarea>
+                </div>
+                {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
+                <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
+                    <p id="filter-test-verdict" class="font-semibold"></p>
+                    <pre id="filter-test-body" class="hidden overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
+                </div>
+            </div>
+            {{/ui/details}}
+        </div>
+
+        {{#if hasFilterScript}}
+        {{!-- The deprecated script: operator code, run with full server privileges --}}
+        <div id="route-mode-script" class="route-mode-section space-y-4{{#unless filterModeScript}} hidden{{/unless}}">
+            {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-0"}}
+            <p><strong>The filter script is deprecated and stops running after {{scriptRemovalLabel}}.</strong> Switch to <strong>Conditions</strong> above and rebuild it there: conditions cover the accounts, folders and message fields a script usually checks, and nothing runs inside EmailEngine.</p>
+            {{/ui/alert-banner}}
 
             {{#if errorLog}}
             {{#> ui/tabs label="Email filtering" class="mb-4"}}
@@ -188,6 +266,9 @@
             </div>
 
         
+        </div>
+        {{/if}}
+
     {{/ui/card}}
 
     <div id="prompt_settings" class="card bg-base-100 shadow-md mb-6">
@@ -319,9 +400,16 @@
 </div>
 {{/ui/modal}}
 
+{{#if hasFilterScript}}
 {{> filter_editor_js formId="settings-form" modalTitle="Test filter" payloadLabel="Sample email data (JSON)"
 payloadHelp="Edit the test data to see if your filter matches." selectPlaceholder="Load example..."
 defaultTestPayload='{"account":"test","path":"INBOX","subject":"test email"}'}}
+{{else}}
+{{!-- the prompt editor below needs ACE, which filter_editor_js loads when the script editor is shown --}}
+{{> ace_assets}}
+<input type="hidden" id="examplePayloadsJson" value="{{examplePayloadsJson}}">
+{{/if}}
+<script data-cfasync="false" src="/static/js/webhook-route-form.js"></script>
 
 <input type="hidden" id="defaultPromptJson" value="{{defaultPromptJson}}">
 

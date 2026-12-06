@@ -1114,21 +1114,40 @@ test.describe('admin shell', () => {
         expect(errors, errors.join('\n')).toHaveLength(0);
     });
 
-    test('config ai: ACE editors, live filter evaluation and test-filter modal', async ({ page }) => {
+    test('config ai: the code-free email filter, its test and the prompt editor', async ({ page }) => {
         const errors = trackConsoleErrors(page);
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/ai');
-        await expect(page.locator('#editor-fn .ace_content')).toBeAttached();
         await expect(page.locator('#editor-prompt .ace_content')).toBeAttached();
 
-        await page.evaluate(() => window.ace.edit('editor-fn').setValue('return true;'));
-        await expect(page.locator('#filter-res')).toHaveText('match - will process');
+        // no script is stored on a fresh instance, so the deprecated editor is not offered at all
+        await expect(page.locator('#route-mode-script')).toHaveCount(0);
+        await expect(page.locator('#route-mode-filter')).toBeVisible();
 
-        await page.locator('#test-payload-btn').click();
-        await expectModalOpen(page, 'setPayloadModal');
-        await page.keyboard.press('Escape');
-        await expect(page.locator('#setPayloadModal.open')).toHaveCount(0);
+        // a condition row, tested against an example email by the server without saving it
+        await page.fill('#filterPaths', '\\Inbox');
+        await page.locator('input[name="conditionField"]').first().fill('data.from.address');
+        await page.locator('select[name="conditionOp"]').first().selectOption('endsWith');
+        await page.locator('textarea[name="conditionValues"]').first().fill('@nowhere.invalid');
+        await page.locator('summary', { hasText: 'Test the filter' }).click();
+        await page.locator('#filter-test-run').click();
+        await expect(page.locator('#filter-test-verdict')).toContainText('Not sent: condition 1 does not hold');
+        await page.locator('select[name="conditionOp"]').first().selectOption('exists');
+        await page.locator('#filter-test-run').click();
+        await expect(page.locator('#filter-test-verdict')).toHaveText('Sent. This email goes to the AI provider.');
+
+        // saving keeps the filter, and it reads back into the form
+        await page.locator('#settings-form button[type="submit"]').click();
+        await expect(page.locator('#filterPaths')).toHaveValue('\\Inbox');
+        await expect(page.locator('input[name="conditionField"]').first()).toHaveValue('data.from.address');
+        await expect(page.locator('select[name="conditionOp"]').first()).toHaveValue('exists');
+
+        // clear it again so later specs start from no filter
+        await page.fill('#filterPaths', '');
+        await page.locator('.condition-remove').first().click();
+        await page.locator('#settings-form button[type="submit"]').click();
+        await expect(page.locator('#filterPaths')).toHaveValue('');
 
         // the model picker: the card shows the default, the search finds a model by any part of
         // its name, ranks the best answer first (terms are matched one by one, so "gpt 6" reaches

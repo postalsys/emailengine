@@ -293,6 +293,12 @@
         },
         {
             "method": "POST",
+            "path": "/admin/config/ai/test-filter",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "POST",
             "path": "/admin/config/ai/test-prompt",
             "auth": "inherited",
             "surface": "admin"

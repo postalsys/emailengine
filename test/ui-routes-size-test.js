@@ -67,13 +67,22 @@ const MODULE_BUDGETS = {
     'account-setup.js': 32,
     // 291: the MCP tool catalog moved to mcp-tool-catalog.js; 292: the MCP page's send
     // safeguards view (its require of token-form.js); 295: the webhook route target hosts on the
-    // Webhooks page (the parsing lives in webhook-route-form.js)
-    'admin-config-routes.js': 295,
+    // Webhooks page (the parsing lives in webhook-route-form.js); 225: the AI page moved to
+    // ai-config-routes.js
+    'admin-config-routes.js': 225,
+    // the AI page (settings form, filter test, prompt test, model refresh), moved out of
+    // admin-config-routes.js when the code-free filter of which emails go to the provider came in
+    'ai-config-routes.js': 115,
+    // the AI page's code-free filter section: account and folder lists and condition rows, parsed
+    // into the stored openAiPreProcessingFilter and read back into form values, on the helpers of
+    // webhook-route-filter-form.js
+    'ai-filter-form.js': 14,
     // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js;
     // 437: the access token pages moved to token-routes.js; 313: the webhook route pages moved to
     // webhook-route-pages.js
     'admin-entities-routes.js': 313,
-    'ai-options.js': 22,
+    // 23: the AI page's schema takes the code-free filter's form fields (its require)
+    'ai-options.js': 23,
     // 522: logout ends the device-bound session binding (require + call)
     'auth-routes.js': 522,
     'connection-security-form.js': 11,
@@ -128,14 +137,15 @@ const MODULE_BUDGETS = {
     // admin-entities-routes.js; 147: the event filter as the form's default, provenance on the
     // detail page, the target column on the list; 167: the filter test endpoint and the
     // deprecation markers of script routes on the list and the detail page
-    'webhook-route-pages.js': 167,
+    'webhook-route-pages.js': 164,
     // the detail page's description of a route, the scripts or filter choice, and the target host
     // list of the Webhooks configuration page; 35: the filter section moved to
     // webhook-route-filter-form.js
     'webhook-route-form.js': 35,
     // the webhook route form's code-free filter section: events, lists, condition rows and the
     // "what to send" choice, parsed into a stored filter and read back into form values
-    'webhook-route-filter-form.js': 121
+    // 125: the lists, condition rows and validation shared with the AI page's filter (ai-filter-form.js)
+    'webhook-route-filter-form.js': 125
 };
 
 // Statements that carry no code of their own: a block is only braces, and a function or class

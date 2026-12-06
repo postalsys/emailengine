@@ -3476,6 +3476,11 @@
                     "description": "Include the `pageBrandName` setting in the response",
                     "default": false
                 },
+                "openAiPreProcessingFilter": {
+                    "type": "boolean",
+                    "description": "Include the `openAiPreProcessingFilter` setting in the response",
+                    "default": false
+                },
                 "imapClientName": {
                     "type": "boolean",
                     "description": "Include the `imapClientName` setting in the response",
@@ -7705,6 +7710,143 @@
                         "EmailEngine"
                     ],
                     "maxLength": 1024
+                },
+                "openAiPreProcessingFilter": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "description": "Which new messages are sent to the AI provider. Replaces the deprecated openAiPreProcessingFn script",
+                    "examples": [
+                        {
+                            "paths": [
+                                "\\Inbox"
+                            ],
+                            "conditions": [
+                                {
+                                    "field": "data.from.address",
+                                    "op": "endsWith",
+                                    "values": [
+                                        "@example.com"
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "accounts": {
+                            "type": "array",
+                            "description": "Only send messages of these accounts to the AI provider. Omit for every account",
+                            "examples": [
+                                [
+                                    "example"
+                                ]
+                            ],
+                            "maxItems": 100,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "example"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 256
+                            }
+                        },
+                        "paths": {
+                            "type": "array",
+                            "description": "Only send messages of these folders. A folder path, or a special-use flag such as \"\\Inbox\". Omit for every folder",
+                            "examples": [
+                                [
+                                    "INBOX"
+                                ]
+                            ],
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "examples": [
+                                    "INBOX"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 1024
+                            }
+                        },
+                        "conditions": {
+                            "type": "array",
+                            "description": "Tests on the message, as the messageNew webhook carries it (\"data.subject\", \"data.from.address\"), that must all hold for it to be sent. Omit to send every message the other lists select",
+                            "examples": [
+                                [
+                                    {
+                                        "field": "data.from.address",
+                                        "op": "endsWith",
+                                        "values": [
+                                            "@example.com"
+                                        ]
+                                    }
+                                ]
+                            ],
+                            "maxItems": 20,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "field": {
+                                        "type": "string",
+                                        "description": "Payload field to test: a top-level name or a data.* path. A path through a list, such as data.to.address, tests every entry",
+                                        "examples": [
+                                            "data.from.address"
+                                        ],
+                                        "pattern": "^(?:[A-Za-z][A-Za-z0-9_]{0,63}|data(?:\\.[A-Za-z][A-Za-z0-9_-]{0,63}){1,3})$"
+                                    },
+                                    "op": {
+                                        "type": "string",
+                                        "description": "How to test the field. The negated operators hold when no entry matches, including when the field is missing",
+                                        "examples": [
+                                            "endsWith"
+                                        ],
+                                        "enum": [
+                                            "equals",
+                                            "notEquals",
+                                            "contains",
+                                            "notContains",
+                                            "startsWith",
+                                            "endsWith",
+                                            "exists",
+                                            "notExists"
+                                        ]
+                                    },
+                                    "values": {
+                                        "type": "array",
+                                        "description": "Values to test against; the condition holds when any of them matches. Not used by exists and notExists",
+                                        "examples": [
+                                            [
+                                                "@example.com"
+                                            ]
+                                        ],
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "string",
+                                            "examples": [
+                                                "@example.com"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                        }
+                                    },
+                                    "caseSensitive": {
+                                        "type": "boolean",
+                                        "description": "Compare letter case too. By default the case is ignored",
+                                        "examples": [
+                                            false
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "field",
+                                    "op"
+                                ]
+                            }
+                        }
+                    }
                 },
                 "imapClientName": {
                     "type": "string",

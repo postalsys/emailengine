@@ -1,13 +1,18 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-02 13:00+0000\n"
+"POT-Creation-Date: 2026-12-06 23:06+0000\n"
 
 #: lib/autodetect-imap-settings.js:172
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
 "account using Microsoft sign-in."
+msgstr ""
+
+#: lib/core-routes.js:846
+#: workers/api.js:1720
+msgid "Requested page not found"
 msgstr ""
 
 #: lib/tools.js:1795
@@ -96,7 +101,7 @@ msgstr ""
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:350
 #: lib/ui-routes/route-helpers.js:373
-#: workers/api.js:1861
+#: workers/api.js:1134
 msgid "Email Account Setup"
 msgstr ""
 
@@ -119,7 +124,7 @@ msgstr ""
 msgid "A temporary error occurred. Try again."
 msgstr ""
 
-#: lib/ui-routes/admin-config-routes.js:192
+#: lib/ui-routes/ai-config-routes.js:52
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
@@ -471,7 +476,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: views/error.hbs:6
-#: workers/api.js:2500
+#: workers/api.js:1721
 msgid "Something went wrong"
 msgstr ""
 
@@ -593,37 +598,38 @@ msgid ""
 "received."
 msgstr ""
 
-#: workers/api.js:1773
+#: views/webhooks/index.hbs:18
+msgid "%d webhook route runs"
+msgid_plural "%d webhook routes run"
+msgstr[0] ""
+msgstr[1] ""
+
+#: workers/api.js:1046
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1782
+#: workers/api.js:1055
 msgid "Sign-in with the email provider failed: %s"
 msgstr ""
 
-#: workers/api.js:1786
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 
-#: workers/api.js:1790
+#: workers/api.js:1063
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 
-#: workers/api.js:1799
+#: workers/api.js:1072
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1805
+#: workers/api.js:1078
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not "
 "valid"
-msgstr ""
-
-#: workers/api.js:2499
-#: workers/api.js:2622
-msgid "Requested page not found"
 msgstr ""

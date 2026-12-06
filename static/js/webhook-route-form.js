@@ -1,10 +1,12 @@
 /* global document, window */
 'use strict';
 
-// The code-free filter section of the webhook route form (views/partials/webhook_form.hbs):
-// condition rows, the "what to send" choice, the template examples and the filter test, which
-// asks the server to run the filter (POST /admin/webhooks/test-filter) so the page never
-// evaluates a filter differently from the delivery path.
+// The code-free filter section of the webhook route form (views/partials/webhook_form.hbs) and of
+// the AI page's "Which emails to send" card (views/config/ai.hbs): condition rows, the mode
+// choice, the "what to send" choice and template examples (webhook routes only) and the filter
+// test, which asks the server to run the filter (the form's data-filter-test-url) so the page
+// never evaluates a filter differently from the path that applies it. The test answers
+// { error } or { matches, reason?, verdict?, body? }; a body is shown when there is one.
 
 (() => {
     // Bodies for common destinations, offered as a starting point for the JSON template
@@ -35,7 +37,7 @@
     };
 
     const init = () => {
-        const form = document.getElementById('edit-form');
+        const form = document.querySelector('form[data-filter-test-url]');
         const rows = document.getElementById('condition-rows');
         const rowTemplate = document.getElementById('condition-row-template');
         if (!form || !rows || !rowTemplate) {
@@ -210,14 +212,16 @@
                 return;
             }
             if (!data.matches) {
-                verdict.textContent = data.reason ? `Not sent: ${data.reason}` : 'Not sent: the filter does not select this event.';
+                verdict.textContent = data.reason ? `Not sent: ${data.reason}.` : 'Not sent: the filter does not select this event.';
                 verdict.classList.add('text-base-content/70');
                 return;
             }
-            verdict.textContent = 'Sent. The receiver gets this body:';
+            verdict.textContent = data.verdict || 'Sent.';
             verdict.classList.add('text-success');
-            bodyBox.textContent = JSON.stringify(data.body, null, 2);
-            bodyBox.classList.remove('hidden');
+            if (Object.hasOwn(data, 'body')) {
+                bodyBox.textContent = JSON.stringify(data.body, null, 2);
+                bodyBox.classList.remove('hidden');
+            }
         };
 
         if (runButton) {
@@ -225,7 +229,7 @@
                 e.preventDefault();
                 window.uiBusyAction(runButton, () =>
                     window
-                        .uiPostJson('/admin/webhooks/test-filter', Object.assign(formValues(), { samplePayload: payloadField.value }))
+                        .uiPostJson(form.dataset.filterTestUrl, Object.assign(formValues(), { samplePayload: payloadField.value }))
                         .then(showResult)
                         .catch(err => showResult({ error: `The test could not run: ${err.message}` }))
                 );
