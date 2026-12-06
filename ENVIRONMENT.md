@@ -98,13 +98,15 @@ entry says otherwise. Sizes take a number with a unit (`5MB`, `1GB`) or plain by
 
 ## Webhooks and outbound HTTP
 
-| Variable                        | Default                    | Description                                                                                                                                           |
-| ------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EENGINE_WEBHOOK_TIMEOUT`       | `30s`                      | Wall-clock cap on one webhook delivery attempt (duration).                                                                                            |
-| `EENGINE_WEBHOOK_EGRESS_POLICY` | `link-local`               | Where webhook deliveries and autodiscovery lookups may connect: `link-local`, `private` or `off`.                                                     |
-| `EENGINE_HTTP_PROXY_ENABLED`    | none                       | Overrides the `httpProxyEnabled` setting (the dedicated proxy for outbound HTTP). `false` keeps HTTP direct while IMAP and SMTP use the global proxy. |
-| `EENGINE_HTTP_PROXY_URL`        | none                       | Overrides the `httpProxyUrl` setting.                                                                                                                 |
-| `EENGINE_GCP_METADATA_HOST`     | `metadata.google.internal` | Where a Cloud Pub/Sub app using the attached service account reaches the metadata server (`host`, `host:port` or `http://host[:port]`).               |
+| Variable                        | Default                                | Description                                                                                                                                                                |
+| ------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EENGINE_WEBHOOK_TIMEOUT`       | `30s`                                  | Wall-clock cap on one webhook delivery attempt (duration).                                                                                                                 |
+| `EENGINE_WEBHOOK_EGRESS_POLICY` | `link-local`                           | Where webhook deliveries and autodiscovery lookups may connect: `link-local`, `private` or `off`.                                                                          |
+| `EENGINE_HTTP_PROXY_ENABLED`    | none                                   | Overrides the `httpProxyEnabled` setting (the dedicated proxy for outbound HTTP). `false` keeps HTTP direct while IMAP and SMTP use the global proxy.                      |
+| `EENGINE_HTTP_PROXY_URL`        | none                                   | Overrides the `httpProxyUrl` setting.                                                                                                                                      |
+| `EENGINE_GCP_METADATA_HOST`     | `metadata.google.internal`             | Where a Cloud Pub/Sub app using the attached service account reaches the metadata server (`host`, `host:port` or `http://host[:port]`).                                    |
+| `EENGINE_LICENSE_SERVER_URL`    | `https://postalsys.com`                | Base URL of the license server: license validation and trial activation. For a test suite that records these requests at a fake server; a malformed value stops the start. |
+| `EENGINE_RELEASE_INFO_URL`      | GitHub's latest release of EmailEngine | URL of the latest release's description, read by the update check. For a test suite, like `EENGINE_LICENSE_SERVER_URL`.                                                    |
 
 ## Built-in SMTP server and IMAP proxy
 

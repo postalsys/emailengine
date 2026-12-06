@@ -66,6 +66,11 @@ if (nodeSupportLevel === 'outside-range') {
 // one-line message instead of a stack trace
 try {
     require('./lib/logger-consts');
+    // A malformed EENGINE_LICENSE_SERVER_URL or EENGINE_RELEASE_INFO_URL stops the boot here too,
+    // rather than failing every license check later
+    const endpoints = require('./lib/external-endpoints');
+    endpoints.licenseServerUrl();
+    endpoints.releaseInfoUrl();
 } catch (err) {
     console.error(err.message);
     process.exit(1);
@@ -156,6 +161,7 @@ const crypto = require('crypto');
 const Joi = require('joi');
 const { settingsSchema } = require('./lib/schemas');
 const settings = require('./lib/settings');
+const { licenseServerUrl } = require('./lib/external-endpoints');
 const { oauth2Apps } = require('./lib/oauth2-apps');
 const { backfillAuthFailureDisabled } = require('./lib/account/auth-failure-backfill');
 const { backfillExportIndex } = require('./lib/export');
@@ -2089,7 +2095,7 @@ let licenseCheckHandler = async opts => {
                 }
 
                 // Call license validation API
-                let res = await fetchCmd(`https://postalsys.com/licenses/validate`, {
+                let res = await fetchCmd(`${licenseServerUrl()}/licenses/validate`, {
                     method: 'post',
                     headers: {
                         'User-Agent': `${packageData.name}/${packageData.version} (+${packageData.homepage})`,
