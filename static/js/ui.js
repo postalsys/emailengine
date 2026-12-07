@@ -169,6 +169,52 @@ window.uiAutoInit = () => {
     }
 };
 
+// A role="menu" list may hold only menu items, so assistive technology can announce "menu, 3
+// items" and walk them. The templates write each item as a plain <li> around a .dropdown-item
+// link, button, submit button in a form, or disabled span (about 45 of them across the admin
+// UI), which a screen reader reads as a list of unrelated controls inside an empty menu. The
+// roles are given here, in one place, rather than in every template: each item becomes a
+// menuitem and the wrappers around it (its <li>, a form) become presentational. Runs over the
+// page once and again on a menu about to open, which covers menus injected after load. Items
+// that already carry a role are left alone, and so is a dropdown that is not a menu (the filter
+// bar's is a dialog of checkboxes).
+window.uiMenuRoles = root => {
+    let menus = root && root.matches && root.matches('.dropdown-menu') ? [root] : (root || document).querySelectorAll('.dropdown-menu');
+    for (let menu of menus) {
+        if (menu.getAttribute('role') !== 'menu') {
+            continue;
+        }
+        for (let item of menu.querySelectorAll('.dropdown-item:not([role]):not(label)')) {
+            item.setAttribute('role', 'menuitem');
+            for (let wrapper = item.parentElement; wrapper && wrapper !== menu; wrapper = wrapper.parentElement) {
+                if (!wrapper.hasAttribute('role')) {
+                    wrapper.setAttribute('role', 'none');
+                }
+            }
+        }
+        // dividers and headings between items
+        for (let li of menu.querySelectorAll(':scope > li:not([role])')) {
+            li.setAttribute('role', 'none');
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => window.uiMenuRoles());
+// a toggle about to open its menu, by pointer or keyboard; capture phase, ahead of FlyonUI
+for (let type of ['click', 'keydown']) {
+    document.addEventListener(
+        type,
+        e => {
+            let toggle = e.target && e.target.closest && e.target.closest('.dropdown-toggle');
+            let dropdown = toggle && toggle.closest('.dropdown');
+            if (dropdown) {
+                window.uiMenuRoles(dropdown.querySelector(':scope > .dropdown-menu'));
+            }
+        },
+        true
+    );
+}
+
 // Light/dark theme handling. The effective theme is stored in localStorage
 // ("eeTheme"); when unset, the CSS falls back to prefers-color-scheme (the
 // dark theme is registered with prefersdark). A small inline script in the

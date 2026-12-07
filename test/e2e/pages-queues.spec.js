@@ -192,8 +192,8 @@ test.describe('queue browser pages', () => {
                 await expect(listed).toBeVisible();
                 await expect(listed).toContainText('Unreachable');
                 await openRowMenu(listed, 'Entry actions');
-                await expect(listed.getByRole('button', { name: 'Retry' })).toBeVisible();
-                await listed.getByRole('link', { name: 'Open', exact: true }).click();
+                await expect(listed.getByRole('menuitem', { name: 'Retry' })).toBeVisible();
+                await listed.getByRole('menuitem', { name: 'Open', exact: true }).click();
                 await expect(page).toHaveURL(new RegExp(`/admin/queues/submit/jobs/${queueId}$`));
                 // the kebab below is a FlyonUI dropdown, which drops a click that lands before its
                 // script has initialised the page
@@ -205,7 +205,7 @@ test.describe('queue browser pages', () => {
                 await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
                 const kebab = page.locator('.dropdown', { has: page.getByRole('button', { name: 'More entry actions' }) });
                 await openRowMenu(kebab, 'More entry actions');
-                await kebab.getByRole('button', { name: 'Remove from queue' }).click();
+                await kebab.getByRole('menuitem', { name: 'Remove from queue' }).click();
                 const modal = page.locator('#removeJob');
                 await expect(modal).toBeVisible();
                 await expect(modal).toContainText(subject);
@@ -262,7 +262,7 @@ test.describe('queue browser pages', () => {
                 const listed = page.locator('tbody tr', { hasText: subject });
                 await expect(listed).toBeVisible();
                 await openRowMenu(listed, 'Entry actions');
-                await listed.getByRole('button', { name: 'Remove' }).click();
+                await listed.getByRole('menuitem', { name: 'Remove' }).click();
                 const modal = page.locator('#removeJob');
                 await expect(modal).toBeVisible();
                 await expect(modal).toContainText(subject);
