@@ -4,6 +4,8 @@ const { parentPort } = require('worker_threads');
 
 const packageData = require('../package.json');
 const config = require('@zone-eu/wild-config');
+// before any connection is made: worker threads do not inherit the main thread's CA list
+require('../lib/extra-ca').applyExtraCa();
 const logger = require('../lib/logger');
 
 const { getDuration, readEnvValue, threadStats } = require('../lib/tools');

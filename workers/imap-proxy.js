@@ -3,6 +3,8 @@
 const { parentPort } = require('worker_threads');
 
 const packageData = require('../package.json');
+// before any connection is made: worker threads do not inherit the main thread's CA list
+require('../lib/extra-ca').applyExtraCa();
 const logger = require('../lib/logger');
 
 const { threadStats } = require('../lib/tools');

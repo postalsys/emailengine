@@ -71,6 +71,8 @@ try {
     const endpoints = require('./lib/external-endpoints');
     endpoints.licenseServerUrl();
     endpoints.releaseInfoUrl();
+    // and so does an EENGINE_EXTRA_CA_CERTS bundle that does not parse; the main thread trusts it from here on
+    require('./lib/extra-ca').applyExtraCa();
     // and so does a malformed timer override (EENGINE_*_INTERVAL, _DELAY, _TTL ...)
     require('./lib/duration-overrides').validateDurations();
 } catch (err) {

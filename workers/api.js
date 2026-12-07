@@ -5,6 +5,8 @@ const { buildViewContext } = require('../lib/ui-view-context');
 
 const packageData = require('../package.json');
 const config = require('@zone-eu/wild-config');
+// before any connection is made: worker threads do not inherit the main thread's CA list
+require('../lib/extra-ca').applyExtraCa();
 const logger = require('../lib/logger');
 const Gettext = require('@postalsys/gettext');
 const { loadTranslations, gt, joiLocales, locales } = require('../lib/translations');
