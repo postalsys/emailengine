@@ -813,6 +813,14 @@ const uiAceApplyTheme = entry => entry.editor.setTheme(uiAceThemes[entry.kind][w
 
 const uiAceRegister = (editor, kind) => {
     const entry = { editor, kind };
+    // name the editor's text input for its field: ACE's own label is the cursor position
+    // ("Cursor at row 1"), alike for every editor on a page. ui/code-editor carries the title
+    if (editor.container.dataset.label) {
+        editor.setOption('textInputAriaLabel', editor.container.dataset.label);
+        // ACE applies the option once the editor takes focus; until then the input keeps its
+        // default, which is what a reader browsing the page meets first
+        editor.textInput.getElement().setAttribute('aria-label', editor.container.dataset.label);
+    }
     uiAceInstances.set(editor.container, entry);
     uiAceApplyTheme(entry);
     if (uiAceInstances.size === 1) {

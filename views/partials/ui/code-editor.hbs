@@ -13,22 +13,23 @@
       title - toolbar title cell text (required)
     Toolbar actions are <button type="button">, not <a href="#">: they act on the page and go
     nowhere, so assistive technology must announce them as buttons. A real link (syntax help)
-    stays an <a>.
+    stays an <a>. Each control, and the editor's own text input, is named for the title, since
+    a page can carry several editors (branding has two) whose controls would otherwise be alike.
       class - extra classes on the editor div, e.g. "h-40" (optional)
     The page script owns the ACE init (uiAceEditor/uiAcePreview) and any hidden
     inputs or validation errors around the editor.
 --}}
-<div id="{{id}}" class="code-editor{{#if class}} {{class}}{{/if}}"></div>
+<div id="{{id}}" class="code-editor{{#if class}} {{class}}{{/if}}" data-label="{{title}}"></div>
 <div class="editor-embed-block">
     <div class="editor-embed-content editor-embed-title editor-embed-content-left">
         {{title}}
     </div>
     <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
-        <button type="button" class="copy-btn" data-copy-target="#{{id}}" aria-label="Copy content to clipboard"><span
+        <button type="button" class="copy-btn" data-copy-target="#{{id}}" aria-label="Copy {{title}} to clipboard"><span
                 class="icon-[tabler--copy] size-3 me-1 inline-block align-[-2px]"></span>Copy</button>
     </div>
     <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
-        <button type="button" class="toggle-fullscreen" data-target="{{id}}">Toggle fullscreen</button>
+        <button type="button" class="toggle-fullscreen" data-target="{{id}}" aria-label="Toggle fullscreen: {{title}}">Toggle fullscreen</button>
     </div>
     {{#if @partial-block}}
     {{!-- own hash params neutralized against fallthrough into the block --}}

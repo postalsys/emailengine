@@ -17,6 +17,13 @@ test('the toolbar actions are buttons that cannot submit a form', () => {
     }
 });
 
+test('the editor and its controls are named for its field, so two editors on a page are told apart', () => {
+    const html = compileView('partials/ui/code-editor.hbs')({ id: 'editor-x', title: 'Head content' });
+    assert.match(html, /<div id="editor-x" class="code-editor" data-label="Head content">/);
+    assert.match(html, /aria-label="Copy Head content to clipboard"/);
+    assert.match(html, /aria-label="Toggle fullscreen: Head content"/);
+});
+
 test('no editor toolbar in the views uses a link as an action', () => {
     const views = pathlib.join(__dirname, '..', 'views');
     const offenders = [];
