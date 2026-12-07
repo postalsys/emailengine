@@ -292,6 +292,7 @@ logger.info({
 });
 
 const { createRpcClient, respond, isCall } = require('../lib/worker-rpc');
+const { licensePreconditionApplies } = require('../lib/license-precondition');
 const rpc = createRpcClient({ port: parentPort, defaultTimeout: EENGINE_TIMEOUT, timeoutTag: 'T2' });
 const call = rpc.call;
 
@@ -1694,9 +1695,7 @@ function registerResponseExtensions(server) {
 
         // A route marked licensePrecheck: false (the license routes) stays open, so an instance without
         // a working license can still report its state and register a key through the API
-        let routeSettings = (request.route && request.route.settings) || {};
-        let preconditionApplies = (routeSettings.tags || []).includes('api') && !(routeSettings.plugins && routeSettings.plugins.licensePrecheck === false);
-        if (assertPreconditionResult && preconditionApplies) {
+        if (assertPreconditionResult && licensePreconditionApplies(request.route && request.route.settings)) {
             response = assertPreconditionResult;
         }
 
@@ -1773,6 +1772,18 @@ function registerResponseExtensions(server) {
             })
             .code(error.output.statusCode);
     };
+
+    // A request the license precondition refuses never reaches its handler: preResponse alone
+    // replaced the answer after the handler had already run, so a refused write (a gateway
+    // created, an account deleted) took effect while the client was told it failed, and a client
+    // retrying the 500 repeated it. After authentication and validation, so a 401 or a 400 still
+    // comes first; preResponse below gives every refused answer the same body as before.
+    server.ext('onPreHandler', (request, h) => {
+        if (assertPreconditionResult && licensePreconditionApplies(request.route && request.route.settings)) {
+            return assertPreconditionResult;
+        }
+        return h.continue;
+    });
 
     // First: fills in the default code of an error body before preResponse copies it
     server.ext('onPreResponse', errorCodeExt);
