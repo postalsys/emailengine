@@ -421,6 +421,26 @@ window.uiCopyText = (value, btn) => {
     });
 };
 
+// Reveal toggles (FlyonUI data-toggle-password) swap only the icon, so a screen reader heard the
+// same "Show password" whether the secret was showing or not. The button's state is the field's
+// type, read after FlyonUI's own click handler has flipped it (this listener sits on the document,
+// so it runs after the one on the button).
+document.addEventListener('click', e => {
+    let toggle = e.target.closest && e.target.closest('[data-toggle-password]');
+    if (!toggle) {
+        return;
+    }
+    let target;
+    try {
+        target = document.querySelector(JSON.parse(toggle.dataset.togglePassword).target);
+    } catch (err) {
+        return;
+    }
+    if (target) {
+        toggle.setAttribute('aria-pressed', target.type === 'text' ? 'true' : 'false');
+    }
+});
+
 // Copy-to-clipboard buttons: a .copy-btn with data-copy-target="#selector"
 // copies the target's value (inputs), ACE editor content (a mounted
 // ui/code-editor div) or text content. Delegated, so buttons inside
@@ -529,18 +549,20 @@ document.addEventListener('click', e => {
 });
 
 // Server-side flash messages (views/partials/alerts.hbs): close button plus
-// auto-dismiss after 15 seconds
-document.addEventListener('DOMContentLoaded', () => {
-    let alerts = document.querySelectorAll('.flash-alert');
-    if (!alerts.length) {
-        return;
+// auto-dismiss after 15 seconds. The close button is handled by delegation from the moment this
+// script runs, not from DOMContentLoaded: the notice is near the top of a page whose later scripts
+// (ACE on the settings pages) hold DOMContentLoaded back, and a click on it in that window did nothing
+document.addEventListener('click', e => {
+    let closeBtn = e.target.closest && e.target.closest('.flash-alert-close');
+    let alert = closeBtn && closeBtn.closest('.flash-alert');
+    if (alert) {
+        window.uiDismissFade(alert);
     }
+});
 
-    for (let alert of alerts) {
-        let closeBtn = alert.querySelector('.flash-alert-close');
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => window.uiDismissFade(alert));
-        }
+document.addEventListener('DOMContentLoaded', () => {
+    if (!document.querySelector('.flash-alert')) {
+        return;
     }
 
     window.setTimeout(() => {
