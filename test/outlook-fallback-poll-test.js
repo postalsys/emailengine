@@ -183,6 +183,24 @@ test('OutlookClient periodic recovery pass', async t => {
         }
     });
 
+    await t.test('the window starts at the whole second, since Graph keeps receivedDateTime in seconds', async () => {
+        // a message received at 13:00:05 in the second the account was added (13:00:05.400) is in the window; found
+        // by the conformance suite, where it was never announced
+        const outlook = makeOutlook(null, `poll-second-${process.pid}`);
+        outlook.logger = createMockLogger();
+        const queries = [];
+        outlook.request = async (url, method, query) => {
+            queries.push(query);
+            return { value: [] };
+        };
+        try {
+            await outlook.syncMissedMessages({ since: Date.parse('2026-10-02T13:00:05.400Z'), options: {}, reason: 'periodic' });
+            assert.equal(queries[0].$filter, 'receivedDateTime ge 2026-10-02T13:00:05.000Z');
+        } finally {
+            await redis.del(outlook.getAccountKey());
+        }
+    });
+
     await t.test('a pass that recovered a message resolves the options once and says so in the info log', async () => {
         const outlook = makeOutlook(null, `poll-found-${process.pid}`);
         outlook.logger = createMockLogger();
