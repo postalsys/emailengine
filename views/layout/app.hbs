@@ -40,9 +40,10 @@
                 </a>
             </div>
 
-            <div class="grow overflow-y-auto">
+            <!-- the main navigation, as a landmark of its own: the aside around it is the drawer -->
+            <nav class="grow overflow-y-auto" aria-label="Main">
                 {{>side_menu}}
-            </div>
+            </nav>
 
         </div>
     </aside>
@@ -57,7 +58,7 @@
                   max-sm classes) instead of disappearing, so a list search stays reachable.
                   List filters live on the page itself (ui/filter-bar); the search form carries
                   them along as searchHidden inputs --}}
-            <nav class="navbar flex flex-wrap items-center gap-2 px-6 py-2">
+            <nav class="navbar flex flex-wrap items-center gap-2 px-6 py-2" aria-label="Top bar">
 
                 <button type="button" class="btn btn-text btn-circle btn-sm lg:hidden" aria-haspopup="dialog"
                     aria-expanded="false" aria-controls="layout-sidebar" data-overlay="#layout-sidebar"
