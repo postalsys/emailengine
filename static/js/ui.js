@@ -430,7 +430,7 @@ document.addEventListener('click', e => {
     if (!btn) {
         return;
     }
-    // toolbar copy controls are <a href="#"> links
+    // a copy button inside a form must not submit it
     e.preventDefault();
 
     let value;

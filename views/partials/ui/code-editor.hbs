@@ -5,12 +5,15 @@
     The optional block appends extra toolbar cells after the standard ones:
       {{#> ui/code-editor id="editor-fn" title="Filter function"}}
       <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
-          <a href="#" id="test-payload-btn">Set test payload</a>
+          <button type="button" id="test-payload-btn">Set test payload</button>
       </div>
       {{/ui/code-editor}}
     Params:
       id    - editor element id; also the fullscreen toggle target (required)
       title - toolbar title cell text (required)
+    Toolbar actions are <button type="button">, not <a href="#">: they act on the page and go
+    nowhere, so assistive technology must announce them as buttons. A real link (syntax help)
+    stays an <a>.
       class - extra classes on the editor div, e.g. "h-40" (optional)
     The page script owns the ACE init (uiAceEditor/uiAcePreview) and any hidden
     inputs or validation errors around the editor.
@@ -21,11 +24,11 @@
         {{title}}
     </div>
     <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
-        <a href="#" class="copy-btn" data-copy-target="#{{id}}" aria-label="Copy content to clipboard"><span
-                class="icon-[tabler--copy] size-3 me-1 inline-block align-[-2px]"></span>Copy</a>
+        <button type="button" class="copy-btn" data-copy-target="#{{id}}" aria-label="Copy content to clipboard"><span
+                class="icon-[tabler--copy] size-3 me-1 inline-block align-[-2px]"></span>Copy</button>
     </div>
     <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
-        <a href="#" class="toggle-fullscreen" data-target="{{id}}">Toggle fullscreen</a>
+        <button type="button" class="toggle-fullscreen" data-target="{{id}}">Toggle fullscreen</button>
     </div>
     {{#if @partial-block}}
     {{!-- own hash params neutralized against fallthrough into the block --}}

@@ -709,11 +709,20 @@
         font-weight: 600;
         color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
     }
-    /* action links in the toolbar read as interactive */
-    .editor-embed-content a {
+    /* links and action buttons in the toolbar read as interactive, and alike */
+    .editor-embed-content a,
+    .editor-embed-content button {
         color: var(--color-primary);
     }
-    .editor-embed-content a:hover {
+    .editor-embed-content button {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+    }
+    .editor-embed-content a:hover,
+    .editor-embed-content button:hover {
         text-decoration: underline;
     }
 
