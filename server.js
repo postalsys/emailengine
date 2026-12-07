@@ -166,6 +166,10 @@ const Joi = require('joi');
 const { settingsSchema } = require('./lib/schemas');
 const settings = require('./lib/settings');
 const { licenseServerUrl } = require('./lib/external-endpoints');
+const { createListenerReadiness, LISTENER_TYPES } = require('./lib/listener-readiness');
+
+// Whether the SMTP server and IMAP proxy are still starting, for the readiness check
+const listenerReadiness = createListenerReadiness();
 const { duration } = require('./lib/duration-overrides');
 const { oauth2Apps } = require('./lib/oauth2-apps');
 const { backfillAuthFailureDisabled } = require('./lib/account/auth-failure-backfill');
@@ -986,6 +990,7 @@ let spawnWorker = async (type, opts, slot) => {
     // Check if worker type is suspended (no license)
     if (suspendedWorkerTypes.has(type)) {
         if (['smtp', 'imapProxy'].includes(type)) {
+            listenerReadiness.off(type);
             await reportServerState(type, 'suspended', {});
         }
         return;
@@ -1005,10 +1010,12 @@ let spawnWorker = async (type, opts, slot) => {
             return;
         }
         if (!serverEnabled) {
+            listenerReadiness.off(type);
             await reportServerState(type, 'disabled', {});
             return;
         }
 
+        listenerReadiness.starting(type);
         await reportServerState(type, 'spawning');
     }
 
@@ -1182,6 +1189,7 @@ let spawnWorker = async (type, opts, slot) => {
             // Respawn worker after delay, preserving any spawn options (e.g. API worker index).
             // The delay grows while a worker type keeps dying on startup, so a deterministic
             // crash no longer respawns once a second forever.
+            listenerReadiness.exited(type);
             let respawnDelay = respawnTracker.recordExit(slot, Date.now() - spawnedAt);
             let streak = respawnTracker.streakFor(slot);
             if (streak > 1) {
@@ -1270,6 +1278,7 @@ let spawnWorker = async (type, opts, slot) => {
                     return;
 
                 case 'change':
+                    listenerReadiness.report(type, message);
                     forwardStateChange(message);
                     return;
 
@@ -2606,6 +2615,10 @@ async function commandImapWorkerCount() {
     return { workers: availableIMAPWorkers.size };
 }
 
+async function commandListenerState() {
+    return { starting: listenerReadiness.startingTypes() };
+}
+
 async function commandCheckLicense(worker, message) {
     // The license page asks on every view (60 s gate); the "Check subscription now" button forces a
     // check, at most once a minute per instance, so the button cannot be used to hammer the server
@@ -3055,6 +3068,7 @@ const COMMAND_HANDLERS = new Map([
     ['metrics', commandMetrics],
     ['structuredMetrics', commandStructuredMetrics],
     ['imapWorkerCount', commandImapWorkerCount],
+    ['listenerState', commandListenerState],
     ['checkLicense', commandCheckLicense],
     ['license', commandLicense],
     ['updateLicense', commandUpdateLicense],
@@ -3710,6 +3724,14 @@ const startApiWorkers = async () => {
     }
 
     let apiPromises = [];
+    // The listeners spawned at the end of the boot count as starting from now, before the API worker
+    // answers /health/ready, so readiness does not report 200 while they have not been spawned yet
+    for (const type of LISTENER_TYPES) {
+        if (await settings.get(`${type}ServerEnabled`)) {
+            listenerReadiness.starting(type);
+        }
+    }
+
     for (let i = 0; i < effectiveApiWorkers; i++) {
         apiPromises.push(spawnWorker('api', workerSpawnOpts('api', i)));
     }

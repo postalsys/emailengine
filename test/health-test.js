@@ -53,6 +53,12 @@ function checks(overrides = {}) {
             if (overrides.callError) {
                 throw overrides.callError;
             }
+            if (message.cmd === 'listenerState') {
+                if (overrides.listenerError) {
+                    throw overrides.listenerError;
+                }
+                return overrides.listeners || { starting: [] };
+            }
             return 'answer' in overrides ? overrides.answer : { workers: 4 };
         },
         redis,
@@ -72,10 +78,13 @@ async function rejectsWith(promise, code) {
 }
 
 test('health checks', async t => {
-    await t.test('ready when every IMAP worker is up and Redis round-trips', async () => {
+    await t.test('ready when every IMAP worker and listener is up and Redis round-trips', async () => {
         const { health, calls, redis } = checks();
         assert.deepStrictEqual(await health.ready(5000), { success: true });
-        assert.deepStrictEqual(calls, [{ cmd: 'imapWorkerCount', timeout: 5000 }]);
+        assert.deepStrictEqual(calls, [
+            { cmd: 'imapWorkerCount', timeout: 5000 },
+            { cmd: 'listenerState', timeout: 5000 }
+        ]);
         // the probe key is removed again
         assert.strictEqual(redis.store.size, 0);
     });
@@ -120,4 +129,19 @@ test('health checks', async t => {
         assert.deepStrictEqual(health.live(), { success: true });
         assert.strictEqual(calls.length, 0);
     });
+});
+
+test('readiness waits for an enabled SMTP server or IMAP proxy to bind its port', async () => {
+    const { health } = checks({ listeners: { starting: ['smtp', 'imapProxy', 'smtp'] } });
+    await assert.rejects(health.ready(), err => {
+        assert.equal(err.statusCode, 503);
+        assert.equal(err.code, 'ListenersStarting');
+        assert.equal(err.message, 'Listeners still starting: smtp, imapProxy');
+        return true;
+    });
+});
+
+test('readiness reports a failed listener check, and passes once every listener reported', async () => {
+    await assert.rejects(checks({ listenerError: new Error('timed out') }).health.ready(), { code: 'WorkerCheckFailed', statusCode: 503 });
+    assert.deepEqual(await checks({ listeners: { starting: [] } }).health.ready(), { success: true });
 });
