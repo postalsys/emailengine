@@ -11,7 +11,9 @@
       id          - element id (required)
       title       - modal heading (optional)
       titleId     - id on the heading element, for scripts that retitle the
-                    modal (optional)
+                    modal (optional; without it the heading gets "<id>-title").
+                    The dialog is labelled by its heading (aria-labelledby), so
+                    assistive technology announces it by name
       dialogClass - extra classes on .modal-dialog, e.g. "max-w-4xl" (optional)
       hideClose   - true to omit the corner close button (optional)
       static      - true to disable Escape and backdrop-click dismissal; the
@@ -24,12 +26,12 @@
     buttons: {{> ui/btn label="Cancel" overlay=closeOverlay}}. The id param
     itself is neutralized inside the block, so (concat "#" id) there is empty.
 --}}
-<div id="{{id}}" class="overlay modal overlay-open:opacity-100 overlay-open:duration-300 hidden{{#if static}} [--overlay-backdrop:static]{{else if staticBackdrop}} [--overlay-backdrop:static]{{/if}}" role="dialog" tabindex="-1"{{#if static}} data-overlay-keyboard="false"{{/if}}>
+<div id="{{id}}" class="overlay modal overlay-open:opacity-100 overlay-open:duration-300 hidden{{#if static}} [--overlay-backdrop:static]{{else if staticBackdrop}} [--overlay-backdrop:static]{{/if}}" role="dialog" tabindex="-1"{{#if title}} aria-labelledby="{{#if titleId}}{{titleId}}{{else}}{{id}}-title{{/if}}"{{/if}}{{#if static}} data-overlay-keyboard="false"{{/if}}>
     <div class="modal-dialog overlay-open:opacity-100 overlay-open:duration-300{{#if dialogClass}} {{dialogClass}}{{/if}}">
         <div class="modal-content">
             <div class="modal-header">
                 {{#if title}}
-                <h3 class="modal-title" {{#if titleId}}id="{{titleId}}" {{/if}}>{{title}}</h3>
+                <h3 class="modal-title" id="{{#if titleId}}{{titleId}}{{else}}{{id}}-title{{/if}}">{{title}}</h3>
                 {{/if}}
                 {{#unless hideClose}}
                 <button type="button" class="btn btn-text btn-circle btn-sm absolute end-3 top-3" aria-label="Close" data-overlay="#{{id}}">
