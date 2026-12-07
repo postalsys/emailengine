@@ -49,6 +49,8 @@ function makeAccountData(overrides) {
  * @param {Object} opts
  * @param {Object} [opts.accountData] - What loadAccountData() answers
  * @param {Object|Error} [opts.profile] - The Graph profile response, or an error to throw
+ * @param {Object|Error} [opts.inbox] - The inbox probe's response, or an error to throw
+ * @param {String} [opts.userPath] - oauth2UserPath, `me` unless the account reads another user's mailbox
  * @param {Boolean} [opts.delegated] - Whether prepareDelegatedAccount() finds a delegate
  * @param {Boolean} [opts.clientCredentials] - Whether the app uses the client credentials grant
  * @param {Boolean} [opts.disabled] - Whether the auth-failure safety net parked the account
@@ -68,7 +70,7 @@ function makeInitClient(opts = {}) {
 
     const outlook = new OutlookClient('test-account', { redis: fakeRedis });
     outlook.logger = Object.assign({}, noopLogger, { warn: entry => calls.warn.push(entry) });
-    outlook.oauth2UserPath = 'me';
+    outlook.oauth2UserPath = opts.userPath || 'me';
 
     outlook.setStateVal = async () => log.push(`state:${outlook.state}`);
     outlook.getAccount = async () => log.push('getAccount');
@@ -88,10 +90,13 @@ function makeInitClient(opts = {}) {
     };
     outlook.request = async url => {
         log.push(`request:${url}`);
-        if (opts.profile instanceof Error) {
-            throw opts.profile;
+        const answer = url.endsWith('/mailFolders/inbox')
+            ? opts.inbox || { id: 'inbox-id' }
+            : opts.profile || { userPrincipalName: 'user@example.com', preferredLanguage: 'en-US' };
+        if (answer instanceof Error) {
+            throw answer;
         }
-        return opts.profile || { userPrincipalName: 'user@example.com', preferredLanguage: 'en-US' };
+        return answer;
     };
     outlook.notify = async (mailbox, event, data) => {
         log.push(`notify:${event}`);
@@ -123,6 +128,15 @@ function makeInitClient(opts = {}) {
 
     return { outlook, log, calls };
 }
+
+const forbiddenError = () =>
+    Object.assign(new Error('Forbidden'), {
+        statusCode: 403,
+        oauthRequest: {
+            status: 403,
+            response: { error: { code: 'Authorization_RequestDenied', message: 'Insufficient privileges to complete the operation.' } }
+        }
+    });
 
 const refusedError = () =>
     Object.assign(new Error('Unauthorized'), { statusCode: 401, oauthRequest: { status: 401, response: { error: { message: 'Token expired' } } } });
@@ -283,5 +297,122 @@ test('OutlookClient.init() when it cannot connect', async t => {
         assert.deepEqual(calls.notify, []);
         assert.equal(log.at(-1), 'request:/me');
         assert.equal(outlook.state, 'connecting');
+    });
+});
+
+// A full access account on users/{x} (client credentials, a delegated or a shared mailbox) proves itself on the inbox:
+// the owner's profile takes User.Read.All, which such an account does not otherwise need, and only supplies the locale
+test('OutlookClient.init() on a mailbox read through users/{x}', async t => {
+    const SHARED = 'users/shared%40example.com';
+
+    await t.test('a client credentials app without User.Read.All connects, without a locale', async () => {
+        const { outlook, log, calls } = makeInitClient({
+            clientCredentials: true,
+            userPath: SHARED,
+            accountData: makeAccountData({ locale: undefined }),
+            profile: forbiddenError()
+        });
+
+        await outlook.init();
+
+        assert.deepEqual(log.slice(6, 8), [`request:/${SHARED}/mailFolders/inbox`, `request:/${SHARED}`]);
+        assert.equal(outlook.state, 'connected');
+        assert.deepEqual(calls.update, [], 'no locale stored');
+        assert.ok(log.includes('ensureSubscription'));
+        assert.equal(calls.warn.length, 1);
+        assert.match(calls.warn[0].msg, /User\.Read\.All application permission/);
+    });
+
+    await t.test('a delegated mailbox without the directory permission connects', async () => {
+        const { outlook, calls } = makeInitClient({
+            delegated: true,
+            userPath: SHARED,
+            accountData: makeAccountData({
+                locale: undefined,
+                oauth2: { provider: 'outlook-app', scope: FULL_SCOPES, auth: { user: 'shared@example.com', delegatedUser: 'owner@example.com' } }
+            }),
+            profile: forbiddenError()
+        });
+
+        await outlook.init();
+
+        assert.equal(outlook.state, 'connected');
+        assert.match(calls.warn[0].msg, /User\.Read\.All delegated permission/);
+    });
+
+    await t.test('a readable profile still supplies the locale', async () => {
+        const { outlook, calls } = makeInitClient({
+            clientCredentials: true,
+            userPath: SHARED,
+            accountData: makeAccountData({ locale: undefined }),
+            profile: { userPrincipalName: 'shared@example.com', preferredLanguage: 'de-DE' }
+        });
+
+        await outlook.init();
+
+        assert.deepEqual(calls.update, [{ locale: 'de' }]);
+    });
+
+    await t.test('once a locale is stored the profile is not requested', async () => {
+        const { outlook, log } = makeInitClient({ clientCredentials: true, userPath: SHARED, profile: forbiddenError() });
+
+        await outlook.init();
+
+        assert.deepEqual(
+            log.filter(entry => entry.startsWith('request:')),
+            [`request:/${SHARED}/mailFolders/inbox`]
+        );
+    });
+
+    for (const [label, status] of [
+        ['forbidden', 403],
+        ['missing', 404]
+    ]) {
+        await t.test(`an inbox the app may not read (${status}) is an authentication error`, async () => {
+            const err = Object.assign(new Error(label), {
+                statusCode: status,
+                oauthRequest: { status, response: { error: { message: `Inbox ${label}` } } }
+            });
+            const { outlook, log, calls } = makeInitClient({ clientCredentials: true, userPath: SHARED, inbox: err });
+
+            await assert.rejects(outlook.init(), thrown => thrown === err);
+
+            assert.equal(err.authenticationFailed, true);
+            assert.deepEqual(log.slice(-3), [`request:/${SHARED}/mailFolders/inbox`, 'state:authenticationError', 'notify:authenticationError']);
+            assert.equal(calls.notify[0].data.response, `Inbox ${label}`);
+        });
+    }
+
+    await t.test('a send-only shared mailbox still proves itself with the profile', async () => {
+        const { outlook, log } = makeInitClient({
+            delegated: true,
+            userPath: SHARED,
+            accountData: makeAccountData({
+                oauth2: { provider: 'outlook-app', scope: SEND_SCOPES, auth: { user: 'shared@example.com', delegatedUser: 'owner@example.com' } }
+            })
+        });
+
+        await outlook.init();
+
+        assert.deepEqual(
+            log.filter(entry => entry.startsWith('request:')),
+            [`request:/${SHARED}`]
+        );
+        assert.equal(outlook.state, 'connected');
+    });
+
+    await t.test('a send-only shared mailbox without the directory permission still fails as before', async () => {
+        const err = forbiddenError();
+        const { outlook } = makeInitClient({
+            delegated: true,
+            userPath: SHARED,
+            accountData: makeAccountData({
+                oauth2: { provider: 'outlook-app', scope: SEND_SCOPES, auth: { user: 'shared@example.com', delegatedUser: 'owner@example.com' } }
+            }),
+            profile: err
+        });
+
+        await assert.rejects(outlook.init(), thrown => thrown === err);
+        assert.equal(outlook.state, 'authenticationError');
     });
 });

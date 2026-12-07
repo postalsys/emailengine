@@ -60,3 +60,65 @@ test('describeResponse', async t => {
         assert.strictEqual(describeResponse(withResponse({ error: { code: 500 }, error_description: null })), null);
     });
 });
+
+// The Graph mailbox check of an outlookService app: the inbox decides, the owner's profile is optional
+test('graphMailboxProbe', async t => {
+    const { graphMailboxProbe } = __test__;
+    const forbidden = () =>
+        Object.assign(new Error('Forbidden'), {
+            statusCode: 403,
+            response: { error: { code: 'Authorization_RequestDenied', message: 'Insufficient privileges' } }
+        });
+    const client = answers => ({
+        apiBase: 'https://graph.microsoft.com',
+        requested: [],
+        async request(token, url) {
+            this.requested.push(url);
+            const answer = url.includes('/mailFolders/inbox') ? answers.inbox : answers.profile;
+            if (answer instanceof Error) {
+                throw answer;
+            }
+            return answer;
+        }
+    });
+
+    await t.test('a readable inbox and profile are two ok steps', async () => {
+        const steps = [];
+        const fake = client({ inbox: { id: 'x' }, profile: { id: 'y', preferredLanguage: 'en-US' } });
+        await graphMailboxProbe(fake, 'token', 'shared@example.com', steps);
+        assert.deepStrictEqual(
+            steps.map(step => [step.id, step.status]),
+            [
+                ['mailbox', 'ok'],
+                ['profile', 'ok']
+            ]
+        );
+        assert.match(fake.requested[0], /\/users\/shared%40example\.com\/mailFolders\/inbox\?\$select=id$/);
+    });
+
+    await t.test('without User.Read.All the profile step is a skip that says only the locale depends on it', async () => {
+        const steps = [];
+        await graphMailboxProbe(client({ inbox: { id: 'x' }, profile: forbidden() }), 'token', 'shared@example.com', steps);
+        assert.deepStrictEqual(
+            steps.map(step => [step.id, step.status]),
+            [
+                ['mailbox', 'ok'],
+                ['profile', 'skip']
+            ]
+        );
+        assert.match(steps[1].hint, /User\.Read\.All/);
+        assert.match(steps[1].hint, /locale/);
+    });
+
+    await t.test('an inbox the app may not read fails the check, and the profile is not tried', async () => {
+        const steps = [];
+        const fake = client({ inbox: forbidden(), profile: { id: 'y' } });
+        await graphMailboxProbe(fake, 'token', 'shared@example.com', steps);
+        assert.deepStrictEqual(
+            steps.map(step => [step.id, step.status]),
+            [['mailbox', 'fail']]
+        );
+        assert.match(steps[0].hint, /Mail\.ReadWrite/);
+        assert.strictEqual(fake.requested.length, 1);
+    });
+});

@@ -141,8 +141,8 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
                 {{#if activeOutlook}}Mail is synced and sent through Microsoft Graph. Requires the
                 <code>Mail.ReadWrite</code> and <code>Mail.Send</code> delegated permissions.{{/if}}
                 {{#if activeOutlookService}}Mail is synced and sent through Microsoft Graph. Requires the
-                <code>Mail.ReadWrite</code>, <code>Mail.Send</code> and <code>User.Read.All</code> application
-                permissions with admin consent.{{/if}}
+                <code>Mail.ReadWrite</code> and <code>Mail.Send</code> application permissions with admin consent.
+                <code>User.Read.All</code> is optional and only used to detect each mailbox's locale.{{/if}}
             </p>
             {{!-- Guarded on providerData.gmailApi, not on one provider: a service account in Gmail API mode
             takes the same delegated scopes an interactive app takes, so the presets apply to it too --}}
