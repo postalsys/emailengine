@@ -181,6 +181,14 @@ test('parseSignedFormData', async t => {
     });
 });
 
+test('formLinkCutoff keeps a minute of the lifetime, or half of a short one', () => {
+    const now = 10 * 3600 * 1000;
+    assert.equal(tools.formLinkCutoff(now, 24 * 3600 * 1000), now - (24 * 3600 * 1000 - 60 * 1000));
+    // EENGINE_FORM_TTL=30s: a link stays valid for 15 seconds instead of never
+    assert.equal(tools.formLinkCutoff(now, 30 * 1000), now - 15 * 1000);
+    assert.ok(tools.formLinkCutoff(now, 1000) < now, 'even the shortest lifetime accepts a fresh link');
+});
+
 test('signedFormBlobFields (shared hosted-form data/sig fragment)', async t => {
     // The shared fragment (lib/schemas.js) is what stops the hosted-form endpoints from drifting on
     // their security-relevant data/sig validation. Guard the contract: both are required base64url.

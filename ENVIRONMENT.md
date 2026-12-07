@@ -130,6 +130,33 @@ API instead. All of these only seed the setting while it has never been saved.
 | `EENGINE_IMAP_PROXY_PROXY`      | `false`     | Initial value for `imapProxyServerProxy` (PROXY protocol).        |
 | `EENGINE_IMAPPROXY_MAX_CLIENTS` | `1000`      | Maximum concurrent IMAP proxy connections.                        |
 
+## Timers
+
+These shorten timers that run for minutes, hours or days, so a test suite reaches what they lead to in seconds. Leave them unset in production. Each takes a duration (`30s`, `5m`, `2h`, or milliseconds) between one second and its default: a variable only shortens its timer. A malformed value, or one outside that range, stops the start with a message naming the variable.
+
+| Variable                                      | Default                 | Description                                                                                                                                                                     |
+| --------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EENGINE_IMAP_FULL_SYNC_DELAY`                | `30m`                   | How often a resync of a mailbox on a server without CONDSTORE also compares every message's flags.                                                                              |
+| `EENGINE_IMAP_STABLE_CONNECTION_TIME`         | `5m`                    | How long an IMAP connection has to stay up to count as stable: a shorter-lived connection that drops reconnects through a growing backoff.                                      |
+| `EENGINE_IMAP_PHANTOM_REPROBE_INTERVAL`       | `6h`                    | How long a folder that keeps refusing SELECT stays parked before it is tried again (sooner when its STATUS counters change).                                                    |
+| `EENGINE_GMAIL_WATCH_RENEW_INTERVAL`          | `1h`                    | How often a Gmail API account without a Pub/Sub watch checks again, and the shortest wait between checks; once a watch is in place the next check is an hour before it expires. |
+| `EENGINE_GMAIL_WATCH_MIN_TTL`                 | `1d`                    | How long a Gmail Pub/Sub watch is kept before it is renewed.                                                                                                                    |
+| `EENGINE_OUTLOOK_SUBSCRIPTION_RENEW_INTERVAL` | `1h`                    | How often an MS Graph account checks its change notification subscription.                                                                                                      |
+| `EENGINE_OUTLOOK_SUBSCRIPTION_RENEW_LEAD`     | `1d`                    | How much lifetime a Graph subscription may have left before it is renewed.                                                                                                      |
+| `EENGINE_OUTLOOK_SUBSCRIPTION_RETRY_DELAY`    | `30s`                   | The first delay of the retries of a failed Graph subscription create or renew; it doubles, up to 120 seconds.                                                                   |
+| `EENGINE_CHANGE_EVENT_RETRY_DELAYS`           | `1m,4m,16m,60m,60m,60m` | The retries of a change event of the Gmail and Graph backends that failed to process, a comma-separated list of durations, one per retry.                                       |
+| `EENGINE_SMTP_SEND_DEADLINE`                  | `8m`                    | How long one delivery to an SMTP server may take in total before it fails.                                                                                                      |
+| `EENGINE_SUBMIT_PENALTY`                      | `10m`                   | How long an account's queued messages are held back after one of its deliveries ran into the send deadline.                                                                     |
+| `EENGINE_EXPORT_LOCK_DURATION`                | `2m`                    | The lock of a running export; a worker that dies holding it gives the export up after this long (at least 5 seconds).                                                           |
+| `EENGINE_EXPORT_STALLED_INTERVAL`             | `1m`                    | How often export jobs whose lock lapsed are found and run again.                                                                                                                |
+| `EENGINE_LICENSE_CHECK_INTERVAL`              | `1d`                    | How often the license is checked online; the hourly check while overdue and the 20 minute local check are never longer than this.                                               |
+| `EENGINE_TLS_RENEW_CHECK_INTERVAL`            | `10m`                   | How often the certificates EmailEngine manages are checked for renewal.                                                                                                         |
+| `EENGINE_TLS_RENEW_BLOCK`                     | `8h`                    | How long a certificate that was checked is skipped by the renewal check.                                                                                                        |
+| `EENGINE_FORM_TTL`                            | `1d`                    | How long a hosted authentication form link stays valid.                                                                                                                         |
+| `EENGINE_MCP_OAUTH_CODE_TTL`                  | `10m`                   | How long an MCP OAuth authorization code stays redeemable.                                                                                                                      |
+| `EENGINE_MCP_SEND_CONFIRMATION_TTL`           | `10m`                   | How long an MCP send confirmation prompt stays answerable.                                                                                                                      |
+| `EENGINE_PROXY_AUTH_FAILURE_WINDOW`           | `5m`                    | The window the SMTP server and the IMAP proxy count failed logins in (20 failures lock a user name out until it passes).                                                        |
+
 ## TLS
 
 | Variable                     | Default                  | Description                                                                                                                                                                                                                                                               |
