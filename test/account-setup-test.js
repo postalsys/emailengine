@@ -61,6 +61,13 @@ test('setupRedirectUrl', async t => {
         assert.equal(url.searchParams.get('state'), 'existing');
     });
 
+    await t.test('an absolute redirect URL works on an instance without a Service URL', () => {
+        // the setting is an empty string until it is set, and new URL() refuses an empty base; found by the
+        // conformance suite, where every hosted form signup with a redirect URL answered 500
+        const href = setupRedirectUrl('https://app.example.com/done', '', { account: 'example', state: 'new' });
+        assert.equal(new URL(href).origin, 'https://app.example.com');
+    });
+
     await t.test('a relative redirect URL resolves against the Service URL', () => {
         assert.equal(
             setupRedirectUrl('/finished', 'https://ee.example.com', { account: 'example', state: 'new' }),
