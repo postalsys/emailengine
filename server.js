@@ -75,6 +75,8 @@ try {
     require('./lib/extra-ca').applyExtraCa();
     // and so does a malformed timer override (EENGINE_*_INTERVAL, _DELAY, _TTL ...)
     require('./lib/duration-overrides').validateDurations();
+    // and so does a malformed Google or Microsoft API origin (EENGINE_GOOGLE_API_URL ...)
+    require('./lib/provider-endpoints').providerOverrides();
 } catch (err) {
     console.error(err.message);
     process.exit(1);
