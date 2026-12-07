@@ -79,22 +79,23 @@ entry says otherwise. Sizes take a number with a unit (`5MB`, `1GB`) or plain by
 
 ## API and admin UI
 
-| Variable                          | Default   | Description                                                                                                                                              |
-| --------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EENGINE_API_PROXY`               | `false`   | Trust `X-Forwarded-For` from a reverse proxy. The Docker image sets it to `true`.                                                                        |
-| `EENGINE_API_PROXY_ADDRESSES`     | none      | IPs or CIDRs of the proxies allowed to set `X-Forwarded-For`. Set it whenever you rely on the admin address allowlist or per-token address restrictions. |
-| `EENGINE_ADMIN_ACCESS_ADDRESSES`  | none      | IPs or CIDRs allowed to reach `/admin`.                                                                                                                  |
-| `EENGINE_CORS_ORIGIN`             | none      | Allowed CORS origins, space separated (`*` for any). CORS is off while unset.                                                                            |
-| `EENGINE_CORS_MAX_AGE`            | `60`      | How long browsers may cache a CORS preflight answer, in seconds.                                                                                         |
-| `EENGINE_MAX_SIZE`                | `5MB`     | Largest attachment accepted in an API request (size).                                                                                                    |
-| `EENGINE_MAX_BODY_SIZE`           | `50MB`    | Largest API request body (size).                                                                                                                         |
-| `EENGINE_MAX_PAYLOAD_TIMEOUT`     | `10s`     | How long an API request body may take to arrive (duration).                                                                                              |
-| `EENGINE_CSP_MODE`                | `enforce` | How the Content-Security-Policy is delivered: `enforce`, `report-only` or `off`.                                                                         |
-| `EENGINE_DISABLE_MESSAGE_BROWSER` | `false`   | Remove the message browser from the account pages.                                                                                                       |
-| `EENGINE_MCP_ENABLED`             | `true`    | Register the MCP endpoint routes. The `mcpEnabled` setting is the runtime switch.                                                                        |
-| `EENGINE_TOKEN_LOG_ENTRIES`       | `1000`    | Requests retained per access token in the audit log. Overrides the `tokenLogEntries` setting.                                                            |
-| `EENGINE_TOKEN_LOG_AGE`           | `604800`  | How long a token's audit log survives its last use, in seconds. Overrides the `tokenLogAge` setting.                                                     |
-| `EENGINE_DISABLE_THREAD_COLLAPSE` | `false`   | Stop web-safe HTML from folding quoted thread history into a collapsed block. Overrides the `disableThreadCollapse` setting.                             |
+| Variable                            | Default   | Description                                                                                                                                              |
+| ----------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EENGINE_API_PROXY`                 | `false`   | Trust `X-Forwarded-For` from a reverse proxy. The Docker image sets it to `true`.                                                                        |
+| `EENGINE_API_PROXY_ADDRESSES`       | none      | IPs or CIDRs of the proxies allowed to set `X-Forwarded-For`. Set it whenever you rely on the admin address allowlist or per-token address restrictions. |
+| `EENGINE_ADMIN_ACCESS_ADDRESSES`    | none      | IPs or CIDRs allowed to reach `/admin`.                                                                                                                  |
+| `EENGINE_CORS_ORIGIN`               | none      | Allowed CORS origins, space separated (`*` for any). CORS is off while unset.                                                                            |
+| `EENGINE_CORS_MAX_AGE`              | `60`      | How long browsers may cache a CORS preflight answer, in seconds.                                                                                         |
+| `EENGINE_MAX_SIZE`                  | `5MB`     | Largest attachment accepted in an API request (size).                                                                                                    |
+| `EENGINE_MAX_BODY_SIZE`             | `50MB`    | Largest API request body (size).                                                                                                                         |
+| `EENGINE_MAX_PAYLOAD_TIMEOUT`       | `10s`     | How long an API request body may take to arrive (duration).                                                                                              |
+| `EENGINE_CSP_MODE`                  | `enforce` | How the Content-Security-Policy is delivered: `enforce`, `report-only` or `off`.                                                                         |
+| `EENGINE_DISABLE_MESSAGE_BROWSER`   | `false`   | Remove the message browser from the account pages.                                                                                                       |
+| `EENGINE_MCP_ENABLED`               | `true`    | Register the MCP endpoint routes. The `mcpEnabled` setting is the runtime switch.                                                                        |
+| `EENGINE_CALENDAR_CONTACTS_ENABLED` | `false`   | Register the calendar and contacts routes, fields, admin pages, webhook events and MCP tools.                                                            |
+| `EENGINE_TOKEN_LOG_ENTRIES`         | `1000`    | Requests retained per access token in the audit log. Overrides the `tokenLogEntries` setting.                                                            |
+| `EENGINE_TOKEN_LOG_AGE`             | `604800`  | How long a token's audit log survives its last use, in seconds. Overrides the `tokenLogAge` setting.                                                     |
+| `EENGINE_DISABLE_THREAD_COLLAPSE`   | `false`   | Stop web-safe HTML from folding quoted thread history into a collapsed block. Overrides the `disableThreadCollapse` setting.                             |
 
 ## Webhooks and outbound HTTP
 

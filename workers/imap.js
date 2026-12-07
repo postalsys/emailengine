@@ -192,6 +192,7 @@ class ConnectionHandler {
         if (!accountObject || !accountObject.connection) {
             return;
         }
+        accountObject.connection.stopPim();
         try {
             await accountObject.connection.close();
         } catch (err) {
@@ -400,7 +401,10 @@ class ConnectionHandler {
 
         connection
             .init(initOpts)
-            .then(() => connection.resetInitRetry())
+            .then(() => {
+                connection.resetInitRetry();
+                connection.startPim();
+            })
             .catch(err => {
                 logger.error({ msg: 'Failed to initialize account connection', account, err });
 
@@ -424,6 +428,7 @@ class ConnectionHandler {
             let accountObject = this.accounts.get(account);
             try {
                 if (accountObject.connection) {
+                    accountObject.connection.stopPim();
                     await accountObject.connection.delete();
                 }
             } finally {
@@ -550,6 +555,7 @@ class ConnectionHandler {
                     msg: 'Account reconnection requested'
                 });
 
+                accountObject.connection.stopPim();
                 try {
                     await accountObject.connection.close();
                 } catch (err) {
@@ -599,6 +605,19 @@ class ConnectionHandler {
         }
 
         return await accountData.connection.getText(message.text, message.options);
+    }
+
+    async pimCall(message) {
+        if (!this.accounts.has(message.account)) {
+            throw NO_ACTIVE_HANDLER_RESP_ERR;
+        }
+
+        let accountData = this.accounts.get(message.account);
+        if (!accountData.connection) {
+            throw NO_ACTIVE_HANDLER_RESP_ERR;
+        }
+
+        return await accountData.connection.pimCall(message.op, message.args || {});
     }
 
     async getMessage(message) {
@@ -986,6 +1005,7 @@ class ConnectionHandler {
         this.accounts.forEach((accountObject, account) => {
             if (accountObject && accountObject.connection) {
                 // Gmail and Graph close() write state to Redis; a rejection here is only worth a log line
+                accountObject.connection.stopPim();
                 Promise.resolve()
                     .then(() => accountObject.connection.close())
                     .catch(err => logger.error({ msg: 'Failed to close connection', account, err }));
@@ -1077,6 +1097,7 @@ class ConnectionHandler {
             case 'externalNotify':
             case 'subscriptionLifecycle':
             case 'listSignatures':
+            case 'pimCall':
                 return await this[message.cmd](message);
 
             case 'countConnections': {

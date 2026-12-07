@@ -1279,8 +1279,218 @@
             "surface": "api"
         },
         {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/vcf",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contacts",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contacts/import",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbooks",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbooks",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "GET",
             "path": "/v1/account/{account}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar-contacts",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachments",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachments",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/ics",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/rsvp",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/import",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/events",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendars",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendars",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/contacts/search",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/events",
             "auth": "api-token/required",
             "surface": "api"
         },
@@ -1317,6 +1527,12 @@
         {
             "method": "PUT",
             "path": "/v1/account/{account}/flush",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/freebusy",
             "auth": "api-token/required",
             "surface": "api"
         },
@@ -2053,6 +2269,12 @@
             "privileged": true
         },
         {
+            "key": "calendarSyncInterval"
+        },
+        {
+            "key": "contactSyncInterval"
+        },
+        {
             "key": "dbscEnabled",
             "privileged": true
         },
@@ -2248,6 +2470,9 @@
             "key": "pageBrandName"
         },
         {
+            "key": "pimIndexLimit"
+        },
+        {
             "key": "proxyEnabled",
             "privileged": true
         },
@@ -2406,6 +2631,7 @@
         "EENGINE_API_TLS",
         "EENGINE_API_TLS_*",
         "EENGINE_BEACON_DISABLED",
+        "EENGINE_CALENDAR_CONTACTS_ENABLED",
         "EENGINE_CHANGE_EVENT_RETRY_DELAYS",
         "EENGINE_CHUNK_SIZE",
         "EENGINE_CONNECTION_SETUP_DELAY",

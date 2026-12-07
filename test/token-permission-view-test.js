@@ -205,10 +205,15 @@ describe('token permission view', () => {
             // An absent groups axis reaches the pre-split sections and not the instance ones, so
             // the listing must not say "every section" - and must not enumerate thirteen labels
             // either. The cluster it leaves out is the token form's own heading for those sections.
+            // The test configuration registers calendar and contacts support, whose sections are
+            // outside the implicit set too
             const summary = summarize({ actions: ['read'] });
-            assert.equal(summary.groups, 'every section except Instance');
-            assert.equal(summary.sentence, 'Can read in every section except Instance');
-            assert.equal(summarize({ actions: [...Object.values(ACTION)] }).sentence, 'Full access in every section except Instance');
+            assert.equal(summary.groups, 'every section except Instance and Calendars and contacts');
+            assert.equal(summary.sentence, 'Can read in every section except Instance and Calendars and contacts');
+            assert.equal(
+                summarize({ actions: [...Object.values(ACTION)] }).sentence,
+                'Full access in every section except Instance and Calendars and contacts'
+            );
         });
 
         it('says plainly that an empty allowlist allows nothing', () => {

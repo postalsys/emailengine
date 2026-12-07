@@ -1,0 +1,154 @@
+'use strict';
+
+// The calendar and contacts service (lib/pim/service.js) that runs an API operation for an account
+// inside its worker: only the operations of its table can be reached, an authorization without the
+// scope is refused with a consent error and read-only scopes refuse writes, "primary" names the
+// default calendar, and a change made through the API fires the same webhook a sync round would and
+// updates the index so the round does not report it again.
+
+const test = require('node:test');
+const assert = require('node:assert').strict;
+
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
+const exitWhenStandalone = require('./helpers/exit-standalone');
+const { PimService, OPS } = require('../lib/pim/service');
+
+registerRedisTeardown(redis);
+exitWhenStandalone();
+
+// A Graph client: it names its backend through pimBackendKind(), as the real one does
+class OutlookClient {
+    constructor(opts) {
+        Object.assign(this, opts);
+        this.oauth2UserPath = 'me';
+        this.notified = [];
+        this.requests = [];
+    }
+
+    pimBackendKind() {
+        return 'graph';
+    }
+
+    async notify(mailbox, event, data) {
+        this.notified.push({ event, data });
+    }
+
+    async request(path, method, payload) {
+        this.requests.push({ path, method, payload });
+        if (/\/calendars$/.test(path) && method === 'get') {
+            return { value: [{ id: 'other' }, { id: 'default-cal', name: 'Calendar', isDefaultCalendar: true }] };
+        }
+        if (/\/events$/.test(path) && method === 'post') {
+            return { id: 'e1' };
+        }
+        if (/\/events\/e1$/.test(path)) {
+            return {
+                id: 'e1',
+                type: 'singleInstance',
+                subject: 'Created',
+                start: { dateTime: '2027-01-12T07:00:00' },
+                end: { dateTime: '2027-01-12T08:00:00' },
+                changeKey: 'v1'
+            };
+        }
+        return {};
+    }
+}
+
+let counter = 0;
+
+function makeService({ scope = ['Calendars.ReadWrite', 'Contacts.Read'], calendarSync = true } = {}) {
+    const account = `pim-service-test-${process.pid}-${++counter}`;
+    const accountData = { account, calendarSync, oauth2: { provider: 'app1', scope } };
+    const client = new OutlookClient({
+        account,
+        redis,
+        logger: { warn() {}, error() {}, info() {}, debug() {} },
+        accountObject: { loadAccountData: async () => accountData }
+    });
+    const service = new PimService(client);
+    service.oauthApp = async () => ({ id: 'app1', provider: 'outlook' });
+    return { service, client, account };
+}
+
+test('calendar and contacts service', async t => {
+    t.after(async () => {
+        const keys = await redis.keys('*pim-service-test-*');
+        if (keys.length) {
+            await redis.del(...keys);
+        }
+    });
+
+    await t.test('reaches only the operations of its table', async () => {
+        const { service } = makeService();
+        for (const op of ['constructor', '__proto__', 'request', 'backend', 'nope']) {
+            await assert.rejects(service.call(op, {}), err => err.code === 'UnknownOperation' && err.statusCode === 400, op);
+        }
+        assert.ok(OPS.listCalendars && !OPS.listCalendars.write);
+        assert.ok(OPS.createEvent.write && OPS.deleteContact.write);
+    });
+
+    await t.test('refuses a feature the authorization lacks, and writes with read-only access', async () => {
+        const { service } = makeService({ scope: ['Mail.ReadWrite', 'Contacts.Read'] });
+        await assert.rejects(
+            service.call('listCalendars', {}),
+            err => err.code === 'CalendarAccessMissing' && err.statusCode === 403 && err.needsConsent === true
+        );
+        await assert.rejects(service.call('createContact', { addressBook: 'x', input: {} }), err => err.code === 'ReadOnlyAccess');
+    });
+
+    await t.test('"primary" names the default calendar', async () => {
+        const { service, client } = makeService();
+        await service.call('getCalendar', { calendar: 'primary' }).catch(() => null);
+        assert.ok(client.requests.some(entry => entry.path === '/me/calendars/default-cal'));
+    });
+
+    await t.test('a change made through the API fires its webhook and updates the index', async () => {
+        const { service, client } = makeService();
+        const created = await service.call('createEvent', { calendar: 'cal1', input: { title: 'Created', start: { date: '2027-01-12' } } });
+        assert.equal(created.id, 'e1');
+        assert.deepEqual(
+            client.notified.map(entry => entry.event),
+            ['calendarEventNew']
+        );
+        assert.equal(client.notified[0].data.calendar, 'cal1');
+        assert.ok(await service.index.getItem('calendar', 'cal1', 'e1'), 'the index holds the event, so the next round does not report it again');
+
+        await service.call('updateEvent', { calendar: 'cal1', event: 'e1', input: { title: 'Changed' } });
+        assert.equal(client.notified[1].event, 'calendarEventUpdated');
+
+        await service.call('deleteEvent', { calendar: 'cal1', event: 'e1', options: {} });
+        assert.equal(client.notified[2].event, 'calendarEventDeleted');
+        assert.equal(client.notified[2].data.title, 'Created', 'the deletion carries what the index knew');
+        assert.equal(await service.index.getItem('calendar', 'cal1', 'e1'), null);
+    });
+
+    await t.test('without sync, a change made through the API fires nothing', async () => {
+        const { service, client } = makeService({ calendarSync: false });
+        await service.call('createEvent', { calendar: 'cal1', input: { title: 'Created', start: { date: '2027-01-12' } } });
+        assert.deepEqual(client.notified, []);
+    });
+
+    await t.test('reports the access and sync state of both features', async () => {
+        const { service } = makeService();
+        const status = await service.call('status', {});
+        assert.equal(status.calendar.access, 'write');
+        assert.equal(status.calendar.sync, true);
+        assert.equal(status.contacts.access, 'read');
+        assert.equal(status.contacts.sync, false);
+        assert.equal(status.calendar.kind, 'graph');
+    });
+
+    await t.test('a sync round without the scope reports the missing consent once', async () => {
+        const { service, client } = makeService({ scope: ['Mail.ReadWrite'] });
+        await service.runRound('calendar');
+        await service.runRound('calendar');
+        service.close();
+        assert.deepEqual(
+            client.notified.map(entry => [entry.event, entry.data.feature]),
+            [['accountScopesMissing', 'calendar']]
+        );
+        assert.equal((await service.index.getStatus('calendar')).state, 'needsConsent');
+    });
+});

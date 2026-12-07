@@ -54,6 +54,11 @@ proxy = false      # Set to true if using HAProxy with send-proxy option
 # setting (Configuration > MCP in the admin UI), which starts out disabled.
 enabled = true
 
+[calendarContacts]
+# Calendar and contacts support. While false the routes, account and OAuth2 application fields,
+# admin pages, webhook events and MCP tools of the feature are not registered at all.
+enabled = false
+
 [dbs]
 # redis connection
 redis = "redis://127.0.0.1:6379/8"

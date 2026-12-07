@@ -895,6 +895,20 @@
                             "const": false
                         }
                     ]
+                },
+                "calendarSync": {
+                    "type": "boolean",
+                    "description": "Sync calendars and send calendar webhooks for this account",
+                    "examples": [
+                        true
+                    ]
+                },
+                "contactSync": {
+                    "type": "boolean",
+                    "description": "Sync contacts and send contact webhooks for this account",
+                    "examples": [
+                        true
+                    ]
                 }
             },
             "additionalProperties": false,
@@ -1729,6 +1743,30 @@
                     "description": "OAuth2 redirect URI configured in the provider",
                     "examples": [
                         "https://myservice.com/oauth"
+                    ]
+                },
+                "calendarAccess": {
+                    "type": "string",
+                    "description": "Calendar access the application asks for: none, read (read-only scopes) or write",
+                    "examples": [
+                        "write"
+                    ],
+                    "enum": [
+                        "none",
+                        "read",
+                        "write"
+                    ]
+                },
+                "contactsAccess": {
+                    "type": "string",
+                    "description": "Contacts access the application asks for: none, read (read-only scopes) or write",
+                    "examples": [
+                        "write"
+                    ],
+                    "enum": [
+                        "none",
+                        "read",
+                        "write"
                     ]
                 }
             },
@@ -3446,6 +3484,21 @@
                 "notifyCalendarEvents": {
                     "type": "boolean",
                     "description": "Include the `notifyCalendarEvents` setting in the response",
+                    "default": false
+                },
+                "calendarSyncInterval": {
+                    "type": "boolean",
+                    "description": "Include the `calendarSyncInterval` setting in the response",
+                    "default": false
+                },
+                "contactSyncInterval": {
+                    "type": "boolean",
+                    "description": "Include the `contactSyncInterval` setting in the response",
+                    "default": false
+                },
+                "pimIndexLimit": {
+                    "type": "boolean",
+                    "description": "Include the `pimIndexLimit` setting in the response",
                     "default": false
                 },
                 "logs": {
@@ -6571,6 +6624,20 @@
                             "const": false
                         }
                     ]
+                },
+                "calendarSync": {
+                    "type": "boolean",
+                    "description": "Sync calendars and send calendar webhooks for this account",
+                    "examples": [
+                        true
+                    ]
+                },
+                "contactSync": {
+                    "type": "boolean",
+                    "description": "Sync contacts and send contact webhooks for this account",
+                    "examples": [
+                        true
+                    ]
                 }
             },
             "additionalProperties": false,
@@ -7312,6 +7379,30 @@
                         "maxLength": 255
                     }
                 },
+                "calendarAccess": {
+                    "type": "string",
+                    "description": "Calendar access the application asks for: none, read (read-only scopes) or write",
+                    "examples": [
+                        "write"
+                    ],
+                    "enum": [
+                        "none",
+                        "read",
+                        "write"
+                    ]
+                },
+                "contactsAccess": {
+                    "type": "string",
+                    "description": "Contacts access the application asks for: none, read (read-only scopes) or write",
+                    "examples": [
+                        "write"
+                    ],
+                    "enum": [
+                        "none",
+                        "read",
+                        "write"
+                    ]
+                },
                 "serviceClient": {
                     "description": "Service client ID for 2-legged OAuth2 applications",
                     "examples": [
@@ -7671,6 +7762,33 @@
                 "notifyCalendarEvents": {
                     "type": "boolean",
                     "description": "Include parsed calendar event data in webhook payloads"
+                },
+                "calendarSyncInterval": {
+                    "type": "integer",
+                    "description": "Seconds between calendar sync rounds of an account whose calendars have no push notifications (default 300)",
+                    "examples": [
+                        300
+                    ],
+                    "minimum": 60,
+                    "maximum": 86400
+                },
+                "contactSyncInterval": {
+                    "type": "integer",
+                    "description": "Seconds between contacts sync rounds (default 900). Google and CardDAV contacts have no push notifications",
+                    "examples": [
+                        900
+                    ],
+                    "minimum": 60,
+                    "maximum": 86400
+                },
+                "pimIndexLimit": {
+                    "type": "integer",
+                    "description": "The most events, or contacts, the sync index of one account may hold (default 50000). Past it, that feature stops syncing for the account",
+                    "examples": [
+                        50000
+                    ],
+                    "minimum": 100,
+                    "maximum": 10000000
                 },
                 "logs": {
                     "type": "object",

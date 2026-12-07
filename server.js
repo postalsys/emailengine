@@ -3116,7 +3116,8 @@ const COMMAND_HANDLERS = new Map([
         'deleteMailbox',
         'uploadMessage',
         'getAttachment',
-        'listSignatures'
+        'listSignatures',
+        'pimCall'
     ].map(cmd => [cmd, commandAccountOperation]),
     ['subconnections', commandSubconnections],
     ['googlePubSub', commandGooglePubSub],
