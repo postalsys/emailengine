@@ -1,5 +1,62 @@
 # Changelog
 
+## [2.92.0](https://github.com/postalsys/emailengine/compare/v2.91.5...v2.92.0) (2026-12-07)
+
+
+### Features
+
+* code-free filter for which emails go to the AI provider, deprecate the filter script ([2608faa](https://github.com/postalsys/emailengine/commit/2608faacf3fac1b4fe561d3c223d7b567f54f7bb))
+* code-free webhook route conditions and JSON templates, deprecate route scripts ([6d09ed4](https://github.com/postalsys/emailengine/commit/6d09ed43c91c5bf93b10e986d97e8bec4539d712))
+* create and change webhook routes through the API ([33508aa](https://github.com/postalsys/emailengine/commit/33508aa827e26b1e6a4a4131b45e358df812d93e))
+* take the MCP endpoint out of beta ([0e233bb](https://github.com/postalsys/emailengine/commit/0e233bb3f46d65144c679e3861e60223ca36044d))
+* trust extra certificate authorities for every outbound TLS connection with EENGINE_EXTRA_CA_CERTS ([cc03527](https://github.com/postalsys/emailengine/commit/cc03527f28791a8207f827f53ba46d5ba894e1a6))
+
+
+### Bug Fixes
+
+* /health/ready waits until an enabled SMTP server and IMAP proxy are listening ([4b18413](https://github.com/postalsys/emailengine/commit/4b18413c56a1da9b4b823e61dbe22a721532975c))
+* a Gmail Pub/Sub notification is no longer held back 30 seconds when its pull loop is replaced ([512d841](https://github.com/postalsys/emailengine/commit/512d841c2bdfa11db7f0ebc6026abbdc699a18b3))
+* a hosted form signup with a redirect URL works on an instance without a Service URL ([a63380d](https://github.com/postalsys/emailengine/commit/a63380dde9486e87cf83ae23234326a560e73c40))
+* a request the license precondition refuses no longer runs its handler ([ebebc66](https://github.com/postalsys/emailengine/commit/ebebc668c3ad631c4ae30aefc42a3e0296794ed0))
+* add safety controls for agents that send mail ([113a6f3](https://github.com/postalsys/emailengine/commit/113a6f304138ef3ed5b83515d823cf589eec436b))
+* an instance without a license answers its API with 403 LicenseRequired, and an unknown API path with a JSON 404 ([cf228a2](https://github.com/postalsys/emailengine/commit/cf228a2006d0c731a65c04d0e25a06f2c7c76638))
+* announce a Graph message that arrives in the second its account was added ([4b740ed](https://github.com/postalsys/emailengine/commit/4b740ed022a8176b3e40800f6d81766b805f396e))
+* announce a new IMAP message that arrives in the second its account was added, or with an older Date header ([133a813](https://github.com/postalsys/emailengine/commit/133a813f83ad2ca537fbe0d5ef19445b82f3aaa1))
+* answer MCP initialize again when the builtin tool is in the catalog ([e173aa1](https://github.com/postalsys/emailengine/commit/e173aa15effc4d21e942b50f9625810a7de5e0da))
+* connect a Graph account that reads another user's mailbox without User.Read.All ([cd548e9](https://github.com/postalsys/emailengine/commit/cd548e9243a7335b9a4e28c9b63f66d356801f56))
+* count outbox retries and send-now against a token's send limit ([63bfc20](https://github.com/postalsys/emailengine/commit/63bfc2033c0a16aaf228f47e7632d3d618fb532d))
+* document requiredPermission as the action and group pair it is ([1d17e54](https://github.com/postalsys/emailengine/commit/1d17e54cc9e1aff88e8141096eace6dd41651469))
+* generating a hosted form link without a Service URL answers 409, not 500 ([89bcb00](https://github.com/postalsys/emailengine/commit/89bcb008e4c89a1b8afdeb6939e094be7965e914))
+* give the admin dropdown menus their menu item roles ([a4204ee](https://github.com/postalsys/emailengine/commit/a4204ee63c7c6b1b0d40909c1962fd34dd9538ac))
+* give the admin pages a main landmark and name every dialog by its heading ([cfe525c](https://github.com/postalsys/emailengine/commit/cfe525c686ad52339d25b1fa69c61921b9756887))
+* group the account edit form's IMAP and SMTP fields under their headings ([e5241be](https://github.com/postalsys/emailengine/commit/e5241be011c75716c81fb1739c82ced765ec26fb))
+* guide agents to their own mailbox and a wake-up route ([47864d1](https://github.com/postalsys/emailengine/commit/47864d1b8e50f5758c05066f1fc1437cb5d46ee5))
+* keep a passkey's transports at registration, so the list says what kind of authenticator it is ([e8db251](https://github.com/postalsys/emailengine/commit/e8db2516d8616fc6c5df6fb2b9bd50f91d0d46b9))
+* keep reply-only tokens from storing a message to reply to ([a45f85e](https://github.com/postalsys/emailengine/commit/a45f85ec6be21c5a8f9457d80d5ed8c8e7d788de))
+* let a test suite shorten the timers it has to wait for through EENGINE_* durations ([0e1850c](https://github.com/postalsys/emailengine/commit/0e1850cf461c6346fff08039f13d62b203280e68))
+* let EENGINE_GOOGLE_API_URL, EENGINE_MICROSOFT_LOGIN_URL and EENGINE_MICROSOFT_GRAPH_URL move the provider APIs ([04a42fa](https://github.com/postalsys/emailengine/commit/04a42fa48dd0782cb97f0070115c0f90ed211431))
+* let EENGINE_LICENSE_SERVER_URL and EENGINE_RELEASE_INFO_URL move the license server and the release feed ([e45d047](https://github.com/postalsys/emailengine/commit/e45d0471add41f600f083d1bd90b1ed358a2f55b))
+* make the code editor toolbar actions buttons instead of links ([914d3ae](https://github.com/postalsys/emailengine/commit/914d3aeed36a59efa5e3eafc34713860c5311834))
+* mark the current menu entry and a revealed secret for screen readers, and close a notice before the page has loaded ([3b61ee9](https://github.com/postalsys/emailengine/commit/3b61ee96deae93daf3dd385f7381868f0c2be07f))
+* name a reply's recipients in the MCP send confirmation ([8eac36c](https://github.com/postalsys/emailengine/commit/8eac36c9172903d27977e569130949d4fd67208f))
+* name each API reference anchor link for its operation, and tell screen readers what is required ([ecb4ad6](https://github.com/postalsys/emailengine/commit/ecb4ad630b26f41446af6f8b2991728795eb9866))
+* name each code editor and its controls for the field they edit ([0fcfd3e](https://github.com/postalsys/emailengine/commit/0fcfd3e80c16a1d7aecfabd1427e614c7131b4a9))
+* name the condition rows and the hosted form's server sections, and mark the current queue tab ([3f66a3a](https://github.com/postalsys/emailengine/commit/3f66a3a780b6ec1f7403272b629d4312ef0370dc))
+* name the TLS page's certificate selects and file buttons, and stack the upload buttons on narrow screens ([678f18b](https://github.com/postalsys/emailengine/commit/678f18b3ff1e5f6f31628da75ae75ec6367c11fe))
+* offer a reply-only credential only the tools it can call ([5150230](https://github.com/postalsys/emailengine/commit/5150230fbfec8dd0108c0626a73d70b72a9b0334))
+* put the admin sidebar links in a Main navigation landmark, and name the top bar ([a3200d5](https://github.com/postalsys/emailengine/commit/a3200d567fd63f7cf6ad7dabdd7bd6545324cc13))
+* read a message the IMAP session has not seen yet ([81bd387](https://github.com/postalsys/emailengine/commit/81bd387ecf8a3c169912717ff52ace2b8279dea0))
+* read whole conversations and short message listings ([d79bc43](https://github.com/postalsys/emailengine/commit/d79bc433285df3be03fb0081b6fa3d4731737c40))
+* send no TLS server name for an address literal ([a3c34cc](https://github.com/postalsys/emailengine/commit/a3c34ccb9cdc212457fe1884bc172fa7114483ad))
+* serve agent documentation and prompts from the MCP endpoint ([5801f85](https://github.com/postalsys/emailengine/commit/5801f8568680c87fbea9075ce8a82ff8c3ca9ee2))
+* the webhook route and AI filter forms show the section of an option the browser restores on Back ([3947790](https://github.com/postalsys/emailengine/commit/394779071f9a02fec9c28b7c79e6e5673508a684))
+* the webhook route and AI filter forms show the section of the option chosen while the page was loading ([ba9997c](https://github.com/postalsys/emailengine/commit/ba9997c2ea9ef9b44bb66cbcab56e7c713d05e3a))
+* tidy the access token and MCP access pages ([35e9287](https://github.com/postalsys/emailengine/commit/35e9287bb204c6f1c2062d4a8331b069f7459c5f))
+* update dependencies ([4078249](https://github.com/postalsys/emailengine/commit/407824958fa60d781d5dbcb00cb56b1f75e10396))
+* update dependencies ([1e7ea9c](https://github.com/postalsys/emailengine/commit/1e7ea9cac3a4d522d8ad2a02c09190563ca64d9b))
+* update dependencies ([7bc01ce](https://github.com/postalsys/emailengine/commit/7bc01cec4eb0147cce24eba29ba11e34a03ef5f1))
+* use sentence case across the configuration pages ([c88a1c2](https://github.com/postalsys/emailengine/commit/c88a1c24ad5048a5b5d1e67f56931c3cfac2dfe3))
+
 ## [2.91.5](https://github.com/postalsys/emailengine/compare/v2.91.4...v2.91.5) (2026-11-29)
 
 
