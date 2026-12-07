@@ -70,6 +70,7 @@ const GOLDEN_ROUTES = [
     'GET /v1/account/{account}/exports',
     'GET /v1/account/{account}/mailboxes',
     'GET /v1/account/{account}/message/{message}',
+    'GET /v1/account/{account}/message/{message}/invitations',
     'GET /v1/account/{account}/message/{message}/source',
     'GET /v1/account/{account}/messages',
     'GET /v1/account/{account}/oauth-token',
@@ -117,6 +118,7 @@ const GOLDEN_ROUTES = [
     'POST /v1/account/{account}/export',
     'POST /v1/account/{account}/mailbox',
     'POST /v1/account/{account}/message',
+    'POST /v1/account/{account}/message/{message}/rsvp',
     'POST /v1/account/{account}/message/{message}/submit',
     'POST /v1/account/{account}/outbox/{queueId}/promote',
     'POST /v1/account/{account}/outbox/{queueId}/retry',
@@ -428,6 +430,9 @@ test('API route table and authentication', async t => {
                 'DELETE /v1/account/{account}/message/{message}',
                 'PUT /v1/account/{account}/message/{message}/move',
                 'GET /v1/account/{account}/message/{message}/source',
+                // Added after the split, and no widening: it parses the calendar parts of a
+                // message, which the attachment route above already hands to the same token
+                'GET /v1/account/{account}/message/{message}/invitations',
                 'POST /v1/account/{account}/message',
                 'GET /v1/account/{account}/text/{text}',
                 'GET /v1/account/{account}/attachment/{attachment}',
@@ -438,6 +443,10 @@ test('API route table and authentication', async t => {
             [GROUP.SUBMIT]: [
                 'POST /v1/account/{account}/submit',
                 'POST /v1/account/{account}/message/{message}/submit',
+                // Added after the split, and no widening: it sends one reply to the organizer of
+                // an invitation the account received, which the submit route above can already
+                // send to any address
+                'POST /v1/account/{account}/message/{message}/rsvp',
                 'POST /v1/delivery-test/account/{account}'
             ],
             [GROUP.OUTBOX]: [

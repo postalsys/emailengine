@@ -1369,8 +1369,20 @@
             "surface": "api"
         },
         {
+            "method": "GET",
+            "path": "/v1/account/{account}/message/{message}/invitations",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "PUT",
             "path": "/v1/account/{account}/message/{message}/move",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/message/{message}/rsvp",
             "auth": "api-token/required",
             "surface": "api"
         },

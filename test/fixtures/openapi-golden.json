@@ -4771,6 +4771,257 @@
           }
         }
       },
+      "InvitationOwnAttendee": {
+        "type": "object",
+        "description": "The account's own entry among the attendees, when one matches the account or the message's recipients",
+        "nullable": true,
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Address, lowercased",
+            "example": "ann@example.com"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name, when given",
+            "example": "Ann Example"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role in lowercase: req-participant, opt-participant, non-participant or chair",
+            "example": "req-participant"
+          },
+          "status": {
+            "type": "string",
+            "description": "Answer in lowercase: needs-action, accepted, tentative, declined or delegated",
+            "example": "needs-action"
+          },
+          "rsvp": {
+            "type": "boolean",
+            "description": "Whether the organizer asked for an answer",
+            "example": true
+          }
+        }
+      },
+      "InvitationTime": {
+        "type": "object",
+        "description": "A start, end or occurrence time",
+        "nullable": true,
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "The instant, in UTC. Absent for an all-day boundary",
+            "example": "2027-01-12T07:00:00.000Z",
+            "x-format": {
+              "isoDate": true
+            }
+          },
+          "date": {
+            "type": "string",
+            "description": "The calendar date of an all-day boundary. Absent for a timed one",
+            "example": "2027-01-12"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The time zone the organizer wrote the time in, when it named one",
+            "example": "Europe/Tallinn"
+          }
+        }
+      },
+      "InvitationRecurrence": {
+        "type": "array",
+        "description": "Recurrence rules of a series",
+        "items": {
+          "type": "string",
+          "example": "RRULE:FREQ=WEEKLY;BYDAY=TU"
+        }
+      },
+      "InvitationOccurrence": {
+        "type": "object",
+        "description": "Set when the event is one occurrence of a series: its original start",
+        "nullable": true,
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "The instant, in UTC. Absent for an all-day boundary",
+            "example": "2027-01-12T07:00:00.000Z",
+            "x-format": {
+              "isoDate": true
+            }
+          },
+          "date": {
+            "type": "string",
+            "description": "The calendar date of an all-day boundary. Absent for a timed one",
+            "example": "2027-01-12"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The time zone the organizer wrote the time in, when it named one",
+            "example": "Europe/Tallinn"
+          }
+        }
+      },
+      "InvitationParticipant": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Address, lowercased",
+            "example": "ann@example.com"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name, when given",
+            "example": "Ann Example"
+          }
+        }
+      },
+      "InvitationAttendee": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Address, lowercased",
+            "example": "ann@example.com"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name, when given",
+            "example": "Ann Example"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role in lowercase: req-participant, opt-participant, non-participant or chair",
+            "example": "req-participant"
+          },
+          "status": {
+            "type": "string",
+            "description": "Answer in lowercase: needs-action, accepted, tentative, declined or delegated",
+            "example": "needs-action"
+          },
+          "rsvp": {
+            "type": "boolean",
+            "description": "Whether the organizer asked for an answer",
+            "example": true
+          }
+        }
+      },
+      "InvitationAttendees": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InvitationAttendee"
+        }
+      },
+      "InvitationEvent": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "The event UID, shared by every copy of the event",
+            "example": "040000008200E00074C5B7101A82E008"
+          },
+          "sequence": {
+            "type": "integer",
+            "description": "Revision number. A higher one supersedes an earlier invitation for the same UID",
+            "example": 2
+          },
+          "status": {
+            "type": "string",
+            "description": "Event status in lowercase, when given",
+            "example": "confirmed",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "example": "Quarterly planning",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "example": "Agenda in the shared document",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "example": "Room 4.12",
+            "nullable": true
+          },
+          "start": {
+            "$ref": "#/components/schemas/InvitationTime"
+          },
+          "end": {
+            "$ref": "#/components/schemas/InvitationTime"
+          },
+          "allDay": {
+            "type": "boolean",
+            "example": false
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/InvitationRecurrence"
+          },
+          "recurrenceId": {
+            "$ref": "#/components/schemas/InvitationOccurrence"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/InvitationParticipant"
+          },
+          "attendees": {
+            "$ref": "#/components/schemas/InvitationAttendees"
+          }
+        }
+      },
+      "InvitationEvents": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InvitationEvent"
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "properties": {
+          "attachment": {
+            "type": "string",
+            "description": "Id of the calendar part, for downloading the raw iCalendar file",
+            "example": "AAAAAQAABRYyLjI"
+          },
+          "filename": {
+            "type": "string",
+            "example": "invite.ics",
+            "nullable": true
+          },
+          "contentType": {
+            "type": "string",
+            "example": "text/calendar"
+          },
+          "method": {
+            "type": "string",
+            "description": "iTIP method: REQUEST is an invitation or an update, CANCEL a cancellation, REPLY an attendee answer, PUBLISH a plain event",
+            "example": "REQUEST",
+            "nullable": true
+          },
+          "attendee": {
+            "$ref": "#/components/schemas/InvitationOwnAttendee"
+          },
+          "events": {
+            "$ref": "#/components/schemas/InvitationEvents"
+          }
+        }
+      },
+      "InvitationList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Invitation"
+        }
+      },
+      "MessageInvitationsResponse": {
+        "type": "object",
+        "properties": {
+          "invitations": {
+            "$ref": "#/components/schemas/InvitationList"
+          }
+        }
+      },
       "MessageMove": {
         "type": "object",
         "example": {
@@ -4815,6 +5066,94 @@
         "required": [
           "path"
         ]
+      },
+      "RsvpStatus": {
+        "type": "string",
+        "description": "The answer",
+        "example": "accepted",
+        "enum": [
+          "accepted",
+          "tentative",
+          "declined"
+        ]
+      },
+      "RsvpRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RsvpStatus"
+          },
+          "comment": {
+            "type": "string",
+            "description": "A note to the organizer, included in the reply",
+            "example": "I will join remotely",
+            "maxLength": 2000,
+            "x-convert": {
+              "trim": true
+            }
+          },
+          "uid": {
+            "type": "string",
+            "description": "Answer the event with this UID, when the message carries several",
+            "example": "040000008200E00074C5B7101A82E008",
+            "maxLength": 1024
+          },
+          "attachment": {
+            "type": "string",
+            "description": "Answer the invitation in this calendar part, when the message carries several",
+            "example": "AAAAAQAABRYyLjI",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RsvpResponse": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "UID of the event answered",
+            "example": "040000008200E00074C5B7101A82E008"
+          },
+          "status": {
+            "type": "string",
+            "description": "The answer sent",
+            "example": "accepted"
+          },
+          "attendee": {
+            "type": "string",
+            "description": "The attendee address the answer was given for",
+            "example": "bob@example.com"
+          },
+          "organizer": {
+            "type": "string",
+            "description": "Where the reply was sent",
+            "example": "ann@example.com"
+          },
+          "queueId": {
+            "type": "string",
+            "description": "Outbox queue ID of the reply",
+            "example": "1869c5692565f756b33"
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Message-ID of the reply",
+            "example": "<a2184d08-a470-fec6-a493-fa211a3756e9@example.com>"
+          },
+          "sendAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the reply is sent",
+            "example": "2021-07-08T07:06:34.336Z"
+          },
+          "calendarUpdated": {
+            "type": "boolean",
+            "description": "Whether the account's own calendar copy was updated. False when the answer went out by email only",
+            "example": false
+          }
+        }
       },
       "DraftSmtpEnvelopeTo": {
         "type": "array",
@@ -17327,6 +17666,141 @@
         "x-ee-group": "message"
       }
     },
+    "/v1/account/{account}/message/{message}/invitations": {
+      "get": {
+        "summary": "List meeting invitations in a message",
+        "operationId": "getV1AccountAccountMessageMessageInvitations",
+        "description": "Reads the calendar parts (text/calendar and .ics files) of a message and returns what they say: the method, every event with its times, organizer and attendees, and which attendee is the account. A message without calendar data returns an empty list.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Unique identifier for the email account",
+              "example": "user123",
+              "maxLength": 256,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "Unique identifier for the email account",
+            "required": true
+          },
+          {
+            "name": "message",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Message ID",
+              "example": "AAAAAQAACnA",
+              "maxLength": 256
+            },
+            "description": "Message ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Message"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the invitations in the message, an empty list when it has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageInvitationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable - the worker processing this account is not available, try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "read",
+        "x-ee-group": "message"
+      }
+    },
     "/v1/account/{account}/message/{message}/move": {
       "put": {
         "summary": "Move a message to a specified folder",
@@ -17469,6 +17943,170 @@
         },
         "x-ee-action": "write",
         "x-ee-group": "message"
+      }
+    },
+    "/v1/account/{account}/message/{message}/rsvp": {
+      "post": {
+        "summary": "Answer a meeting invitation",
+        "operationId": "postV1AccountAccountMessageMessageRsvp",
+        "description": "Accepts, tentatively accepts or declines an invitation the message carries, by emailing an iCalendar REPLY to the organizer from the account. The reply is queued like any other message and threads under the invitation. The account's own calendar is not changed, so `calendarUpdated` is false.<br/><br/>Delivery is asynchronous. A 2xx means the message was queued, not that it was sent. Failed attempts are retried with exponential backoff up to the configured deliveryAttempts; follow the outcome through the Outbox endpoints or the messageSent, messageDeliveryError and messageFailed webhooks.<br/><br/>For SMTP accounts EmailEngine uploads the sent message to the Sent Mail folder after delivery. Gmail API and MS Graph accounts file sent messages themselves, so no upload is performed.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "Unique key to prevent duplicate processing of the same request",
+              "example": "submit-12345",
+              "minLength": 0,
+              "maxLength": 1024,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "Unique key to prevent duplicate processing of the same request"
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Unique identifier for the email account",
+              "example": "user123",
+              "maxLength": 256,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "Unique identifier for the email account",
+            "required": true
+          },
+          {
+            "name": "message",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Message ID",
+              "example": "AAAAAQAACnA",
+              "maxLength": 256
+            },
+            "description": "Message ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Submit"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RsvpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the queue ID of the reply. Delivery happens asynchronously - a 200 means queued, not sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RsvpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable - the worker processing this account is not available, try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-impact": "sends",
+        "x-ee-behavior": [
+          "Delivery is asynchronous. A 2xx means the message was queued, not that it was sent. Failed attempts are retried with exponential backoff up to the configured deliveryAttempts; follow the outcome through the Outbox endpoints or the messageSent, messageDeliveryError and messageFailed webhooks.",
+          "For SMTP accounts EmailEngine uploads the sent message to the Sent Mail folder after delivery. Gmail API and MS Graph accounts file sent messages themselves, so no upload is performed."
+        ],
+        "x-ee-action": "send",
+        "x-ee-group": "submit"
       }
     },
     "/v1/account/{account}/message/{message}/source": {
