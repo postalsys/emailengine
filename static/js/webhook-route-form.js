@@ -127,11 +127,15 @@
             for (const radio of radios) {
                 radio.addEventListener('change', show);
             }
-            // Sync once now: this runs at DOMContentLoaded, after the page's other scripts, so a
-            // choice made before that (a quick click, or the browser restoring the form on Back,
-            // which fires no change event) would otherwise leave the server-rendered section showing
+            // Sync now and again at pageshow: a choice made before this runs (a quick click) or
+            // restored by the browser on Back fires no change event, and Chromium restores the
+            // form after DOMContentLoaded, so syncing only here left the server-rendered section
+            // showing beside the restored choice. pageshow fires after the restore, on a normal
+            // load and on one from the back-forward cache alike. Only the later call runs onShow:
+            // the editors it resizes are set up by the page's own script, after this one
             if (radios.length) {
                 sync();
+                window.addEventListener('pageshow', show);
             }
         };
         switchSections('route-mode-radio', 'route-mode-section', 'route-mode-', 'filter', mode => {

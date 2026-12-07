@@ -139,6 +139,21 @@ test.describe('webhook route filter form', () => {
         expect(errors, errors.join('\n')).toHaveLength(0);
     });
 
+    test('a choice the browser restores on Back shows its section', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        // Chromium restores form controls after DOMContentLoaded, when the form script has
+        // already synced, so the restored choice used to sit beside the server-rendered section
+        await page.goto('/admin/webhooks/new');
+        await page.locator('#outputTemplate').check({ force: true });
+        await page.goto('/admin/webhooks');
+        await page.goBack();
+        await expect(page.locator('#outputTemplate')).toBeChecked();
+        await expect(page.locator('#output-template')).toBeVisible();
+        await expect(page.locator('#output-fields')).toBeHidden();
+
+        expect(errors, errors.join('\n')).toHaveLength(0);
+    });
+
     test('a broken condition and a broken template are both reported', async ({ page }) => {
         const errors = trackConsoleErrors(page);
         await page.goto('/admin/webhooks/new');
