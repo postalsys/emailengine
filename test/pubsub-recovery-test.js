@@ -373,6 +373,32 @@ test('Pub/Sub subscription recovery tests', async t => {
         mockSets['ee:oapp:sub'] = new Set(['test-app']);
     });
 
+    await t.test('an instance stopped while it fetched its token does not start a pull', async () => {
+        let pulls = 0;
+        let instance;
+        const client = {
+            request: async () => {
+                pulls++;
+                return { receivedMessages: [] };
+            }
+        };
+        await withMockedOauth2Apps(
+            {
+                getClient: async () => client,
+                // remove() lands while the token is fetched: there is no pull yet for it to abort
+                getServiceAccessToken: async () => {
+                    instance.stopped = true;
+                    return 'mock-token';
+                }
+            },
+            async () => {
+                instance = createTestInstance({ client });
+                await instance.run();
+                assert.strictEqual(pulls, 0, 'no pull after the instance was stopped');
+            }
+        )();
+    });
+
     await t.test('pull loop detects 404 and calls ensurePubsub to recover', async () => {
         let ensurePubsubCalls = [];
         let setMetaCalls = [];
