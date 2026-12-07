@@ -42,6 +42,12 @@ class OutlookClient {
         if (/\/events$/.test(path) && method === 'post') {
             return { id: 'e1' };
         }
+        if (path === '/me/events' && method === 'get') {
+            return { value: /'known-uid'/.test(payload.$filter) ? [{ id: 'e1', calendar: { id: 'cal1' } }] : [] };
+        }
+        if (/\/events\/e1\/accept$/.test(path)) {
+            return '';
+        }
         if (/\/events\/e1$/.test(path)) {
             return {
                 id: 'e1',
@@ -138,6 +144,17 @@ test('calendar and contacts service', async t => {
         assert.equal(status.contacts.access, 'read');
         assert.equal(status.contacts.sync, false);
         assert.equal(status.calendar.kind, 'graph');
+    });
+
+    await t.test('an invitation is answered in the calendar when the calendar holds it', async () => {
+        const { service, client } = makeService();
+        const found = await service.call('respondToInvitation', { uid: 'known-uid', status: 'accepted', comment: 'ok' });
+        assert.equal(found.calendarUpdated, true);
+        assert.equal(found.emailed, true, 'Microsoft 365 tells the organizer itself');
+        assert.ok(client.requests.some(entry => entry.path === '/me/events/e1/accept'));
+
+        const missing = await service.call('respondToInvitation', { uid: 'other-uid', status: 'accepted' });
+        assert.deepEqual(missing, { calendarUpdated: false, emailed: false }, 'the email reply is what is left');
     });
 
     await t.test('a sync round without the scope reports the missing consent once', async () => {

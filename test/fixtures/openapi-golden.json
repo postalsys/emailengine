@@ -6740,7 +6740,7 @@
           },
           "queueId": {
             "type": "string",
-            "description": "Outbox queue ID of the reply",
+            "description": "Outbox queue ID of the reply, when it was emailed from the account",
             "example": "1869c5692565f756b33"
           },
           "messageId": {
@@ -25620,7 +25620,7 @@
       "post": {
         "summary": "Answer a meeting invitation",
         "operationId": "postV1AccountAccountMessageMessageRsvp",
-        "description": "Accepts, tentatively accepts or declines an invitation the message carries, by emailing an iCalendar REPLY to the organizer from the account. The reply is queued like any other message and threads under the invitation. The account's own calendar is not changed, so `calendarUpdated` is false.<br/><br/>Delivery is asynchronous. A 2xx means the message was queued, not that it was sent. Failed attempts are retried with exponential backoff up to the configured deliveryAttempts; follow the outcome through the Outbox endpoints or the messageSent, messageDeliveryError and messageFailed webhooks.<br/><br/>For SMTP accounts EmailEngine uploads the sent message to the Sent Mail folder after delivery. Gmail API and MS Graph accounts file sent messages themselves, so no upload is performed.",
+        "description": "Accepts, tentatively accepts or declines an invitation the message carries. When the account has calendar access the answer is given in its calendar, which tells the organizer, and `calendarUpdated` is true. Otherwise an iCalendar REPLY is emailed to the organizer from the account, queued like any other message and threaded under the invitation, and `calendarUpdated` is false.<br/><br/>Delivery is asynchronous. A 2xx means the message was queued, not that it was sent. Failed attempts are retried with exponential backoff up to the configured deliveryAttempts; follow the outcome through the Outbox endpoints or the messageSent, messageDeliveryError and messageFailed webhooks.<br/><br/>For SMTP accounts EmailEngine uploads the sent message to the Sent Mail folder after delivery. Gmail API and MS Graph accounts file sent messages themselves, so no upload is performed.",
         "parameters": [
           {
             "name": "x-ee-timeout",

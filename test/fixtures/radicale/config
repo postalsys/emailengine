@@ -1,0 +1,11 @@
+# Radicale configuration for test/pim-dav-live-test.js (CI starts the server from it)
+[server]
+hosts = 0.0.0.0:5232
+[auth]
+type = htpasswd
+htpasswd_filename = /config/users
+htpasswd_encryption = plain
+[storage]
+filesystem_folder = /data/collections
+[rights]
+type = owner_only

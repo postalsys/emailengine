@@ -123,6 +123,15 @@ jobs:
                   node-version: ${{ matrix.node }}
                   cache: npm
             - run: npm ci
+            # A CalDAV and CardDAV server for test/pim-dav-live-test.js, which is skipped without
+            # one. Radicale schedules nothing on the server, so the invitation emails EmailEngine
+            # sends for such servers are exercised as well
+            - name: Start a CalDAV and CardDAV server
+              run: |
+                  docker run -d --name radicale -p 127.0.0.1:5232:5232 -v "${{ github.workspace }}/test/fixtures/radicale:/config:ro" tomsquest/docker-radicale@sha256:7e202356e891644306c26254e9624979eb668f9b1c4808df8a6a4c25767f04df
+                  for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:5232/ && exit 0; sleep 1; done
+                  docker logs radicale
+                  exit 1
             # No secrets: the unit tier is hermetic, so it runs the same on forks and Dependabot
             # pull requests as on master
             - name: Run unit tests
@@ -130,6 +139,7 @@ jobs:
                   npm run ${{ matrix.script }}
               env:
                   NODE_ENV: test
+                  EE_DAV_TEST_URL: http://127.0.0.1:5232/
 
     # A Node.js release EmailEngine can not start on has to stop with the message that says how to
     # upgrade, before anything that would fail on it is loaded: a one-click DigitalOcean droplet
