@@ -35,7 +35,7 @@
         <span class="ee-ref-chevron icon-[tabler--chevron-right] shrink-0 {{#if primary}}size-4{{else}}size-3.5{{/if}}"></span>
         {{!-- truncate, not just nowrap: the preview is a hint about what is inside the group,
               so it gives up its tail rather than pushing the summary past the viewport --}}
-        <span class="min-w-0 truncate">{{label}}{{#if preview}}<span
+        <span class="min-w-0 truncate">{{label}}{{#if preview}}<span class="sr-only">: </span><span
                 class="text-base-content/45 ms-1.5 font-normal">{{preview}}</span>{{/if}}</span>
     </summary>
     {{!-- own hash params are neutralized so they cannot fall through into nested ui/* calls inside the block --}}

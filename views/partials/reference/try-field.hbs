@@ -12,20 +12,20 @@
     parameter is not silently sent.
 --}}
 <label class="block">
-    <span class="text-base-content/70 text-xs font-semibold">{{name}}{{#if required}} <span class="text-error">*</span>{{/if}}</span>
+    <span class="text-base-content/70 text-xs font-semibold">{{name}}{{#if required}} <span class="text-error" aria-hidden="true">*</span>{{/if}}</span>
     {{#if isBoolean}}
-    <select class="select select-sm mt-1" data-param="{{name}}" data-in="{{in}}">
+    <select class="select select-sm mt-1" data-param="{{name}}" data-in="{{in}}"{{#if required}} aria-required="true"{{/if}}>
         <option value=""></option>
         <option value="true">true</option>
         <option value="false">false</option>
     </select>
     {{else if enumValues}}
-    <select class="select select-sm mt-1" data-param="{{name}}" data-in="{{in}}">
+    <select class="select select-sm mt-1" data-param="{{name}}" data-in="{{in}}"{{#if required}} aria-required="true"{{/if}}>
         <option value=""></option>
         {{#each enumValues}}<option value="{{value}}">{{value}}</option>{{/each}}
     </select>
     {{else}}
-    <input type="text" class="input input-sm mt-1" data-param="{{name}}" data-in="{{in}}"
+    <input type="text" class="input input-sm mt-1" data-param="{{name}}" data-in="{{in}}"{{#if required}} aria-required="true"{{/if}}
         {{#equals in "path"}}value="{{tryValue}}" {{/equals}}placeholder="{{#if tryValue}}{{tryValue}}{{else}}{{typeLabel}}{{/if}}">
     {{/if}}
 </label>

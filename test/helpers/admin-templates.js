@@ -34,4 +34,13 @@ function compileView(view) {
     return hbs.compile(fs.readFileSync(pathlib.join(VIEWS_DIR, view), 'utf-8'));
 }
 
-module.exports = { compileView };
+/**
+ * For a block partial, which renders only from a template that calls it
+ * @param {string} source - template source, e.g. '{{#> ui/card}}body{{/ui/card}}'
+ * @returns {Function} the compiled template
+ */
+function compileTemplate(source) {
+    return hbs.compile(source);
+}
+
+module.exports = { compileView, compileTemplate };

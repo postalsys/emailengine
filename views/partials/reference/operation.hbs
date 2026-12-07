@@ -21,7 +21,12 @@
             {{#if deprecated}}
             {{> ui/badge label="Deprecated" variant="warning" soft=true icon="" class=""}}
             {{/if}}
-            {{> reference/anchor-link target=id label="Link to this operation" class="ms-auto" small=""}}
+            {{!-- named for its operation: a links list shows dozens of these on one page --}}
+            {{#if summary}}
+            {{> reference/anchor-link target=id label=(concat "Link to this operation: " summary) class="ms-auto" small=""}}
+            {{else}}
+            {{> reference/anchor-link target=id label=(concat "Link to this operation: " methodLabel " " path) class="ms-auto" small=""}}
+            {{/if}}
         </div>
 
         {{#if summary}}
