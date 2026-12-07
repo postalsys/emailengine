@@ -115,9 +115,27 @@ test.describe('MCP consent and generator pages', () => {
     });
 
     test('approving sends the client a code, and declining everything does not', async ({ page }) => {
-        // The client's callback is off this origin; answered with an empty 204 so the browser stays
-        // on the consent page and the redirect it was sent can be read off the request
-        await page.route(`${REDIRECT_URI}*`, route => route.fulfill({ status: 204, body: '' }));
+        // Approving redirects to the client's callback, a real site. A route on the callback would not
+        // catch it (a route does not apply to the request a redirect leads to, and a glob's * stops at
+        // the query string), so the browser would reach claude.ai. The prompt's own POST is answered
+        // here instead: EmailEngine's response is fetched without following it, its redirect target
+        // recorded, and the browser given an empty 204, which keeps it on the consent page
+        let callback = null;
+        await page.route(
+            url => url.pathname === '/admin/mcp/authorize',
+            async route => {
+                if (route.request().method() !== 'POST') {
+                    return route.continue();
+                }
+                const response = await route.fetch({ maxRedirects: 0 });
+                const location = response.headers().location || '';
+                if (location.startsWith(REDIRECT_URI)) {
+                    callback = new URL(location);
+                    return route.fulfill({ status: 204, body: '' });
+                }
+                return route.fulfill({ response });
+            }
+        );
 
         await page.goto(authorizeUrl());
         await page.locator('#manage_none').check();
@@ -126,15 +144,16 @@ test.describe('MCP consent and generator pages', () => {
         // Nothing to mint: the page says so and stays put
         await expect(page.getByText('Choose at least one kind of access')).toBeVisible();
         expect(page.url()).toContain('/admin/mcp/authorize');
+        expect(callback).toBeNull();
         // and the count says there is nothing, rather than "0 of 0 MCP tools available"
         await expect(page.locator('#consentToolCount')).toContainText('No MCP tools available');
 
         await page.locator('#manage_operate').check();
         await page.locator('#mail_read').check();
-        const callback = page.waitForRequest(request => request.url().startsWith(REDIRECT_URI));
         await page.getByRole('button', { name: 'Approve' }).click();
 
-        const url = new URL((await callback).url());
+        await expect.poll(() => callback && callback.href).toBeTruthy();
+        const url = callback;
         expect(url.searchParams.get('code')).toMatch(/^[A-Za-z0-9_-]{20,}$/);
         expect(url.searchParams.get('state')).toBe('e2e-state');
         expect(url.searchParams.get('iss')).toBe(BASE_URL);
