@@ -37,7 +37,10 @@ const runInWorker = (pem, port) =>
 
 test('a self-signed server certificate in the bundle is trusted by the thread that applies it', async t => {
     const { cert, privateKey } = await createSelfSignedCertificate({ hostnames: ['fixture.test'], keyType: 'ec' });
-    const server = tls.createServer({ cert, key: privateKey }, socket => socket.end());
+    // the client closes the connection; the worker is terminated right after it answers, which can reset the
+    // connection under the server's socket (seen on Node 22 in CI), so a reset here is not an error of the test
+    const server = tls.createServer({ cert, key: privateKey }, socket => socket.on('error', () => {}));
+    server.on('tlsClientError', () => {});
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const { port } = server.address();
