@@ -244,7 +244,8 @@ test.describe('admin shell', () => {
         await ensureAdminSession(page);
         await page.goto('/admin');
 
-        const securityLink = page.getByRole('link', { name: 'Account security' });
+        // an entry of the user menu, so a menu item rather than a plain link
+        const securityLink = page.getByRole('menuitem', { name: 'Account security' });
         await expect(securityLink).toBeHidden();
 
         await page.locator('#userDropdown').click();
