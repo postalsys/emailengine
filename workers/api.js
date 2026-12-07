@@ -292,7 +292,7 @@ logger.info({
 });
 
 const { createRpcClient, respond, isCall } = require('../lib/worker-rpc');
-const { licensePreconditionApplies } = require('../lib/license-precondition');
+const { licensePreconditionApplies, licenseRefusal } = require('../lib/license-precondition');
 const rpc = createRpcClient({ port: parentPort, defaultTimeout: EENGINE_TIMEOUT, timeoutTag: 'T2' });
 const call = rpc.call;
 
@@ -460,11 +460,12 @@ parentPort.on('message', message => {
 });
 
 // Set by the certificate timer from the startup prechecks (scheduleCertificateReconciler) and read
-// by the onPreResponse extension (registerResponseExtensions)
+// by the onPreHandler extension (registerResponseExtensions)
 let assertPreconditionResult;
 
 /**
- * Runs the license prechecks and records the result the onPreResponse extension acts on
+ * Runs the license prechecks and records what they threw, which the onPreHandler extension turns
+ * into a refusal (false when the license is in order)
  * @returns {Promise<void>}
  */
 async function refreshPreconditions() {
@@ -472,7 +473,7 @@ async function refreshPreconditions() {
         await runPrechecks(redis);
         assertPreconditionResult = false;
     } catch (err) {
-        assertPreconditionResult = Boom.boomify(err, { statusCode: err.statusCode || 500 });
+        assertPreconditionResult = err;
     }
 }
 
@@ -1693,12 +1694,6 @@ function registerResponseExtensions(server) {
     const preResponse = async (request, h) => {
         let response = request.response;
 
-        // A route marked licensePrecheck: false (the license routes) stays open, so an instance without
-        // a working license can still report its state and register a key through the API
-        if (assertPreconditionResult && licensePreconditionApplies(request.route && request.route.settings)) {
-            response = assertPreconditionResult;
-        }
-
         // On error responses too: a client pacing itself by these headers needs them most on
         // the request that failed, and the JSON error path below copies output.headers over
         if (request.app.rateLimitHeaders) {
@@ -1773,14 +1768,16 @@ function registerResponseExtensions(server) {
             .code(error.output.statusCode);
     };
 
-    // A request the license precondition refuses never reaches its handler: preResponse alone
-    // replaced the answer after the handler had already run, so a refused write (a gateway
-    // created, an account deleted) took effect while the client was told it failed, and a client
-    // retrying the 500 repeated it. After authentication and validation, so a 401 or a 400 still
-    // comes first; preResponse below gives every refused answer the same body as before.
+    // A request the license precondition refuses never reaches its handler: the answer used to be
+    // replaced in onPreResponse, after the handler had run, so a refused write (a gateway created,
+    // an account deleted) took effect while the client was told it failed. Here it is after
+    // authentication and validation, so a missing token is still a 401 and invalid input a 400,
+    // and the refusal is a 403 the client can act on (licenseRefusal()). A route marked
+    // licensePrecheck: false (the license routes) stays open, so an instance without a working
+    // license can still report its state and register a key through the API.
     server.ext('onPreHandler', (request, h) => {
         if (assertPreconditionResult && licensePreconditionApplies(request.route && request.route.settings)) {
-            return assertPreconditionResult;
+            return licenseRefusal(assertPreconditionResult);
         }
         return h.continue;
     });

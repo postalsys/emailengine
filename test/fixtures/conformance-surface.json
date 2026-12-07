@@ -1249,6 +1249,12 @@
             "surface": "admin"
         },
         {
+            "method": "*",
+            "path": "/v1/{any*}",
+            "auth": "inherited",
+            "surface": "core"
+        },
+        {
             "method": "POST",
             "path": "/v1/account",
             "auth": "api-token/required",

@@ -45,6 +45,7 @@ const GOLDEN_ROUTES = {
     'GET /oauth': 'false',
     'GET /admin/changes': 'inherited',
     'GET /metrics': 'api-token/required',
+    '* /v1/{any*}': 'inherited',
     '* /{any*}': 'inherited',
     'GET /swagger.json': 'false'
 };
