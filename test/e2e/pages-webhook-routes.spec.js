@@ -113,6 +113,32 @@ test.describe('webhook route filter form', () => {
         expect(errors).toHaveLength(0);
     });
 
+    test('a choice made before the page script starts still shows its section', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        // The form script starts at DOMContentLoaded, which waits for ace.js. Holding that back
+        // opens the window in which a quick click (or the browser restoring the form on Back)
+        // changes a radio with no listener attached yet. This used to leave the field list hidden,
+        // and made the admin spec's webhook test time out now and then in CI
+        let releaseAce;
+        const aceHeld = new Promise(resolve => (releaseAce = resolve));
+        await page.route('**/static/js/ace/ace.js', async route => {
+            await aceHeld;
+            await route.continue();
+        });
+
+        await page.goto('/admin/webhooks/new', { waitUntil: 'commit' });
+        await page.locator('#outputFields').check({ force: true });
+        await expect(page.locator('#output-fields')).toBeHidden();
+
+        releaseAce();
+        await page.waitForLoadState('load');
+        await expect(page.locator('#output-fields')).toBeVisible();
+        await expect(page.locator('#output-template')).toBeHidden();
+        await page.unroute('**/static/js/ace/ace.js');
+
+        expect(errors, errors.join('\n')).toHaveLength(0);
+    });
+
     test('a broken condition and a broken template are both reported', async ({ page }) => {
         const errors = trackConsoleErrors(page);
         await page.goto('/admin/webhooks/new');

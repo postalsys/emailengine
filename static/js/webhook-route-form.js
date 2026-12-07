@@ -109,18 +109,29 @@
         // ACE editors were laid out while hidden, so they measure again once shown) and what a
         // code-free route sends
         const switchSections = (radioClass, sectionClass, prefix, fallback, onShow) => {
-            const show = () => {
+            const sync = () => {
                 const checked = document.querySelector(`.${radioClass}:checked`);
                 const mode = checked ? checked.value : fallback;
                 for (const section of document.querySelectorAll(`.${sectionClass}`)) {
                     section.classList.toggle('hidden', section.id !== `${prefix}${mode}`);
                 }
+                return mode;
+            };
+            const show = () => {
+                const mode = sync();
                 if (onShow) {
                     onShow(mode);
                 }
             };
-            for (const radio of document.querySelectorAll(`.${radioClass}`)) {
+            const radios = document.querySelectorAll(`.${radioClass}`);
+            for (const radio of radios) {
                 radio.addEventListener('change', show);
+            }
+            // Sync once now: this runs at DOMContentLoaded, after the page's other scripts, so a
+            // choice made before that (a quick click, or the browser restoring the form on Back,
+            // which fires no change event) would otherwise leave the server-rendered section showing
+            if (radios.length) {
+                sync();
             }
         };
         switchSections('route-mode-radio', 'route-mode-section', 'route-mode-', 'filter', mode => {
