@@ -56,6 +56,13 @@
             row.querySelector('.condition-case').classList.toggle('invisible', valueless);
         };
 
+        // every row is a group named by its position, so a screen reader tells "Field" of condition 2 from that of
+        // condition 1; renumbered whenever a row comes or goes
+        const numberRows = () => {
+            rows.querySelectorAll('.condition-row').forEach((row, i) => row.setAttribute('aria-label', `Condition ${i + 1}`));
+        };
+        numberRows();
+
         const addRow = () => {
             const fragment = rowTemplate.content.cloneNode(true);
             const index = String(nextIndex++);
@@ -68,6 +75,7 @@
             }
             const row = fragment.querySelector('.condition-row');
             rows.appendChild(fragment);
+            numberRows();
             row.querySelector('input[name="conditionField"]').focus();
         };
 
@@ -86,6 +94,7 @@
             const row = button.closest('.condition-row');
             if (rows.querySelectorAll('.condition-row').length > 1) {
                 row.remove();
+                numberRows();
                 return;
             }
             // the last row is cleared rather than removed, so the section keeps showing how a

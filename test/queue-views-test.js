@@ -44,6 +44,23 @@ function entry(overrides) {
     );
 }
 
+test('the state tabs mark the current one for assistive technology', () => {
+    const html = compileView('queues/queue.hbs')({
+        queue: { name: 'submit', label: 'Outgoing messages' },
+        state: { label: 'Delayed', description: 'Scheduled' },
+        states: [
+            { name: 'waiting', label: 'Waiting', url: '/admin/queues/submit', count: 0 },
+            { name: 'delayed', label: 'Delayed', url: '/admin/queues/submit?state=delayed', count: 2, active: true, variant: 'warning' }
+        ],
+        entries: [],
+        userLocale: 'en'
+    });
+    const tabs = html.match(/<a class="tab[^>]*>/g) || [];
+    assert.strictEqual(tabs.length, 2);
+    assert.doesNotMatch(tabs[0], /aria-current/, 'an inactive tab is not current');
+    assert.match(tabs[1], /aria-current="page"/, 'the active tab is the current page');
+});
+
 test('queue entry actions menu', async t => {
     await t.test('offers exactly the actions the entry allows, after Open', () => {
         const waiting = actionsTemplate(entry());

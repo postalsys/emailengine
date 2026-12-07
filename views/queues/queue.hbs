@@ -23,7 +23,7 @@
 
 <nav class="tabs tabs-bordered mb-6" aria-label="Entries by state">
     {{#each states}}
-    <a class="tab{{#if active}} tab-active{{/if}}" href="{{url}}" title="{{description}}">{{label}}
+    <a class="tab{{#if active}} tab-active{{/if}}" href="{{url}}" title="{{description}}"{{#if active}} aria-current="page"{{/if}}>{{label}}
         <span class="badge badge-sm badge-soft ms-1 {{#if active}}badge-{{eeColor variant}}{{else}}badge-neutral{{/if}}" data-queue-count="{{@root.queue.name}}:{{name}}">{{formatInteger count @root.userLocale}}</span></a>
     {{/each}}
 </nav>

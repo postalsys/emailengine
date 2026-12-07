@@ -4,7 +4,7 @@
     The add button clones the <template> copy, whose ids carry __INDEX__ for the script to fill.
     Params: index, field, op, ops (from conditionRows()), values, caseMatch, valueless
 --}}
-<div class="condition-row grid grid-cols-1 gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-12">
+<div role="group" aria-label="Condition" class="condition-row grid grid-cols-1 gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-12">
     <div class="sm:col-span-4">
         <label class="label-text text-xs" for="conditionField_{{index}}">Field</label>
         <input type="text" class="input font-mono w-full" id="conditionField_{{index}}" name="conditionField" value="{{field}}"

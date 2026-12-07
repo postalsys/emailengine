@@ -52,8 +52,9 @@ dropdown allows skipping the test. --}}
     {{/if}}
 
     <div class="ee-form-grid">
-        <div class="ee-form-col">
-            <h6>{{_ "IMAP" templateLocale }}</h6>
+        {{!-- each column is a group named by its heading, so "Hostname" reads as the IMAP or the SMTP one --}}
+        <div class="ee-form-col" role="group" aria-labelledby="ee-imap-settings">
+            <h6 id="ee-imap-settings">{{_ "IMAP" templateLocale }}</h6>
 
             <div class="ee-field">
                 <label class="ee-label" for="imap_auth_user">{{_ "Username" templateLocale }}</label>
@@ -159,8 +160,8 @@ dropdown allows skipping the test. --}}
             </div>
 
         </div>
-        <div class="ee-form-col">
-            <h6>{{_ "SMTP" templateLocale }}</h6>
+        <div class="ee-form-col" role="group" aria-labelledby="ee-smtp-settings">
+            <h6 id="ee-smtp-settings">{{_ "SMTP" templateLocale }}</h6>
 
             <div class="ee-field">
                 <label class="ee-label" for="smtp_auth_user">{{_ "Username" templateLocale }}</label>

@@ -144,6 +144,8 @@ test('the page offers the deprecated script only while one is stored', async t =
         assert.match(html, /<input type="hidden" name="filterMode" value="filter">/);
         assert.match(html, /data-filter-test-url="\/admin\/config\/ai\/test-filter"/);
         assert.match(html, /id="condition-rows"/);
+        // each condition row is a group, so its Field, Test and Values belong to a named condition
+        assert.match(html, /<div role="group" aria-label="Condition" class="condition-row /);
         // the prompt editor needs ACE, which the script editor's partial loads when it is shown
         assert.match(html, /\/static\/js\/ace\/ace\.js/);
     });
