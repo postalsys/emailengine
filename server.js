@@ -991,7 +991,7 @@ let spawnWorker = async (type, opts, slot) => {
 
     // Check if worker type is suspended (no license)
     if (suspendedWorkerTypes.has(type)) {
-        if (['smtp', 'imapProxy'].includes(type)) {
+        if (LISTENER_TYPES.includes(type)) {
             listenerReadiness.off(type);
             await reportServerState(type, 'suspended', {});
         }
@@ -999,7 +999,7 @@ let spawnWorker = async (type, opts, slot) => {
     }
 
     // Check if server type is enabled
-    if (['smtp', 'imapProxy'].includes(type)) {
+    if (LISTENER_TYPES.includes(type)) {
         // Retried rather than failed: a respawn that could not read the setting (Redis refusing
         // commands, a failover) used to end the respawn chain, and the listener stayed down until
         // the process restarted
@@ -1058,7 +1058,7 @@ let spawnWorker = async (type, opts, slot) => {
 
         // Handle worker coming online
         worker.on('online', () => {
-            if (['smtp', 'imapProxy'].includes(type)) {
+            if (LISTENER_TYPES.includes(type)) {
                 reportServerState(type, 'initializing');
             }
             onlineWorkers.add(worker);
@@ -1103,7 +1103,7 @@ let spawnWorker = async (type, opts, slot) => {
             workers.get(type).delete(worker);
 
             // Update server state for proxy servers
-            if (['smtp', 'imapProxy'].includes(type)) {
+            if (LISTENER_TYPES.includes(type)) {
                 // Not awaited: reportServerState() handles a Redis reply error (OOM, READONLY), which
                 // would otherwise reach the global handler and take the whole process down with it
                 reportServerState(type, suspendedWorkerTypes.has(type) ? 'suspended' : 'exited');
@@ -3728,8 +3728,9 @@ const startApiWorkers = async () => {
     let apiPromises = [];
     // The listeners spawned at the end of the boot count as starting from now, before the API worker
     // answers /health/ready, so readiness does not report 200 while they have not been spawned yet
+    const listenersEnabled = await settings.getMulti(...LISTENER_TYPES.map(type => `${type}ServerEnabled`));
     for (const type of LISTENER_TYPES) {
-        if (await settings.get(`${type}ServerEnabled`)) {
+        if (listenersEnabled[`${type}ServerEnabled`]) {
             listenerReadiness.starting(type);
         }
     }

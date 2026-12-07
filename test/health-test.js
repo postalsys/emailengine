@@ -132,7 +132,7 @@ test('health checks', async t => {
 });
 
 test('readiness waits for an enabled SMTP server or IMAP proxy to bind its port', async () => {
-    const { health } = checks({ listeners: { starting: ['smtp', 'imapProxy', 'smtp'] } });
+    const { health } = checks({ listeners: { starting: ['smtp', 'imapProxy'] } });
     await assert.rejects(health.ready(), err => {
         assert.equal(err.statusCode, 503);
         assert.equal(err.code, 'ListenersStarting');

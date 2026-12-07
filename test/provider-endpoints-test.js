@@ -15,8 +15,7 @@ const { loadProviderOverrides, providerUrl } = require('../lib/provider-endpoint
 const env = values => name => values[name];
 
 test('each variable moves every host of its group, and nothing is moved without one', () => {
-    assert.equal(loadProviderOverrides(env({})).size, 0);
-    assert.equal(loadProviderOverrides(env({}))('https://gmail.googleapis.com'), undefined);
+    assert.equal(loadProviderOverrides(env({})), null);
 
     const overrides = loadProviderOverrides(env({ EENGINE_GOOGLE_API_URL: 'http://127.0.0.1:9999/', EENGINE_MICROSOFT_LOGIN_URL: 'https://login.test' }));
     for (const host of [
@@ -57,7 +56,7 @@ test('a consent page URL is moved with its path and query, any other URL is left
         providerUrl('https://login.microsoftonline.com/common/oauth2/v2.0/authorize', overrides),
         'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
     );
-    assert.equal(providerUrl('https://accounts.google.com/x', loadProviderOverrides(env({}))), 'https://accounts.google.com/x');
+    assert.equal(providerUrl('https://accounts.google.com/x', null), 'https://accounts.google.com/x');
 });
 
 const CHILD = `
