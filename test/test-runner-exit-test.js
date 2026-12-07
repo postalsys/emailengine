@@ -34,6 +34,8 @@ const MAY_EXIT = new Set(
         'helpers/stall-reporter.js',
         'helpers/wait-for-server.js',
         'helpers/flush-redis.js',
+        // a child process of test/pim-switch-off-test.js, which reads its output once it ends
+        'helpers/pim-switch-off-probe.js',
         'test-runner-exit-test.js'
     ].map(file => pathlib.join(TEST_DIR, file))
 );
