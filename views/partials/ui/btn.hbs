@@ -16,6 +16,9 @@
                  referrer (adds target/rel/referrerpolicy; optional)
       type     - button type when no href (default "button")
       id       - element id (optional)
+      ariaLabel - accessible name, when the visible label alone does not say which of several
+                 alike buttons this is (optional). Start it with the visible label, so a reader
+                 who says what they see still reaches it (WCAG 2.5.3)
       class    - extra classes (optional)
       overlay  - value for data-overlay to open/close a ui/modal (optional)
       dataName/dataValue - one data-* attribute, e.g. dataName="file-target", for a
@@ -35,7 +38,7 @@ btn{{#unless bare}} btn-{{#if variant}}{{variant}}{{else}}primary{{/if}}{{/unles
 {{#if icon}}<span class="{{icon}} size-4 shrink-0"></span>{{/if}}{{label}}
 {{~/inline}}
 {{#if href}}
-<a href="{{href}}" {{#if id}}id="{{id}}" {{/if}}{{#if dataName}}data-{{dataName}}="{{dataValue}}" {{/if}}{{#if external}}target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" {{/if}}class="{{> btnClasses}}">{{> btnContent}}</a>
+<a href="{{href}}" {{#if id}}id="{{id}}" {{/if}}{{#if ariaLabel}}aria-label="{{ariaLabel}}" {{/if}}{{#if dataName}}data-{{dataName}}="{{dataValue}}" {{/if}}{{#if external}}target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" {{/if}}class="{{> btnClasses}}">{{> btnContent}}</a>
 {{else}}
-<button type="{{#if type}}{{type}}{{else}}button{{/if}}" {{#if id}}id="{{id}}" {{/if}}{{#if overlay}}data-overlay="{{overlay}}" {{/if}}{{#if dataName}}data-{{dataName}}="{{dataValue}}" {{/if}}{{#if disabled}}disabled {{/if}}class="{{> btnClasses}}">{{> btnContent}}</button>
+<button type="{{#if type}}{{type}}{{else}}button{{/if}}" {{#if id}}id="{{id}}" {{/if}}{{#if ariaLabel}}aria-label="{{ariaLabel}}" {{/if}}{{#if overlay}}data-overlay="{{overlay}}" {{/if}}{{#if dataName}}data-{{dataName}}="{{dataValue}}" {{/if}}{{#if disabled}}disabled {{/if}}class="{{> btnClasses}}">{{> btnContent}}</button>
 {{/if}}

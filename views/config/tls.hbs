@@ -63,7 +63,7 @@ badgeVariant=pageLabel.type class="mb-1"}}
                         <td class="align-top" data-label="Default certificate">
                             {{> ui/setting-ref name=this.settingKey class="whitespace-nowrap"}}
                             <select id="tlsDefault-{{this.key}}" name="{{this.settingKey}}" class="select max-w-md"
-                                data-tls-default="{{this.key}}">
+                                data-tls-default="{{this.key}}" aria-label="Default certificate for {{this.name}}">
                                 {{#each this.options}}
                                 <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}{{#if this.covers}}
                                     ({{this.covers}}){{/if}}</option>

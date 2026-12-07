@@ -27,11 +27,12 @@
         <div class="card-body space-y-4">
             <div>
                 {{#> ui/form-field id="uploadCert" label="Certificate"}}
-                <div class="flex items-start gap-2">
-                    <textarea class="textarea font-mono text-xs grow droptxt" id="uploadCert" name="cert" rows="6" required
+                <div class="flex flex-col items-start gap-2 sm:flex-row">
+                    <textarea class="textarea font-mono text-xs w-full grow droptxt" id="uploadCert" name="cert" rows="6" required
                         spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
                     {{> ui/btn label="Choose file" variant="neutral" style="soft" size="sm" icon="icon-[tabler--file-import]"
-                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadCert" id="uploadCertFile"}}
+                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadCert" id="uploadCertFile"
+                    ariaLabel="Choose file for the certificate"}}
                 </div>
                 <span class="helper-text">Paste or upload PEM content with the server certificate first. Add intermediate certificates here
                     or in the Chain field below.</span>
@@ -40,11 +41,12 @@
 
             <div>
                 {{#> ui/form-field id="uploadKey" label="Private key"}}
-                <div class="flex items-start gap-2">
-                    <textarea class="textarea font-mono text-xs grow droptxt" id="uploadKey" name="privateKey" rows="6" required
+                <div class="flex flex-col items-start gap-2 sm:flex-row">
+                    <textarea class="textarea font-mono text-xs w-full grow droptxt" id="uploadKey" name="privateKey" rows="6" required
                         spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
                     {{> ui/btn label="Choose file" variant="neutral" style="soft" size="sm" icon="icon-[tabler--file-import]"
-                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadKey" id="uploadKeyFile"}}
+                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadKey" id="uploadKeyFile"
+                    ariaLabel="Choose file for the private key"}}
                 </div>
                 <span class="helper-text">Encrypted at rest when an instance secret (EENGINE_SECRET) is configured. The saved key is never shown again.</span>
                 {{/ui/form-field}}
@@ -61,11 +63,12 @@
 
             <div>
                 {{#> ui/form-field id="uploadCa" label="Chain"}}
-                <div class="flex items-start gap-2">
-                    <textarea class="textarea font-mono text-xs grow droptxt" id="uploadCa" name="ca" rows="4" spellcheck="false"
+                <div class="flex flex-col items-start gap-2 sm:flex-row">
+                    <textarea class="textarea font-mono text-xs w-full grow droptxt" id="uploadCa" name="ca" rows="4" spellcheck="false"
                         placeholder="-----BEGIN CERTIFICATE-----"></textarea>
                     {{> ui/btn label="Choose file" variant="neutral" style="soft" size="sm" icon="icon-[tabler--file-import]"
-                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadCa" id="uploadCaFile"}}
+                    class="file-picker-btn shrink-0" dataName="file-target" dataValue="#uploadCa" id="uploadCaFile"
+                    ariaLabel="Choose file for the chain"}}
                 </div>
                 <span class="helper-text">Optional. Intermediate certificates, if they are not already in the certificate
                     field.</span>
