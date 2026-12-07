@@ -406,10 +406,14 @@ fieldName="app" fieldValue=app.id submitLabel="Delete app" submitIcon="icon-[tab
             });
 
             let failed = (data.steps || []).some(s => s.status === 'fail');
+            // a skipped step is not a passed one: the mailbox step without an address, or an optional permission
+            let skipped = (data.steps || []).some(s => s.status === 'skip');
             verdictElm.className = 'mb-4 alert alert-soft ' + (failed ? 'alert-error' : 'alert-success');
             verdictElm.textContent = failed
                 ? 'Setup has problems - review the failing step(s) below.'
-                : 'Setup verified - all checks passed.';
+                : skipped
+                  ? 'Setup verified - the checks that ran passed, some were skipped (see below).'
+                  : 'Setup verified - all checks passed.';
             verdictElm.classList.remove('hidden');
         };
 
