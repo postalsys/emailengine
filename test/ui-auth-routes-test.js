@@ -419,6 +419,26 @@ test('admin sign-in routes', async t => {
         }
     });
 
+    await t.test('keeps the transports a browser reports at registration, which the passkey list describes', () => {
+        const verify = route('POST', '/admin/account/passkeys/register/verify');
+        const { error, value } = verify.options.validate.payload.validate(
+            {
+                challengeId: 'a'.repeat(64),
+                password: 'the-password',
+                name: 'Laptop',
+                credential: {
+                    id: 'AbC',
+                    rawId: 'AbC',
+                    type: 'public-key',
+                    response: { clientDataJSON: 'x', attestationObject: 'y', transports: ['internal', 'hybrid'] }
+                }
+            },
+            verify.options.validate.options
+        );
+        assert.equal(error, undefined);
+        assert.deepEqual(value.credential.response.transports, ['internal', 'hybrid']);
+    });
+
     // The options step checked the password under the per-address limit alone, so a hijacked
     // session could guess it from as many addresses as it had. It now charges the same per-account
     // budget as the verify step, the password change and switching the second factor off.
