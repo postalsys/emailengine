@@ -25,10 +25,11 @@
     {{#if values.imap}}
     <input type="hidden" name="imap" value="on">
 
-    <div class="card bg-base-100 shadow-md mb-6">
+    {{!-- a group named by its heading: both sections have a Username, Password, Hostname and Port --}}
+    <div class="card bg-base-100 shadow-md mb-6" role="group" aria-labelledby="ee-edit-imap">
 
         <div class="card-header">
-            <h6 class="card-title text-primary">IMAP</h6>
+            <h6 id="ee-edit-imap" class="card-title text-primary">IMAP</h6>
         </div>
 
         <div class="card-body space-y-4">
@@ -79,10 +80,11 @@
     {{#if values.smtp}}
     <input type="hidden" name="smtp" value="on">
 
-    <div class="card bg-base-100 shadow-md mb-6">
+    {{!-- a group named by its heading: both sections have a Username, Password, Hostname and Port --}}
+    <div class="card bg-base-100 shadow-md mb-6" role="group" aria-labelledby="ee-edit-smtp">
 
         <div class="card-header">
-            <h6 class="card-title text-primary">SMTP</h6>
+            <h6 id="ee-edit-smtp" class="card-title text-primary">SMTP</h6>
         </div>
 
         <div class="card-body space-y-4">

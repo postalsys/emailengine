@@ -17,3 +17,14 @@ test('a reveal toggle starts as not pressed, for static/js/ui.js to keep in step
     const html = compileView('partials/ui/secret-field.hbs')({ id: 'smtpServerPassword', label: 'Global password', toggleId: 'showPassword' });
     assert.match(html, /<button [^>]*data-toggle-password='\{"target": "#smtpServerPassword"\}' aria-pressed="false"/);
 });
+
+test('the account edit form groups its IMAP and SMTP fields under their headings', () => {
+    const html = compileView('accounts/edit.hbs')({ account: { account: 'acct' }, values: { imap: true, smtp: true }, errors: {} });
+    for (const [id, title] of [
+        ['ee-edit-imap', 'IMAP'],
+        ['ee-edit-smtp', 'SMTP']
+    ]) {
+        assert.match(html, new RegExp(`role="group" aria-labelledby="${id}"`), title);
+        assert.match(html, new RegExp(`<h6 id="${id}"[^>]*>${title}</h6>`), title);
+    }
+});
