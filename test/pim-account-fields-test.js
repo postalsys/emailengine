@@ -62,3 +62,26 @@ test('IDs that are dot segments are refused', () => {
         assert.ok(!schema.validate('AAMk..AAA=').error, 'dots inside an id are fine');
     }
 });
+
+test('a changed IMAP login restarts calendar and contacts sync, as a changed DAV setting does', async () => {
+    const { Account } = require('../lib/account');
+    const calls = [];
+    const accountObject = Object.assign(Object.create(Account.prototype), {
+        account: 'acc',
+        timeout: 1000,
+        logger: { warn() {} },
+        call: async message => calls.push(message)
+    });
+    const imap = pass => ({ imap: { host: 'imap.example.com', auth: { user: 'ann', pass } } });
+
+    await accountObject.restartPimAfterChange(imap('new'), imap('old'));
+    await accountObject.restartPimAfterChange({ dav: { caldavUrl: 'https://b.example.com/' } }, { dav: { caldavUrl: 'https://a.example.com/' } });
+    assert.deepEqual(
+        calls.map(call => call.op),
+        ['restart', 'restart']
+    );
+
+    await accountObject.restartPimAfterChange(imap('same'), imap('same'));
+    await accountObject.restartPimAfterChange({ name: 'Ann' }, { name: 'Anne' });
+    assert.equal(calls.length, 2, 'nothing calendar related changed');
+});
