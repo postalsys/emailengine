@@ -25,7 +25,9 @@ const SAMPLES = {
     queueKeepFailedContent: { env: '0', envValue: 0, stored: 25, badEnv: 'none', badStored: -1 },
     queueKeepFailedContentSize: { env: '5MB', envValue: 5 * 1024 * 1024, stored: 2048, badEnv: 'lots', badStored: 'big' },
     tokenLogEntries: { env: '50', envValue: 50, stored: 75, badEnv: '0', badStored: 0 },
-    tokenLogAge: { env: '600', envValue: 600, stored: 1200, badEnv: 'week', badStored: null }
+    tokenLogAge: { env: '600', envValue: 600, stored: 1200, badEnv: 'week', badStored: null },
+    calendarSyncInterval: { env: '120', envValue: 120, stored: 600, badEnv: '30', badStored: 100000 },
+    contactSyncInterval: { env: '1800', envValue: 1800, stored: 3600, badEnv: 'hourly', badStored: 59 }
 };
 
 registerRedisTeardown(redis, async () => {
