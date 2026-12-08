@@ -72,7 +72,7 @@ test('a changed IMAP login restarts calendar and contacts sync, as a changed DAV
         logger: { warn() {} },
         call: async message => calls.push(message)
     });
-    const imap = pass => ({ imap: { host: 'imap.example.com', auth: { user: 'ann', pass } } });
+    const imap = pass => ({ calendarSync: true, imap: { host: 'imap.example.com', auth: { user: 'ann', pass } } });
 
     await accountObject.restartPimAfterChange(imap('new'), imap('old'));
     await accountObject.restartPimAfterChange({ dav: { caldavUrl: 'https://b.example.com/' } }, { dav: { caldavUrl: 'https://a.example.com/' } });
@@ -84,4 +84,8 @@ test('a changed IMAP login restarts calendar and contacts sync, as a changed DAV
     await accountObject.restartPimAfterChange(imap('same'), imap('same'));
     await accountObject.restartPimAfterChange({ name: 'Ann' }, { name: 'Anne' });
     assert.equal(calls.length, 2, 'nothing calendar related changed');
+
+    // an account that uses neither calendars nor contacts is left alone
+    await accountObject.restartPimAfterChange({ imap: { auth: { pass: 'new' } } }, { imap: { auth: { pass: 'old' } } });
+    assert.equal(calls.length, 2);
 });
