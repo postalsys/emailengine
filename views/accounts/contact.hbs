@@ -1,0 +1,30 @@
+{{!-- One contact, read-only, with its vCard (lib/ui-routes/pim-ui-routes.js) --}}
+{{> ui/breadcrumb parentHref=(concat "/admin/accounts/" (urlpart account.account)) parentLabel=account.account midHref=(concat "/admin/accounts/" (urlpart account.account) "/contacts?addressBook=" (urlpart addressBook)) midLabel="Contacts" current=(when contact.name.full contact.name.full "Contact") class="mt-6 mb-6"}}
+
+{{> ui/page-header title=(when contact.name.full contact.name.full "(no name)") icon="icon-[tabler--user]" class="mb-6"}}
+
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-body">
+        <dl class="ee-dl">
+            {{#if contact.nickname}}<dt>Nickname</dt><dd>{{contact.nickname}}</dd>{{/if}}
+            {{#if contact.emails.length}}<dt>Email</dt><dd>{{#each contact.emails}}<div>{{address}}{{#if type}} <span class="text-base-content/60">{{type}}</span>{{/if}}</div>{{/each}}</dd>{{/if}}
+            {{#if contact.phones.length}}<dt>Phone</dt><dd>{{#each contact.phones}}<div>{{number}}{{#if type}} <span class="text-base-content/60">{{type}}</span>{{/if}}</div>{{/each}}</dd>{{/if}}
+            {{#if contact.organization.name}}<dt>Organization</dt><dd>{{contact.organization.name}}{{#if contact.organization.title}}, {{contact.organization.title}}{{/if}}</dd>{{/if}}
+            {{#if contact.addresses.length}}<dt>Address</dt><dd>{{#each contact.addresses}}<div>{{street}} {{postalCode}} {{locality}} {{country}}</div>{{/each}}</dd>{{/if}}
+            {{#if contact.birthday}}<dt>Birthday</dt><dd>{{contact.birthday}}</dd>{{/if}}
+        </dl>
+        {{#if contact.notes}}
+        <div class="mt-4">
+            <span class="label-text">Notes</span>
+            <div class="whitespace-pre-wrap text-sm">{{contact.notes}}</div>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+{{#> ui/details summary="Technical details" summarySmall="id and the vCard the provider returns" open=false}}
+<dl class="ee-dl mb-4">
+    <dt>ID</dt><dd><code class="break-all text-sm">{{contact.id}}</code></dd>
+</dl>
+{{#if raw}}<pre class="ee-code-block"><code>{{raw}}</code></pre>{{/if}}
+{{/ui/details}}

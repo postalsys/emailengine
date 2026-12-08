@@ -1,0 +1,71 @@
+{{!-- Calendars and contacts of the account (lib/pim/ui-format.js pimAccountView()), read-only like the
+     rest of the account page: per feature whether it syncs, the access the authorization carries,
+     the last sync round and a link to the browser; for an IMAP account also its CalDAV and CardDAV
+     servers. Changed on the edit page (views/partials/pim_edit_card.hbs). --}}
+<div class="card bg-base-100 shadow-md mb-6" id="calendar-contacts">
+    <div class="card-header flex flex-wrap items-center justify-between gap-3">
+        <h6 class="card-title text-primary mb-0">Calendars and contacts</h6>
+        <a href="/admin/accounts/{{urlpart account.account}}/edit#ee-edit-pim" class="link link-animated text-sm">Change sync and servers</a>
+    </div>
+    <div class="card-body space-y-4">
+
+        {{#if pim.statusError}}
+        {{#> ui/alert-banner variant="warning" class="mb-0"}}The worker did not answer for this account, so the sync state is not shown: {{pim.statusError}}{{/ui/alert-banner}}
+        {{/if}}
+
+        {{#if pim.needsConsent}}
+        {{#> ui/alert-banner variant="warning" title="Consent needed" class="mb-0"}}The account's authorization does not include calendar or contacts access the
+            OAuth2 application asks for. Use <em>Re-authenticate</em> above so the account holder grants it.{{/ui/alert-banner}}
+        {{/if}}
+
+        <div class="overflow-x-auto">
+            <table class="table ee-table-stack ee-table-wrap">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Sync</th>
+                        <th>Access</th>
+                        <th>Last sync</th>
+                        <th><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each pim.features}}
+                    <tr>
+                        <td class="font-medium">{{label}}</td>
+                        <td data-label="Sync">{{#if enabled}}{{> ui/badge label="On" variant="success" soft=true icon=""}}{{else}}{{> ui/badge label="Off" variant="neutral" soft=true icon=""}}{{/if}}</td>
+                        <td data-label="Access">{{#if accessLabel}}{{accessLabel}}{{else}}<span class="text-base-content/60">Unknown</span>{{/if}}</td>
+                        <td data-label="Last sync">
+                            {{#if state}}
+                            {{> ui/badge label=state.label variant=state.variant soft=true icon=""}}
+                            {{#if updated}}<small class="text-base-content/60"><span class="local-date-time" data-time="{{updated}}" title="{{updated}}"></span></small>{{/if}}
+                            {{#if error}}<div class="text-sm text-error mt-1">{{error}}</div>{{/if}}
+                            {{else if enabled}}
+                            <span class="text-base-content/60">Not synced yet</span>
+                            {{else}}
+                            <span class="text-base-content/60">-</span>
+                            {{/if}}
+                        </td>
+                        <td class="ee-stack-actions text-end">
+                            {{#if browseHref}}
+                            {{> ui/btn id="" label="Browse" href=browseHref variant="primary" style="soft" size="sm" icon="icon-[tabler--eye]" ariaLabel=(concat "Browse " label)}}
+                            {{/if}}
+                        </td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+
+        {{#if pim.isDav}}
+        <dl class="ee-dl border-t border-base-content/10 pt-4">
+            <dt>CalDAV server</dt>
+            <dd>{{#if pim.dav.disabled}}<span class="text-base-content/60">Not used for this account</span>{{else if pim.dav.caldavUrl}}{{pim.dav.caldavUrl}}{{else}}<span class="text-base-content/60">Discovered from the email domain</span>{{/if}}</dd>
+            <dt>CardDAV server</dt>
+            <dd>{{#if pim.dav.disabled}}<span class="text-base-content/60">Not used for this account</span>{{else if pim.dav.carddavUrl}}{{pim.dav.carddavUrl}}{{else}}<span class="text-base-content/60">Discovered from the email domain</span>{{/if}}</dd>
+            <dt>Login</dt>
+            <dd>{{#if pim.dav.user}}{{pim.dav.user}}{{else}}<span class="text-base-content/60">The IMAP login</span>{{/if}}</dd>
+        </dl>
+        {{/if}}
+    </div>
+</div>

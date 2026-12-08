@@ -29,7 +29,9 @@ const walk = require('acorn-walk');
 // Lowered to 74 when lib/ui-routes/tls-config-routes.js took the ACME challenge route with
 // it - the last handler body the monolith still carried. Raised to 76 for
 // lib/ui-routes/dbsc-routes.js (its require and its call, the comment shared with authRoutes).
-const BUDGET = 76;
+// Raised to 78 for lib/ui-routes/pim-ui-routes.js, the calendar and contacts pages: its require
+// and its call, next to the account pages it belongs with.
+const BUDGET = 78;
 
 test('routes-ui.js stays within the size budget', () => {
     const filePath = pathlib.join(__dirname, '..', 'lib', 'routes-ui.js');
@@ -55,12 +57,14 @@ test('routes-ui.js stays within the size budget', () => {
 // braces). A statement count is blind to all of that and grows with what the cap is about, the
 // handler code. Route option objects and joi schemas are expressions, so a schema is not counted.
 const MODULE_BUDGETS = {
-    // 503: the accounts list's filters live in account-listing.js, its paging in list-filters.js
-    'account-routes.js': 503,
+    // 503: the accounts list's filters live in account-listing.js, its paging in list-filters.js;
+    // 504 for the import of the calendar and contacts card (pimAccountView() in pim-ui-routes.js)
+    'account-routes.js': 504,
     // the accounts list's bulk actions (one action on one account per request)
     'account-bulk.js': 54,
     // helpers of the account pages, moved out of account-routes.js
-    'account-edit-form.js': 65,
+    // 66 for the calendar and contacts section of the edit form (pimEditUpdates())
+    'account-edit-form.js': 66,
     // the accounts list's filter definitions and query
     'account-listing.js': 12,
     'account-page.js': 49,
@@ -93,6 +97,8 @@ const MODULE_BUDGETS = {
     // and the scope labels the tokens list shares with its filter
     'entity-list-filters.js': 23,
     'export-routes.js': 49,
+    // the read-only calendar and contacts browser
+    'pim-ui-routes.js': 64,
     // 9: the one-entry-per-line splitter the webhook route form shares
     'form-lists.js': 9,
     'gmail-service-auth.js': 12,
@@ -109,7 +115,7 @@ const MODULE_BUDGETS = {
     'network-config-routes.js': 121,
     // 285: the OAuth2 apps list's paging and filter live in list-filters.js
     'oauth-config-routes.js': 285,
-    'oauth-form-context.js': 3,
+    'oauth-form-context.js': 7,
     'outlook-subscription-view.js': 15,
     'overridable-fields.js': 18,
     // the hosted form's OAuth2 sign-in page on the IMAP path and the discovery it runs on

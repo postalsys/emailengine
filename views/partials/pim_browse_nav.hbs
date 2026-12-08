@@ -1,0 +1,11 @@
+{{!-- Switches between an account's calendars and contacts pages. Params: current - "calendars" or
+     "contacts". Rendered by views/accounts/calendars.hbs and contacts.hbs. --}}
+<nav class="flex flex-wrap gap-2" aria-label="Calendars and contacts">
+    {{#equals current "calendars"}}
+    {{> ui/btn id="" size="sm" variant="primary" href=(concat "/admin/accounts/" (urlpart account.account) "/calendars") icon="icon-[tabler--calendar]" label="Calendars"}}
+    {{> ui/btn id="" size="sm" variant="primary" style="soft" href=(concat "/admin/accounts/" (urlpart account.account) "/contacts") icon="icon-[tabler--address-book]" label="Contacts"}}
+    {{else}}
+    {{> ui/btn id="" size="sm" variant="primary" style="soft" href=(concat "/admin/accounts/" (urlpart account.account) "/calendars") icon="icon-[tabler--calendar]" label="Calendars"}}
+    {{> ui/btn id="" size="sm" variant="primary" href=(concat "/admin/accounts/" (urlpart account.account) "/contacts") icon="icon-[tabler--address-book]" label="Contacts"}}
+    {{/equals}}
+</nav>

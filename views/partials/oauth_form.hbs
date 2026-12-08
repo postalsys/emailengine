@@ -484,6 +484,8 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
     </div>
 </div>
 
+{{> oauth_pim_access}}
+
 {{#> ui/details summary="Custom scopes" summarySmall="Optional" id="setupScopes" class="card bg-base-100 shadow-md mb-6"
 bodyClass="space-y-4 wrap-anywhere"
 open=(when values.extraScopes true values.skipScopes)}}

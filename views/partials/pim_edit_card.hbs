@@ -1,0 +1,36 @@
+{{!-- The calendar and contacts section of the account edit form (lib/pim/ui-format.js pimEditFields,
+     pimEditUpdates). pim_section marks that the section was on the page, so an unticked switch is
+     saved as off rather than ignored. Rendered while the calendar and contacts switch is on. --}}
+{{#if pimEdit}}
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-header">
+        <h6 id="ee-edit-pim" class="card-title text-primary">Calendars and contacts</h6>
+    </div>
+    <div class="card-body space-y-4">
+        <input type="hidden" name="pim_section" value="true">
+        <p class="text-sm text-base-content/70">Sync keeps a small index of item ids and versions and sends calendar and
+            contact webhooks for changes. Browsing and the API read the provider directly, with or without sync.</p>
+        <div class="space-y-2">
+            {{> ui/checkbox id="calendarSync" label="Sync calendars" checked=values.calendarSync hint="Send calendar and event webhooks for this account"}}
+            {{> ui/checkbox id="contactSync" label="Sync contacts" checked=values.contactSync hint="Send address book and contact webhooks for this account"}}
+        </div>
+
+        {{#if pimEdit.isDav}}
+        <div class="space-y-4 border-t border-base-content/10 pt-4">
+            <div>
+                <p class="font-medium">CalDAV and CardDAV servers</p>
+                <p class="text-sm text-base-content/70">Leave the servers empty to discover them from the email domain, and the
+                    login empty to use the IMAP login. Many providers need an app password here.</p>
+            </div>
+            <div class="space-y-4">
+                {{> ui/form-field id="dav_caldavUrl" label="CalDAV server" value=values.dav_caldavUrl placeholder="Discovered" error=errors.dav_caldavUrl}}
+                {{> ui/form-field id="dav_carddavUrl" label="CardDAV server" value=values.dav_carddavUrl placeholder="Discovered" error=errors.dav_carddavUrl}}
+                {{> ui/form-field id="dav_auth_user" label="Username" value=values.dav_auth_user placeholder="The IMAP username" lpignore=true error=errors.dav_auth_user}}
+                {{> ui/form-field id="dav_auth_pass" type="password" label="Password" placeholder=(when pimEdit.hasPass "Stored - leave empty to keep" "The IMAP password") lpignore=true error=errors.dav_auth_pass}}
+            </div>
+            {{> ui/checkbox id="dav_disabled" label="Do not use CalDAV and CardDAV for this account" checked=values.dav_disabled}}
+        </div>
+        {{/if}}
+    </div>
+</div>
+{{/if}}

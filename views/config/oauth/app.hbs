@@ -165,6 +165,13 @@
 
             </dd>
 
+            {{#if pimEnabled}}{{#unless baseScopesPubsub}}{{#unless activeMailRu}}
+            <dt>Calendars</dt>
+            <dd>{{pimAccess.calendar}}</dd>
+            <dt>Contacts</dt>
+            <dd>{{pimAccess.contacts}}</dd>
+            {{/unless}}{{/unless}}{{/if}}
+
             {{#if app.pubSubApp}}
             <dt>Cloud Pub/Sub app for webhooks</dt>
             <dd>

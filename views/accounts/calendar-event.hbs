@@ -1,0 +1,43 @@
+{{!-- One event, read-only, with its iCalendar (lib/ui-routes/pim-ui-routes.js) --}}
+{{> ui/breadcrumb parentHref=(concat "/admin/accounts/" (urlpart account.account)) parentLabel=account.account midHref=(concat "/admin/accounts/" (urlpart account.account) "/calendars") midLabel="Calendars" current=(when event.title event.title "Event") class="mt-6 mb-6"}}
+
+{{> ui/page-header title=(when event.title event.title "(no title)") icon="icon-[tabler--calendar-event]" badgeLabel=event.statusLabel badgeVariant="warning" class="mb-6"}}
+
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-body">
+        <dl class="ee-dl">
+            <dt>Starts</dt>
+            <dd>{{#if event.allDay}}<span class="local-time" data-time="{{event.start.date}}T00:00:00">{{event.start.date}}</span> (all day){{else}}<span class="local-date-time" data-time="{{event.start.dateTime}}" title="{{event.start.dateTime}}">{{event.start.dateTime}}</span>{{#if event.start.timeZone}} <span class="text-base-content/60">{{event.start.timeZone}}</span>{{/if}}{{/if}}</dd>
+            <dt>{{#if event.allDay}}Last day{{else}}Ends{{/if}}</dt>
+            <dd>{{#if event.allDay}}<span class="local-time" data-time="{{event.lastDay}}T00:00:00">{{event.lastDay}}</span>{{else}}<span class="local-date-time" data-time="{{event.end.dateTime}}" title="{{event.end.dateTime}}">{{event.end.dateTime}}</span>{{/if}}</dd>
+            {{#if event.location}}<dt>Location</dt><dd>{{event.location}}</dd>{{/if}}
+            {{#if event.recurrence.length}}<dt>Repeats</dt><dd>{{#each event.recurrence}}<code class="block">{{this}}</code>{{/each}}</dd>{{/if}}
+            {{#if event.organizer}}<dt>Organizer</dt><dd>{{event.organizer.name}} <span class="text-base-content/60">{{event.organizer.address}}</span></dd>{{/if}}
+            {{#if event.attendees.length}}
+            <dt>Attendees</dt>
+            <dd>
+                <ul class="space-y-1">
+                    {{#each event.attendees}}
+                    <li>{{name}} <span class="text-base-content/60">{{address}}</span> {{#if answer}}{{> ui/badge label=answer variant=answerVariant soft=true icon=""}}{{/if}}</li>
+                    {{/each}}
+                </ul>
+            </dd>
+            {{/if}}
+            {{#if event.conference.url}}<dt>Online meeting</dt><dd><a href="{{event.conference.url}}" class="link link-animated" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{{event.conference.url}}</a></dd>{{/if}}
+        </dl>
+        {{#if event.description}}
+        <div class="mt-4">
+            <span class="label-text">Description</span>
+            <div class="whitespace-pre-wrap text-sm">{{event.description}}</div>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+{{#> ui/details summary="Technical details" summarySmall="ids and the iCalendar the provider returns" open=false}}
+<dl class="ee-dl mb-4">
+    <dt>ID</dt><dd><code class="break-all text-sm">{{event.id}}</code></dd>
+    {{#if event.uid}}<dt>UID</dt><dd><code class="break-all text-sm">{{event.uid}}</code></dd>{{/if}}
+</dl>
+{{#if raw}}<pre class="ee-code-block"><code>{{raw}}</code></pre>{{/if}}
+{{/ui/details}}

@@ -1,0 +1,67 @@
+{{!-- Read-only agenda of an account's calendars (lib/ui-routes/pim-ui-routes.js) --}}
+{{> ui/breadcrumb parentHref="/admin/accounts" parentLabel="Accounts" midHref=(concat "/admin/accounts/" (urlpart account.account)) midLabel=account.account current="Calendars" class="mt-6 mb-6"}}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    {{> ui/page-header title="Calendars" icon="icon-[tabler--calendar]" subtitle="Events read from the provider. Read-only."}}
+    {{> pim_browse_nav current="calendars"}}
+</div>
+
+<div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
+    <div class="card bg-base-100 shadow-md self-start">
+        <div class="card-header"><h6 class="card-title text-primary">Calendars</h6></div>
+        <div class="card-body">
+            <ul class="menu p-0">
+                <li><a href="/admin/accounts/{{urlpart account.account}}/calendars" class="{{#unless selectedCalendar}}menu-active{{/unless}}">All calendars</a></li>
+                {{#each calendars}}
+                <li>
+                    <a href="/admin/accounts/{{urlpart @root.account.account}}/calendars?calendar={{urlpart id}}" class="{{#equals id @root.selectedCalendar}}menu-active{{/equals}}">
+                        <span class="size-2.5 rounded-full shrink-0 bg-base-content/30"{{#if color}} style="background-color: {{color}}"{{/if}}></span>
+                        <span class="truncate">{{name}}</span>
+                        {{#if primary}}{{> ui/badge label="default" variant="primary" soft=true}}{{/if}}
+                        {{#if readOnly}}{{> ui/badge label="read-only" variant="neutral" soft=true}}{{/if}}
+                    </a>
+                </li>
+                {{/each}}
+            </ul>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-md">
+        <div class="card-header flex flex-wrap items-center justify-between gap-3">
+            <h6 class="card-title mb-0"><span class="local-time" data-time="{{windowStart}}">{{windowStart}}</span> - <span class="local-time" data-time="{{windowEnd}}">{{windowEnd}}</span></h6>
+            <div class="flex gap-2">
+                {{> ui/btn id="" label="Earlier" href=earlierHref variant="neutral" style="soft" size="sm" icon="icon-[tabler--chevron-left]" ariaLabel=(concat "Earlier " agendaDays " days")}}
+                {{> ui/btn id="" label="Later" href=laterHref variant="neutral" style="soft" size="sm" icon="icon-[tabler--chevron-right]" ariaLabel=(concat "Later " agendaDays " days")}}
+            </div>
+        </div>
+        <div class="card-body">
+            {{#if events.length}}
+            <div class="overflow-x-auto">
+                <table class="table ee-table-stack ee-table-wrap">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Starts</th>
+                            <th>Ends</th>
+                            <th>Calendar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each events}}
+                        <tr>
+                            <td><a href="{{href}}" class="link link-animated font-medium">{{#if title}}{{title}}{{else}}(no title){{/if}}</a>
+                                {{#if location}}<div class="text-sm text-base-content/60">{{location}}</div>{{/if}}</td>
+                            <td data-label="Starts">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{start.date}}T00:00:00">{{start.date}}</span> {{> ui/badge label="all day" variant="neutral" soft=true}}{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{start.dateTime}}" title="{{start.dateTime}}">{{start.dateTime}}</span>{{/if}}</td>
+                            <td data-label="Ends">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{lastDay}}T00:00:00">{{lastDay}}</span>{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{end.dateTime}}" title="{{end.dateTime}}">{{end.dateTime}}</span>{{/if}}</td>
+                            <td data-label="Calendar">{{calendarName}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{else}}
+            {{#> ui/empty-state icon="icon-[tabler--calendar-off]" title="No events"}}Nothing is scheduled in these {{agendaDays}} days.{{/ui/empty-state}}
+            {{/if}}
+        </div>
+    </div>
+</div>

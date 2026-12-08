@@ -191,7 +191,7 @@
             <div class="space-y-2 mcp-section-block" data-mcp-scope="{{scope}}">
                 <div class="label-text font-medium">{{label}}
                     <span class="text-base-content/60 code-link font-normal">["{{scope}}"]</span></div>
-                {{> mcp_access_levels section=this name=(concat "mcpLevel_" @key) idPrefix=(concat "mcpLevel_" @key) selected=formStartLevel}}
+                {{> mcp_access_levels section=this name=(concat "mcpLevel_" @key) idPrefix=(concat "mcpLevel_" @key) selected=formStartLevel includeNone=groups}}
             </div>
             {{/each}}
 

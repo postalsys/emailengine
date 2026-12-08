@@ -10,7 +10,8 @@
       idPrefix    - per-page prefix for the input ids; ids are <idPrefix>_<level> (required)
       selected    - the selected level (required)
       includeNone - true to offer the section's decline option first (the consent prompt and the
-                    generator; the token form declines a section by leaving its scope unticked)
+                    generator; the token form declines a section by leaving its scope unticked,
+                    except a section sharing its scope with another, calendars and contacts)
 --}}
 {{#if includeNone}}
 {{> ui/radio id=(concat idPrefix "_none") name=name value="none" label=section.none.label selected=selected hint=section.none.hint}}

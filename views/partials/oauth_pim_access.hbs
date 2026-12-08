@@ -1,0 +1,29 @@
+{{!-- Calendar and contacts access of a Google or Microsoft OAuth2 application (calendarAccess,
+     contactsAccess): which scopes it asks for on top of mail. Shown while the calendar and contacts
+     switch is on (pimEnabled, from baseScopesContext()). Existing accounts carry what they were
+     authorized with; an account whose authorization lacks a scope the app now asks for shows
+     "consent needed" on its page until the account holder signs in again. --}}
+{{#if pimEnabled}}{{#unless activeMailRu}}{{#unless baseScopesPubsub}}
+<div class="card bg-base-100 shadow-md mb-6">
+    <div class="card-header"><h5 class="card-title text-primary">Calendars and contacts</h5></div>
+    <div class="card-body space-y-6">
+        <p class="text-sm text-base-content/70">The scopes the app asks for besides mail. Add the same scopes to the app's
+            consent screen or API permissions at the provider. Accounts that already signed in keep what they granted until
+            they sign in again.</p>
+        <div class="grid gap-6 md:grid-cols-2">
+            <fieldset class="space-y-2">
+                <legend class="label-text font-medium mb-1">Calendars</legend>
+                {{> ui/radio id="calendarAccessNone" name="calendarAccess" value="none" label="No access" selected=(when values.calendarAccess values.calendarAccess "none")}}
+                {{> ui/radio id="calendarAccessRead" name="calendarAccess" value="read" label="Read only" selected=(when values.calendarAccess values.calendarAccess "none")}}
+                {{> ui/radio id="calendarAccessWrite" name="calendarAccess" value="write" label="Read and write" hint="Needed to create, change and answer events" selected=(when values.calendarAccess values.calendarAccess "none")}}
+            </fieldset>
+            <fieldset class="space-y-2">
+                <legend class="label-text font-medium mb-1">Contacts</legend>
+                {{> ui/radio id="contactsAccessNone" name="contactsAccess" value="none" label="No access" selected=(when values.contactsAccess values.contactsAccess "none")}}
+                {{> ui/radio id="contactsAccessRead" name="contactsAccess" value="read" label="Read only" selected=(when values.contactsAccess values.contactsAccess "none")}}
+                {{> ui/radio id="contactsAccessWrite" name="contactsAccess" value="write" label="Read and write" hint="Needed to add and change contacts" selected=(when values.contactsAccess values.contactsAccess "none")}}
+            </fieldset>
+        </div>
+    </div>
+</div>
+{{/unless}}{{/unless}}{{/if}}

@@ -51,8 +51,9 @@ test.describe('access token pages', () => {
         // untick is a deliberate subtraction. Starting empty would post two empty allowlists, which
         // grant nothing.
         await expect(page.locator('.permission-action:checked')).toHaveCount(4);
-        // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js)
-        await expect(page.locator('.permission-group:checked')).toHaveCount(20);
+        // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js), calendar
+        // and contacts among them while that feature is on (config/e2e.toml)
+        await expect(page.locator('.permission-group:checked')).toHaveCount(22);
 
         await toggle.uncheck();
         await expect(section).toBeHidden();
@@ -407,7 +408,7 @@ test.describe('access token pages', () => {
         await expect(page.locator('#apiLimitBlock')).toBeHidden();
         await expect(page.locator('#mcpLevel_mail_read')).toBeChecked();
         // Only the mail scope is ticked, so only the mail section is offered
-        await expect(page.locator('[data-mcp-scope="mcp"]')).toBeVisible();
+        await expect(page.locator('[data-mcp-scope="mcp"]').first()).toBeVisible();
         await expect(page.locator('[data-mcp-scope="mcp-manage"]')).toBeHidden();
 
         // The matrix is the detail view behind the levels, not the way in
@@ -422,6 +423,9 @@ test.describe('access token pages', () => {
         const readOnlyCount = await outcome.textContent();
 
         await page.locator('#mcpLevel_mail_full').check();
+        // calendars and contacts share the mail scope in a section of their own, while that feature
+        // is on (config/e2e.toml)
+        await page.locator('#mcpLevel_calendar_full').check();
         // Full access grants every pair of the mail surface, so every mail tool survives
         await expect(outcome).toContainText(/(\d+) of \1 MCP tools available/);
         expect(await outcome.textContent()).not.toBe(readOnlyCount);
@@ -438,7 +442,7 @@ test.describe('access token pages', () => {
         await page.locator('#scopesMcpManage').check();
 
         await expect(page.locator('[data-mcp-scope="mcp-manage"]')).toBeVisible();
-        await expect(page.locator('[data-mcp-scope="mcp"]')).toBeHidden();
+        await expect(page.locator('[data-mcp-scope="mcp"]').first()).toBeHidden();
         await expect(page.locator('#mcpLevel_manage_observe')).toBeChecked();
 
         const outcome = page.locator('#permissionOutcome');
@@ -450,7 +454,7 @@ test.describe('access token pages', () => {
 
         // Ticking the mail scope too brings the mail section and its tools in
         await page.locator('#scopesMcp').check();
-        await expect(page.locator('[data-mcp-scope="mcp"]')).toBeVisible();
+        await expect(page.locator('[data-mcp-scope="mcp"]').first()).toBeVisible();
         await expect(outcome).toContainText('Email access (Read-only)');
         await expect(outcome).toContainText('list_messages');
 

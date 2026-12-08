@@ -34,3 +34,7 @@ redis = "redis://127.0.0.1:6379/14"
 [api]
 host = "127.0.0.1"
 port = 7099
+
+[calendarContacts]
+# the calendar and contacts pages are switched off by default; test/e2e/pages-calendar.spec.js covers them
+enabled = true
