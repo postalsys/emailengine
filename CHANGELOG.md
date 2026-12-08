@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.93.0](https://github.com/postalsys/emailengine/compare/v2.92.0...v2.93.0) (2026-12-08)
+
+
+### Features
+
+* calendars, contacts and tasks for Microsoft 365, Google and IMAP accounts ([b9f2e05](https://github.com/postalsys/emailengine/commit/b9f2e05eb08da465c35235c1ed74a95ef948684c))
+* read and answer meeting invitations received by email ([5160207](https://github.com/postalsys/emailengine/commit/5160207715e7854c06c1764fa9cd7aac793eafb1))
+
+
+### Bug Fixes
+
+* ask for a CalDAV app password at sign-up when new accounts sync only tasks ([46e4d41](https://github.com/postalsys/emailengine/commit/46e4d4128807c6d1c9c950ac106176fc7fb1978a))
+* create a Graph account's change subscription before announcing it connected ([a568c69](https://github.com/postalsys/emailengine/commit/a568c69e8eb79a46783757078b3755b4ae4de503))
+* keep the exports of another install on the same host ([d2e45de](https://github.com/postalsys/emailengine/commit/d2e45de918c656d404a8f91e867e12ca09070273))
+* name each MCP access section as its own group on the token form ([54609a4](https://github.com/postalsys/emailengine/commit/54609a4a621677ecab42d217ec21a6471c1b92a1))
+* say the same thing about the optional User.Read.All permission on the app form and page ([b9cdb93](https://github.com/postalsys/emailengine/commit/b9cdb93a52f15e74dd695077c08d46f149905fff))
+* Verify setup no longer says all checks passed when some were skipped ([24999b6](https://github.com/postalsys/emailengine/commit/24999b6268484c3bf31b4181067e18365a64b379))
+
 ## [2.92.0](https://github.com/postalsys/emailengine/compare/v2.91.5...v2.92.0) (2026-12-07)
 
 
