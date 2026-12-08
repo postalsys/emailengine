@@ -51,7 +51,8 @@ function render(provider, baseScopes, { actionCreate = true } = {}) {
 function requiredScopes(provider, baseScopes, extra) {
     const html = scopeInfoTemplate(context(provider, baseScopes, extra));
     return {
-        scopes: [...html.matchAll(/<code>"([^"]+)"<\/code>/g)].map(match => match[1].replace('https://www.googleapis.com/auth/', '')),
+        // scope names, not the Pub/Sub role the same page lists
+        scopes: [...html.matchAll(/<code>([^<\s]+)<\/code>/g)].map(match => match[1].replace('https://www.googleapis.com/auth/', '')),
         sendOnlyAlert: /Send-only account limitation/.test(html)
     };
 }

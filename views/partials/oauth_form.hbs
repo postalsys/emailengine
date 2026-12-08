@@ -132,6 +132,7 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
 
         <div class="space-y-4{{#unless activeOutlookService}}{{#unless baseScopesApi}} hidden{{/unless}}{{/unless}}"
             data-base-scopes="api">
+            {{#unless activeOutlookService}}
             <p class="text-sm">
                 {{#if activeGmail}}Mail is synced and sent through the Gmail HTTP API. Requires the
                 <code>https://www.googleapis.com/auth/gmail.modify</code> scope on the OAuth consent screen.{{/if}}
@@ -140,10 +141,15 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
                 <code>https://www.googleapis.com/auth/gmail.modify</code>.{{/if}}
                 {{#if activeOutlook}}Mail is synced and sent through Microsoft Graph. Requires the
                 <code>Mail.ReadWrite</code> and <code>Mail.Send</code> delegated permissions.{{/if}}
-                {{#if activeOutlookService}}Mail is synced and sent through Microsoft Graph. Requires the
-                <code>Mail.ReadWrite</code> and <code>Mail.Send</code> application permissions with admin consent.
-                <code>User.Read.All</code> is optional and only used to detect each mailbox's locale.{{/if}}
             </p>
+            {{/unless}}
+            {{#if activeOutlookService}}
+            <div class="text-sm space-y-2">
+                <p>Mail is synced and sent through Microsoft Graph. Requires these application permissions with admin
+                    consent:</p>
+                {{> graph_app_permissions}}
+            </div>
+            {{/if}}
             {{!-- Guarded on providerData.gmailApi, not on one provider: a service account in Gmail API mode
             takes the same delegated scopes an interactive app takes, so the presets apply to it too --}}
             {{#if providerData.gmailApi}}

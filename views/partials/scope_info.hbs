@@ -7,7 +7,7 @@
 <ul class="list-disc ps-6 my-2">
 
     {{#if baseScopesImap}}
-    <li><code>"https://mail.google.com/"</code></li>
+    <li><code>https://mail.google.com/</code></li>
     {{/if}}
 
     {{#if baseScopesApi}}
@@ -15,7 +15,7 @@
     {{/if}}
 
     {{#if baseScopesPubsub}}
-    <li><code>"https://www.googleapis.com/auth/pubsub"</code></li>
+    <li><code>https://www.googleapis.com/auth/pubsub</code></li>
     {{/if}}
 
 </ul>
@@ -39,7 +39,7 @@
 {{#if baseScopesImap}}
 <div>Your OAuth2 project <strong>must</strong> have the following scopes enabled:</div>
 <ul class="list-disc ps-6 my-2">
-    <li><code>"https://mail.google.com/"</code></li>
+    <li><code>https://mail.google.com/</code></li>
 </ul>
 
 <div>Read about setting up Google service accounts from <a href="https://learn.emailengine.app/docs/accounts/gmail/google-service-accounts"
@@ -72,25 +72,25 @@
 <ul class="list-disc ps-6 my-2">
 
     {{#if baseScopesImap}}
-    <li><code>"IMAP.AccessAsUser.All"</code></li>
+    <li><code>IMAP.AccessAsUser.All</code></li>
 
     {{#unless disabledScopes.SMTP_Send}}
-    <li><code>"SMTP.Send"</code></li>
+    <li><code>SMTP.Send</code></li>
     {{/unless}}
 
-    <li><code>"offline_access"</code></li>
+    <li><code>offline_access</code></li>
 
     {{/if}}
 
     {{#if baseScopesApi}}
 
-    <li><code>"Mail.ReadWrite"</code></li>
+    <li><code>Mail.ReadWrite</code></li>
 
     {{#unless disabledScopes.Mail_Send}}
-    <li><code>"Mail.Send"</code></li>
+    <li><code>Mail.Send</code></li>
     {{/unless}}
 
-    <li><code>"offline_access"</code></li>
+    <li><code>offline_access</code></li>
 
     {{/if}}
 </ul>
@@ -104,19 +104,14 @@
 {{#if activeOutlookService}}
 <div>Your Entra app registration <strong>must</strong> have the following <strong>application permissions</strong> (not
     delegated) with admin consent:</div>
-<ul class="list-disc ps-6 my-2">
-    <li><code>"Mail.ReadWrite"</code></li>
-    <li><code>"Mail.Send"</code></li>
-</ul>
-<div>Optionally add <code>"User.Read.All"</code>: it lets EmailEngine read each mailbox owner's language to detect the
-    account locale. Accounts connect without it.</div>
+{{> graph_app_permissions}}
 {{/if}}
 
 {{#if activeMailRu}}
 <div>Your OAuth2 project <strong>must</strong> have the following scopes enabled:</div>
 <ul class="list-disc ps-6 my-2">
-    <li><code>"userinfo"</code>
-    <li><code>"mail.imap"</code>
+    <li><code>userinfo</code>
+    <li><code>mail.imap</code>
 </ul>
 
 <div class="alert alert-soft alert-info block"><strong>Note:</strong> The required "mail.imap" scope might not be
