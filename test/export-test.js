@@ -1067,3 +1067,36 @@ test('Export retention is settable', async t => {
         assert.strictEqual(value.exportMaxMessageSize, 52428800);
     });
 });
+
+test('Export.cleanup() on a directory another instance shares', async t => {
+    // Two installs on one host with their own Redis write to the same default directory, and
+    // neither knows the other's exports: a file is removed as an orphan only once it is past the
+    // retention window, when no instance could still be serving it
+    const { DEFAULT_EXPORT_MAX_AGE } = require('../lib/consts');
+    const dir = fs.mkdtempSync(pathlib.join(os.tmpdir(), 'ee-export-cleanup-'));
+    const previous = process.env.EENGINE_EXPORT_PATH;
+    process.env.EENGINE_EXPORT_PATH = dir;
+    t.after(() => {
+        if (previous === undefined) {
+            delete process.env.EENGINE_EXPORT_PATH;
+        } else {
+            process.env.EENGINE_EXPORT_PATH = previous;
+        }
+        fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    const recent = pathlib.join(dir, 'exp_recentrecentrecent.ndjson.gz');
+    const old = pathlib.join(dir, 'exp_oldoldoldoldoldold.ndjson.gz');
+    const unrelated = pathlib.join(dir, 'something-else.tmp');
+    for (const file of [recent, old, unrelated]) {
+        fs.writeFileSync(file, 'x');
+    }
+    const past = new Date(Date.now() - DEFAULT_EXPORT_MAX_AGE - 60 * 1000);
+    fs.utimesSync(old, past, past);
+    fs.utimesSync(unrelated, past, past);
+
+    assert.strictEqual(await Export.cleanup(), 1);
+    assert.ok(fs.existsSync(recent), 'a recent file with no record here may be another instance export');
+    assert.ok(!fs.existsSync(old), 'an orphan past the retention window is removed');
+    assert.ok(fs.existsSync(unrelated), 'files that are not exports are left alone');
+});
