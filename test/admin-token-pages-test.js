@@ -94,6 +94,30 @@ test('option hints sit under their label, not under the control', () => {
     assert.match(checkbox, /<span class="helper-text ps-7">What it does<\/span>/);
 });
 
+test('the token form names each MCP section as its own group, so a level is never ambiguous', () => {
+    // The email and calendar sections both offer "Read-only" and "Full access"; in one shared group
+    // a screen reader announced each twice with nothing to tell them apart, as the MCP config page
+    // and the consent prompt never did
+    const html = compileView('tokens/new.hbs')({
+        canProvision: true,
+        mcpSections: tokenPermissionView.MCP_SECTIONS,
+        formStartLevel: 'read',
+        groups: true
+    });
+    const blocks = [...html.matchAll(/<fieldset class="[^"]*mcp-section-block[^"]*"[^>]*>([\s\S]*?)<\/fieldset>/g)].map(match => match[1]);
+    const sections = Object.entries(tokenPermissionView.MCP_SECTIONS);
+    assert.equal(blocks.length, sections.length, 'one fieldset per section');
+    sections.forEach(([key, section], i) => {
+        const legend = /<legend[^>]*>([\s\S]*?)<\/legend>/.exec(blocks[i]);
+        assert.ok(legend, `${key} has a legend`);
+        // the scope code beside the label is visual only, so the group is named by the label alone
+        assert.match(legend[1], /<span [^>]*aria-hidden="true"[^>]*>\["/, `${key} keeps its scope code out of the group name`);
+        assert.match(legend[1], new RegExp(`^\\s*${section.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `${key} is named by its label`);
+        const names = new Set([...blocks[i].matchAll(/<input type="radio"[^>]*name="([^"]+)"/g)].map(match => match[1]));
+        assert.deepEqual([...names], [`mcpLevel_${key}`], `${key} holds its own radios and no other section's`);
+    });
+});
+
 test('the security page shows the state of the OAuth2 token API switch', () => {
     const template = compileView('config/security.hbs');
     const render = enableOAuthTokensApi => template({ values: { enableOAuthTokensApi, tokenAuditLog: false }, errors: {} });

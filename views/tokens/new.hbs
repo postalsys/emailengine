@@ -186,13 +186,18 @@
               repeat "Access level" directly under itself --}}
         <fieldset id="mcpLevelBlock" class="hidden space-y-4" aria-labelledby="accessCardTitle">
             {{!-- One block per section, shown while that section's scope is ticked above; the radio
-                  group is named mcpLevel_<key>, which is what the script and ui.js read back --}}
+                  group is named mcpLevel_<key>, which is what the script and ui.js read back.
+                  Each section is a fieldset with its own legend, as on the MCP config page and the
+                  consent prompt: the email and calendar sections share level names ("Read-only",
+                  "Full access"), and a screen reader tells them apart only by the group they sit in --}}
             {{#each mcpSections}}
-            <div class="space-y-2 mcp-section-block" data-mcp-scope="{{scope}}">
-                <div class="label-text font-medium">{{label}}
-                    <span class="text-base-content/60 code-link font-normal">["{{scope}}"]</span></div>
+            <fieldset class="space-y-2 mcp-section-block" data-mcp-scope="{{scope}}">
+                {{!-- the scope is a visual cross-reference to the checkbox above; hidden from the
+                      group's name, which is the section's label alone, as on the MCP config page --}}
+                <legend class="label-text font-medium mb-1">{{label}}
+                    <span class="text-base-content/60 code-link font-normal" aria-hidden="true">["{{scope}}"]</span></legend>
                 {{> mcp_access_levels section=this name=(concat "mcpLevel_" @key) idPrefix=(concat "mcpLevel_" @key) selected=formStartLevel includeNone=groups}}
-            </div>
+            </fieldset>
             {{/each}}
 
             {{> ui/checkbox id="mcpCustom" label="Custom permissions" noName=true
