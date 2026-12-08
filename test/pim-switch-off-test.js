@@ -40,6 +40,12 @@ test('with calendar and contacts support switched off', async t => {
             result.paths.filter(entry => /\/(calendars?|events|freebusy|addressbooks?|contacts|calendar-contacts)\b/.test(entry)),
             []
         );
+        assert.deepEqual(
+            result.corePaths.filter(entry => entry.startsWith('/pim/')),
+            [],
+            'no push notification routes'
+        );
+        assert.ok(result.corePaths.length > 0);
         assert.ok(!result.groups.includes('calendar') && !result.groups.includes('contacts'));
         assert.ok(!result.tags.includes('Calendar') && !result.tags.includes('Contacts'));
         assert.deepEqual(

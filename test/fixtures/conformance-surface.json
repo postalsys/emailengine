@@ -1201,6 +1201,18 @@
             "surface": "core"
         },
         {
+            "method": "POST",
+            "path": "/pim/notify/google",
+            "auth": "false",
+            "surface": "core"
+        },
+        {
+            "method": "POST",
+            "path": "/pim/notify/graph",
+            "auth": "false",
+            "surface": "core"
+        },
+        {
             "method": "GET",
             "path": "/redirect",
             "auth": "false",

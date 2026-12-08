@@ -443,14 +443,14 @@ class ConnectionHandler {
 
     /**
      * Removes what the provider keeps for the account, ahead of its deletion, see
-     * BaseClient.releaseRemoteResources()
+     * BaseClient.releaseAllRemoteResources()
      */
     async teardownConnection(account) {
         const accountObject = this.accounts.get(account);
         if (!accountObject?.connection) {
             return false;
         }
-        return await accountObject.connection.releaseRemoteResources();
+        return await accountObject.connection.releaseAllRemoteResources();
     }
 
     async updateConnection(account) {

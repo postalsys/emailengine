@@ -5,6 +5,7 @@
 // document the way an instance with the default configuration does, and prints what it found.
 
 const { captureApiRoutes } = require('./capture-api-routes');
+const { captureCoreRouteConfigs } = require('./capture-core-routes');
 const { buildOpenApiSpec } = require('./build-openapi-spec');
 const { getToolRegistry } = require('../../lib/mcp/tools');
 const { GROUP } = require('../../lib/api-routes/permission-map');
@@ -18,6 +19,7 @@ const { pimFeatureEnabled } = require('../../lib/pim/feature');
         JSON.stringify({
             enabled: pimFeatureEnabled,
             paths: routes.map(route => route.path),
+            corePaths: captureCoreRouteConfigs().map(route => route.path),
             tools: tools.map(tool => tool.name),
             groups: Object.values(GROUP),
             tags: (spec.tags || []).map(tag => tag.name),

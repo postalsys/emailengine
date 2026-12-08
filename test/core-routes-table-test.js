@@ -42,6 +42,9 @@ const GOLDEN_ROUTES = {
     'POST /unsubscribe': 'false',
     'POST /oauth/msg/notification': 'false',
     'POST /oauth/msg/lifecycle': 'false',
+    // calendar and contacts push (lib/pim/notification-routes.js), registered while the feature is on
+    'POST /pim/notify/graph': 'false',
+    'POST /pim/notify/google': 'false',
     'GET /oauth': 'false',
     'GET /admin/changes': 'inherited',
     'GET /metrics': 'api-token/required',

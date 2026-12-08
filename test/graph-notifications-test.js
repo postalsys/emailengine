@@ -55,3 +55,48 @@ test('partitionGraphEntries() keeps the entries of the stored subscription only'
         { subscriptionIdMatch: false, clientStateMatch: true, receivedSubscriptionId: 'other', changeType: 'updated' }
     ]);
 });
+
+test('partitionGraphEntries() with a lookup matches each entry against the subscription it names', () => {
+    const { partitionGraphEntries } = require('../lib/graph-notifications');
+    const stored = { a: { clientState: 'sa' }, b: { clientState: 'sb' } };
+    const { valid, rejected } = partitionGraphEntries(
+        [
+            { subscriptionId: 'a', clientState: 'sa' },
+            { subscriptionId: 'b', clientState: 'sb' },
+            { subscriptionId: 'b', clientState: 'sa' },
+            { subscriptionId: 'c', clientState: 'sa' },
+            { clientState: 'sa' }
+        ],
+        id => stored[id] || null,
+        () => ({})
+    );
+    assert.deepEqual(
+        valid.map(entry => entry.subscriptionId),
+        ['a', 'b']
+    );
+    assert.deepEqual(
+        rejected.map(entry => [entry.receivedSubscriptionId, entry.subscriptionIdMatch, entry.clientStateMatch]),
+        [
+            ['b', true, false],
+            ['c', false, false],
+            [undefined, false, false]
+        ]
+    );
+});
+
+test('graphValidationResponse() answers the subscription handshake only', () => {
+    const { graphValidationResponse } = require('../lib/graph-notifications');
+    const logger = { debug() {} };
+    const h = {
+        response: body => ({
+            header: (name, value) => ({ code: status => ({ body, name, value, status }) })
+        })
+    };
+    assert.deepEqual(graphValidationResponse({ query: { validationToken: 'tok', account: 'a' }, logger }, h, 'notification'), {
+        body: 'tok',
+        name: 'Content-Type',
+        value: 'text/plain',
+        status: 200
+    });
+    assert.equal(graphValidationResponse({ query: { account: 'a' }, logger }, h, 'notification'), null);
+});
