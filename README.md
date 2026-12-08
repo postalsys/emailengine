@@ -22,6 +22,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   **Real-time webhooks.** Get notified about new, deleted, and updated messages, sent mail, delivery errors, bounces, and account state changes. Optional [custom routes](https://learn.emailengine.app/docs/webhooks/webhook-routing) filter and reshape payloads per destination.
 -   **Sending.** Queued delivery with retries, stored [templates](https://learn.emailengine.app/docs/sending/templates), sending gateways, open and click tracking, unsubscribe handling, a blocklist, and bounce classification.
 -   **Account onboarding.** A [hosted authentication form](https://learn.emailengine.app/docs/accounts/hosted-authentication) handles OAuth2 (Google, Microsoft) and IMAP credentials so you never touch the user's password.
+-   **Calendars, contacts and tasks.** The same accounts' calendars, address books and task lists through one API: Microsoft Graph, Google Calendar, Contacts and Tasks, and CalDAV/CardDAV for IMAP accounts. See [Calendars, Contacts and Tasks](#calendars-contacts-and-tasks).
 -   **Bulk export.** Export an account's mail to compressed NDJSON, optionally encrypted.
 -   **Protocol servers for legacy apps.** A built-in SMTP submission server (MSA) and an IMAP proxy let existing clients reach OAuth2-only mailboxes without implementing OAuth2 themselves.
 -   **AI agents.** A built-in [MCP endpoint](#ai-agents-and-mcp) gives agents scoped access to mail and instance management, off by default.
@@ -60,6 +61,18 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   [Documentation](https://learn.emailengine.app/)
 -   [API Reference](https://learn.emailengine.app/docs/api/emailengine-api)
 -   OpenAPI specification for Postman and code generators: every instance serves its own at `/swagger.json`. To work against a specific version instead, download [the copy published with each release](https://go.emailengine.app/swagger.json) - it describes exactly the release it ships with, while [emailengine.dev/swagger.json](https://emailengine.dev/swagger.json) tracks the latest build.
+
+## Calendars, Contacts and Tasks
+
+EmailEngine reads and changes the calendars, contacts and tasks of the accounts it already holds, through the same REST API, permission checks and webhooks as mail.
+
+-   **One model for three backends.** Microsoft 365 accounts use Microsoft Graph (calendars, contact folders, Microsoft To Do), Google accounts use Google Calendar, Contacts and Tasks, and IMAP accounts use CalDAV and CardDAV, discovered from the email domain or set per account.
+-   **Events.** List events in a time window across calendars, create and change them with attendee notifications, change one occurrence, the whole series or an occurrence and every one after it, answer invitations, check free/busy, and read or write iCalendar.
+-   **Contacts and tasks.** Address books and contacts with vCard import and export and photos; task lists and tasks with due dates, priorities and completion.
+-   **Webhooks.** Sync is per account (`calendarSync`, `contactSync`, `taskSync`) and sends `calendarEventNew`, `contactUpdated`, `taskNew` and the other change events, including changes made through EmailEngine.
+-   **AI agents.** MCP tokens get the calendar, contacts and tasks tools through their own consent section, read-only or with write access.
+
+An OAuth2 application asks for calendar, contacts and tasks access only when you choose it on the application's page, so existing applications keep their scopes. Microsoft 365 contact lists are not available, because Microsoft Graph has no API for them. Set `EENGINE_CALENDAR_CONTACTS_ENABLED=false` to leave the feature out entirely.
 
 ## AI Agents and MCP
 

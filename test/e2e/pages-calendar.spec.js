@@ -1,8 +1,8 @@
 'use strict';
 
-// The calendar and contacts pages of the admin UI (lib/ui-routes/pim-ui-routes.js), registered while
-// the feature switch is on (config/e2e.toml turns it on): the calendar and contacts access of an
-// OAuth2 application, and the Calendars, contacts and tasks card on an account page with its sync switches
+// The calendar, contacts and tasks pages of the admin UI (lib/ui-routes/pim-ui-routes.js), on by
+// default: the calendar, contacts and tasks access of an OAuth2 application, and the Calendars,
+// contacts and tasks card on an account page with its sync switches
 // and CalDAV and CardDAV settings. The account is an IMAP account the worker cannot reach, so the
 // card shows the worker's refusal; browsing a real calendar is covered by the unit tier against a
 // CalDAV server.

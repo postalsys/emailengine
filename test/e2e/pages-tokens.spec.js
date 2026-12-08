@@ -52,7 +52,7 @@ test.describe('access token pages', () => {
         // grant nothing.
         await expect(page.locator('.permission-action:checked')).toHaveCount(4);
         // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js), calendar,
-        // contacts and tasks among them while that feature is on (config/e2e.toml)
+        // contacts and tasks among them while that feature is on, as it is by default
         await expect(page.locator('.permission-group:checked')).toHaveCount(23);
 
         await toggle.uncheck();

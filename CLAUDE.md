@@ -46,6 +46,10 @@ Which new emails go to the AI provider is decided by the code-free `openAiPrePro
 
 `lib/dbsc/` binds an admin session to a device-held key behind the `dbscEnabled` setting (default off, a quiet beta: `fix:` commits, no README). Several of its behaviors look like bugs and are deliberate (nothing deletes a binding, a session binds once); read `.claude/rules/dbsc.md` before changing it.
 
+## Calendars, contacts and tasks
+
+`lib/pim/` serves the calendars, contacts and tasks of an account through three backends (`lib/pim/backends/`: Microsoft Graph, Google, CalDAV/CardDAV via `@postalsys/dav-client`, which we own), with live content read from the provider and only a thin Redis index of ids and versions (`lib/pim/index-store.js`) that the per-account sync rounds (`calendarSync`, `contactSync`, `taskSync`) diff to send webhooks. The worker that holds the account runs every operation (`Account.pimCall()` -> `PimService`), routes are in `lib/api-routes/pim-routes.js`, admin pages in `lib/ui-routes/pim-ui-routes.js`, and the webhook events in `lib/pim/events.js`, which `lib/consts.js` lists as `*_NOTIFY`. It is on by default; `EENGINE_CALENDAR_CONTACTS_ENABLED=false` leaves the routes, fields, events, pages and MCP tools out, and `test/pim-switch-off-test.js` keeps that build starting. The CalDAV login is challenge-first (`lib/pim/dav-fetch.js`): credentials only after a 401 offering Basic, to that origin, over https unless the operator configured the http URL. Microsoft 365 contact lists are not covered, because Graph has no API for them.
+
 ## Releases
 
 Releases are drafted, not published, by `release-please` (`release-please-config.json`, manifest mode - the `draft` option has no action input, which is why the config file exists). The binaries are built, signed and notarized outside CI by `upload.sh`, which uploads them to the draft and then publishes it. Nobody can reach a version whose binaries do not exist yet.

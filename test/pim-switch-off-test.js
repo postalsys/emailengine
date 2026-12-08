@@ -1,8 +1,8 @@
 'use strict';
 
-// Every other test runs with calendar and contacts support registered (config/test.toml), so this
-// one builds the route table, the MCP tool registry and the OpenAPI document with it switched off,
-// as an instance with the default configuration does. A field, tool argument or permission group
+// Calendar, contacts and tasks support is on by default, so every other test runs with it
+// registered; this one builds the route table, the MCP tool registry and the OpenAPI document
+// with it switched off (EENGINE_CALENDAR_CONTACTS_ENABLED=false). A field, tool argument or permission group
 // that only exists with the switch on, and is named by something that always exists, fails to
 // start the API worker there - the MCP account tools once omitted the `dav` argument that the
 // switch had not registered.
@@ -27,7 +27,7 @@ function probe() {
     });
 }
 
-test('with calendar and contacts support switched off', async t => {
+test('with calendar, contacts and tasks support switched off', async t => {
     const result = await probe();
 
     await t.test('the API and the MCP registry build', () => {
@@ -37,7 +37,7 @@ test('with calendar and contacts support switched off', async t => {
 
     await t.test('nothing of the feature is registered', () => {
         assert.deepEqual(
-            result.paths.filter(entry => /\/(calendars?|events|freebusy|addressbooks?|contacts|calendar-contacts)\b/.test(entry)),
+            result.paths.filter(entry => /\/(calendars?|events|freebusy|addressbooks?|contacts|calendar-contacts|tasklists?)\b/.test(entry)),
             []
         );
         assert.deepEqual(
@@ -46,8 +46,14 @@ test('with calendar and contacts support switched off', async t => {
             'no push notification routes'
         );
         assert.ok(result.corePaths.length > 0);
-        assert.ok(!result.groups.includes('calendar') && !result.groups.includes('contacts'));
-        assert.ok(!result.tags.includes('Calendar') && !result.tags.includes('Contacts'));
+        assert.ok(!['calendar', 'contacts', 'tasks'].some(group => result.groups.includes(group)));
+        assert.ok(!['Calendar', 'Contacts', 'Tasks'].some(tag => result.tags.includes(tag)));
+        assert.ok(result.events.includes('messageNew'));
+        assert.deepEqual(
+            result.events.filter(name => /^(calendar|contact|addressBook|task|pimSync|accountScopesMissing)/.test(name)),
+            [],
+            'no calendar, contacts or tasks webhook events'
+        );
         assert.deepEqual(
             result.schemas.filter(name => /^(Calendar|CalendarEvent|Contact|AddressBook|DavSettings)$/.test(name)),
             []

@@ -161,10 +161,9 @@ const GOLDEN_ROUTES = [
     'PUT /v1/webhookRoutes/webhookRoute/{webhookRoute}'
 ];
 
-// The calendar and contacts routes (lib/api-routes/pim-routes.js), registered only while that
-// feature is switched on. GOLDEN_ROUTES describes a default build, where the switch is off (see
-// test/helpers/default-build.js); these are the routes the switch adds, and every assertion below
-// on the registered routes (auth, tags, groups) runs with them registered
+// The calendar, contacts and tasks routes (lib/api-routes/pim-routes.js), part of a default build.
+// Listed apart because they are the routes EENGINE_CALENDAR_CONTACTS_ENABLED=false leaves out
+// (test/pim-switch-off-test.js)
 const PIM_ROUTES = [
     'DELETE /v1/account/{account}/addressbook/{addressBook}',
     'DELETE /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
@@ -294,18 +293,10 @@ test('API route table and authentication', async t => {
         );
     });
 
-    await t.test('the calendar and contacts switch adds exactly its own routes', () => {
-        const unique = [...new Set(captured.map(route => route.route))].sort();
-        assert.deepEqual(
-            unique.filter(route => !GOLDEN_ROUTES.includes(route)),
-            [...PIM_ROUTES].sort()
-        );
-    });
-
     await t.test('registered routes match the golden snapshot exactly', async () => {
-        // as a default build registers them: calendar and contacts support switched off
+        // as a default build registers them
         const unique = await buildDefault('apiRoutes');
-        const golden = [...GOLDEN_ROUTES].sort();
+        const golden = [...GOLDEN_ROUTES, ...PIM_ROUTES].sort();
 
         const missing = golden.filter(r => !unique.includes(r));
         const added = unique.filter(r => !golden.includes(r));

@@ -55,9 +55,9 @@ proxy = false      # Set to true if using HAProxy with send-proxy option
 enabled = true
 
 [calendarContacts]
-# Calendar and contacts support. While false the routes, account and OAuth2 application fields,
-# admin pages, webhook events and MCP tools of the feature are not registered at all.
-enabled = false
+# Calendar, contacts and tasks support. Set to false to leave the routes, account and OAuth2
+# application fields, admin pages, webhook events and MCP tools of the feature out entirely.
+enabled = true
 
 [dbs]
 # redis connection

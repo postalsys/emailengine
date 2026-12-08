@@ -42,6 +42,8 @@ Other events:
 - `listUnsubscribe`, `listSubscribe`: a recipient left or rejoined a mail merge list.
 - `exportCompleted`, `exportFailed`: a bulk export finished or failed.
 
+Calendar, contacts and tasks events (`taskNew`, `calendarEventUpdated` and the rest) are sent only for accounts that sync them; see `emailengine://docs/calendar`.
+
 ## Which events are sent
 
 - Nothing is queued unless the `webhooksEnabled` setting is on.

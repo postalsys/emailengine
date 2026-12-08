@@ -23,8 +23,8 @@ const { captureCoreRouteConfigs } = require('./helpers/capture-core-routes');
 const { describeRoutes } = require('./helpers/mock-hapi-server');
 const { buildDefault } = require('./helpers/default-build');
 
-// The calendar and contacts push routes (lib/pim/notification-routes.js), registered only while that
-// feature is switched on. GOLDEN_ROUTES describes a default build, where it is off
+// The calendar and contacts push routes (lib/pim/notification-routes.js), part of a default build.
+// Listed apart because they are the routes EENGINE_CALENDAR_CONTACTS_ENABLED=false leaves out
 const PIM_ROUTES = {
     'POST /pim/notify/graph': 'false',
     'POST /pim/notify/google': 'false'
@@ -73,12 +73,7 @@ test('core route table', async t => {
     });
 
     await t.test('the routes and the auth each declares match the golden table', async () => {
-        // as a default build registers them: calendar and contacts support switched off
-        assert.deepEqual(await buildDefault('coreRoutes'), GOLDEN_ROUTES);
-    });
-
-    await t.test('the calendar and contacts switch adds exactly its own routes', () => {
-        const captured = Object.fromEntries(routes.map(route => [`${route.method} ${route.path}`, route.auth]));
-        assert.deepEqual(captured, Object.assign({}, GOLDEN_ROUTES, PIM_ROUTES));
+        // as a default build registers them
+        assert.deepEqual(await buildDefault('coreRoutes'), Object.assign({}, GOLDEN_ROUTES, PIM_ROUTES));
     });
 });

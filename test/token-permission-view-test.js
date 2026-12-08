@@ -82,7 +82,7 @@ describe('token permission view', () => {
         const key = grant => `${grant.action}:${grant.group}`;
 
         it('offers the sections, management first, each bound to its scope and declinable', () => {
-            // calendars and contacts while that feature is on (config/test.toml turns it on)
+            // calendars and contacts while that feature is on, as it is by default
             assert.deepEqual(Object.keys(MCP_SECTIONS), ['manage', 'mail', 'calendar']);
             assert.equal(MCP_SECTIONS.manage.scope, 'mcp-manage');
             assert.equal(MCP_SECTIONS.mail.scope, 'mcp');

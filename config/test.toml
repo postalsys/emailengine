@@ -27,10 +27,6 @@ preparedToken = "hKJpZNlAZWEzODczZjkyMzRmYjNiOGI3MDAwNDMzNzMxMzhjNzMwYzU2ZmQyZjd
 [service]
 secret = "secret cat"
 
-# The test tiers run with calendar and contacts support registered, so the route guardrails and the
-# golden fixtures cover it
-[calendarContacts]
-enabled = true
 
 [workers]
 imap = 1

@@ -198,7 +198,7 @@ test.describe('MCP consent and generator pages', () => {
         // surface offers; every tool on the page survives
         await page.locator('#mcpGen_manage_administer').check();
         await page.locator('#mcpGen_mail_full').check();
-        // calendars and contacts, while that feature is on (config/e2e.toml)
+        // calendars and contacts, while that feature is on, as it is by default
         await page.locator('#mcpGen_calendar_full').check();
         const everything = await counted();
         expect(everything.available).toBe(everything.offered);

@@ -149,6 +149,12 @@
         },
         {
             "method": "GET",
+            "path": "/admin/accounts/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "GET",
             "path": "/admin/accounts/{account}/browse",
             "auth": "inherited",
             "surface": "admin"
@@ -156,6 +162,24 @@
         {
             "method": "POST",
             "path": "/admin/accounts/{account}/bulk",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "GET",
+            "path": "/admin/accounts/{account}/calendar/{calendar}/event/{event}",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "GET",
+            "path": "/admin/accounts/{account}/calendars",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "GET",
+            "path": "/admin/accounts/{account}/contacts",
             "auth": "inherited",
             "surface": "admin"
         },
@@ -240,6 +264,12 @@
         {
             "method": "POST",
             "path": "/admin/accounts/{account}/sync",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "GET",
+            "path": "/admin/accounts/{account}/tasks",
             "auth": "inherited",
             "surface": "admin"
         },
@@ -1201,6 +1231,18 @@
             "surface": "core"
         },
         {
+            "method": "POST",
+            "path": "/pim/notify/google",
+            "auth": "false",
+            "surface": "core"
+        },
+        {
+            "method": "POST",
+            "path": "/pim/notify/graph",
+            "auth": "false",
+            "surface": "core"
+        },
+        {
             "method": "GET",
             "path": "/redirect",
             "auth": "false",
@@ -1279,8 +1321,218 @@
             "surface": "api"
         },
         {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contact/{contact}/vcf",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contacts",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbook/{addressBook}/contacts/import",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/addressbooks",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/addressbooks",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "GET",
             "path": "/v1/account/{account}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar-contacts",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/calendar/{calendar}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachments",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/attachments",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/ics",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/{event}/rsvp",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendar/{calendar}/event/import",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendar/{calendar}/events",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/calendars",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/calendars",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/contacts/search",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/events",
             "auth": "api-token/required",
             "surface": "api"
         },
@@ -1317,6 +1569,12 @@
         {
             "method": "PUT",
             "path": "/v1/account/{account}/flush",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/freebusy",
             "auth": "api-token/required",
             "surface": "api"
         },
@@ -1491,6 +1749,66 @@
         {
             "method": "PUT",
             "path": "/v1/account/{account}/sync",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/tasklist/{taskList}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/tasklist/{taskList}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/tasklist/{taskList}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/tasklist/{taskList}/task",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/account/{account}/tasklist/{taskList}/task/{task}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/tasklist/{taskList}/task/{task}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/account/{account}/tasklist/{taskList}/task/{task}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/tasklist/{taskList}/tasks",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "GET",
+            "path": "/v1/account/{account}/tasklists",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/account/{account}/tasklists",
             "auth": "api-token/required",
             "surface": "api"
         },
@@ -1932,6 +2250,26 @@
             "description": "An account has been connected and the first sync is completed."
         },
         {
+            "event": "accountScopesMissing",
+            "name": "Calendar access missing",
+            "description": "Calendar, contacts or tasks sync is enabled for the account, but its authorization does not include the access it needs"
+        },
+        {
+            "event": "addressBookDeleted",
+            "name": "Address book removed",
+            "description": "An address book or contact group was removed"
+        },
+        {
+            "event": "addressBookNew",
+            "name": "Address book added",
+            "description": "An address book or contact group was added"
+        },
+        {
+            "event": "addressBookReset",
+            "name": "Address book resynced",
+            "description": "The provider could not report changes for an address book and it was synced again from the start"
+        },
+        {
             "event": "authenticationError",
             "name": "Authentication failure",
             "description": "EmailEngine fails to authenticate an email account"
@@ -1942,9 +2280,54 @@
             "description": "An email account is successfully authenticated"
         },
         {
+            "event": "calendarDeleted",
+            "name": "Calendar removed",
+            "description": "A calendar was removed from the account"
+        },
+        {
+            "event": "calendarEventDeleted",
+            "name": "Calendar event deleted",
+            "description": "A calendar event, or one occurrence of a series, was deleted"
+        },
+        {
+            "event": "calendarEventNew",
+            "name": "Calendar event created",
+            "description": "A calendar event was created"
+        },
+        {
+            "event": "calendarEventUpdated",
+            "name": "Calendar event changed",
+            "description": "A calendar event was changed"
+        },
+        {
+            "event": "calendarNew",
+            "name": "Calendar added",
+            "description": "A calendar was added to the account"
+        },
+        {
+            "event": "calendarReset",
+            "name": "Calendar resynced",
+            "description": "The provider could not report changes for a calendar and it was synced again from the start"
+        },
+        {
             "event": "connectError",
             "name": "Connection failure",
             "description": "EmailEngine fails to establish a connection to an email server"
+        },
+        {
+            "event": "contactDeleted",
+            "name": "Contact deleted",
+            "description": "A contact was deleted"
+        },
+        {
+            "event": "contactNew",
+            "name": "Contact created",
+            "description": "A contact was created"
+        },
+        {
+            "event": "contactUpdated",
+            "name": "Contact changed",
+            "description": "A contact was changed"
         },
         {
             "event": "exportCompleted",
@@ -2027,6 +2410,41 @@
             "description": "Email flags are changed (flag change)"
         },
         {
+            "event": "pimSyncError",
+            "name": "Calendar sync stopped",
+            "description": "Calendar, contacts or tasks sync stopped for the account"
+        },
+        {
+            "event": "taskDeleted",
+            "name": "Task deleted",
+            "description": "A task was deleted"
+        },
+        {
+            "event": "taskListDeleted",
+            "name": "Task list removed",
+            "description": "A task list was removed from the account"
+        },
+        {
+            "event": "taskListNew",
+            "name": "Task list added",
+            "description": "A task list was added to the account"
+        },
+        {
+            "event": "taskListReset",
+            "name": "Task list resynced",
+            "description": "The provider could not report changes for a task list and it was synced again from the start"
+        },
+        {
+            "event": "taskNew",
+            "name": "Task created",
+            "description": "A task was created"
+        },
+        {
+            "event": "taskUpdated",
+            "name": "Task changed",
+            "description": "A task was changed, completed or reopened"
+        },
+        {
             "event": "test",
             "name": "Test webhook",
             "description": "Sent to a webhook target by the \"Test webhook\" actions only, never queued",
@@ -2051,6 +2469,18 @@
         {
             "key": "authServer",
             "privileged": true
+        },
+        {
+            "key": "calendarSyncDefault"
+        },
+        {
+            "key": "calendarSyncInterval"
+        },
+        {
+            "key": "contactSyncDefault"
+        },
+        {
+            "key": "contactSyncInterval"
         },
         {
             "key": "dbscEnabled",
@@ -2248,6 +2678,9 @@
             "key": "pageBrandName"
         },
         {
+            "key": "pimIndexLimit"
+        },
+        {
             "key": "proxyEnabled",
             "privileged": true
         },
@@ -2330,6 +2763,9 @@
         },
         {
             "key": "smtpStrategy"
+        },
+        {
+            "key": "taskSyncDefault"
         },
         {
             "key": "templateHeader",

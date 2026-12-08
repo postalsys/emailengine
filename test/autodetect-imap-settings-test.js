@@ -1614,7 +1614,7 @@ test('processAutoconfigFile reads the CalDAV and CardDAV servers a document name
   </emailProvider>
 </clientConfig>`;
     const res = await processAutoconfigFile('ann@example.com', null, text, 'autoconfig');
-    // config/test.toml has calendar and contacts support on; only https URLs without a login are taken
+    // calendar and contacts support is on by default; only https URLs without a login are taken
     assert.deepStrictEqual(res.dav, { caldavUrl: 'https://dav.example.com/caldav/' });
 
     const without = await processAutoconfigFile(

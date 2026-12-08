@@ -1,11 +1,12 @@
 'use strict';
 
 // Helper (not named *-test.js): the published surfaces as an instance with the default
-// configuration serves them. The test tiers run with calendar and contacts support registered
-// (config/test.toml), but it is off by default (EENGINE_CALENDAR_CONTACTS_ENABLED), and the
-// OpenAPI document, the conformance surface and the route tables describe what operators actually
-// get - the README, emailengine.dev, Postman and the conformance suite read the first two. The switch is read once when the
-// modules load, so the build runs in a child process with it off (default-build-probe.js).
+// configuration serves them. The OpenAPI document, the conformance surface and the route tables
+// describe what operators actually get - the README, emailengine.dev, Postman and the conformance
+// suite read the first two - so a registration switch set in the environment the tests run in
+// (EENGINE_CALENDAR_CONTACTS_ENABLED, EENGINE_MCP_ENABLED) must not leak into them. Switches are
+// read once when the modules load, so the build runs in a child process without them
+// (default-build-probe.js).
 
 const { execFile } = require('node:child_process');
 const path = require('node:path');
@@ -13,8 +14,10 @@ const path = require('node:path');
 // The child is a plain script, not a test file: NODE_TEST_CONTEXT, which the runner sets for the
 // files it runs, would make it report to a runner that is not listening and never end
 function childEnv() {
-    const env = Object.assign({}, process.env, { NODE_ENV: 'test', EENGINE_CALENDAR_CONTACTS_ENABLED: 'false' });
-    delete env.NODE_TEST_CONTEXT;
+    const env = Object.assign({}, process.env, { NODE_ENV: 'test' });
+    for (const key of ['NODE_TEST_CONTEXT', 'EENGINE_CALENDAR_CONTACTS_ENABLED', 'EENGINE_MCP_ENABLED']) {
+        delete env[key];
+    }
     return env;
 }
 

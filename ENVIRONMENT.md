@@ -92,7 +92,7 @@ entry says otherwise. Sizes take a number with a unit (`5MB`, `1GB`) or plain by
 | `EENGINE_CSP_MODE`                  | `enforce` | How the Content-Security-Policy is delivered: `enforce`, `report-only` or `off`.                                                                           |
 | `EENGINE_DISABLE_MESSAGE_BROWSER`   | `false`   | Remove the message browser from the account pages.                                                                                                         |
 | `EENGINE_MCP_ENABLED`               | `true`    | Register the MCP endpoint routes. The `mcpEnabled` setting is the runtime switch.                                                                          |
-| `EENGINE_CALENDAR_CONTACTS_ENABLED` | `false`   | Register the calendar and contacts routes, fields, admin pages, webhook events and MCP tools.                                                              |
+| `EENGINE_CALENDAR_CONTACTS_ENABLED` | `true`    | Register the calendar, contacts and tasks routes, fields, admin pages, webhook events and MCP tools. `false` leaves the feature out entirely.               |
 | `EENGINE_CALENDAR_SYNC_INTERVAL`    | `300`     | Seconds between calendar sync rounds of an account whose calendars have no push notifications (60 to 86400). Overrides the `calendarSyncInterval` setting. |
 | `EENGINE_CONTACT_SYNC_INTERVAL`     | `900`     | Seconds between contacts sync rounds (60 to 86400). Overrides the `contactSyncInterval` setting.                                                           |
 | `EENGINE_TOKEN_LOG_ENTRIES`         | `1000`    | Requests retained per access token in the audit log. Overrides the `tokenLogEntries` setting.                                                              |
