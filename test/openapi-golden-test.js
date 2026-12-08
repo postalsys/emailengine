@@ -18,9 +18,7 @@ const path = require('path');
 const { test, before } = require('node:test');
 const assert = require('node:assert').strict;
 
-const { redis } = require('../lib/db');
-const registerRedisTeardown = require('./helpers/redis-teardown');
-const { buildOpenApiSpec } = require('./helpers/build-openapi-spec');
+const { buildDefault } = require('./helpers/default-build');
 
 const GOLDEN_PATH = path.join(__dirname, 'fixtures', 'openapi-golden.json');
 
@@ -35,11 +33,11 @@ const REPORTED_DIFFERENCES = 25;
 let spec;
 
 before(async () => {
-    spec = await buildOpenApiSpec();
+    // as a default build serves it: calendar and contacts support switched off, see default-build.js
+    spec = await buildDefault('openapi');
 });
 
 // Requiring lib/api-routes opens Redis and BullMQ handles that outlive the tests.
-registerRedisTeardown(redis);
 
 function describeValue(value) {
     if (typeof value === 'undefined') {
