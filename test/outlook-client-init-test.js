@@ -142,7 +142,10 @@ const refusedError = () =>
     Object.assign(new Error('Unauthorized'), { statusCode: 401, oauthRequest: { status: 401, response: { error: { message: 'Token expired' } } } });
 
 test('OutlookClient.init() on a full access account', async t => {
-    await t.test('flips to connected before starting the subscription and the timers', async () => {
+    await t.test('creates the change subscription before flipping to connected, and starts the timers after', async () => {
+        // accountInitialized goes out with the first connected state, and an integrator reads it as
+        // "new mail is announced from now on": a message arriving after it must find the
+        // subscription in place, not wait for the recovery pass
         const { outlook, log, calls } = makeInitClient();
 
         await outlook.init();
@@ -155,13 +158,13 @@ test('OutlookClient.init() on a full access account', async t => {
             'prepareDelegatedAccount',
             'loadAccountData',
             'request:/me',
+            'resetSubscriptionRetryState',
+            'redis.hsetnx:outlookAnnouncedInSince',
+            'ensureSubscription',
             // a first login is announced while the connected-session counter still reads zero
             'notifyAuthenticationSuccess:user@example.com',
             'state:connected',
             'emit:state:connected',
-            'resetSubscriptionRetryState',
-            'redis.hsetnx:outlookAnnouncedInSince',
-            'ensureSubscription',
             'setupRenewWatchTimer',
             'setupFallbackPollTimer:{"first":true}',
             'listMailboxes',
@@ -170,6 +173,21 @@ test('OutlookClient.init() on a full access account', async t => {
         assert.equal(calls.hsetnx[0][0], `${REDIS_PREFIX}iad:test-account`);
         assert.match(calls.hsetnx[0][2], /^\d+$/);
         assert.deepEqual(calls.update, []);
+    });
+
+    await t.test('a failed subscription setup still lets the account connect', async () => {
+        const { outlook, log } = makeInitClient();
+        outlook.ensureSubscription = async () => {
+            log.push('ensureSubscription');
+            throw new Error('lock unavailable');
+        };
+
+        await outlook.init();
+
+        assert.ok(log.indexOf('ensureSubscription') < log.indexOf('state:connected'));
+        assert.ok(log.includes('state:connected'));
+        assert.ok(log.includes('setupFallbackPollTimer:{"first":true}'), 'the recovery pass covers the gap');
+        assert.ok(log.includes('triggerSync'));
     });
 
     await t.test('a delegated mailbox builds the client again once the delegate is known', async () => {
