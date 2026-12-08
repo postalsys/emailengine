@@ -110,7 +110,7 @@ describe('token permission view', () => {
                 if (section.scope !== 'mcp') {
                     return table;
                 }
-                const pim = pair => /:(calendar|contacts)$/.test(pair);
+                const pim = pair => /:(calendar|contacts|tasks)$/.test(pair);
                 return section.groups ? table.filter(pair => pim(pair) || pair === `${ACTION.READ}:${GROUP.ACCOUNT}`) : table.filter(pair => !pim(pair));
             };
             for (const section of Object.values(MCP_SECTIONS)) {
@@ -182,11 +182,11 @@ describe('token permission view', () => {
             assert.deepEqual(mcpGrantsFor({}).scopes, []);
         });
 
-        it('mints calendar and contacts access on the mail scope, apart from mail', () => {
+        it('mints calendar, contacts and tasks access on the mail scope, apart from mail', () => {
             const calendarOnly = mcpGrantsFor({ manage: 'none', mail: 'none', calendar: 'write' });
             assert.deepEqual(calendarOnly.scopes, ['mcp']);
             const keys = calendarOnly.permissions.grants.map(grant => `${grant.action}:${grant.group}`).sort();
-            assert.deepEqual(keys, ['read:account', 'read:calendar', 'read:contacts', 'write:calendar', 'write:contacts']);
+            assert.deepEqual(keys, ['read:account', 'read:calendar', 'read:contacts', 'read:tasks', 'write:calendar', 'write:contacts', 'write:tasks']);
 
             // with mail too, the scope appears once and neither section leaks onto the other
             const both = mcpGrantsFor({ mail: 'read', calendar: 'read' });
@@ -195,7 +195,7 @@ describe('token permission view', () => {
             assert.ok(tokenPermissions.check({ tokenData, operation: { action: ACTION.READ, group: GROUP.CALENDAR } }).allowed);
             assert.ok(tokenPermissions.check({ tokenData, operation: { action: ACTION.READ, group: GROUP.MESSAGE } }).allowed);
             assert.ok(!tokenPermissions.check({ tokenData, operation: { action: ACTION.WRITE, group: GROUP.CALENDAR } }).allowed);
-            assert.ok(!mcpGrantsFor({ mail: 'full' }).permissions.grants.some(grant => [GROUP.CALENDAR, GROUP.CONTACTS].includes(grant.group)));
+            assert.ok(!mcpGrantsFor({ mail: 'full' }).permissions.grants.some(grant => [GROUP.CALENDAR, GROUP.CONTACTS, GROUP.TASKS].includes(grant.group)));
         });
 
         it('always mints an explicit pair list, even for the widest choice', () => {
@@ -240,11 +240,11 @@ describe('token permission view', () => {
             // The test configuration registers calendar and contacts support, whose sections are
             // outside the implicit set too
             const summary = summarize({ actions: ['read'] });
-            assert.equal(summary.groups, 'every section except Instance and Calendars and contacts');
-            assert.equal(summary.sentence, 'Can read in every section except Instance and Calendars and contacts');
+            assert.equal(summary.groups, 'every section except Instance and Calendars, contacts and tasks');
+            assert.equal(summary.sentence, 'Can read in every section except Instance and Calendars, contacts and tasks');
             assert.equal(
                 summarize({ actions: [...Object.values(ACTION)] }).sentence,
-                'Full access in every section except Instance and Calendars and contacts'
+                'Full access in every section except Instance and Calendars, contacts and tasks'
             );
         });
 

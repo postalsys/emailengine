@@ -99,7 +99,8 @@ const MODULE_BUDGETS = {
     'entity-list-filters.js': 23,
     'export-routes.js': 49,
     // the read-only calendar and contacts browser
-    'pim-ui-routes.js': 64,
+    // 76 with the tasks page and the pagination helper the contacts page now shares
+    'pim-ui-routes.js': 76,
     // 9: the one-entry-per-line splitter the webhook route form shares
     'form-lists.js': 9,
     'gmail-service-auth.js': 12,

@@ -141,6 +141,33 @@ test('CalDAV and CardDAV against Radicale', { skip }, async t => {
         await backend.deleteEvent(calendar.id, moved.id, { scope: 'series' });
     });
 
+    await t.test('keeps tasks in a task list of their own', async () => {
+        const list = await backend.createTaskList({ name: 'Chores' });
+        assert.ok((await backend.listTaskLists()).some(entry => entry.id === list.id));
+        assert.ok(!(await backend.listCalendars()).find(entry => entry.id === list.id).components.includes('event'), 'a task list holds no events');
+
+        const first = await backend.taskChanges(list.id, {});
+        const task = await backend.createTask(list.id, { title: 'Water plants', due: { date: '2027-01-15' }, priority: 'high' });
+        assert.deepEqual([task.title, task.status, task.due, task.priority], ['Water plants', 'needsAction', { date: '2027-01-15' }, 'high']);
+
+        const done = await backend.updateTask(list.id, task.id, { status: 'completed' });
+        assert.equal(done.status, 'completed');
+        assert.ok(done.completed);
+        assert.deepEqual(
+            (await backend.listTasks(list.id)).map(entry => entry.title),
+            ['Water plants']
+        );
+
+        const changed = await backend.taskChanges(list.id, { cursor: first.cursor });
+        assert.deepEqual(
+            changed.changes.map(entry => entry.id),
+            [task.id]
+        );
+        await backend.deleteTask(list.id, task.id);
+        assert.deepEqual((await backend.taskChanges(list.id, { cursor: changed.cursor })).removed, [task.id]);
+        await backend.deleteTaskList(list.id);
+    });
+
     await t.test('stores and reads back an attachment inline', async () => {
         const { id } = await backend.addEventAttachment(calendar.id, series.id, {
             filename: 'notes.txt',

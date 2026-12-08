@@ -4,15 +4,16 @@
 {{#if pimEdit}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="card-header">
-        <h6 id="ee-edit-pim" class="card-title text-primary">Calendars and contacts</h6>
+        <h6 id="ee-edit-pim" class="card-title text-primary">Calendars, contacts and tasks</h6>
     </div>
     <div class="card-body space-y-4">
         <input type="hidden" name="pim_section" value="true">
-        <p class="text-sm text-base-content/70">Sync keeps a small index of item ids and versions and sends calendar and
-            contact webhooks for changes. Browsing and the API read the provider directly, with or without sync.</p>
+        <p class="text-sm text-base-content/70">Sync keeps a small index of item ids and versions and sends calendar,
+            contact and task webhooks for changes. Browsing and the API read the provider directly, with or without sync.</p>
         <div class="space-y-2">
             {{> ui/checkbox id="calendarSync" label="Sync calendars" checked=values.calendarSync hint="Send calendar and event webhooks for this account"}}
             {{> ui/checkbox id="contactSync" label="Sync contacts" checked=values.contactSync hint="Send address book and contact webhooks for this account"}}
+            {{> ui/checkbox id="taskSync" label="Sync tasks" checked=values.taskSync hint="Send task list and task webhooks for this account"}}
         </div>
 
         {{#if pimEdit.isDav}}

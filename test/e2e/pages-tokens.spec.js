@@ -51,9 +51,9 @@ test.describe('access token pages', () => {
         // untick is a deliberate subtraction. Starting empty would post two empty allowlists, which
         // grant nothing.
         await expect(page.locator('.permission-action:checked')).toHaveCount(4);
-        // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js), calendar
-        // and contacts among them while that feature is on (config/e2e.toml)
-        await expect(page.locator('.permission-group:checked')).toHaveCount(22);
+        // every grantable group (GRANTABLE_GROUPS in lib/api-routes/permission-map.js), calendar,
+        // contacts and tasks among them while that feature is on (config/e2e.toml)
+        await expect(page.locator('.permission-group:checked')).toHaveCount(23);
 
         await toggle.uncheck();
         await expect(section).toBeHidden();

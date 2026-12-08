@@ -23,8 +23,8 @@ const SPLIT_GROUPS = [
     GROUP.PROVISIONING,
     GROUP.WEBHOOK_DELIVERIES,
     GROUP.WEBHOOK_ROUTES,
-    // calendar and contacts, present while that feature is registered (the test config turns it on)
-    ...[GROUP.CALENDAR, GROUP.CONTACTS].filter(Boolean)
+    // calendar, contacts and tasks, present while that feature is registered (the test config turns it on)
+    ...[GROUP.CALENDAR, GROUP.CONTACTS, GROUP.TASKS].filter(Boolean)
 ];
 
 // A read of a message, which is the operation most of these narrow around

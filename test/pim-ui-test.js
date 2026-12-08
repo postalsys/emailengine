@@ -73,9 +73,25 @@ test('pimAccountView()', async t => {
         assert.equal(view.isDav, true, 'an account without OAuth2 is a DAV account');
         assert.deepEqual(
             view.features.map(entry => entry.access),
-            [null, null]
+            [null, null, null]
         );
     });
+});
+
+test('taskView() and browseNav()', () => {
+    const { taskView, browseNav } = require('../lib/pim/ui-format');
+    const late = taskView({ status: 'needsAction', due: { date: '2027-01-01' }, priority: 'high' }, '2027-01-05');
+    assert.deepEqual([late.overdue, late.done, late.statusBadge.label, late.priorityBadge.label], [true, false, 'Open', 'High']);
+    const done = taskView({ status: 'completed', due: { dateTime: '2027-01-01T10:00:00Z' } }, '2027-01-05');
+    assert.deepEqual([done.overdue, done.done, done.priorityBadge], [false, true, null], 'a completed task is never overdue');
+    assert.deepEqual(
+        browseNav('a/1', 'tasks').map(tab => [tab.label, tab.href, tab.active]),
+        [
+            ['Calendars', '/admin/accounts/a%2F1/calendars', false],
+            ['Contacts', '/admin/accounts/a%2F1/contacts', false],
+            ['Tasks', '/admin/accounts/a%2F1/tasks', true]
+        ]
+    );
 });
 
 test('helpers', () => {
@@ -224,7 +240,11 @@ test('the OAuth2 app form offers the calendar and contacts access and keeps the 
 test('pimEditUpdates() turns the edit form section into the account update', () => {
     const { pimEditUpdates } = require('../lib/pim/ui-format');
     assert.deepEqual(pimEditUpdates({}, {}), {}, 'nothing when the section was not on the page');
-    assert.deepEqual(pimEditUpdates({ pim_section: true, calendarSync: true }, { oauth2: { provider: 'app' } }), { calendarSync: true, contactSync: false });
+    assert.deepEqual(pimEditUpdates({ pim_section: true, calendarSync: true }, { oauth2: { provider: 'app' } }), {
+        calendarSync: true,
+        contactSync: false,
+        taskSync: false
+    });
 
     const stored = { dav: { caldavUrl: 'https://dav.example.com/', auth: { user: 'ann', pass: 'secret' } } };
     const same = { pim_section: true, dav_caldavUrl: 'https://dav.example.com/', dav_auth_user: 'ann' };

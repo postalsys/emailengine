@@ -26,6 +26,7 @@ test('DAV settings of an account', async t => {
         assert.deepEqual(info, {
             calendarSync: false,
             contactSync: false,
+            taskSync: false,
             dav: { caldavUrl: 'https://dav.example.com/', auth: { user: 'ann', pass: '******' } }
         });
     });
@@ -99,7 +100,7 @@ test('a new account that does not set its sync switches takes the instance defau
     assert.deepEqual(plain, { calendarSync: true });
 
     const explicit = { calendarSync: false };
-    await applyPimSyncDefaults(explicit, settings({ calendarSyncDefault: true, contactSyncDefault: true }));
+    await applyPimSyncDefaults(explicit, settings({ calendarSyncDefault: true, contactSyncDefault: true, taskSyncDefault: false }));
     assert.deepEqual(explicit, { calendarSync: false, contactSync: true }, 'what the account says wins');
 
     const none = {};

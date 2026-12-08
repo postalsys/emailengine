@@ -419,15 +419,16 @@ test('MCP tool registry', async t => {
         );
     });
 
-    await t.test('the config page files the calendar and contacts tools under their own section', () => {
+    await t.test('the config page files the calendar, contacts and tasks tools under their own section', () => {
         const { mcpToolCatalog } = require('../lib/ui-routes/mcp-tool-catalog');
         const server = { table: () => routes };
         const catalog = mcpToolCatalog(server, toolGrants(server), { error: err => assert.fail(err.msg) });
         const section = label => catalog.sections.find(entry => entry.label === label).tools.map(tool => tool.name);
         assert.deepEqual(catalog.unreached, []);
-        assert.ok(section('Calendars and contacts').includes('create_event'));
-        assert.ok(section('Calendars and contacts').includes('search_contacts'));
-        assert.ok(!section('Email access').some(name => /event|contact|calendar|address_book|free_busy/.test(name)));
+        assert.ok(section('Calendars, contacts and tasks').includes('create_event'));
+        assert.ok(section('Calendars, contacts and tasks').includes('search_contacts'));
+        assert.ok(section('Calendars, contacts and tasks').includes('create_task'));
+        assert.ok(!section('Email access').some(name => /event|contact|calendar|address_book|free_busy|task/.test(name)));
         assert.ok(section('Email access').includes('send_message'));
     });
 

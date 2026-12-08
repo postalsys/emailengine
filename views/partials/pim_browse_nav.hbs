@@ -1,11 +1,12 @@
-{{!-- Switches between an account's calendars and contacts pages. Params: current - "calendars" or
-     "contacts". Rendered by views/accounts/calendars.hbs and contacts.hbs. --}}
-<nav class="flex flex-wrap gap-2" aria-label="Calendars and contacts">
-    {{#equals current "calendars"}}
-    {{> ui/btn id="" size="sm" variant="primary" href=(concat "/admin/accounts/" (urlpart account.account) "/calendars") icon="icon-[tabler--calendar]" label="Calendars"}}
-    {{> ui/btn id="" size="sm" variant="primary" style="soft" href=(concat "/admin/accounts/" (urlpart account.account) "/contacts") icon="icon-[tabler--address-book]" label="Contacts"}}
+{{!-- Switches between an account's calendars, contacts and tasks pages. Context: browseNav, from
+     browseNav() in lib/pim/ui-format.js. Rendered by views/accounts/calendars.hbs, contacts.hbs
+     and tasks.hbs. --}}
+<nav class="flex flex-wrap gap-2" aria-label="Calendars, contacts and tasks">
+    {{#each browseNav}}
+    {{#if active}}
+    {{> ui/btn id="" size="sm" variant="primary" href=href icon=icon label=label}}
     {{else}}
-    {{> ui/btn id="" size="sm" variant="primary" style="soft" href=(concat "/admin/accounts/" (urlpart account.account) "/calendars") icon="icon-[tabler--calendar]" label="Calendars"}}
-    {{> ui/btn id="" size="sm" variant="primary" href=(concat "/admin/accounts/" (urlpart account.account) "/contacts") icon="icon-[tabler--address-book]" label="Contacts"}}
-    {{/equals}}
+    {{> ui/btn id="" size="sm" variant="primary" style="soft" href=href icon=icon label=label}}
+    {{/if}}
+    {{/each}}
 </nav>

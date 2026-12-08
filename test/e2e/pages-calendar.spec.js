@@ -2,7 +2,7 @@
 
 // The calendar and contacts pages of the admin UI (lib/ui-routes/pim-ui-routes.js), registered while
 // the feature switch is on (config/e2e.toml turns it on): the calendar and contacts access of an
-// OAuth2 application, and the Calendars and contacts card on an account page with its sync switches
+// OAuth2 application, and the Calendars, contacts and tasks card on an account page with its sync switches
 // and CalDAV and CardDAV settings. The account is an IMAP account the worker cannot reach, so the
 // card shows the worker's refusal; browsing a real calendar is covered by the unit tier against a
 // CalDAV server.
@@ -57,6 +57,8 @@ test.describe('calendar and contacts pages', () => {
         await expect(page.locator('#calendarAccessNone')).toBeChecked();
         await page.locator('#calendarAccessRead').check();
         await page.locator('#contactsAccessWrite').check();
+        await expect(page.locator('#tasksAccessNone')).toBeChecked();
+        await page.locator('#tasksAccessWrite').check();
         await page.getByRole('button', { name: 'Register app' }).click();
 
         await expect(page).toHaveURL(/\/admin\/config\/oauth\/app\//);
@@ -64,10 +66,12 @@ test.describe('calendar and contacts pages', () => {
         await expect(details.getByText('Calendars', { exact: true })).toBeVisible();
         await expect(details.locator('dt:has-text("Calendars") + dd')).toHaveText('Read only');
         await expect(details.locator('dt:has-text("Contacts") + dd')).toHaveText('Read and write');
+        await expect(details.locator('dt:has-text("Tasks") + dd')).toHaveText('Read and write');
 
         await page.getByRole('link', { name: 'Edit app' }).click();
         await expect(page.locator('#calendarAccessRead')).toBeChecked();
         await expect(page.locator('#contactsAccessWrite')).toBeChecked();
+        await expect(page.locator('#tasksAccessWrite')).toBeChecked();
 
         expect(errors).toEqual([]);
     });
@@ -78,11 +82,12 @@ test.describe('calendar and contacts pages', () => {
 
         // the card is read-only and links to the edit page section
         const card = page.locator('#calendar-contacts');
-        await expect(card.getByRole('heading', { name: 'Calendars and contacts' })).toBeVisible();
+        await expect(card.getByRole('heading', { name: 'Calendars, contacts and tasks' })).toBeVisible();
         await card.getByRole('link', { name: 'Change sync and servers' }).click();
         await expect(page).toHaveURL(new RegExp(`/admin/accounts/${ACCOUNT}/edit#ee-edit-pim`));
 
         await page.locator('#calendarSync').check();
+        await page.locator('#taskSync').check();
         await page.locator('#dav_caldavUrl').fill('https://dav.example.com/caldav/');
         await page.locator('#dav_auth_user').fill('ann@example.com');
         await page.locator('#dav_auth_pass').fill('app-password');
@@ -95,12 +100,14 @@ test.describe('calendar and contacts pages', () => {
         const stored = await (await request.get(`/v1/account/${ACCOUNT}`, { headers: auth })).json();
         expect(stored.calendarSync).toBe(true);
         expect(stored.contactSync).toBeFalsy();
+        expect(stored.taskSync).toBe(true);
         expect(stored.dav.caldavUrl).toBe('https://dav.example.com/caldav/');
         expect(stored.dav.auth).toEqual({ user: 'ann@example.com', pass: '******' });
 
         // an untouched save keeps the stored password
         await page.goto(`${BASE_URL}/admin/accounts/${ACCOUNT}/edit`);
         await expect(page.locator('#calendarSync')).toBeChecked();
+        await expect(page.locator('#taskSync')).toBeChecked();
         await expect(page.locator('#dav_auth_pass')).toHaveAttribute('placeholder', /Stored/);
         await page.getByRole('button', { name: 'Save changes' }).click();
         const again = await (await request.get(`/v1/account/${ACCOUNT}`, { headers: auth })).json();

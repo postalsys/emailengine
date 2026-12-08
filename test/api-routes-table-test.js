@@ -172,6 +172,8 @@ const PIM_ROUTES = [
     'DELETE /v1/account/{account}/calendar/{calendar}',
     'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}',
     'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}',
+    'DELETE /v1/account/{account}/tasklist/{taskList}',
+    'DELETE /v1/account/{account}/tasklist/{taskList}/task/{task}',
     'GET /v1/account/{account}/addressbook/{addressBook}',
     'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
     'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
@@ -188,6 +190,10 @@ const PIM_ROUTES = [
     'GET /v1/account/{account}/calendars',
     'GET /v1/account/{account}/contacts/search',
     'GET /v1/account/{account}/events',
+    'GET /v1/account/{account}/tasklist/{taskList}',
+    'GET /v1/account/{account}/tasklist/{taskList}/task/{task}',
+    'GET /v1/account/{account}/tasklist/{taskList}/tasks',
+    'GET /v1/account/{account}/tasklists',
     'POST /v1/account/{account}/addressbook/{addressBook}/contact',
     'POST /v1/account/{account}/addressbook/{addressBook}/contacts/import',
     'POST /v1/account/{account}/addressbooks',
@@ -197,11 +203,15 @@ const PIM_ROUTES = [
     'POST /v1/account/{account}/calendar/{calendar}/event/{event}/rsvp',
     'POST /v1/account/{account}/calendars',
     'POST /v1/account/{account}/freebusy',
+    'POST /v1/account/{account}/tasklist/{taskList}/task',
+    'POST /v1/account/{account}/tasklists',
     'PUT /v1/account/{account}/addressbook/{addressBook}',
     'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
     'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
     'PUT /v1/account/{account}/calendar/{calendar}',
-    'PUT /v1/account/{account}/calendar/{calendar}/event/{event}'
+    'PUT /v1/account/{account}/calendar/{calendar}/event/{event}',
+    'PUT /v1/account/{account}/tasklist/{taskList}',
+    'PUT /v1/account/{account}/tasklist/{taskList}/task/{task}'
 ];
 
 // Force exit once the tests finish - requiring the route modules opens Redis/BullMQ handles.
@@ -373,6 +383,7 @@ test('API route table and authentication', async t => {
             'provisioning',
             'settings',
             'submit',
+            'tasks',
             'template',
             'token',
             'webhook',

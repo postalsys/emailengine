@@ -29,7 +29,8 @@ exitWhenStandalone();
 // Serialized bytes. JSON is close to what reaches the model, and about four bytes make a token.
 const MAX_TOOL_BYTES = 16 * 1024;
 const MAX_MAIL_CATALOG_BYTES = 80 * 1024;
-const MAX_FULL_CATALOG_BYTES = 210 * 1024;
+// 220: the six task tools (release 2 of calendar and contacts) were the planned headroom's last use
+const MAX_FULL_CATALOG_BYTES = 220 * 1024;
 
 const size = value => Buffer.byteLength(JSON.stringify(value));
 

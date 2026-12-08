@@ -48,11 +48,12 @@ const GOLDEN_ROUTES = [
     'GET /admin/accounts/suggestions',
     'GET /admin/accounts/{account}',
     'GET /admin/accounts/{account}/browse',
-    // calendars and contacts of an account (lib/ui-routes/pim-ui-routes.js), while that feature is on
+    // calendars, contacts and tasks of an account (lib/ui-routes/pim-ui-routes.js), while that feature is on
     'GET /admin/accounts/{account}/calendars',
     'GET /admin/accounts/{account}/calendar/{calendar}/event/{event}',
     'GET /admin/accounts/{account}/contacts',
     'GET /admin/accounts/{account}/addressbook/{addressBook}/contact/{contact}',
+    'GET /admin/accounts/{account}/tasks',
     'GET /admin/accounts/{account}/edit',
     'GET /admin/accounts/{account}/export/{exportId}',
     'GET /admin/accounts/{account}/export/{exportId}/download',

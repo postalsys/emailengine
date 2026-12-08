@@ -1,0 +1,89 @@
+{{!-- Read-only list of an account's tasks (lib/ui-routes/pim-ui-routes.js): open tasks by default,
+     completed and cancelled ones on request --}}
+{{> ui/breadcrumb parentHref="/admin/accounts" parentLabel="Accounts" midHref=(concat "/admin/accounts/" (urlpart account.account)) midLabel=account.account current="Tasks" class="mt-6 mb-6"}}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    {{> ui/page-header title="Tasks" icon="icon-[tabler--checklist]" subtitle="Read from the provider. Read-only."}}
+    {{> pim_browse_nav}}
+</div>
+
+<div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
+    <div class="card bg-base-100 shadow-md self-start">
+        <div class="card-header"><h6 class="card-title text-primary">Task lists</h6></div>
+        <div class="card-body">
+            {{#if taskLists.length}}
+            <ul class="menu p-0">
+                {{#each taskLists}}
+                <li>
+                    <a href="/admin/accounts/{{urlpart @root.account.account}}/tasks?taskList={{urlpart id}}" class="{{#if selected}}menu-active{{/if}}">
+                        <span class="truncate">{{name}}</span>
+                        {{#if primary}}{{> ui/badge label="default" variant="primary" soft=true icon=""}}{{/if}}
+                    </a>
+                </li>
+                {{/each}}
+            </ul>
+            {{else}}
+            <p class="text-sm text-base-content/70">The account has no task lists.</p>
+            {{/if}}
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-md">
+        {{#if current}}
+        <div class="card-header flex flex-wrap items-center justify-between gap-3">
+            <h6 class="card-title mb-0">{{current.name}}</h6>
+            {{#if showCompleted}}
+            {{> ui/btn id="" label="Hide completed" href=toggleHref variant="primary" style="soft" size="sm" icon="icon-[tabler--eye-off]"}}
+            {{else}}
+            {{> ui/btn id="" label="Show completed" href=toggleHref variant="primary" style="soft" size="sm" icon="icon-[tabler--eye]"}}
+            {{/if}}
+        </div>
+        {{/if}}
+        <div class="card-body space-y-4">
+            {{#if tasks.length}}
+            <div class="overflow-x-auto">
+                <table class="table ee-table-stack ee-table-wrap">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each tasks}}
+                        <tr>
+                            <td class="md:w-full">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <span class="font-medium {{#if done}}line-through text-base-content/60{{else}}text-base-content{{/if}}">{{#if title}}{{title}}{{else}}(no title){{/if}}</span>
+                                    {{#if priorityBadge}}{{> ui/badge label=(concat priorityBadge.label " priority") variant=priorityBadge.variant soft=true class="badge-sm" icon="" title=""}}{{/if}}
+                                </div>
+                                {{#if notes}}<div class="text-sm text-base-content/70 line-clamp-2 whitespace-pre-line">{{notes}}</div>{{/if}}
+                                {{#if parentId}}<div class="text-xs text-base-content/60">Subtask</div>{{/if}}
+                            </td>
+                            <td data-label="Due">
+                                {{#if due}}
+                                <span class="whitespace-nowrap{{#if overdue}} text-error font-medium{{/if}}">{{#if due.date}}<span class="local-time" data-time="{{due.date}}T00:00:00">{{due.date}}</span>{{else}}<span class="local-date-time" data-time="{{due.dateTime}}" title="{{due.dateTime}}">{{due.dateTime}}</span>{{/if}}</span>
+                                {{#if overdue}}<div class="text-xs text-error">Overdue</div>{{/if}}
+                                {{else}}<span class="text-base-content/60">-</span>{{/if}}
+                            </td>
+                            <td data-label="Status"><span class="whitespace-nowrap">{{> ui/badge label=statusBadge.label variant=statusBadge.variant soft=true icon="" title=""}}</span></td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-base-content/70">{{ngettext "%d task" "%d tasks" total}}{{#if hiddenDone}} - {{ngettext "%d completed task hidden" "%d completed tasks hidden" hiddenDone}}{{/if}}</p>
+            {{> ui/pagination}}
+            {{else if current}}
+            {{#if hiddenDone}}
+            {{#> ui/empty-state icon="icon-[tabler--checks]" title="Nothing open"}}Every task in this list is completed.{{/ui/empty-state}}
+            {{else}}
+            {{#> ui/empty-state icon="icon-[tabler--checklist]" title="No tasks"}}This task list is empty.{{/ui/empty-state}}
+            {{/if}}
+            {{else}}
+            {{#> ui/empty-state icon="icon-[tabler--checklist]" title="No task lists"}}The account has no task lists to show.{{/ui/empty-state}}
+            {{/if}}
+        </div>
+    </div>
+</div>

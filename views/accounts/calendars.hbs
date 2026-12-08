@@ -3,7 +3,7 @@
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     {{> ui/page-header title="Calendars" icon="icon-[tabler--calendar]" subtitle="Events read from the provider. Read-only."}}
-    {{> pim_browse_nav current="calendars"}}
+    {{> pim_browse_nav}}
 </div>
 
 <div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
@@ -51,7 +51,7 @@
                         <tr>
                             <td><a href="{{href}}" class="link link-animated font-medium">{{#if title}}{{title}}{{else}}(no title){{/if}}</a>
                                 {{#if location}}<div class="text-sm text-base-content/60">{{location}}</div>{{/if}}</td>
-                            <td data-label="Starts">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{start.date}}T00:00:00">{{start.date}}</span> {{> ui/badge label="all day" variant="neutral" soft=true}}{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{start.dateTime}}" title="{{start.dateTime}}">{{start.dateTime}}</span>{{/if}}</td>
+                            <td data-label="Starts">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{start.date}}T00:00:00">{{start.date}}</span> {{> ui/badge label="all day" variant="neutral" soft=true icon="" title=""}}{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{start.dateTime}}" title="{{start.dateTime}}">{{start.dateTime}}</span>{{/if}}</td>
                             <td data-label="Ends">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{lastDay}}T00:00:00">{{lastDay}}</span>{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{end.dateTime}}" title="{{end.dateTime}}">{{end.dateTime}}</span>{{/if}}</td>
                             <td data-label="Calendar">{{calendarName}}</td>
                         </tr>
