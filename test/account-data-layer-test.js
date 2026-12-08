@@ -586,3 +586,16 @@ test('decrypt spy sanity', () => {
     assert.strictEqual(decryptCalls.length, 1);
     assert.strictEqual(decrypt(encrypt('x', SECRET), SECRET), 'x');
 });
+
+test('the CalDAV and CardDAV password is stored encrypted and read back decrypted', async () => {
+    const accountObject = createAccount();
+    const dav = { caldavUrl: 'https://dav.example.com/', auth: { user: 'ann', pass: 'dav-s3cret' } };
+    const stored = accountObject.serializeAccountData({ account: 'acc', dav });
+    assert.ok(!stored.dav.includes('dav-s3cret'), 'not stored in the clear');
+
+    assert.strictEqual(accountObject.unserializeAccountData(stored).dav.auth.pass, 'dav-s3cret');
+
+    const deferred = accountObject.unserializeAccountData(stored, { deferCredentials: true });
+    await accountObject.decryptCredentials(deferred);
+    assert.strictEqual(deferred.dav.auth.pass, 'dav-s3cret', 'the asynchronous path too');
+});
