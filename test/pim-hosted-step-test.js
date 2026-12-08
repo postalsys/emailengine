@@ -37,7 +37,7 @@ test('hostedDavStep()', async t => {
             assert.equal(await hostedDavStep({ payload: {}, accountData: data, settings: settings({ calendarSyncDefault: true }), check }), null);
             assert.deepEqual(seen, ['mail-pass']);
             assert.ok(!data.dav);
-            assert.deepEqual([data.calendarSync, data.contactSync], [true, false], 'the defaults are settled on the account');
+            assert.deepEqual([data.calendarSync, data.contactSync, data.taskSync], [true, false, false], 'the defaults are settled on the account');
         }
     });
 
@@ -71,6 +71,19 @@ test('hostedDavStep()', async t => {
         assert.equal(await hostedDavStep({ payload: { dav_skip: true }, accountData: data, settings: settings({ calendarSyncDefault: true }), check }), null);
         assert.equal(data.calendarSync, false);
         assert.equal(data.contactSync, false);
+        assert.equal(data.taskSync, false);
+    });
+
+    await t.test('tasks alone ask the CalDAV server, where tasks live', async () => {
+        const services = [];
+        const check = async opts => {
+            services.push(opts.service);
+            return 'ok';
+        };
+        const data = account();
+        assert.equal(await hostedDavStep({ payload: {}, accountData: data, settings: settings({ taskSyncDefault: true }), check }), null);
+        assert.deepEqual(services, ['caldav']);
+        assert.deepEqual([data.calendarSync, data.contactSync, data.taskSync], [false, false, true]);
     });
 });
 
