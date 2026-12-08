@@ -4366,6 +4366,16 @@
                     "description": "Include the `notifyCalendarEvents` setting in the response",
                     "default": false
                 },
+                "calendarSyncDefault": {
+                    "type": "boolean",
+                    "description": "Include the `calendarSyncDefault` setting in the response",
+                    "default": false
+                },
+                "contactSyncDefault": {
+                    "type": "boolean",
+                    "description": "Include the `contactSyncDefault` setting in the response",
+                    "default": false
+                },
                 "calendarSyncInterval": {
                     "type": "boolean",
                     "description": "Include the `calendarSyncInterval` setting in the response",
@@ -9632,6 +9642,20 @@
                 "notifyCalendarEvents": {
                     "type": "boolean",
                     "description": "Include parsed calendar event data in webhook payloads"
+                },
+                "calendarSyncDefault": {
+                    "type": "boolean",
+                    "description": "Sync calendars of a new account that does not say itself (its calendarSync). Default false",
+                    "examples": [
+                        false
+                    ]
+                },
+                "contactSyncDefault": {
+                    "type": "boolean",
+                    "description": "Sync contacts of a new account that does not say itself (its contactSync). Default false",
+                    "examples": [
+                        false
+                    ]
                 },
                 "calendarSyncInterval": {
                     "type": "integer",

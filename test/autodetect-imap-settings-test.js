@@ -1602,3 +1602,26 @@ test('MX provider chain (stand-in DNS and fetch)', async t => {
         assert.strictEqual(res.imap.host, 'imap.naver.com');
     });
 });
+
+test('processAutoconfigFile reads the CalDAV and CardDAV servers a document names', async () => {
+    const text = `<?xml version="1.0" encoding="UTF-8"?>
+<clientConfig version="1.1">
+  <emailProvider id="example.com">
+    <incomingServer type="imap"><hostname>imap.example.com</hostname><port>993</port><socketType>SSL</socketType></incomingServer>
+    <calendar type="caldav"><url>https://dav.example.com/caldav/</url></calendar>
+    <addressBook type="carddav"><url>http://dav.example.com/carddav/</url></addressBook>
+    <addressBook type="carddav"><url>https://user:pw@internal.example/</url></addressBook>
+  </emailProvider>
+</clientConfig>`;
+    const res = await processAutoconfigFile('ann@example.com', null, text, 'autoconfig');
+    // config/test.toml has calendar and contacts support on; only https URLs without a login are taken
+    assert.deepStrictEqual(res.dav, { caldavUrl: 'https://dav.example.com/caldav/' });
+
+    const without = await processAutoconfigFile(
+        'ann@example.com',
+        null,
+        '<clientConfig><emailProvider><incomingServer type="imap"><hostname>imap.example.com</hostname></incomingServer></emailProvider></clientConfig>',
+        'autoconfig'
+    );
+    assert.ok(!('dav' in without));
+});

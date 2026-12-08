@@ -89,3 +89,20 @@ test('a changed IMAP login restarts calendar and contacts sync, as a changed DAV
     await accountObject.restartPimAfterChange({ imap: { auth: { pass: 'new' } } }, { imap: { auth: { pass: 'old' } } });
     assert.equal(calls.length, 2);
 });
+
+test('a new account that does not set its sync switches takes the instance defaults', async () => {
+    const { applyPimSyncDefaults } = require('../lib/pim/account-fields');
+    const settings = values => ({ getMulti: async () => values });
+
+    const plain = {};
+    await applyPimSyncDefaults(plain, settings({ calendarSyncDefault: true, contactSyncDefault: false }));
+    assert.deepEqual(plain, { calendarSync: true });
+
+    const explicit = { calendarSync: false };
+    await applyPimSyncDefaults(explicit, settings({ calendarSyncDefault: true, contactSyncDefault: true }));
+    assert.deepEqual(explicit, { calendarSync: false, contactSync: true }, 'what the account says wins');
+
+    const none = {};
+    await applyPimSyncDefaults(none, settings({}));
+    assert.deepEqual(none, {});
+});

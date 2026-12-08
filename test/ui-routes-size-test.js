@@ -58,8 +58,9 @@ test('routes-ui.js stays within the size budget', () => {
 // handler code. Route option objects and joi schemas are expressions, so a schema is not counted.
 const MODULE_BUDGETS = {
     // 503: the accounts list's filters live in account-listing.js, its paging in list-filters.js;
-    // 504 for the import of the calendar and contacts card (pimAccountView() in pim-ui-routes.js)
-    'account-routes.js': 504,
+    // 504 for the import of the calendar and contacts card (pimAccountView() in lib/pim/ui-format.js);
+    // 509 for the hosted form's calendar and contacts step (lib/pim/hosted-step.js) and its page
+    'account-routes.js': 509,
     // the accounts list's bulk actions (one action on one account per request)
     'account-bulk.js': 54,
     // helpers of the account pages, moved out of account-routes.js
