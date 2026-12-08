@@ -5,7 +5,14 @@
 
 const BUILDERS = {
     openapi: () => require('./build-openapi-spec').buildOpenApiSpec(),
-    conformance: () => require('./conformance-surface').buildSurface()
+    conformance: () => require('./conformance-surface').buildSurface(),
+    apiRoutes: async () => [...new Set((await require('./capture-api-routes').captureApiRoutes()).routes.map(route => route.route))].sort(),
+    coreRoutes: () =>
+        Object.fromEntries(
+            require('./mock-hapi-server')
+                .describeRoutes(require('./capture-core-routes').captureCoreRouteConfigs())
+                .map(route => [`${route.method} ${route.path}`, route.auth])
+        )
 };
 
 (async () => {

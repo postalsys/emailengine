@@ -21,6 +21,14 @@ const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { captureCoreRouteConfigs } = require('./helpers/capture-core-routes');
 const { describeRoutes } = require('./helpers/mock-hapi-server');
+const { buildDefault } = require('./helpers/default-build');
+
+// The calendar and contacts push routes (lib/pim/notification-routes.js), registered only while that
+// feature is switched on. GOLDEN_ROUTES describes a default build, where it is off
+const PIM_ROUTES = {
+    'POST /pim/notify/graph': 'false',
+    'POST /pim/notify/google': 'false'
+};
 
 // METHOD path -> declared auth. No /v1 route belongs here: those are lib/api-routes and its own
 // guardrail (test/api-routes-table-test.js)
@@ -42,9 +50,6 @@ const GOLDEN_ROUTES = {
     'POST /unsubscribe': 'false',
     'POST /oauth/msg/notification': 'false',
     'POST /oauth/msg/lifecycle': 'false',
-    // calendar and contacts push (lib/pim/notification-routes.js), registered while the feature is on
-    'POST /pim/notify/graph': 'false',
-    'POST /pim/notify/google': 'false',
     'GET /oauth': 'false',
     'GET /admin/changes': 'inherited',
     'GET /metrics': 'api-token/required',
@@ -67,8 +72,13 @@ test('core route table', async t => {
         );
     });
 
-    await t.test('the routes and the auth each declares match the golden table', () => {
+    await t.test('the routes and the auth each declares match the golden table', async () => {
+        // as a default build registers them: calendar and contacts support switched off
+        assert.deepEqual(await buildDefault('coreRoutes'), GOLDEN_ROUTES);
+    });
+
+    await t.test('the calendar and contacts switch adds exactly its own routes', () => {
         const captured = Object.fromEntries(routes.map(route => [`${route.method} ${route.path}`, route.auth]));
-        assert.deepEqual(captured, GOLDEN_ROUTES);
+        assert.deepEqual(captured, Object.assign({}, GOLDEN_ROUTES, PIM_ROUTES));
     });
 });

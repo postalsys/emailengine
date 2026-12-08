@@ -3,8 +3,8 @@
 // Helper (not named *-test.js): the published surfaces as an instance with the default
 // configuration serves them. The test tiers run with calendar and contacts support registered
 // (config/test.toml), but it is off by default (EENGINE_CALENDAR_CONTACTS_ENABLED), and the
-// OpenAPI document and the conformance surface describe what operators actually get - the README,
-// emailengine.dev, Postman and the conformance suite read them. The switch is read once when the
+// OpenAPI document, the conformance surface and the route tables describe what operators actually
+// get - the README, emailengine.dev, Postman and the conformance suite read the first two. The switch is read once when the
 // modules load, so the build runs in a child process with it off (default-build-probe.js).
 
 const { execFile } = require('node:child_process');
@@ -19,7 +19,7 @@ function childEnv() {
 }
 
 /**
- * @param {string} which - 'openapi' or 'conformance'
+ * @param {string} which - 'openapi', 'conformance', 'apiRoutes' or 'coreRoutes'
  * @returns {Promise<Object>}
  */
 function buildDefault(which) {

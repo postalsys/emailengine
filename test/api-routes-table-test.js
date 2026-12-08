@@ -31,6 +31,7 @@ const assert = require('node:assert').strict;
 
 const { redis } = require('../lib/db');
 const { captureApiRoutes } = require('./helpers/capture-api-routes');
+const { buildDefault } = require('./helpers/default-build');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { ACTION, GROUP, GRANTABLE_GROUPS, NEVER_GRANTABLE, IMPACT_ACTIONS, ROUTE_GROUPS, routeGrant } = require('../lib/api-routes/permission-map');
 const { mcpOptions } = require('../lib/api-routes/route-metadata');
@@ -43,12 +44,6 @@ const { IMPACT } = require('../lib/api-routes/operation-impact');
 const GOLDEN_ROUTES = [
     'DELETE /mcp',
     'DELETE /v1/account/{account}',
-    'DELETE /v1/account/{account}/addressbook/{addressBook}',
-    'DELETE /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
-    'DELETE /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
-    'DELETE /v1/account/{account}/calendar/{calendar}',
-    'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}',
-    'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}',
     'DELETE /v1/account/{account}/export/{exportId}',
     'DELETE /v1/account/{account}/mailbox',
     'DELETE /v1/account/{account}/message/{message}',
@@ -71,23 +66,7 @@ const GOLDEN_ROUTES = [
     'GET /.well-known/oauth-protected-resource/{suffix?}',
     'GET /mcp',
     'GET /v1/account/{account}',
-    'GET /v1/account/{account}/addressbook/{addressBook}',
-    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
-    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
-    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/vcf',
-    'GET /v1/account/{account}/addressbook/{addressBook}/contacts',
-    'GET /v1/account/{account}/addressbooks',
     'GET /v1/account/{account}/attachment/{attachment}',
-    'GET /v1/account/{account}/calendar-contacts',
-    'GET /v1/account/{account}/calendar/{calendar}',
-    'GET /v1/account/{account}/calendar/{calendar}/event/{event}',
-    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}',
-    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/attachments',
-    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/ics',
-    'GET /v1/account/{account}/calendar/{calendar}/events',
-    'GET /v1/account/{account}/calendars',
-    'GET /v1/account/{account}/contacts/search',
-    'GET /v1/account/{account}/events',
     'GET /v1/account/{account}/export/{exportId}',
     'GET /v1/account/{account}/export/{exportId}/download',
     'GET /v1/account/{account}/exports',
@@ -134,16 +113,7 @@ const GOLDEN_ROUTES = [
     'POST /mcp/oauth/register',
     'POST /mcp/oauth/token',
     'POST /v1/account',
-    'POST /v1/account/{account}/addressbook/{addressBook}/contact',
-    'POST /v1/account/{account}/addressbook/{addressBook}/contacts/import',
-    'POST /v1/account/{account}/addressbooks',
-    'POST /v1/account/{account}/calendar/{calendar}/event',
-    'POST /v1/account/{account}/calendar/{calendar}/event/import',
-    'POST /v1/account/{account}/calendar/{calendar}/event/{event}/attachments',
-    'POST /v1/account/{account}/calendar/{calendar}/event/{event}/rsvp',
-    'POST /v1/account/{account}/calendars',
     'POST /v1/account/{account}/export',
-    'POST /v1/account/{account}/freebusy',
     'POST /v1/account/{account}/mailbox',
     'POST /v1/account/{account}/message',
     'POST /v1/account/{account}/message/{message}/rsvp',
@@ -174,11 +144,6 @@ const GOLDEN_ROUTES = [
     'POST /v1/webhooks/failed/{delivery}/retry',
     'POST /v1/webhooks/test',
     'PUT /v1/account/{account}',
-    'PUT /v1/account/{account}/addressbook/{addressBook}',
-    'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
-    'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
-    'PUT /v1/account/{account}/calendar/{calendar}',
-    'PUT /v1/account/{account}/calendar/{calendar}/event/{event}',
     'PUT /v1/account/{account}/flush',
     'PUT /v1/account/{account}/mailbox',
     'PUT /v1/account/{account}/message/{message}',
@@ -194,6 +159,49 @@ const GOLDEN_ROUTES = [
     'PUT /v1/settings/queue/{queue}',
     'PUT /v1/templates/template/{template}',
     'PUT /v1/webhookRoutes/webhookRoute/{webhookRoute}'
+];
+
+// The calendar and contacts routes (lib/api-routes/pim-routes.js), registered only while that
+// feature is switched on. GOLDEN_ROUTES describes a default build, where the switch is off (see
+// test/helpers/default-build.js); these are the routes the switch adds, and every assertion below
+// on the registered routes (auth, tags, groups) runs with them registered
+const PIM_ROUTES = [
+    'DELETE /v1/account/{account}/addressbook/{addressBook}',
+    'DELETE /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
+    'DELETE /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
+    'DELETE /v1/account/{account}/calendar/{calendar}',
+    'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}',
+    'DELETE /v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}',
+    'GET /v1/account/{account}/addressbook/{addressBook}',
+    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
+    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
+    'GET /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/vcf',
+    'GET /v1/account/{account}/addressbook/{addressBook}/contacts',
+    'GET /v1/account/{account}/addressbooks',
+    'GET /v1/account/{account}/calendar-contacts',
+    'GET /v1/account/{account}/calendar/{calendar}',
+    'GET /v1/account/{account}/calendar/{calendar}/event/{event}',
+    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/attachment/{attachment}',
+    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/attachments',
+    'GET /v1/account/{account}/calendar/{calendar}/event/{event}/ics',
+    'GET /v1/account/{account}/calendar/{calendar}/events',
+    'GET /v1/account/{account}/calendars',
+    'GET /v1/account/{account}/contacts/search',
+    'GET /v1/account/{account}/events',
+    'POST /v1/account/{account}/addressbook/{addressBook}/contact',
+    'POST /v1/account/{account}/addressbook/{addressBook}/contacts/import',
+    'POST /v1/account/{account}/addressbooks',
+    'POST /v1/account/{account}/calendar/{calendar}/event',
+    'POST /v1/account/{account}/calendar/{calendar}/event/import',
+    'POST /v1/account/{account}/calendar/{calendar}/event/{event}/attachments',
+    'POST /v1/account/{account}/calendar/{calendar}/event/{event}/rsvp',
+    'POST /v1/account/{account}/calendars',
+    'POST /v1/account/{account}/freebusy',
+    'PUT /v1/account/{account}/addressbook/{addressBook}',
+    'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}',
+    'PUT /v1/account/{account}/addressbook/{addressBook}/contact/{contact}/photo',
+    'PUT /v1/account/{account}/calendar/{calendar}',
+    'PUT /v1/account/{account}/calendar/{calendar}/event/{event}'
 ];
 
 // Force exit once the tests finish - requiring the route modules opens Redis/BullMQ handles.
@@ -276,8 +284,17 @@ test('API route table and authentication', async t => {
         );
     });
 
-    await t.test('registered routes match the golden snapshot exactly', () => {
+    await t.test('the calendar and contacts switch adds exactly its own routes', () => {
         const unique = [...new Set(captured.map(route => route.route))].sort();
+        assert.deepEqual(
+            unique.filter(route => !GOLDEN_ROUTES.includes(route)),
+            [...PIM_ROUTES].sort()
+        );
+    });
+
+    await t.test('registered routes match the golden snapshot exactly', async () => {
+        // as a default build registers them: calendar and contacts support switched off
+        const unique = await buildDefault('apiRoutes');
         const golden = [...GOLDEN_ROUTES].sort();
 
         const missing = golden.filter(r => !unique.includes(r));
