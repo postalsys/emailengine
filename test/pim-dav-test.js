@@ -10,9 +10,9 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 const ical = require('ical.js');
 
-const { parseMultistatus, decodeHref, encodeHref, hrefsOf } = require('../lib/pim/dav/client');
-const { discoverCandidates, domainsFor } = require('../lib/pim/dav/discovery');
-const { buildVTimezone, transitions } = require('../lib/pim/dav/vtimezone');
+const { parseMultistatus, decodeHref, encodeHref, hrefsOf } = require('@postalsys/dav-client');
+const { discoverCandidates, domainsFor } = require('@postalsys/dav-client');
+const { buildVTimezone, transitions } = require('@postalsys/dav-client');
 const Ev = require('../lib/pim/dav/events');
 const { itipMessage, organizerMessage } = require('../lib/pim/dav/imip');
 
@@ -358,7 +358,7 @@ test('meeting messages applied to a stored event', async t => {
 });
 
 test('DAV requests stay on the account server', async t => {
-    const { DavClient } = require('../lib/pim/dav/client');
+    const { DavClient } = require('@postalsys/dav-client');
     const { decodeId } = require('../lib/pim/backends/dav');
     const client = new DavClient({ baseUrl: 'https://dav.example.com/', fetch: async () => assert.fail('no request expected') });
 
