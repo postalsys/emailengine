@@ -107,6 +107,40 @@ test('CalDAV and CardDAV against Radicale', { skip }, async t => {
         );
     });
 
+    await t.test('changes an occurrence and every one after it', async () => {
+        const { editFollowing } = require('../lib/pim/recurrence-split');
+        const daily = await backend.createEvent(calendar.id, {
+            title: 'Standup',
+            start: { dateTime: '2027-02-01T08:00:00.000Z', timeZone: 'Europe/Tallinn' },
+            end: { dateTime: '2027-02-01T08:15:00.000Z', timeZone: 'Europe/Tallinn' },
+            recurrence: ['RRULE:FREQ=DAILY;COUNT=5']
+        });
+        const of = async seriesId =>
+            (await backend.listEvents(calendar.id, Object.assign({ expand: true }, WINDOW))).filter(event => event.seriesId === seriesId);
+        const occurrences = await of(daily.id);
+        assert.equal(occurrences.length, 5);
+
+        const moved = await editFollowing(backend, {
+            calendar: calendar.id,
+            event: occurrences[2].id,
+            input: { title: 'Standup v2' },
+            options: { notify: 'none' }
+        });
+        assert.equal(moved.title, 'Standup v2');
+        assert.deepEqual(moved.recurrence, ['RRULE:FREQ=DAILY;COUNT=3']);
+        assert.equal((await of(daily.id)).length, 2, 'the old series ends before the split');
+        assert.deepEqual(
+            (await of(moved.id)).map(event => event.start.dateTime),
+            ['2027-02-03T08:00:00.000Z', '2027-02-04T08:00:00.000Z', '2027-02-05T08:00:00.000Z']
+        );
+
+        const removed = await editFollowing(backend, { calendar: calendar.id, event: (await of(moved.id))[1].id, options: {} }, true);
+        assert.equal(removed.deleted, true);
+        assert.equal((await of(moved.id)).length, 1);
+        await backend.deleteEvent(calendar.id, daily.id, { scope: 'series' });
+        await backend.deleteEvent(calendar.id, moved.id, { scope: 'series' });
+    });
+
     await t.test('stores and reads back an attachment inline', async () => {
         const { id } = await backend.addEventAttachment(calendar.id, series.id, {
             filename: 'notes.txt',
