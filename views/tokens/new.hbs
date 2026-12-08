@@ -191,7 +191,7 @@
             <div class="space-y-2 mcp-section-block" data-mcp-scope="{{scope}}">
                 <div class="label-text font-medium">{{label}}
                     <span class="text-base-content/60 code-link font-normal">["{{scope}}"]</span></div>
-                {{> mcp_access_levels section=this name=(concat "mcpLevel_" @key) idPrefix=(concat "mcpLevel_" @key) selected=levels.[0].value}}
+                {{> mcp_access_levels section=this name=(concat "mcpLevel_" @key) idPrefix=(concat "mcpLevel_" @key) selected=formStartLevel}}
             </div>
             {{/each}}
 
@@ -387,12 +387,12 @@
             };
         }
 
-        // The two MCP access sections and what each level mints, from the same table the consent
+        // The MCP access sections and what each level mints, from the same table the consent
         // prompt and the MCP config page mint from
         let mcpSections = JSON.parse(accessCardElm.dataset.mcpSections || '{}');
         let mcpCustomElm = document.getElementById('mcpCustom');
 
-        let mcpScopes = Object.values(mcpSections).map(section => section.scope);
+        let mcpScopes = [...new Set(Object.values(mcpSections).map(section => section.scope))];
 
         let scopeElms = Array.from(document.querySelectorAll('.scope-entry'));
         let selectedScopes = () => scopeElms.filter(elm => elm.checked && !elm.disabled).map(elm => elm.dataset.scope);

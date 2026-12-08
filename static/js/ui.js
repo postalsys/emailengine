@@ -1069,7 +1069,10 @@ window.uiMcpLevelRecord = (sections, choice) => {
             // as everything, the same direction every other reader of this table fails in
             continue;
         }
-        surfaces.push(sections[key].scope);
+        // sections can share a scope (calendars and contacts ride on the mail scope)
+        if (!surfaces.includes(sections[key].scope)) {
+            surfaces.push(sections[key].scope);
+        }
         for (let pair of level.pairs) {
             if (!grants.some(grant => grant.action === pair.action && grant.group === pair.group)) {
                 grants.push({ action: pair.action, group: pair.group });

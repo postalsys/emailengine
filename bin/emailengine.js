@@ -461,7 +461,13 @@ function resolveTokenIssueScopes() {
     // colon (`--scope mcp-manage:observe`) and is REQUIRED: there is no
     // consent prompt here to show what a level allows, and the one thing an
     // implicit default must not do is pick the widest one.
-    const mcpScopes = new Map(Object.entries(MCP_SECTIONS).map(([key, section]) => [section.scope, { key, section }]));
+    // One section per scope: the one a scope stands for (hintedByScope). The calendar and contacts
+    // section shares the mail scope and is not offered here
+    const mcpScopes = new Map(
+        Object.entries(MCP_SECTIONS)
+            .filter(([, section]) => section.hintedByScope)
+            .map(([key, section]) => [section.scope, { key, section }])
+    );
 
     let allowedScopes = ['*', 'api', 'metrics', 'smtp', 'imap-proxy'].concat([...mcpScopes.keys()]);
     let requestedScopes = []

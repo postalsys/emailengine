@@ -15,6 +15,7 @@ const {
     GROUP,
     NEVER_GRANTABLE,
     SURFACE_GRANTS,
+    RECORD_ONLY_SURFACE_GRANTS,
     PER_REQUEST_SURFACES,
     surfaceAdmits,
     perRequestSurfaceAdmits,
@@ -65,8 +66,12 @@ describe('surface grants', () => {
             // decision, for the folder create, rename and delete tools. That knowingly widened
             // every existing mcp token without a permissions record, including those minted from
             // the "Full access" consent in 2.79.2 to 2.80.0, to folder create, rename and delete.
+            //
+            // The calendar and contacts pairs that follow these (while that feature is on) widen no
+            // issued token: they are record-only, so only a record that names them reaches them.
+            const recordOnly = new Set((RECORD_ONLY_SURFACE_GRANTS.mcp || []).map(grant => `${grant.action}:${grant.group}`));
             assert.deepEqual(
-                SURFACE_GRANTS.mcp.map(grant => `${grant.action}:${grant.group}`),
+                SURFACE_GRANTS.mcp.map(grant => `${grant.action}:${grant.group}`).filter(key => !recordOnly.has(key)),
                 [
                     'read:account',
                     'read:mailbox',

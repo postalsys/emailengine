@@ -150,9 +150,12 @@ test('MCP tool registry', async t => {
             'list_accounts must be reachable from both scopes'
         );
 
+        // A record-less mail token is likewise not offered the pairs the mail table gained after
+        // such tokens were minted (the calendar and contacts groups)
+        const mailRecordOnly = tool => !perRequestSurfaceAdmits(['mcp'], byName.get(tool.name).grant) && surfaceAdmits('mcp', byName.get(tool.name).grant);
         const mail = visible(['mcp']);
         for (const tool of mailOnly.concat(shared)) {
-            assert.ok(mail.includes(tool.name), `a mail token must see ${tool.name}`);
+            assert.equal(mail.includes(tool.name), !mailRecordOnly(tool), `a record-less mail token and ${tool.name}`);
         }
         for (const tool of manageOnly) {
             assert.ok(!mail.includes(tool.name), `a mail token must not see ${tool.name}`);
@@ -175,7 +178,7 @@ test('MCP tool registry', async t => {
         assert.deepEqual(
             visible(['mcp', 'mcp-manage']).sort(),
             tools
-                .filter(tool => !recordOnly(tool))
+                .filter(tool => !recordOnly(tool) && !mailRecordOnly(tool))
                 .map(tool => tool.name)
                 .sort()
         );
@@ -414,6 +417,18 @@ test('MCP tool registry', async t => {
             textBudget <= MAX_TOOL_RESULT_BYTES / 2,
             `get_message_text (${textBudget}) leaves no margin under MAX_TOOL_RESULT_BYTES (${MAX_TOOL_RESULT_BYTES})`
         );
+    });
+
+    await t.test('the config page files the calendar and contacts tools under their own section', () => {
+        const { mcpToolCatalog } = require('../lib/ui-routes/mcp-tool-catalog');
+        const server = { table: () => routes };
+        const catalog = mcpToolCatalog(server, toolGrants(server), { error: err => assert.fail(err.msg) });
+        const section = label => catalog.sections.find(entry => entry.label === label).tools.map(tool => tool.name);
+        assert.deepEqual(catalog.unreached, []);
+        assert.ok(section('Calendars and contacts').includes('create_event'));
+        assert.ok(section('Calendars and contacts').includes('search_contacts'));
+        assert.ok(!section('Email access').some(name => /event|contact|calendar|address_book|free_busy/.test(name)));
+        assert.ok(section('Email access').includes('send_message'));
     });
 
     await t.test('every listing tool advertises a page a model can afford', () => {

@@ -120,7 +120,11 @@ test('MCP consent flow', async t => {
         assert.equal(res.result.template, 'mcp/authorize');
         assert.equal(res.result.context.clientName, 'Consent flow test');
         assert.equal(res.result.context.canProvision, true);
-        assert.deepEqual(res.result.context.selectedLevels, { manage: 'observe', mail: 'none' }, 'observe the instance, no mail, unless asked for');
+        assert.deepEqual(
+            res.result.context.selectedLevels,
+            { manage: 'observe', mail: 'none', calendar: 'none' },
+            'observe the instance, no mail, unless asked for'
+        );
         assert.equal(res.result.context.values.client_id, client.client_id);
         assert.ok(!res.result.context.errorMessage);
 
@@ -130,7 +134,7 @@ test('MCP consent flow', async t => {
         // usable consent page rather than throw. A populated count is covered where a real route
         // table exists (the MCP config page's e2e test, and test/mcp-tools-test.js for the rule).
         assert.ok(Array.isArray(res.result.context.mcpTools), 'the consent page needs a tool list, even an empty one');
-        assert.deepEqual(Object.keys(res.result.context.mcpSections), ['manage', 'mail']);
+        assert.deepEqual(Object.keys(res.result.context.mcpSections), ['manage', 'mail', 'calendar']);
     });
 
     await t.test('an unauthenticated GET still renders, marked unable to approve', async () => {
@@ -231,12 +235,12 @@ test('MCP consent flow', async t => {
             return res.result.context;
         };
 
-        assert.deepEqual((await context('mcp')).selectedLevels, { manage: 'none', mail: 'read' });
-        assert.deepEqual((await context('mcp-manage mcp')).selectedLevels, { manage: 'observe', mail: 'read' });
-        assert.deepEqual((await context('mcp-manage')).selectedLevels, { manage: 'observe', mail: 'none' });
+        assert.deepEqual((await context('mcp')).selectedLevels, { manage: 'none', mail: 'read', calendar: 'none' });
+        assert.deepEqual((await context('mcp-manage mcp')).selectedLevels, { manage: 'observe', mail: 'read', calendar: 'none' });
+        assert.deepEqual((await context('mcp-manage')).selectedLevels, { manage: 'observe', mail: 'none', calendar: 'none' });
         // Unknown scope values are noise, not a request for anything
-        assert.deepEqual((await context('offline_access openid')).selectedLevels, { manage: 'observe', mail: 'none' });
-        assert.deepEqual((await context()).selectedLevels, { manage: 'observe', mail: 'none' });
+        assert.deepEqual((await context('offline_access openid')).selectedLevels, { manage: 'observe', mail: 'none', calendar: 'none' });
+        assert.deepEqual((await context()).selectedLevels, { manage: 'observe', mail: 'none', calendar: 'none' });
     });
 
     // Approval and the client's half of the exchange, exactly as the token endpoint runs it.
@@ -435,7 +439,7 @@ test('MCP consent flow', async t => {
         assert.equal(res.result.template, 'mcp/authorize');
         assert.match(res.result.context.errors.access, /at least one kind of access/);
         // and the form comes back the way it was posted
-        assert.deepEqual(res.result.context.selectedLevels, { manage: 'none', mail: 'none' });
+        assert.deepEqual(res.result.context.selectedLevels, { manage: 'none', mail: 'none', calendar: 'none' });
     });
 
     await t.test('a management token bound to one account is minted with the binding', async () => {

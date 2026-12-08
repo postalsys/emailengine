@@ -205,6 +205,14 @@ test('MCP protocol', async t => {
         }
     });
 
+    await t.test('the instructions describe calendar and contacts tools only to a credential that has them', () => {
+        const calendarOnly = serverInstructions({ surfaces: [], calendar: true, hasTools: true });
+        assert.match(calendarOnly, /emails its attendees or organizer/);
+        assert.doesNotMatch(calendarOnly, /send_message/);
+        assert.doesNotMatch(calendarOnly, /only the tools both tool sets share/);
+        assert.doesNotMatch(serverInstructions({ surfaces: ['mcp'] }), /list_events/);
+    });
+
     await t.test('the instructions name the send restrictions of a mail credential that has them', () => {
         const restricted = serverInstructions({
             surfaces: ['mcp'],

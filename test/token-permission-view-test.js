@@ -81,10 +81,13 @@ describe('token permission view', () => {
     describe('MCP access sections', () => {
         const key = grant => `${grant.action}:${grant.group}`;
 
-        it('offers the two sections, management first, each bound to its scope and declinable', () => {
-            assert.deepEqual(Object.keys(MCP_SECTIONS), ['manage', 'mail']);
+        it('offers the sections, management first, each bound to its scope and declinable', () => {
+            // calendars and contacts while that feature is on (config/test.toml turns it on)
+            assert.deepEqual(Object.keys(MCP_SECTIONS), ['manage', 'mail', 'calendar']);
             assert.equal(MCP_SECTIONS.manage.scope, 'mcp-manage');
             assert.equal(MCP_SECTIONS.mail.scope, 'mcp');
+            assert.equal(MCP_SECTIONS.calendar.scope, 'mcp');
+            assert.equal(MCP_SECTIONS.calendar.defaultLevel, 'none');
             // The defaults the pages start from: observe the instance, no mail
             assert.equal(MCP_SECTIONS.manage.defaultLevel, 'observe');
             assert.equal(MCP_SECTIONS.mail.defaultLevel, 'none');
@@ -99,8 +102,19 @@ describe('token permission view', () => {
         it('derives every level from the surface table of its scope, narrowest first, widest last', () => {
             // A grant added to a surface must reach the level it belongs to without anyone
             // copying it here, and a level must never name a pair its scope does not admit
+            // The sections that share the mail scope split its table by group: calendars and
+            // contacts (and the account listing, so a calendar-only client finds its account) in
+            // their own section, everything else in the mail section
+            const sectionTable = section => {
+                const table = SURFACE_GRANTS[section.scope].map(key);
+                if (section.scope !== 'mcp') {
+                    return table;
+                }
+                const pim = pair => /:(calendar|contacts)$/.test(pair);
+                return section.groups ? table.filter(pair => pim(pair) || pair === `${ACTION.READ}:${GROUP.ACCOUNT}`) : table.filter(pair => !pim(pair));
+            };
             for (const section of Object.values(MCP_SECTIONS)) {
-                const table = new Set(SURFACE_GRANTS[section.scope].map(key));
+                const table = new Set(sectionTable(section));
                 for (const level of section.levels) {
                     for (const grant of level.pairs) {
                         assert.ok(table.has(key(grant)), `${section.scope} level ${level.value} names ${key(grant)}, which the surface does not admit`);
@@ -121,6 +135,8 @@ describe('token permission view', () => {
                 [`${ACTION.READ}:${GROUP.PROVISIONING}`]
             );
             assert.ok(!mcpLevel(MCP_SECTIONS.mail, 'mail').pairs.some(grant => grant.action === ACTION.DESTRUCTIVE));
+            assert.ok(!mcpLevel(MCP_SECTIONS.calendar, 'write').pairs.some(grant => grant.action === ACTION.DESTRUCTIVE));
+            assert.ok(!MCP_SECTIONS.calendar.levels.some(level => level.canSend), 'no calendar level offers the send restrictions');
             assert.ok(
                 mcpLevel(MCP_SECTIONS.mail, 'mail').pairs.some(grant => grant.action === ACTION.SEND),
                 'the mail agent level sends'
@@ -164,6 +180,22 @@ describe('token permission view', () => {
             assert.deepEqual(mcpGrantsFor({ manage: 'observe' }).scopes, ['mcp-manage']);
             assert.deepEqual(mcpGrantsFor({ manage: 'none', mail: 'none' }), { scopes: [], permissions: { grants: [] } });
             assert.deepEqual(mcpGrantsFor({}).scopes, []);
+        });
+
+        it('mints calendar and contacts access on the mail scope, apart from mail', () => {
+            const calendarOnly = mcpGrantsFor({ manage: 'none', mail: 'none', calendar: 'write' });
+            assert.deepEqual(calendarOnly.scopes, ['mcp']);
+            const keys = calendarOnly.permissions.grants.map(grant => `${grant.action}:${grant.group}`).sort();
+            assert.deepEqual(keys, ['read:account', 'read:calendar', 'read:contacts', 'write:calendar', 'write:contacts']);
+
+            // with mail too, the scope appears once and neither section leaks onto the other
+            const both = mcpGrantsFor({ mail: 'read', calendar: 'read' });
+            assert.deepEqual(both.scopes, ['mcp']);
+            const tokenData = { permissions: both.permissions };
+            assert.ok(tokenPermissions.check({ tokenData, operation: { action: ACTION.READ, group: GROUP.CALENDAR } }).allowed);
+            assert.ok(tokenPermissions.check({ tokenData, operation: { action: ACTION.READ, group: GROUP.MESSAGE } }).allowed);
+            assert.ok(!tokenPermissions.check({ tokenData, operation: { action: ACTION.WRITE, group: GROUP.CALENDAR } }).allowed);
+            assert.ok(!mcpGrantsFor({ mail: 'full' }).permissions.grants.some(grant => [GROUP.CALENDAR, GROUP.CONTACTS].includes(grant.group)));
         });
 
         it('always mints an explicit pair list, even for the widest choice', () => {
