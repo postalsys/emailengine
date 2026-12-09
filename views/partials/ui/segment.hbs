@@ -11,7 +11,7 @@
       class    - extra classes on the input, e.g. a page script hook (optional)
 --}}
 <label class="tab relative whitespace-nowrap" for="{{id}}">
-    <input type="radio" class="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0{{#if class}} {{class}}{{/if}}" id="{{id}}" name="{{name}}"
-        value="{{value}}" {{#if checked}}checked {{else}}{{#equals selected value}}checked {{/equals}}{{/if}}/>
+    <input type="radio" class="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0{{#if class}} {{class}}{{/if}}" id="{{id}}"
+        name="{{name}}" value="{{value}}" {{#if checked}}checked {{else}}{{#equals selected value}}checked {{/equals}}{{/if}}/>
     {{label}}
 </label>
