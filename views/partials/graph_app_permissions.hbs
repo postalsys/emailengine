@@ -1,8 +1,8 @@
-{{!-- The Graph application permissions an Outlook application app (outlookService) needs, shown on the new
-app form and on the registered app's page, so the two cannot drift apart --}}
+{{!-- The Graph application permissions an Outlook application app (outlookService) needs, as the new app form
+lists them. A registered app's page lists the same two from GRAPH_APPLICATION_MAIL in
+lib/oauth/app-permissions.js, along with the calendar, contacts and tasks permissions it was given --}}
 <ul class="list-disc ps-6 my-2">
     <li><code>Mail.ReadWrite</code></li>
     <li><code>Mail.Send</code></li>
 </ul>
-<p>Optionally add <code>User.Read.All</code>: EmailEngine uses it only to read each mailbox owner's language and
-    detect the account locale. Accounts connect without it.</p>
+{{> graph_optional_permission}}

@@ -1,0 +1,102 @@
+{{!-- What a registered OAuth2 application has to be granted at the provider: every scope it asks for,
+grouped by what it is for, from appPermissions() in lib/oauth/app-permissions.js, which reads the
+same inputs the sign-in requests with. Hand-rolled rather than ui/card: the header carries the
+setup guide link and the body is a table. --}}
+<div class="card bg-base-100 shadow-md mb-6" id="app-permissions">
+    <div class="card-header flex flex-wrap items-center justify-between gap-2">
+        <h6 class="card-title text-primary">{{#if permissions.delegation}}Domain-wide delegation{{else if permissions.application}}Application permissions{{else}}Required scopes{{/if}}</h6>
+        {{#if guideUrl}}
+        <a href="{{guideUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+            class="link link-animated text-sm">Setup guide <span class="icon-[tabler--external-link] size-3.5 align-text-bottom"></span></a>
+        {{/if}}
+    </div>
+
+    <div class="card-body pb-2">
+        <p class="text-sm">
+            {{#if permissions.delegation}}
+            Authorize these scopes for the service account's client ID{{#if app.serviceClient}}
+            (<code>{{app.serviceClient}}</code>){{/if}} under domain-wide delegation in the Google Workspace admin
+            console.
+            {{else if permissions.application}}
+            Add these as <strong>application</strong> permissions (not delegated) under API permissions in the
+            Microsoft Entra app registration, then grant admin consent.
+            {{else if permissions.microsoft}}
+            Add these delegated permissions under API permissions in the Microsoft Entra app registration.
+            {{else}}
+            Add these scopes on the
+            {{#if app.googleProjectId}}<a href="https://console.cloud.google.com/auth/scopes?project={{app.googleProjectId}}"
+                target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Data
+                Access page</a>{{else}}Data Access page{{/if}}
+            of the Google Auth Platform for this OAuth client's project.
+            {{/if}}
+        </p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table ee-table-stack ee-table-wrap">
+            <thead>
+                <tr>
+                    <th class="w-40">Used for</th>
+                    <th class="w-40">Access</th>
+                    <th>{{#if permissions.application}}Permissions{{else}}Scopes{{/if}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each permissions.rows}}
+                <tr data-permission="{{id}}">
+                    <td class="font-medium">{{label}}</td>
+                    <td data-label="Access">
+                        {{#if muted}}<span class="text-base-content/60">{{access}}</span>{{else}}{{access}}{{/if}}
+                    </td>
+                    <td data-label="Scopes" class="wrap-anywhere">
+                        {{#if scopes.length}}
+                        <ul class="flex flex-col gap-0.5">
+                            {{#each scopes}}
+                            <li><code class="text-sm">{{this}}</code></li>
+                            {{/each}}
+                        </ul>
+                        {{else}}
+                        <span class="text-base-content/60">Not requested</span>
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-body pt-4 space-y-2 text-sm">
+        {{#if permissions.skipped.length}}
+        <p><span class="text-base-content/60">Disabled, so not requested:</span>
+            {{#each permissions.skipped}}<code>{{this}}</code>{{#unless @last}}, {{/unless}}{{/each}}</p>
+        {{/if}}
+
+        {{#if permissions.googleApis.length}}
+        <p>Also enable
+            {{#each permissions.googleApis}}<strong>{{this}}</strong>{{#unless @last}}, {{/unless}}{{/each}}
+            in the project's
+            <a href="https://console.cloud.google.com/apis/dashboard{{#if app.googleProjectId}}?project={{app.googleProjectId}}{{/if}}"
+                target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                class="link link-animated">Enabled APIs &amp; services</a>, or the requests fail even with the
+            scopes granted.</p>
+        {{/if}}
+
+        {{#if permissions.application}}
+        {{> graph_optional_permission}}
+        {{/if}}
+
+        {{#if permissions.consent}}
+        <p class="text-base-content/60">Accounts keep the scopes they granted when they signed in. After adding a scope
+            here, each account has to sign in again to grant it.</p>
+        {{/if}}
+
+        {{#if isSendOnlyGmail}}
+        <div class="alert alert-soft alert-warning block">
+            <strong>Send-only account limitation:</strong> Messages sent through this app cannot be tracked by
+            EmailEngine. The Gmail API modifies the Message-ID header when sending emails, and without read
+            permissions, EmailEngine cannot resolve the new Message-ID assigned by Gmail. Delivery status and bounce
+            notifications may not be accurately associated with the sent message.
+        </div>
+        {{/if}}
+    </div>
+</div>

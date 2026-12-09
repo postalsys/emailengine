@@ -16,13 +16,14 @@ const assert = require('node:assert').strict;
 const { compileView } = require('./helpers/admin-templates');
 const { oauth2ProviderData, isApiBasedApp } = require('../lib/oauth2-apps');
 const { isSendOnlyGmailApp } = require('../lib/oauth/scope-checker');
+const { appPermissions } = require('../lib/oauth/app-permissions');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 
 registerRedisTeardown(redis);
 
 const formTemplate = compileView('partials/oauth_form.hbs');
-const scopeInfoTemplate = compileView('partials/scope_info.hbs');
+const permissionsTemplate = compileView('partials/oauth_app_permissions.hbs');
 
 // The view context the OAuth2 app routes build, reduced to what these templates read
 function context(provider, baseScopes, extra = {}) {
@@ -32,7 +33,6 @@ function context(provider, baseScopes, extra = {}) {
         providerData,
         values: { provider, baseScopes },
         errors: {},
-        disabledScopes: {},
         pubSubApps: [{ id: 'pubsub-app-1', name: 'PubSub SA', googleProjectId: 'proj-1' }],
         baseScopesApi: baseScopes === 'api',
         baseScopesImap: baseScopes === 'imap',
@@ -47,12 +47,15 @@ function render(provider, baseScopes, { actionCreate = true } = {}) {
     return formTemplate(context(provider, baseScopes, { actionCreate }));
 }
 
-// The scopes the stored app's page tells the operator to enable, short-named for readability
-function requiredScopes(provider, baseScopes, extra) {
-    const html = scopeInfoTemplate(context(provider, baseScopes, extra));
+// The scopes the stored app's page tells the operator to enable for mail, short-named for readability.
+// Rendered from the app record itself: the page lists what appPermissions() derives from the same
+// inputs the sign-in requests with, so a skipped scope cannot be listed as required again
+function requiredScopes(app) {
+    const permissions = appPermissions(app);
+    const html = permissions ? permissionsTemplate({ app, permissions, isSendOnlyGmail: isSendOnlyGmailApp(app) }) : '';
+    const mailRow = (html.match(/<tr data-permission="mail">([\s\S]*?)<\/tr>/) || [])[1] || '';
     return {
-        // scope names, not the Pub/Sub role the same page lists
-        scopes: [...html.matchAll(/<code>([^<\s]+)<\/code>/g)].map(match => match[1].replace('https://www.googleapis.com/auth/', '')),
+        scopes: [...mailRow.matchAll(/<code[^>]*>([^<\s]+)<\/code>/g)].map(match => match[1].replace('https://www.googleapis.com/auth/', '')),
         sendOnlyAlert: /Send-only account limitation/.test(html)
     };
 }
@@ -189,24 +192,31 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         // alone was told to enable the scope it had skipped, and never got the limitation warning. Both
         // providers now answer from the app's own scope selection.
         for (const provider of ['gmail', 'gmailService']) {
-            assert.deepEqual(requiredScopes(provider, 'api'), { scopes: ['gmail.modify'], sendOnlyAlert: false }, provider);
+            const app = (extra = {}) => Object.assign({ provider, baseScopes: 'api' }, extra);
+            assert.deepEqual(requiredScopes(app()), { scopes: ['gmail.modify'], sendOnlyAlert: false }, provider);
 
             assert.deepEqual(
-                requiredScopes(provider, 'api', { disabledScopes: { Gmail_Modify: true }, isSendOnlyGmail: true }),
+                requiredScopes(app({ skipScopes: ['gmail.modify'], extraScopes: ['https://www.googleapis.com/auth/gmail.send'] })),
                 { scopes: ['gmail.send'], sendOnlyAlert: true },
                 `${provider}, send-only`
             );
 
             assert.deepEqual(
-                requiredScopes(provider, 'api', { disabledScopes: { Gmail_Modify: true } }),
+                requiredScopes(
+                    app({
+                        skipScopes: ['gmail.modify'],
+                        extraScopes: ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.googleapis.com/auth/gmail.labels']
+                    })
+                ),
                 { scopes: ['gmail.readonly', 'gmail.labels'], sendOnlyAlert: false },
                 `${provider}, modify skipped but can read`
             );
         }
 
-        // The other base scopes are untouched
-        assert.deepEqual(requiredScopes('gmailService', 'imap').scopes, ['https://mail.google.com/']);
-        assert.deepEqual(requiredScopes('gmailService', 'pubsub').scopes, []);
+        // The other base scopes are untouched: IMAP needs the full mail scope, and a Pub/Sub app is
+        // granted a role, which its page names instead of a scope table
+        assert.deepEqual(requiredScopes({ provider: 'gmailService', baseScopes: 'imap' }).scopes, ['https://mail.google.com/']);
+        assert.equal(appPermissions({ provider: 'gmailService', baseScopes: 'pubsub' }), null);
     });
 
     await t.test('the other providers are unchanged', () => {

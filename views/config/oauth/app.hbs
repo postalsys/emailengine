@@ -2,9 +2,13 @@
 
 {{> ui/breadcrumb parentHref="/admin/config/oauth" parentLabel="OAuth2 Apps" current=app.name class="mt-6 mb-6"}}
 
+{{!-- An app with a scope table lists its requirements below the app details; the two without one
+(Cloud Pub/Sub, Mail.ru) keep them in this panel --}}
+{{#unless permissions}}
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 {{>scope_info}}
 {{/ui/stat-card}}
+{{/unless}}
 
 {{#> ui/card}}
 
@@ -148,31 +152,8 @@
             <dd class="font-mono"><small>{{app.redirectUrl}}</small></dd>
             {{/if}}
 
-            <dt>Base scopes</dt>
-            <dd>
-
-                {{#if baseScopesImap}}
-                IMAP and SMTP
-                {{/if}}
-
-                {{#if baseScopesApi}}
-                API
-                {{/if}}
-
-                {{#if baseScopesPubsub}}
-                Cloud Pub/Sub
-                {{/if}}
-
-            </dd>
-
-            {{#if pimEnabled}}{{#unless baseScopesPubsub}}{{#unless activeMailRu}}
-            <dt>Calendars</dt>
-            <dd>{{pimAccess.calendar}}</dd>
-            <dt>Contacts</dt>
-            <dd>{{pimAccess.contacts}}</dd>
-            <dt>Tasks</dt>
-            <dd>{{pimAccess.tasks}}</dd>
-            {{/unless}}{{/unless}}{{/if}}
+            <dt>Base scope</dt>
+            <dd>{{baseScopeLabel}}</dd>
 
             {{#if app.pubSubApp}}
             <dt>Cloud Pub/Sub app for webhooks</dt>
@@ -189,32 +170,14 @@
             </dd>
             {{/if}}
 
-            {{#if app.extraScopes}}
-            <dt>Custom OAuth2 scopes</dt>
-            <dd>
-                <ul class="list-disc ps-6">
-                    {{#each app.extraScopes}}
-                    <li class="font-mono"><small>{{ this }}</small></li>
-                    {{/each}}
-                </ul>
-            </dd>
-            {{/if}}
-
-            {{#if app.skipScopes}}
-            <dt>Disabled OAuth2 scopes</dt>
-            <dd>
-                <ul class="list-disc ps-6">
-                    {{#each app.skipScopes}}
-                    <li class="font-mono"><small>{{ this }}</small></li>
-                    {{/each}}
-                </ul>
-            </dd>
-            {{/if}}
-
         </dl>
 
     
 {{/ui/card}}
+
+{{#if permissions}}
+{{> oauth_app_permissions}}
+{{/if}}
 
 {{#if isServiceAccount}}
 {{#> ui/card title="API usage example"}}

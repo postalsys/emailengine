@@ -1,35 +1,47 @@
 {{!-- Calendar, contacts and tasks access of a Google or Microsoft OAuth2 application (calendarAccess,
      contactsAccess, tasksAccess): which scopes it asks for on top of mail. Shown while the calendar and contacts
-     switch is on (pimEnabled, from baseScopesContext()). Existing accounts carry what they were
-     authorized with; an account whose authorization lacks a scope the app now asks for shows
-     "consent needed" on its page until the account holder signs in again. --}}
-{{#if pimEnabled}}{{#unless activeMailRu}}{{#unless baseScopesPubsub}}
-<div class="card bg-base-100 shadow-md mb-6">
-    <div class="card-header"><h5 class="card-title text-primary">Calendars, contacts and tasks</h5></div>
-    <div class="card-body space-y-6">
-        <p class="text-sm text-base-content/70">The scopes the app asks for besides mail. Add the same scopes to the app's
-            consent screen or API permissions at the provider. Accounts that already signed in keep what they granted until
-            they sign in again.</p>
-        <div class="grid gap-6 md:grid-cols-3">
-            <fieldset class="space-y-2">
-                <legend class="label-text font-medium mb-1">Calendars</legend>
-                {{> ui/radio id="calendarAccessNone" name="calendarAccess" value="none" label="No access" selected=(when values.calendarAccess values.calendarAccess "none")}}
-                {{> ui/radio id="calendarAccessRead" name="calendarAccess" value="read" label="Read only" selected=(when values.calendarAccess values.calendarAccess "none")}}
-                {{> ui/radio id="calendarAccessWrite" name="calendarAccess" value="write" label="Read and write" hint="Needed to create, change and answer events" selected=(when values.calendarAccess values.calendarAccess "none")}}
-            </fieldset>
-            <fieldset class="space-y-2">
-                <legend class="label-text font-medium mb-1">Contacts</legend>
-                {{> ui/radio id="contactsAccessNone" name="contactsAccess" value="none" label="No access" selected=(when values.contactsAccess values.contactsAccess "none")}}
-                {{> ui/radio id="contactsAccessRead" name="contactsAccess" value="read" label="Read only" selected=(when values.contactsAccess values.contactsAccess "none")}}
-                {{> ui/radio id="contactsAccessWrite" name="contactsAccess" value="write" label="Read and write" hint="Needed to add and change contacts" selected=(when values.contactsAccess values.contactsAccess "none")}}
-            </fieldset>
-            <fieldset class="space-y-2">
-                <legend class="label-text font-medium mb-1">Tasks</legend>
-                {{> ui/radio id="tasksAccessNone" name="tasksAccess" value="none" label="No access" selected=(when values.tasksAccess values.tasksAccess "none")}}
-                {{> ui/radio id="tasksAccessRead" name="tasksAccess" value="read" label="Read only" selected=(when values.tasksAccess values.tasksAccess "none")}}
-                {{> ui/radio id="tasksAccessWrite" name="tasksAccess" value="write" label="Read and write" hint="Needed to add, change and complete tasks" selected=(when values.tasksAccess values.tasksAccess "none")}}
-            </fieldset>
-        </div>
-    </div>
+     switch is on (pimEnabled, from baseScopesContext()). Each choice names the scope or permission it
+     stands for (pimScopeNames, from pimScopeContext()), so the operator knows what to add at the provider.
+     Existing accounts carry what they were authorized with; an account whose authorization lacks a scope
+     the app now asks for shows "consent needed" on its page until the account holder signs in again. --}}
+{{!-- A Cloud Pub/Sub app reaches no mailbox, so it has no such access to ask for. The create form
+     renders the card anyway, hidden while that base scope is chosen, because checkScopesRadio() in
+     oauth_form.hbs shows it again (and disables its inputs while hidden) when the choice changes;
+     a stored Pub/Sub app's form leaves it out. --}}
+{{#if pimEnabled}}{{#unless activeMailRu}}{{#if (when baseScopesPubsub actionCreate "1")}}
+{{#> ui/card title="Calendars, contacts and tasks" id="pim-access" class=(when baseScopesPubsub "hidden" "") bodyClass="space-y-6"}}
+<p class="text-sm">
+    Access on top of mail.
+    {{#if pimGrant.application}}
+    Grant the matching <strong>application</strong> permissions in the Entra app registration and give admin consent;
+    they cover every mailbox at once.
+    {{else if pimGrant.delegation}}
+    Authorize the matching scopes in the service account's domain-wide delegation as well.
+    {{else}}
+    Add the matching scopes to the app's
+    {{#if providerData.microsoft}}API permissions in Microsoft Entra{{else}}consent screen in Google Cloud{{/if}} as
+    well. Accounts that already signed in keep what they granted until they sign in again.
+    {{/if}}
+</p>
+<div class="grid gap-6 md:grid-cols-3">
+    <fieldset class="space-y-2">
+        <legend class="label-text font-medium mb-1">Calendars</legend>
+        {{> ui/radio id="calendarAccessNone" name="calendarAccess" value="none" label="No access" selected=(when values.calendarAccess values.calendarAccess "none")}}
+        {{> ui/radio id="calendarAccessRead" name="calendarAccess" value="read" label="Read only" hint=pimScopeNames.calendar.read selected=(when values.calendarAccess values.calendarAccess "none")}}
+        {{> ui/radio id="calendarAccessWrite" name="calendarAccess" value="write" label="Read and write" hint=pimScopeNames.calendar.write selected=(when values.calendarAccess values.calendarAccess "none")}}
+    </fieldset>
+    <fieldset class="space-y-2">
+        <legend class="label-text font-medium mb-1">Contacts</legend>
+        {{> ui/radio id="contactsAccessNone" name="contactsAccess" value="none" label="No access" selected=(when values.contactsAccess values.contactsAccess "none")}}
+        {{> ui/radio id="contactsAccessRead" name="contactsAccess" value="read" label="Read only" hint=pimScopeNames.contacts.read selected=(when values.contactsAccess values.contactsAccess "none")}}
+        {{> ui/radio id="contactsAccessWrite" name="contactsAccess" value="write" label="Read and write" hint=pimScopeNames.contacts.write selected=(when values.contactsAccess values.contactsAccess "none")}}
+    </fieldset>
+    <fieldset class="space-y-2">
+        <legend class="label-text font-medium mb-1">Tasks</legend>
+        {{> ui/radio id="tasksAccessNone" name="tasksAccess" value="none" label="No access" selected=(when values.tasksAccess values.tasksAccess "none")}}
+        {{> ui/radio id="tasksAccessRead" name="tasksAccess" value="read" label="Read only" hint=pimScopeNames.tasks.read selected=(when values.tasksAccess values.tasksAccess "none")}}
+        {{> ui/radio id="tasksAccessWrite" name="tasksAccess" value="write" label="Read and write" hint=pimScopeNames.tasks.write selected=(when values.tasksAccess values.tasksAccess "none")}}
+    </fieldset>
 </div>
-{{/unless}}{{/unless}}{{/if}}
+{{/ui/card}}
+{{/if}}{{/unless}}{{/if}}

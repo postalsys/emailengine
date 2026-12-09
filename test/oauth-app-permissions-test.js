@@ -1,0 +1,184 @@
+'use strict';
+
+// An OAuth2 application's page lists what the app has to be granted at the provider
+// (lib/oauth/app-permissions.js). The page once hand-wrote the mail scopes and left out the calendar,
+// contacts, tasks and custom scopes, so an Outlook app set to read and write calendars told the
+// operator to enable Mail.ReadWrite and offline_access only, and every sign-in then failed consent.
+// The checks below compare the list against the scopes the real client asks for, built from a
+// stored app through oauth2Apps.getClient(), so the two cannot drift apart again.
+
+const test = require('node:test');
+const assert = require('node:assert').strict;
+
+const { oauth2Apps } = require('../lib/oauth2-apps');
+const { appPermissions } = require('../lib/oauth/app-permissions');
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
+
+const createdIds = [];
+
+registerRedisTeardown(redis, async () => {
+    for (const id of createdIds) {
+        try {
+            await oauth2Apps.del(id);
+        } catch (err) {
+            // ignore
+        }
+    }
+});
+
+async function storedApp(data) {
+    const res = await oauth2Apps.create(Object.assign({ name: 'Permissions test', clientId: 'cid', clientSecret: 'secret' }, data));
+    createdIds.push(res.id);
+    return oauth2Apps.get(res.id);
+}
+
+// Scope names compared without their resource host, which the page drops for Microsoft scopes
+const bare = scope => scope.replace(/^https:\/\/[^/]+\/(auth\/)?/, '');
+
+const listed = permissions => permissions.rows.flatMap(row => row.scopes).map(bare);
+
+const row = (permissions, id) => permissions.rows.find(entry => entry.id === id);
+
+test('the app page lists every scope the sign-in asks for', async t => {
+    const cases = {
+        'Outlook, MS Graph API': {
+            provider: 'outlook',
+            baseScopes: 'api',
+            authority: 'common',
+            redirectUrl: 'https://ee.example.com/oauth',
+            calendarAccess: 'write',
+            contactsAccess: 'read',
+            extraScopes: ['https://graph.microsoft.com/Files.Read', 'User.Read'],
+            skipScopes: ['Mail.Send']
+        },
+        'Outlook, IMAP and SMTP': {
+            provider: 'outlook',
+            baseScopes: 'imap',
+            authority: 'organizations',
+            redirectUrl: 'https://ee.example.com/oauth',
+            tasksAccess: 'write'
+        },
+        'Outlook on GCC High': {
+            provider: 'outlook',
+            baseScopes: 'api',
+            cloud: 'gcc-high',
+            authority: 'common',
+            redirectUrl: 'https://ee.example.com/oauth',
+            calendarAccess: 'read'
+        },
+        'Google service account, Gmail API': {
+            provider: 'gmailService',
+            baseScopes: 'api',
+            serviceClient: '1042261234',
+            serviceClientEmail: 'svc@proj-12345.iam.gserviceaccount.com',
+            serviceKey: '-----BEGIN PRIVATE KEY-----\nMII\n-----END PRIVATE KEY-----',
+            googleProjectId: 'proj-12345',
+            calendarAccess: 'read'
+        },
+        'Gmail API': {
+            provider: 'gmail',
+            baseScopes: 'api',
+            redirectUrl: 'https://ee.example.com/oauth',
+            contactsAccess: 'write',
+            extraScopes: ['https://www.googleapis.com/auth/drive.readonly']
+        }
+    };
+
+    for (const [name, data] of Object.entries(cases)) {
+        await t.test(name, async () => {
+            const app = await storedApp(data);
+            const client = await oauth2Apps.getClient(app.id);
+            assert.deepEqual(listed(appPermissions(app)).sort(), [...new Set(client.scopes.map(bare))].sort());
+        });
+    }
+});
+
+test('the calendar, contacts and tasks access is listed with its scopes', async t => {
+    await t.test('a delegated Outlook app', () => {
+        const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', calendarAccess: 'write', contactsAccess: 'read' });
+        assert.equal(permissions.consent, true);
+        assert.deepEqual(row(permissions, 'calendar'), {
+            id: 'calendar',
+            label: 'Calendars',
+            access: 'Read and write',
+            muted: false,
+            scopes: ['Calendars.ReadWrite']
+        });
+        assert.deepEqual(row(permissions, 'contacts').scopes, ['Contacts.Read']);
+        assert.deepEqual(row(permissions, 'tasks'), { id: 'tasks', label: 'Tasks', access: 'No access', muted: true, scopes: [] });
+    });
+
+    await t.test('an Outlook application app names the application permissions', () => {
+        // client credentials request {resource}/.default, so nothing in a request names these
+        const permissions = appPermissions({ provider: 'outlookService', baseScopes: 'api', calendarAccess: 'read', tasksAccess: 'write' });
+        assert.equal(permissions.application, true);
+        assert.deepEqual(row(permissions, 'mail').scopes, ['Mail.ReadWrite', 'Mail.Send']);
+        assert.deepEqual(row(permissions, 'calendar').scopes, ['Calendars.Read']);
+        assert.deepEqual(row(permissions, 'tasks').scopes, ['Tasks.ReadWrite']);
+    });
+
+    await t.test('a Google service account lists its delegation and the APIs to enable', () => {
+        const permissions = appPermissions({ provider: 'gmailService', baseScopes: 'imap', serviceClient: '1042261234', contactsAccess: 'write' });
+        assert.equal(permissions.delegation, true);
+        assert.equal(row(permissions, 'signin'), undefined, 'a delegation takes no sign-in scopes');
+        assert.deepEqual(row(permissions, 'contacts').scopes, ['https://www.googleapis.com/auth/contacts']);
+        assert.deepEqual(permissions.googleApis, ['People API'], 'IMAP needs no Gmail API');
+    });
+});
+
+test('custom and disabled scopes', async t => {
+    await t.test('a disabled default is reported, not listed', () => {
+        const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', skipScopes: ['Mail.Send'] });
+        assert.deepEqual(permissions.skipped, ['Mail.Send']);
+        assert.ok(!listed(permissions).includes('Mail.Send'));
+    });
+
+    await t.test('a custom scope naming a default is listed once', () => {
+        const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', extraScopes: ['User.Read'] });
+        assert.deepEqual(row(permissions, 'signin').scopes.slice().sort(), ['User.Read', 'offline_access']);
+        assert.equal(row(permissions, 'custom'), undefined);
+    });
+
+    await t.test('a narrower Gmail scope added by a preset is mail access, not a custom extra', () => {
+        const permissions = appPermissions({
+            provider: 'gmail',
+            baseScopes: 'api',
+            skipScopes: ['gmail.modify'],
+            extraScopes: ['https://www.googleapis.com/auth/gmail.send']
+        });
+        assert.deepEqual(row(permissions, 'mail').scopes, ['https://www.googleapis.com/auth/gmail.send']);
+        assert.equal(row(permissions, 'custom'), undefined);
+    });
+
+    await t.test('a custom scope a feature also asks for is listed under the feature only', () => {
+        const permissions = appPermissions({
+            provider: 'outlook',
+            baseScopes: 'api',
+            calendarAccess: 'read',
+            extraScopes: ['https://graph.microsoft.com/Calendars.Read']
+        });
+        assert.deepEqual(row(permissions, 'calendar').scopes, ['Calendars.Read']);
+        assert.equal(row(permissions, 'custom'), undefined);
+    });
+
+    await t.test("another resource's scope keeps its full name", () => {
+        // Entra lists an Exchange Online or an own API's permission under that API, not under Graph
+        const permissions = appPermissions({
+            provider: 'outlook',
+            baseScopes: 'api',
+            extraScopes: ['api://my-api/Read', 'https://outlook.office.com/EWS.AccessAsUser.All']
+        });
+        assert.deepEqual(row(permissions, 'custom').scopes, ['api://my-api/Read', 'https://outlook.office.com/EWS.AccessAsUser.All']);
+    });
+
+    await t.test('a short custom Gmail scope is shown as the sign-in sends it', () => {
+        const permissions = appPermissions({ provider: 'gmail', baseScopes: 'api', extraScopes: ['gmail.send'] });
+        assert.deepEqual(row(permissions, 'custom').scopes, ['gmail.send']);
+    });
+});
+
+test('apps without a scope table', () => {
+    assert.equal(appPermissions({ provider: 'gmailService', baseScopes: 'pubsub' }), null);
+    assert.equal(appPermissions({ provider: 'mailRu' }), null);
+});

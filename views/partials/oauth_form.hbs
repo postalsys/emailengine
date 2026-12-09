@@ -1,6 +1,6 @@
 {{!-- The OAuth2 application form, shared by the new and edit pages for every provider. Top to bottom it
 asks what the app is (Application), what it connects with (Base scope, which decides which fields and
-sections apply), how it signs in (Credentials) and, optionally, which scopes to add or drop. --}}
+sections apply, then the calendar, contacts and tasks access), how it signs in (Credentials) and, optionally, which scopes to add or drop. --}}
 
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 <div class="space-y-2">
@@ -201,6 +201,9 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
         {{/if}}
 {{/ui/card}}
 {{/unless}}
+
+{{!-- What the app reaches besides mail, beside the base scope that says what it reaches for mail --}}
+{{> oauth_pim_access}}
 
 {{!-- Hand-rolled rather than ui/card: the whole body is one {{#if}}/{{else}}, which is the shape that
 loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
@@ -484,8 +487,6 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
     </div>
 </div>
 
-{{> oauth_pim_access}}
-
 {{#> ui/details summary="Custom scopes" summarySmall="Optional" id="setupScopes" class="card bg-base-100 shadow-md mb-6"
 bodyClass="space-y-4 wrap-anywhere"
 open=(when values.extraScopes true values.skipScopes)}}
@@ -561,6 +562,17 @@ open=(when values.extraScopes true values.skipScopes)}}
                 // selection stays out of the payload instead of riding along. Only the select is touched
                 // here - which options are selectable belongs to filterPubSubApps() alone.
                 pubSubAppElm.disabled = !shownElm || !shownElm.contains(pubSubAppElm);
+            }
+
+            // A Cloud Pub/Sub app reaches no mailbox: no calendar, contacts or tasks access, and a
+            // choice made under another base scope is not submitted with it
+            let pimElm = document.getElementById('pim-access');
+            if (pimElm) {
+                let off = selected.value === 'pubsub';
+                pimElm.classList.toggle('hidden', off);
+                pimElm.querySelectorAll('input').forEach(inputElm => {
+                    inputElm.disabled = off;
+                });
             }
 
         }

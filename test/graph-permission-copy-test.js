@@ -1,7 +1,7 @@
 'use strict';
 
 // The Graph application-permission text appears on the new app form (views/partials/oauth_form.hbs)
-// and on a registered app's page (views/partials/scope_info.hbs). Both have to tell an operator
+// and on a registered app's page (views/partials/oauth_app_permissions.hbs). Both have to tell an operator
 // weighing the consent the same thing about the optional User.Read.All permission, list the two
 // required permissions, and write the names the same way as the Verify setup dialog does: bare,
 // without quotes. Rendered from the real templates for an Outlook application, so the text is
@@ -17,7 +17,8 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 registerRedisTeardown(redis);
 
 const formTemplate = compileView('partials/oauth_form.hbs');
-const scopeInfoTemplate = compileView('partials/scope_info.hbs');
+const permissionsTemplate = compileView('partials/oauth_app_permissions.hbs');
+const { appPermissions } = require('../lib/oauth/app-permissions');
 
 function context() {
     const providerData = oauth2ProviderData('outlookService');
@@ -26,7 +27,6 @@ function context() {
         providerData,
         values: { provider: 'outlookService', baseScopes: 'api' },
         errors: {},
-        disabledScopes: {},
         pubSubApps: [],
         baseScopesApi: true,
         azureClouds: [],
@@ -41,13 +41,22 @@ const OPTIONAL_PERMISSION =
     "Optionally add <code>User.Read.All</code>: EmailEngine uses it only to read each mailbox owner's language and detect the account locale. Accounts connect without it.";
 
 test('an Outlook application app shows the same Graph permission text on the form and the app page', () => {
-    for (const [name, template] of [
-        ['form', formTemplate],
-        ['app page', scopeInfoTemplate]
-    ]) {
-        const html = text(template(context()));
+    const app = { id: 'a', provider: 'outlookService', baseScopes: 'api', calendarAccess: 'write' };
+    const pages = [
+        ['form', formTemplate(context())],
+        ['app page', permissionsTemplate({ app, permissions: appPermissions(app) })]
+    ];
+    for (const [name, raw] of pages) {
+        const html = text(raw);
         assert.ok(html.includes(OPTIONAL_PERMISSION), `${name}: the optional permission`);
-        assert.match(html, /<li><code>Mail\.ReadWrite<\/code><\/li> <li><code>Mail\.Send<\/code><\/li>/, `${name}: the required permissions as a list`);
-        assert.doesNotMatch(html, /<code>"/, `${name}: names without quotes`);
+        assert.match(html, /<code[^>]*>Mail\.ReadWrite<\/code><\/li> <li><code[^>]*>Mail\.Send<\/code><\/li>/, `${name}: the required permissions as a list`);
+        assert.doesNotMatch(html, /<code[^>]*>"/, `${name}: names without quotes`);
     }
+
+    // the app page also lists the application permissions the calendar, contacts and tasks access needs,
+    // which client credentials never name in a request
+    const appPage = text(pages[1][1]);
+    assert.match(appPage, /<tr data-permission="calendar">.*?<code[^>]*>Calendars\.ReadWrite<\/code>/);
+    assert.match(appPage, /<tr data-permission="contacts">.*?Not requested/);
+    assert.match(appPage, /grant admin consent/);
 });

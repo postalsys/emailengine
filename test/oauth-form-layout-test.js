@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 const { compileView } = require('./helpers/admin-templates');
 const { oauth2ProviderData } = require('../lib/oauth2-apps');
-const { baseScopesContext } = require('../lib/ui-routes/oauth-form-context');
+const { baseScopesContext, pimScopeContext } = require('../lib/ui-routes/oauth-form-context');
 const { authMethodContext } = require('../lib/ui-routes/gmail-service-auth');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -30,6 +30,7 @@ function render(provider, { baseScopes = 'imap', actionCreate = true, values = {
         defaultRedirectUrl: 'https://ee.example.com/oauth',
         actionCreate,
         ...baseScopesContext(baseScopes),
+        ...pimScopeContext(provider),
         ...authMethodContext('serviceKey'),
         ...extra
     });
@@ -44,11 +45,31 @@ const cardTitles = html => [...html.matchAll(/<h6 class="card-title[^"]*">([^<]+
 
 test('the OAuth2 app form layout', async t => {
     await t.test('the base scope is asked before the credentials on every provider that has one', () => {
+        // the calendar, contacts and tasks access follows the base scope: both say what the app reaches
         for (const provider of ['gmail', 'gmailService', 'outlook', 'outlookService']) {
-            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Base scope', 'Credentials'], provider);
+            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Base scope', 'Calendars, contacts and tasks', 'Credentials'], provider);
         }
         // Mail.ru has the one mode, so there is nothing to ask
         assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Credentials']);
+    });
+
+    await t.test('each calendar, contacts and tasks choice names what it asks the provider for', () => {
+        const hints = html =>
+            [...html.slice(html.indexOf('id="pim-access"')).matchAll(/<span class="helper-text ps-7">([^<]+)<\/span>/g)].map(match => match[1].trim());
+        // Entra lists permissions by name, for delegated and application access alike
+        for (const provider of ['outlook', 'outlookService']) {
+            assert.deepEqual(
+                hints(render(provider)),
+                ['Calendars.Read', 'Calendars.ReadWrite', 'Contacts.Read', 'Contacts.ReadWrite', 'Tasks.Read', 'Tasks.ReadWrite'],
+                provider
+            );
+        }
+        assert.deepEqual(hints(render('gmail')).slice(0, 2), ['.../auth/calendar.readonly', '.../auth/calendar']);
+
+        // how the scopes are granted differs per provider
+        assert.match(render('outlookService'), /admin consent/);
+        assert.match(render('gmailService'), /domain-wide delegation as well/);
+        assert.match(render('outlook'), /sign in again/);
     });
 
     await t.test('the base scope is a choice on create and a fixed fact on edit', () => {

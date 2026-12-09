@@ -222,7 +222,6 @@ test('the OAuth2 app form offers the calendar and contacts access and keeps the 
         providerData: oauth2ProviderData(provider),
         values: { provider, baseScopes: 'api', calendarAccess: 'read' },
         errors: {},
-        disabledScopes: {},
         pubSubApps: [],
         baseScopesApi: true,
         pimEnabled: true,
@@ -234,7 +233,13 @@ test('the OAuth2 app form offers the calendar and contacts access and keeps the 
     assert.match(html, /<input[^>]*id="calendarAccessRead"[^>]*checked/);
     assert.match(html, /<input[^>]*id="contactsAccessNone"[^>]*checked/, 'an app that never chose starts with no access');
     assert.doesNotMatch(form(Object.assign(context('outlook'), { pimEnabled: false })), /calendarAccess/);
-    assert.doesNotMatch(form(Object.assign(context('gmailService'), { baseScopesApi: false, baseScopesPubsub: true })), /calendarAccess/);
+    // a Cloud Pub/Sub app reaches no mailbox: the create form keeps the card hidden for its script to
+    // show again when another base scope is chosen, and a stored Pub/Sub app's form leaves it out
+    const pubsub = extra => form(Object.assign(context('gmailService'), { baseScopesApi: false, baseScopesPubsub: true }, extra));
+    assert.match(pubsub(), /<div class="card [^"]*\bhidden\b[^"]*" id="pim-access">/);
+    assert.doesNotMatch(pubsub({ actionCreate: false }), /calendarAccess/);
+    assert.match(form(context('gmailService')), /<div class="card [^"]*" id="pim-access">/);
+    assert.doesNotMatch(form(context('gmailService')).match(/<div class="card [^"]*" id="pim-access">/)[0], /\bhidden\b/);
 });
 
 test('pimEditUpdates() turns the edit form section into the account update', () => {
