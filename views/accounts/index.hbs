@@ -6,6 +6,15 @@
 
 {{> ui/filter-bar bar=filterBar}}
 
+{{#if accountLimit}}
+{{#> ui/alert-banner variant="warning" icon="icon-[tabler--users-minus]" title=(ngettext '%d account is not connected' '%d accounts are not connected' accountLimit.held)}}
+<p>This license allows {{accountLimit.limit}} accounts. The {{accountLimit.limit}} oldest keep syncing; the newer ones are
+    kept with their settings but not connected. Delete accounts you no longer need, or
+    <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">upgrade the plan</a>
+    to connect them all.</p>
+{{/ui/alert-banner}}
+{{/if}}
+
 {{#if accounts}}
 {{> accounts_table showActions=true selectable=true}}
 {{else}}

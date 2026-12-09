@@ -46,7 +46,12 @@
 
 
             </strong>
+            {{#if developerNotice}}{{> ui/badge label="Developer plan" variant="warning" soft=true class="ms-1"}}{{/if}}
             - <a class="link link-animated" href="/admin/config/license">View license details</a>
+            {{#if developerNotice}}
+            <p class="text-base-content/70 mt-1 text-sm">Licensed for development and evaluation only, not for production
+                use.</p>
+            {{/if}}
         </li>
 
         <li class="px-6 py-4">

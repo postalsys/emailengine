@@ -66,6 +66,7 @@ const GOLDEN_ROUTES = [
     'GET /admin/config/email-processing',
     'GET /admin/config/imap-proxy',
     'GET /admin/config/license',
+    'GET /admin/config/license/offers',
     'GET /admin/config/logging',
     'GET /admin/config/mcp',
     'GET /admin/config/network',

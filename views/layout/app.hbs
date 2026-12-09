@@ -231,6 +231,17 @@
                     <span class="icon-[tabler--x] size-5"></span>
                 </button>
 
+                {{#if developerNotice}}
+                {{!-- the Developer plan notice: permanent, no close button (lib/license-limits.js) --}}
+                <div id="developer-plan-notice" class="alert alert-soft alert-warning mb-6 flex flex-wrap items-center gap-x-3 gap-y-2" role="status">
+                    <span class="icon-[tabler--code] size-5 shrink-0"></span>
+                    <span class="grow"><strong>Developer plan:</strong> for development and evaluation only, not for
+                        production use.</span>
+                    <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                        class="btn btn-sm btn-warning">Upgrade <span class="icon-[tabler--arrow-up-right] size-4"></span></a>
+                </div>
+                {{/if}}
+
                 {{> alerts}}
 
                 {{#unless licenseInfo.active}}
@@ -251,9 +262,28 @@
                     {{> ui/btn id="start-trial-btn" variant="success" icon="icon-[tabler--gift]" label="Start a 14-day trial"}}
                     {{/if}}
 
+                    {{#if offersPossible}}{{#unless trialOffer}}
+                    {{!-- shown by static/js/license-offers.js when the license server offers the Developer plan --}}
+                    <a id="developer-offer-btn" href="#" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                        class="btn btn-primary btn-soft hidden" data-offers-url="/admin/config/license/offers">
+                        <span class="icon-[tabler--code] size-4"></span>Get a free developer license</a>
+                    {{/unless}}{{/if}}
+
                     {{> ui/btn href="/admin/config/license" variant="primary" icon="icon-[tabler--arrow-right]" label="Register a license"}}
 
                 </div>
+
+                {{#if offersPossible}}{{#if trialOffer}}
+                {{!-- the trial-expiry offer, shown by static/js/license-offers.js when the Developer plan is on offer --}}
+                <div id="developer-trial-offer" class="hidden border-base-content/10 mt-6 border-t pt-4" data-offers-url="/admin/config/license/offers">
+                    <p class="mb-1 font-semibold">Keep going on the free Developer plan</p>
+                    <p class="mb-4 text-base-content/80">The Developer plan is free for your team's development and testing: up to
+                        5 accounts, one worker of each kind, and not for production use.</p>
+                    <a id="developer-offer-btn" href="#" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                        class="btn btn-primary btn-soft"><span class="icon-[tabler--arrow-up-right] size-4"></span>Get a free
+                        developer license</a>
+                </div>
+                {{/if}}{{/if}}
 
                 {{/ui/stat-card}}
                 {{/unless}}
@@ -303,6 +333,10 @@
     <script data-cfasync="false" src="/static/js/highlight.min.js"></script>
 
     <script data-cfasync="false" src="/static/js/app.js"></script>
+
+    {{#if offersPossible}}{{#unless licenseInfo.active}}{{#unless hideLicenseWarning}}
+    <script data-cfasync="false" src="/static/js/license-offers.js"></script>
+    {{/unless}}{{/unless}}{{/if}}
 
     {{!-- global #crumb element for page scripts that post with fetch();
           must render unconditionally - converted pages rely on it instead of

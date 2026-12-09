@@ -1,0 +1,10 @@
+{{!-- The service id the license server knows this instance by: postalsys.com asks for it when a
+      license key is tied to one server (Developer and Starter keys). Params: class (optional) --}}
+{{#if serverId}}
+<div{{#if class}} class="{{class}}"{{/if}}>
+    <label class="label-text font-medium" for="licenseServerId">Server ID</label>
+    {{> ui/copy-field id="licenseServerId" value=serverId ariaLabel="Server ID" small=true class="mt-1 max-w-md" inputClass="font-mono"}}
+    <span class="helper-text">Identifies this EmailEngine server to postalsys.com. Developer and Starter license keys
+        work on one server at a time.</span>
+</div>
+{{/if}}

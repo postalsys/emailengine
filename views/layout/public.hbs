@@ -56,6 +56,14 @@
 
     </main>
 
+    {{#if developerFooter}}
+    {{!-- the Developer plan notice, which a Developer license requires (lib/license-limits.js) --}}
+    <footer class="ee-developer-footer">
+        <a href="https://emailengine.app/" target="_blank" rel="noopener noreferrer">Powered by EmailEngine, Developer
+            plan, not for production use</a>
+    </footer>
+    {{/if}}
+
     <script data-cfasync="false" src="/static/js/public.js"></script>
 
 </body>

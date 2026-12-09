@@ -1,0 +1,11 @@
+{{!-- The trial-expiry offer on the license page and the missing-license card: shown only while the
+      license server offers the Developer plan to this server (lib/license-offers.js) --}}
+{{#> ui/stat-card variant="success" title="Keep going on the free Developer plan" icon="icon-[tabler--code]" class="mb-6"}}
+<p class="mb-4">
+    {{#if trialExpired}}Your trial has ended.{{else}}Your trial ends in {{ngettext '%d day' '%d days' licenseDetails.expiresDays}}.{{/if}} The Developer plan is free for
+    your team's development and testing: up to 5 accounts, one worker of each kind, and not for production use.
+</p>
+<div class="flex flex-wrap gap-2">
+    {{> ui/btn href=offers.url external=true label="Get a free developer license" icon="icon-[tabler--arrow-up-right]"}}
+</div>
+{{/ui/stat-card}}

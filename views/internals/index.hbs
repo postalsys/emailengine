@@ -15,6 +15,15 @@
 </div>
 {{/if}}
 
+{{#if licenseInfo.details.limits.singleWorkers}}
+{{#> ui/alert-banner variant="info" icon="icon-[tabler--cpu]" title="One worker of each kind"}}
+<p>The license runs EmailEngine with one worker of each kind and every queue at concurrency 1, whatever
+    <code>EENGINE_WORKERS</code> and the other worker settings say.
+    <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Upgrade</a>
+    to scale out.</p>
+{{/ui/alert-banner}}
+{{/if}}
+
 {{#each groups}}
 <div class="card bg-base-100 shadow-md mb-6">
 
@@ -45,6 +54,9 @@
             {{/if}}
             {{#if configRef}}
             <span class="text-base-content/60 text-sm whitespace-nowrap"><code>{{configRef}}</code></span>
+            {{/if}}
+            {{#if limitedByLicense}}
+            <span class="text-base-content/60 text-sm whitespace-nowrap">Limited by the license</span>
             {{/if}}
         </div>
     </div>

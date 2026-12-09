@@ -1,6 +1,7 @@
 'use strict';
 
-const { parentPort } = require('worker_threads');
+const { parentPort, workerData } = require('worker_threads');
+const { queueConcurrency } = require('../lib/license-limits');
 
 const packageData = require('../package.json');
 const config = require('@zone-eu/wild-config');
@@ -35,7 +36,11 @@ const DEFAULT_EENGINE_TIMEOUT = 10 * 1000;
 
 const EENGINE_TIMEOUT = getDuration(readEnvValue('EENGINE_TIMEOUT') || config.service.commandTimeout) || DEFAULT_EENGINE_TIMEOUT;
 
-const NOTIFY_QC = (readEnvValue('EENGINE_NOTIFY_QC') && Number(readEnvValue('EENGINE_NOTIFY_QC'))) || config.queues.notify || 1;
+// a license with the singleWorkers limit holds every queue to its default concurrency (lib/license-limits.js)
+const NOTIFY_QC = queueConcurrency(
+    (readEnvValue('EENGINE_NOTIFY_QC') && Number(readEnvValue('EENGINE_NOTIFY_QC'))) || config.queues.notify || 1,
+    workerData && workerData.singleWorkers
+);
 
 // Wall-clock cap for a single webhook delivery attempt; falls back to the
 // DEFAULT_WEBHOOK_REQUEST_TIMEOUT baked into sendWebhookRequest when unset

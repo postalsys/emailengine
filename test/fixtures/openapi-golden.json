@@ -11122,6 +11122,47 @@
           "monthly"
         ]
       },
+      "LicenseTier": {
+        "type": "string",
+        "description": "Set for a limited license: the Developer plan or the Starter tier",
+        "example": "developer",
+        "enum": [
+          "developer",
+          "starter"
+        ]
+      },
+      "LicenseLimits": {
+        "type": "object",
+        "description": "The limits of a limited license. Present only for one",
+        "properties": {
+          "accounts": {
+            "type": "integer",
+            "description": "How many accounts may sync. The oldest accounts keep syncing above it",
+            "example": 5,
+            "minimum": 0
+          },
+          "singleWorkers": {
+            "type": "boolean",
+            "description": "One worker of each kind, every queue at concurrency 1",
+            "example": true
+          },
+          "forceSentry": {
+            "type": "boolean",
+            "description": "Error reports go to the EmailEngine developers, scrubbed, and cannot be switched off",
+            "example": true
+          },
+          "forceBeacon": {
+            "type": "boolean",
+            "description": "The usage report is sent with the license check and cannot be switched off",
+            "example": true
+          },
+          "notice": {
+            "type": "boolean",
+            "description": "The Developer plan notice is shown: for development and evaluation only, not for production use",
+            "example": true
+          }
+        }
+      },
       "LicenseDetails": {
         "type": "object",
         "description": "Details of the registered license. False when no license is registered.",
@@ -11176,6 +11217,30 @@
           },
           "billing": {
             "$ref": "#/components/schemas/LicenseBilling"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/LicenseTier"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LicenseLimits"
+          }
+        }
+      },
+      "LicenseAccountLimit": {
+        "type": "object",
+        "description": "Present only for a license with an account limit",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "How many accounts the license allows to sync",
+            "example": 5,
+            "minimum": 0
+          },
+          "held": {
+            "type": "integer",
+            "description": "Accounts above the limit: kept, but not connected",
+            "example": 0,
+            "minimum": 0
           }
         }
       },
@@ -11253,6 +11318,9 @@
             "type": "boolean",
             "description": "Whether email operations are suspended due to license issues",
             "example": false
+          },
+          "accountLimit": {
+            "$ref": "#/components/schemas/LicenseAccountLimit"
           },
           "subscription": {
             "$ref": "#/components/schemas/LicenseSubscription"

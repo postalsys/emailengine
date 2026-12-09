@@ -220,6 +220,13 @@ test('buildViewContext', async t => {
         const context = await buildViewContext(request({ payload: { a: 1 }, error: { details: { f: 'e' } } }));
         assert.deepEqual(reads, [CONTEXT_SETTINGS]);
         assert.deepEqual(Object.keys(context), [
+            'developerNotice',
+            'upgradeUrl',
+            'developerFooter',
+            'trialRunning',
+            'trialExpired',
+            'trialOffer',
+            'offersPossible',
             'cspNonce',
             'pageBrandName',
             'values',

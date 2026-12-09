@@ -173,6 +173,30 @@ body.ee-page {
     padding: 3rem;
 }
 
+/* The Developer plan notice under the card. On a surface of its own, so it stays legible whatever
+ * page background an operator sets */
+.ee-developer-footer {
+    max-width: 56rem;
+    margin: 1rem auto 0;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.ee-developer-footer a {
+    display: inline-block;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--ee-radius-field);
+    background-color: var(--ee-surface);
+    color: var(--ee-text);
+    box-shadow: var(--ee-shadow-sm);
+    text-decoration: none;
+}
+
+.ee-developer-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* Wrapper around the operator-provided "Header HTML" block */
 .ee-custom-header {
     margin-bottom: 1.5rem;

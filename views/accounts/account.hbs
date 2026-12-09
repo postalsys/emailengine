@@ -2,6 +2,15 @@
 
 {{> ui/breadcrumb parentHref="/admin/accounts" parentLabel="Accounts" current=account.account class="mt-6 mb-6"}}
 
+{{#if accountCapHeld}}
+{{#> ui/alert-banner variant="warning" icon="icon-[tabler--users-minus]" title="Not connected: over the account limit"}}
+<p>This license allows {{accountLimit.limit}} accounts and this one is newer than those, so it is kept with its
+    settings but not connected. Delete an older account, or
+    <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">upgrade the plan</a>
+    to connect it.</p>
+{{/ui/alert-banner}}
+{{/if}}
+
 {{#if accountAlert}}
 {{#> ui/alert-banner variant="error"}}
 <div class="font-semibold">{{accountAlert.title}}{{#if accountAlert.path}} in folder <em>{{accountAlert.path}}</em>{{/if}}</div>

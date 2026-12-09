@@ -8,7 +8,27 @@ class="mb-1"}}
         target="_blank" rel="noopener noreferrer" class="link link-animated">EmailEngine License</a>.
 </p>
 
-{{#if licenseInfo.subscription}}
+{{#if suspensionReason}}
+{{#> ui/stat-card variant="error" title=suspensionReason.title icon="icon-[tabler--player-pause]" class="mb-6"}}
+
+<p class="mb-2">
+    {{suspensionReason.text}}
+    Accounts do not sync, and no messages or webhooks are sent. Your license key, accounts and data are kept.
+</p>
+<p class="mb-4">{{suspensionReason.next}}</p>
+
+<div class="flex flex-wrap gap-2">
+    {{> ui/btn href=suspensionReason.action.href external=true label=suspensionReason.action.label
+    icon=suspensionReason.action.icon}}
+    <form method="post" action="/admin/config/license/recheck" class="inline">
+        <input type="hidden" name="crumb" value="{{crumb}}" />
+        {{> ui/btn type="submit" label="Check again" variant="primary" style="soft"
+        icon="icon-[tabler--refresh]"}}
+    </form>
+</div>
+
+{{/ui/stat-card}}
+{{else if licenseInfo.subscription}}
 {{#> ui/stat-card variant="error" title=(when isPaused "EmailEngine is paused" "Subscription payment overdue") icon=(when isPaused "icon-[tabler--player-pause]" "icon-[tabler--alert-triangle]") class="mb-6"}}
 
 {{#if isPaused}}
@@ -42,20 +62,28 @@ class="mb-1"}}
 {{/ui/stat-card}}
 {{/if}}
 
+{{#if offers.developer}}{{#if trialOffer}}
+{{> license_trial_offer}}
+{{/if}}{{/if}}
+
 {{#unless licenseInfo.details}}
 
-{{#> ui/card}}
-        <div class="float-right ms-4">
-            {{> ui/btn href="https://postalsys.com/licenses" external=true label="Get a license"
-            icon="icon-[tabler--arrow-right]"}}
-        </div>
-        <p>
-            Purchase and manage license keys at <a href="https://postalsys.com/licenses" target="_blank"
+{{#> ui/card title="Get a license key"}}
+        <p class="mb-4">
+            Buy and manage license keys at <a href="https://postalsys.com/licenses" target="_blank"
                 rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Postal Systems License
-                Central</a> (subscription required).
+                Central</a>.{{#if offers.developer}} For development and evaluation, the Developer plan is free: it runs
+            up to 5 accounts and is not for production use.{{/if}}
         </p>
-
-    
+        <div class="flex flex-wrap gap-2 mb-6">
+            {{#if offers.developer}}{{#unless trialOffer}}
+            {{> ui/btn href=offers.url external=true label="Get a free developer license"
+            icon="icon-[tabler--code]"}}
+            {{/unless}}{{/if}}
+            {{> ui/btn href="https://postalsys.com/licenses" external=true label="Get a license"
+            variant="primary" style=(when offers.developer "soft" "") icon="icon-[tabler--arrow-right]"}}
+        </div>
+        {{> license_server_id}}
 {{/ui/card}}
 
 {{/unless}}
@@ -63,7 +91,8 @@ class="mb-1"}}
 {{#if licenseInfo.details}}
 <div class="card bg-base-100 shadow-md mb-6">
     <div class="card-header flex flex-wrap items-center justify-between gap-3">
-        <h6 class="card-title text-primary">Current license</h6>
+        <h6 class="card-title text-primary flex flex-wrap items-center gap-2">Current license
+            {{#if tierLabel}}{{> ui/badge label=tierLabel variant=(when developerNotice "warning" "info") soft=true}}{{/if}}</h6>
         <div class="flex flex-wrap gap-2">
             {{#if isSubscriptionLicense}}{{#unless licenseInfo.subscription}}
             <form method="post" action="/admin/config/license/recheck" class="inline">
@@ -104,7 +133,22 @@ class="mb-1"}}
             <dd>Monthly plan</dd>
             {{/if}}
 
+            {{#if tierLabel}}
+            <dt>Plan</dt>
+            <dd>{{tierLabel}}{{#if developerNotice}} - for development and evaluation only, not for production use.
+                <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                    class="link link-animated">Upgrade</a>{{/if}}</dd>
+            {{/if}}
+
+            {{#each limitRows}}
+            <dt>{{label}}</dt>
+            <dd>{{#if warn}}<span class="text-warning">{{value}}</span> - <a href="/admin/accounts"
+                    class="link link-animated">see accounts</a>{{else}}{{value}}{{/if}}</dd>
+            {{/each}}
+
         </dl>
+
+        {{> license_server_id class="mt-6"}}
 
     </div>
 </div>

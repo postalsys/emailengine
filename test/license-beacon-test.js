@@ -83,7 +83,7 @@ test('license beacon', async t => {
 
         assert.ok(result && typeof result === 'object', 'collector returns an object');
         assert.match(result.fh, /^[0-9a-f]{12}$/, 'fh is a 12-char hex digest');
-        assert.equal(result.diag.v, 1, 'schema version is present');
+        assert.equal(result.diag.v, 2, 'schema version is present');
 
         for (const key of ['feat', 'prov', 'oapp', 'use', 'dep']) {
             assert.ok(Array.isArray(result.diag[key]), `${key} is an array`);
@@ -103,6 +103,12 @@ test('license beacon', async t => {
             assert.equal(typeof value, 'number', `tiers.${key} is a number`);
             assert.ok(Number.isInteger(value) && value >= 0 && value <= 6, `tiers.${key} is an ordinal in 0..6`);
         }
+
+        // usage report v2: the finer account bucket, a string code beside the ordinal
+        assert.ok(
+            ['0', '1', '2-5', '6-9', '10-25', '26-99', '100-999', '1000-9999', '10000+'].includes(result.diag.tiers.acct2),
+            'tiers.acct2 is a bucket code'
+        );
 
         assert.equal(typeof result.diag.dist, 'string');
         assert.equal(result.diag.node, process.versions.node);
