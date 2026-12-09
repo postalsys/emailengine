@@ -1,6 +1,7 @@
 'use strict';
 
-const { parentPort } = require('worker_threads');
+const { parentPort, workerData } = require('worker_threads');
+const { queueConcurrency } = require('../lib/license-limits');
 
 const packageData = require('../package.json');
 const config = require('@zone-eu/wild-config');
@@ -35,7 +36,11 @@ const EENGINE_TIMEOUT = getDuration(readEnvValue('EENGINE_TIMEOUT') || config.se
 const DEFAULT_EXPORT_TIMEOUT = 5 * 60 * 1000;
 const EXPORT_TIMEOUT = getDuration(readEnvValue('EENGINE_EXPORT_TIMEOUT')) || DEFAULT_EXPORT_TIMEOUT;
 
-const EXPORT_QC = (readEnvValue('EENGINE_EXPORT_QC') && Number(readEnvValue('EENGINE_EXPORT_QC'))) || config.queues.export || 1;
+// a license with the singleWorkers limit holds every queue to its default concurrency (lib/license-limits.js)
+const EXPORT_QC = queueConcurrency(
+    (readEnvValue('EENGINE_EXPORT_QC') && Number(readEnvValue('EENGINE_EXPORT_QC'))) || config.queues.export || 1,
+    workerData && workerData.singleWorkers
+);
 
 const { createRpcClient, respond, isCall } = require('../lib/worker-rpc');
 const rpc = createRpcClient({ port: parentPort, defaultTimeout: EENGINE_TIMEOUT, timeoutTag: 'T6' });

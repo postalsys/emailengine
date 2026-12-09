@@ -454,7 +454,7 @@ test('create() runs the uniqueness check and the write under the update lock', a
     const events = [];
     const multi = () => {
         const chain = {};
-        for (const cmd of ['hgetall', 'hmset', 'hsetnx', 'sadd', 'hset']) {
+        for (const cmd of ['hgetall', 'hmset', 'hsetnx', 'sadd', 'zadd', 'hset']) {
             chain[cmd] = () => chain;
         }
         chain.exec = async () => {
@@ -490,7 +490,7 @@ test('create() runs the uniqueness check and the write under the update lock', a
 
         assert.deepStrictEqual(
             events.map(e => e.event + (e.cmd ? `:${e.cmd}` : '')),
-            ['call:runIndex', 'acquire', 'uniqueness', 'exec', 'release', 'call:new']
+            ['call:license', 'call:runIndex', 'acquire', 'uniqueness', 'exec', 'release', 'call:new']
         );
         assert.strictEqual(events.find(e => e.event === 'acquire').key, 'account:update:acc');
     } finally {
@@ -511,7 +511,7 @@ test('a failed worker dispatch after a saved change is not an error', async t =>
     await t.test('create() of a new account', async () => {
         const multi = () => {
             const chain = {};
-            for (const cmd of ['hgetall', 'hmset', 'hsetnx', 'sadd', 'hset']) {
+            for (const cmd of ['hgetall', 'hmset', 'hsetnx', 'sadd', 'zadd', 'hset']) {
                 chain[cmd] = () => chain;
             }
             chain.exec = async () => [
@@ -540,7 +540,7 @@ test('a failed worker dispatch after a saved change is not an error', async t =>
     await t.test('delete()', async () => {
         const multi = () => {
             const chain = {};
-            for (const cmd of ['hkeys', 'unlink', 'srem', 'hdel']) {
+            for (const cmd of ['hkeys', 'unlink', 'srem', 'zrem', 'hdel']) {
                 chain[cmd] = () => chain;
             }
             chain.exec = async () => [

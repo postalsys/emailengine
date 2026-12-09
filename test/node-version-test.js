@@ -84,7 +84,9 @@ test('server.js checks the version before it requires anything that could fail o
     // Everything server.js requires before the check has to load on any Node.js release
     const before = [...source.slice(0, check).matchAll(/require\('([^']+)'\)/g)].map(match => match[1]);
     assert.deepEqual(before, ['./lib/load-env', './lib/read-env-value']);
-    assert.ok(source.indexOf("require('undici')") > check);
+    // undici itself is required by the modules server.js loads after the check (lib/license-validation.js)
+    const undici = source.indexOf("require('undici')");
+    assert.ok(undici === -1 || undici > check);
 });
 
 test('lib/node-version.js loads with nothing but its own dependency-free helper', () => {

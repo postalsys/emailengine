@@ -143,7 +143,6 @@ const {
 // Import core modules
 const { webhooks: Webhooks } = require('./lib/webhooks');
 const { generateSummary, listModels: openAiListModels, DEFAULT_MODEL: openAiDefaultModel } = require('@postalsys/email-ai-tools');
-const { fetch: fetchCmd } = require('undici');
 
 const bounceClassifier = require('@postalsys/bounce-classifier');
 
@@ -167,7 +166,6 @@ const crypto = require('crypto');
 const Joi = require('joi');
 const { settingsSchema } = require('./lib/schemas');
 const settings = require('./lib/settings');
-const { licenseServerUrl } = require('./lib/external-endpoints');
 const { createListenerReadiness, LISTENER_TYPES } = require('./lib/listener-readiness');
 
 // Whether the SMTP server and IMAP proxy are still starting, for the readiness check
@@ -177,7 +175,8 @@ const { oauth2Apps } = require('./lib/oauth2-apps');
 const { backfillAuthFailureDisabled } = require('./lib/account/auth-failure-backfill');
 const { backfillExportIndex } = require('./lib/export');
 const { sweepBounceStore } = require('./lib/account/bounce-store-sweep');
-const { attachBeacon, persistBeaconMarkers } = require('./lib/license-beacon');
+const { persistBeaconMarkers } = require('./lib/license-beacon');
+const { postLicenseValidation, trialLicenseCheckIn } = require('./lib/license-validation');
 const {
     decide,
     startupPlan,
@@ -188,8 +187,13 @@ const {
     subscriptionView,
     parseSuspension,
     isSubscriptionLicense,
-    toTime
+    checkMode,
+
+    toTime,
+    CHECK_INTERVAL
 } = require('./lib/license-subscription');
+const { accountCap, isSingleWorkers, hasDeveloperNotice, poolSize, UPGRADE_URL } = require('./lib/license-limits');
+const { applyAccountCap } = require('./lib/account-cap');
 const tokens = require('./lib/tokens');
 
 const { checkRateLimit } = require('./lib/rate-limit');
@@ -287,6 +291,11 @@ config.workers.submit = workerPoolSize(readEnvValue('EENGINE_WORKERS_SUBMIT'), c
 config.workers.export = workerPoolSize(readEnvValue('EENGINE_WORKERS_EXPORT'), config.workers.export);
 // API worker count. Values >1 require SO_REUSEPORT (Linux); on unsupported platforms it falls back to 1 at startup.
 config.workers.api = workerPoolSize(readEnvValue('EENGINE_WORKERS_API'), config.workers.api);
+
+// The pool sizes as configured. config.workers holds the sizes in effect, which a license with the
+// singleWorkers limit clamps to one each (applyLicenseWorkerLimits)
+const POOL_TYPES = ['imap', 'api', 'webhooks', 'submit', 'export'];
+const CONFIGURED_WORKERS = Object.fromEntries(POOL_TYPES.map(type => [type, config.workers[type]]));
 
 config.api.port = apiPort(config.api);
 config.api.host = apiHost(config.api);
@@ -417,12 +426,24 @@ const THREAD_NAMES = {
  * Configuration key-value mappings for different thread types
  * @const {Object<string, {key: string, value: number}>}
  */
+const threadConfigValue = (type, { key }) => ({
+    key,
+    // read when the Workers page asks: a license can clamp the pool after startup
+    get value() {
+        return config.workers[type];
+    },
+    // the license holds the pool below what the operator configured
+    get limited() {
+        return config.workers[type] < CONFIGURED_WORKERS[type];
+    }
+});
+
 const THREAD_CONFIG_VALUES = {
-    imap: { key: 'EENGINE_WORKERS', value: config.workers.imap },
-    api: { key: 'EENGINE_WORKERS_API', value: config.workers.api },
-    submit: { key: 'EENGINE_WORKERS_SUBMIT', value: config.workers.submit },
-    webhooks: { key: 'EENGINE_WORKERS_WEBHOOKS', value: config.workers.webhooks },
-    export: { key: 'EENGINE_WORKERS_EXPORT', value: config.workers.export }
+    imap: threadConfigValue('imap', { key: 'EENGINE_WORKERS' }),
+    api: threadConfigValue('api', { key: 'EENGINE_WORKERS_API' }),
+    submit: threadConfigValue('submit', { key: 'EENGINE_WORKERS_SUBMIT' }),
+    webhooks: threadConfigValue('webhooks', { key: 'EENGINE_WORKERS_WEBHOOKS' }),
+    export: threadConfigValue('export', { key: 'EENGINE_WORKERS_EXPORT' })
 };
 
 // Unique run index for this server instance
@@ -607,6 +628,8 @@ const REBALANCE_CONCURRENCY = 8;
 
 // Account assignment tracking
 let unassigned = false; // Set of unassigned accounts
+let capHeld = new Set(); // Accounts above the account cap of a limited license, not assigned (enforceAccountCap)
+let accountCapState = { limit: null, held: 0 }; // what the license command reports about the cap
 let assigned = new Map(); // Map of account -> worker
 let workerAssigned = new WeakMap(); // Map of worker -> Set of accounts
 let onlineWorkers = new WeakSet(); // Set of workers that are online
@@ -731,7 +754,7 @@ async function getThreadsInfo() {
         threadsInfo.forEach(threadInfo => {
             threadInfo.description = THREAD_NAMES[threadInfo.type];
             if (THREAD_CONFIG_VALUES[threadInfo.type]) {
-                threadInfo.config = THREAD_CONFIG_VALUES[threadInfo.type];
+                threadInfo.config = { ...THREAD_CONFIG_VALUES[threadInfo.type] };
             }
         });
 
@@ -827,7 +850,7 @@ async function getThreadsInfo() {
     threadsInfo.forEach(threadInfo => {
         threadInfo.description = THREAD_NAMES[threadInfo.type];
         if (THREAD_CONFIG_VALUES[threadInfo.type]) {
-            threadInfo.config = THREAD_CONFIG_VALUES[threadInfo.type];
+            threadInfo.config = { ...THREAD_CONFIG_VALUES[threadInfo.type] };
         }
     });
 
@@ -1035,7 +1058,8 @@ let spawnWorker = async (type, opts, slot) => {
         env: SHARE_ENV,
         // every worker builds its HTTP dispatchers from the proxy in effect before its first line of
         // code runs (lib/tools.js); this thread resolved it from settings before spawning anything
-        workerData: Object.assign({ httpProxyUrl: httpAgent.proxyUrl }, opts && opts.workerData),
+        // singleWorkers: a license limits every queue to its default concurrency (lib/license-limits.js)
+        workerData: Object.assign({ httpProxyUrl: httpAgent.proxyUrl, singleWorkers: isSingleWorkers(licenseInfo.details) }, opts && opts.workerData),
         trackUnmanagedFds: true
     });
     metrics.threadStarts.inc();
@@ -1186,6 +1210,13 @@ let spawnWorker = async (type, opts, slot) => {
             } else {
                 // Clean exit, e.g. the deliberate exit-for-restart after a Redis reconnection
                 logger.info({ msg: 'Worker exited', exitCode, type });
+            }
+
+            // A pool a license has clamped (singleWorkers) is not refilled above its new size: the
+            // extra workers terminated by trimWorkerPools() end here
+            if (TRIMMABLE_POOLS.includes(type) && workers.get(type).size >= config.workers[type]) {
+                logger.info({ msg: 'Worker not restarted, the pool is at its size', type, size: config.workers[type] });
+                return;
             }
 
             // Respawn worker after delay, preserving any spawn options (e.g. API worker index).
@@ -1726,6 +1757,63 @@ async function rebalanceOnto(worker) {
 }
 
 /**
+ * Disconnects an account above the account cap and keeps it out of assignment. When its worker
+ * cannot let go of it, it is left as it is and the next enforcement tries again
+ * @param {string} account
+ * @returns {Promise<void>}
+ */
+async function holdAccount(account) {
+    let worker = assigned.get(account);
+    if (worker && !(await unassignFromWorker(worker, account))) {
+        return;
+    }
+    forgetAccount({ workerAssigned, assigned, unassigned }, account);
+    capHeld.add(account);
+}
+
+/**
+ * Applies the account cap of a limited license (lib/account-cap.js): the oldest accounts keep
+ * syncing, the rest are disconnected and held until the cap allows them again (a larger license,
+ * none, or deleted accounts). Nothing is deleted. Runs when a license is loaded or registered and
+ * when an account is added or deleted under a cap
+ * @returns {Promise<void>}
+ */
+async function enforceAccountCap() {
+    let cap = accountCap(licenseInfo.details);
+    if (cap === null && !capHeld.size) {
+        await applyAccountCap(redis, null);
+        accountCapState = { limit: null, held: 0 };
+        return;
+    }
+
+    let { held, total } = await applyAccountCap(redis, cap);
+    accountCapState = { limit: cap, held: held.size };
+
+    let released = Array.from(capHeld).filter(account => !held.has(account));
+    for (let account of released) {
+        capHeld.delete(account);
+        if (unassigned) {
+            unassigned.add(account);
+        }
+    }
+
+    for (let account of held) {
+        if (!capHeld.has(account)) {
+            await holdAccount(account);
+        }
+    }
+
+    if (held.size) {
+        logger.warn({ msg: 'More accounts than the license allows, the newest are not connected', limit: cap, total, held: held.size, upgrade: UPGRADE_URL });
+    }
+
+    if (released.length) {
+        logger.info({ msg: 'Accounts released from the account cap', accounts: released.length });
+        await assignAccounts();
+    }
+}
+
+/**
  * Assign unassigned accounts to available IMAP workers
  * Uses load-aware distribution with round-robin for initial assignment
  * and rendezvous hashing for reassignments after worker failures
@@ -1778,6 +1866,12 @@ async function assignAccounts() {
             if (!availableIMAPWorkers.size) {
                 // No more workers available
                 break;
+            }
+
+            if (capHeld.has(account)) {
+                // above the account cap of a limited license: kept, listed, not connected
+                unassigned.delete(account);
+                continue;
             }
 
             let worker;
@@ -1918,7 +2012,7 @@ async function sweepOrphanedAccounts() {
     // Settled after the scan: a create has queued the account and an assignment pass may have
     // picked some up. An account deleted during the scan is dropped by the pass's membership check
     // after its assign fails, before anything is announced
-    let orphaned = findUntrackedAccounts(candidates, { assigned, unassigned });
+    let orphaned = findUntrackedAccounts(candidates, { assigned, unassigned }).filter(account => !capHeld.has(account));
     if (!orphaned.length || isClosing) {
         return;
     }
@@ -1944,6 +2038,39 @@ const LICENSED_WORKER_TYPES = ['imap', 'submit', 'smtp', 'webhooks', 'imapProxy'
 // The stored subscription deadline (`subexp`, ms) as last written by this thread, so the license
 // command answering every request does not read Redis for it
 let subscriptionDeadline = null;
+
+// The pools trimWorkerPools() may shrink while running. The API pool is sized at startup only: its
+// workers share the listening port and carry their index
+const TRIMMABLE_POOLS = ['imap', 'webhooks', 'submit', 'export'];
+
+/**
+ * Sizes the worker pools for the license in effect: one of each kind under singleWorkers, otherwise
+ * as configured. Applies to the next spawn and resume; trimWorkerPools() follows up on running ones
+ * @returns {void}
+ */
+const applyLicenseWorkerLimits = () => {
+    for (let type of POOL_TYPES) {
+        config.workers[type] = poolSize(CONFIGURED_WORKERS[type], licenseInfo.details);
+    }
+};
+
+/**
+ * Terminates the running workers above a pool's size, newest first, after a license that clamps the
+ * pools was registered at runtime. The exit handler does not refill them
+ * @returns {void}
+ */
+const trimWorkerPools = () => {
+    for (let type of TRIMMABLE_POOLS) {
+        let running = workers.has(type) ? Array.from(workers.get(type)) : [];
+        let extra = running.slice(config.workers[type]);
+        if (extra.length) {
+            logger.info({ msg: 'Reducing a worker pool to the size the license allows', type, size: config.workers[type], stopping: extra.length });
+            for (let worker of extra) {
+                worker.terminate();
+            }
+        }
+    }
+};
 
 /**
  * Records a subscription license as suspended, or no longer suspended. The workers follow at the
@@ -1971,6 +2098,26 @@ const clearLicenseInfo = () => {
     delete licenseInfo.suspension;
     subscriptionDeadline = null;
     licenseInfo.type = packageData.license;
+    applyLicenseWorkerLimits();
+    enforceAccountCap().catch(err => logger.error({ msg: 'Unable to apply the account cap', err }));
+};
+
+/**
+ * What a newly loaded or registered license changes beyond the license state: the worker pools, the
+ * account cap, and the Developer plan notice in the log
+ * @param {string} source - where the license came from, for the log
+ * @returns {Promise<void>}
+ */
+const applyLicenseLimits = async source => {
+    applyLicenseWorkerLimits();
+    if (hasDeveloperNotice(licenseInfo.details)) {
+        logger.warn({ msg: 'Developer plan: for development and evaluation only, not for production use', upgrade: UPGRADE_URL, source });
+    }
+    try {
+        await enforceAccountCap();
+    } catch (err) {
+        logger.error({ msg: 'Unable to apply the account cap', err });
+    }
 };
 
 /**
@@ -2041,6 +2188,21 @@ const notifyApiLicenseState = () => {
 };
 
 /**
+ * What lib/license-validation.js needs for one online check
+ * @param {number} now
+ * @returns {Object}
+ */
+const licenseValidationContext = now => ({
+    details: licenseInfo.details,
+    instance: settings.get('serviceId'),
+    redis,
+    logger,
+    beaconDisabled: BEACON_DISABLED,
+    dispatcher: httpAgent.retry,
+    now
+});
+
+/**
  * Check and validate license status
  * @param {Object} opts - Options
  * @param {number} opts.subscriptionCheckTimeout - Minimum time since the last online check
@@ -2077,6 +2239,8 @@ let licenseCheckHandler = async opts => {
         // stored deadline that has passed suspends on its own, whether or not the license server
         // can be reached to say so; its next answer decides what happens after that
         let { subscriptionLicense, localSuspension } = subscriptionCheckState(licenseInfo, { subexp, subsusp, now });
+        // a trial checks in once a day with the usage report, and nothing it is told changes it
+        let trialCheckIn = !subscriptionLicense && checkMode(licenseInfo, BEACON_DISABLED) === 'trial';
         if (localSuspension) {
             await redis.hset(`${REDIS_PREFIX}settings`, 'subsusp', JSON.stringify(localSuspension));
             logger.warn({
@@ -2091,38 +2255,16 @@ let licenseCheckHandler = async opts => {
             due = true;
         } else if (subscriptionLicense && checkKv) {
             due = !!(await redis.hUpdateBigger(`${REDIS_PREFIX}settings`, 'subcheck', now - subscriptionCheckTimeout, now));
+        } else if (trialCheckIn) {
+            due = !!(await redis.hUpdateBigger(`${REDIS_PREFIX}settings`, 'subcheck', now - CHECK_INTERVAL, now));
         }
 
         // Validate subscription license
-        if (due) {
+        if (due && trialCheckIn) {
+            outcome = await trialLicenseCheckIn(licenseValidationContext(now));
+        } else if (due) {
             try {
-                let body = {
-                    key: licenseInfo.details.key,
-                    version: packageData.version,
-                    app: '@postalsys/emailengine-app',
-                    instance: (await settings.get('serviceId')) || ''
-                };
-
-                // Best-effort feature beacon: enrich the existing call with a compact, anonymized
-                // feature snapshot. Time-boxed and fully isolated (attachBeacon never throws) so it
-                // can never block, delay, or alter license validation. The full snapshot is only sent
-                // when its digest changes or once every 30 days; otherwise just the digest rides along.
-                if (!BEACON_DISABLED) {
-                    await attachBeacon(body, { redis, logger, now });
-                }
-
-                // Call license validation API
-                let res = await fetchCmd(`${licenseServerUrl()}/licenses/validate`, {
-                    method: 'post',
-                    headers: {
-                        'User-Agent': `${packageData.name}/${packageData.version} (+${packageData.homepage})`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body),
-                    dispatcher: httpAgent.retry
-                });
-
-                let data = await res.json();
+                let { res, data, body } = await postLicenseValidation(licenseValidationContext(now));
 
                 await applySubscriptionDecision(decide({ ok: res.ok, data, now, subexp }), data);
                 outcome = res.ok ? 'ok' : data && data.invalidate ? 'refused' : 'error';
@@ -2131,7 +2273,7 @@ let licenseCheckHandler = async opts => {
                     await redis.hset(`${REDIS_PREFIX}settings`, 'kv', Buffer.from(packageData.version).toString('hex'));
 
                     // Persist beacon markers so the full snapshot is only resent when it changes.
-                    if (!BEACON_DISABLED) {
+                    if (body.fh) {
                         await persistBeaconMarkers({ redis, logger, body, now, needFull: data.needFull });
                     }
                 }
@@ -2613,8 +2755,8 @@ async function commandStructuredMetrics() {
 }
 
 async function commandImapWorkerCount() {
-    // Return number of available IMAP workers
-    return { workers: availableIMAPWorkers.size };
+    // Return number of available IMAP workers, and how many are expected (a license can clamp the pool)
+    return { workers: availableIMAPWorkers.size, expected: config.workers.imap };
 }
 
 async function commandListenerState() {
@@ -2646,6 +2788,9 @@ async function commandLicense() {
     if (!licenseInfo.active && suspendedWorkerTypes.size) {
         info.suspended = true;
     }
+    if (accountCapState.limit !== null) {
+        info.accountLimit = { limit: accountCapState.limit, held: accountCapState.held };
+    }
     if (isSubscriptionLicense(licenseInfo.details)) {
         let subscription = subscriptionView({ subexp: subscriptionDeadline, suspension: licenseInfo.suspension, now: Date.now() });
         if (subscription) {
@@ -2671,6 +2816,9 @@ async function commandUpdateLicense(worker, message) {
 
         licenseInfo.details = licenseData;
         licenseInfo.type = 'EmailEngine License';
+
+        await applyLicenseLimits('API');
+        trimWorkerPools();
 
         // The same key registered again keeps a suspension (setLicense keeps the stored state), so
         // posting the file again does not lift one; a subscription license is checked online before
@@ -2909,7 +3057,10 @@ async function commandNewAccount(worker, message) {
     if (unassigned) {
         unassigned.add(message.account);
     }
-    assignAccounts()
+    // under an account cap, concurrent creates can pass the check together; the newest are held
+    let capCheck = accountCap(licenseInfo.details) === null ? Promise.resolve() : enforceAccountCap();
+    capCheck
+        .then(() => assignAccounts())
         .then(() => sendWebhook(message.account, ACCOUNT_ADDED_NOTIFY, { account: message.account }))
         .catch(err => logger.error({ msg: 'Account assignment failed', err }));
 }
@@ -2922,6 +3073,10 @@ async function commandDeleteAccount(worker, message) {
     // already gone from Redis by the time this message was sent.
     let assignedWorker = forgetAccount({ workerAssigned, assigned, unassigned }, message.account);
     announceOnAssign.delete(message.account);
+    if (capHeld.delete(message.account) || capHeld.size) {
+        // a place under the account cap opened up: the oldest held account takes it
+        enforceAccountCap().catch(err => logger.error({ msg: 'Unable to apply the account cap', err }));
+    }
     if (assignedWorker) {
         // Notify worker to clean up
         call(assignedWorker, message)
@@ -3405,6 +3560,8 @@ const loadStoredLicense = async () => {
     if (!licenseInfo.active) {
         logger.error({ msg: 'No active license. Running in limited mode.' });
     }
+
+    await applyLicenseLimits('db');
 };
 
 /**

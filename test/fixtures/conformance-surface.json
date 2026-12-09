@@ -406,6 +406,12 @@
             "surface": "admin"
         },
         {
+            "method": "GET",
+            "path": "/admin/config/license/offers",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
             "method": "POST",
             "path": "/admin/config/license/recheck",
             "auth": "inherited",

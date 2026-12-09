@@ -88,6 +88,10 @@ Path-scoped rules in `.claude/rules/` load automatically when you work with the 
 - `.claude/rules/security-headers.md` - security headers and the nonce CSP
 - `.claude/rules/dbsc.md` - device-bound admin sessions
 
+## Limited licenses (Developer plan, Starter tier)
+
+A license signed with `limits-key-1` (the fourth key in `LICENSE_VERIFY_KEYS` and in the hex list of `runPrechecks()`, which `test/license-subscription-test.js` keeps in step) carries a tier and limits, read by `decodeLicense()` under that key only; `lib/license-limits.js` is the one reader of them. Limits: an account cap (`Account.create()` refuses a new account at it with `EAccountLimit`; above it the oldest accounts by `ia:created` keep syncing and the rest are held by the main thread and listed in `ia:capheld`, `lib/account-cap.js`; nothing is deleted), `singleWorkers` (pools clamped to one at spawn and resume, extra running workers trimmed, queue concurrency 1 through `workerData.singleWorkers`), `forceSentry` (every worker decodes the stored license itself in `lib/sentry.js` and reports to the community DSN through `lib/sentry-scrub.js`, ignoring the settings and `SENTRY_DSN`), `forceBeacon` and `notice` (the banner, the hosted form footer, the log line). They are subscription-checked like any license without an expiry; `DeveloperPlanEnded` and `LicenseBoundElsewhere` refusals suspend through the existing keepLicense path. Trials check in daily with the usage report and nothing in the answer is applied (`checkMode()` in `lib/license-subscription.js`); lifetime licenses make no call at all. Instances with no license or a trial ask `POST /licenses/offers` when the License page or the missing-license card is shown, cached a day (`lib/license-offers.js`). No test trusts a key of its own through the production list: tests sign with keys generated in the test and pass them to `decodeLicense()` directly.
+
 ## Authentication Design
 
 - **Passkey (WebAuthn) login is a standalone authentication method.** It intentionally bypasses TOTP. When a user authenticates via passkey, no additional factor is required. This is by design - passkeys are treated as a single sufficient factor.
@@ -103,7 +107,7 @@ Path-scoped rules in `.claude/rules/` load automatically when you work with the 
 - `EENGINE_HOST` - API server bind address (default: 127.0.0.1)
 - `EENGINE_TIMEOUT` - Command timeout in ms (default: 10000)
 - `EENGINE_LOG_LEVEL` - Logging level (default: trace)
-- `EENGINE_BEACON_DISABLED` - Set to `true` to opt out of the feature beacon (anonymized feature-usage diagnostics piggybacked on the existing license-validation call). License validation itself is unaffected. See `lib/license-beacon.js`.
+- `EENGINE_BEACON_DISABLED` - Set to `true` to opt out of the feature beacon (anonymized feature-usage diagnostics piggybacked on the existing license-validation call). License validation itself is unaffected. See `lib/license-beacon.js`. It also stops the daily check-in of a trial license and the plan offers check (`lib/license-offers.js`); a limited license with `forceBeacon` ignores it (see Limited licenses below).
 
 **Workers:**
 

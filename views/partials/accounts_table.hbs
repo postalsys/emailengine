@@ -90,6 +90,10 @@
                         <a href="/admin/accounts/{{urlpart account}}" class="relative z-[1] inline-flex">
                             {{> ui/state-badge label=stateLabel account=account pointer=true}}
                         </a>
+                        {{#if capHeld}}
+                        <span class="relative z-[1] mt-1 block">{{> ui/badge label="Over the limit" variant="warning" soft=true
+                            title="The license allows fewer accounts: this one is kept but not connected"}}</span>
+                        {{/if}}
                     </td>
 
                     {{!-- ../showActions: inside {{#each}} the bare name would resolve against the

@@ -54,7 +54,7 @@ function apply(hash, writes, command, args) {
 }
 
 // Commands the account paths queue on a transaction.
-const MULTI_COMMANDS = ['hgetall', 'hmset', 'hsetnx', 'hset', 'hSetExists', 'hdel', 'sadd', 'srem'];
+const MULTI_COMMANDS = ['hgetall', 'hmset', 'hsetnx', 'hset', 'hSetExists', 'hdel', 'sadd', 'srem', 'zadd', 'zrem'];
 
 // AUTH_FAILURE_DISABLED_FIELD, spelled out rather than imported from lib/consts, so a rename of the
 // stored field has to be acknowledged in the test tree too - it is the on-disk contract between the

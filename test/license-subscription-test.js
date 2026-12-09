@@ -314,9 +314,9 @@ function trustedKeyLists() {
     return { pem: pemList.map(der), hex: hexList.map(der) };
 }
 
-test('checkLicense and the API precheck trust the same three keys', () => {
+test('checkLicense and the API precheck trust the same four keys', () => {
     const { pem, hex } = trustedKeyLists();
-    assert.equal(pem.length, 3, 'main, trial and monthly');
+    assert.equal(pem.length, 4, 'main, trial, monthly and limits');
     assert.deepEqual(hex, pem, 'a key added to one list and not the other breaks every API route for its licenses');
 });
 
