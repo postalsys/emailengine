@@ -630,6 +630,7 @@ const REBALANCE_CONCURRENCY = 8;
 let unassigned = false; // Set of unassigned accounts
 let capHeld = new Set(); // Accounts above the account cap of a limited license, not assigned (enforceAccountCap)
 let accountCapState = { limit: null, held: 0 }; // what the license command reports about the cap
+let accountCapChain = Promise.resolve(); // serializes enforceAccountCap() runs
 let assigned = new Map(); // Map of account -> worker
 let workerAssigned = new WeakMap(); // Map of worker -> Set of accounts
 let onlineWorkers = new WeakSet(); // Set of workers that are online
@@ -1109,7 +1110,7 @@ let spawnWorker = async (type, opts, slot) => {
 
             // One classification for the whole handler: a suspended worker type and a clean exit
             // code are both deliberate, anything else is a worker that died.
-            const unexpectedExit = exitCode !== 0 && !suspendedWorkerTypes.has(type);
+            const unexpectedExit = exitCode !== 0 && !suspendedWorkerTypes.has(type) && !retiringWorkers.has(worker);
 
             // What a worker death cost - dropped API calls and offline accounts - is only ever
             // stated by the lines below, and they fire on deliberate exits too. The unexpected
@@ -1212,8 +1213,8 @@ let spawnWorker = async (type, opts, slot) => {
                 logger.info({ msg: 'Worker exited', exitCode, type });
             }
 
-            // A pool a license has clamped (singleWorkers) is not refilled above its new size: the
-            // extra workers terminated by resizeWorkerPools() end here
+            // A pool is not refilled above its size: the workers restartLimitedPools() replaced end
+            // here, and a license that clamped the pool (singleWorkers) keeps it at one
             if (TRIMMABLE_POOLS.includes(type) && workers.get(type).size >= config.workers[type]) {
                 logger.info({ msg: 'Worker not restarted, the pool is at its size', type, size: config.workers[type] });
                 if (type === 'imap' && unassigned && unassigned.size) {
@@ -1783,7 +1784,15 @@ async function holdAccount(account) {
  * when an account is added or deleted under a cap
  * @returns {Promise<void>}
  */
-async function enforceAccountCap() {
+function enforceAccountCap() {
+    // one run at a time, in order: a run that read the account set earlier must not write its held
+    // set over a newer one
+    let run = accountCapChain.then(applyAccountCapOnce, applyAccountCapOnce);
+    accountCapChain = run.catch(() => false);
+    return run;
+}
+
+async function applyAccountCapOnce() {
     let cap = accountCap(licenseInfo.details);
     if (cap === null && !capHeld.size) {
         await applyAccountCap(redis, null);
@@ -2003,6 +2012,11 @@ async function sweepOrphanedAccounts() {
         return;
     }
 
+    // under an account cap, an account the sweep finds may be one above it: decide that first
+    if (accountCap(licenseInfo.details) !== null) {
+        await enforceAccountCap();
+    }
+
     // SSCAN in batches rather than SMEMBERS, so a large account set does not stall the main thread
     let candidates = new Set();
     let cursor = '0';
@@ -2044,13 +2058,18 @@ const LICENSED_WORKER_TYPES = ['imap', 'submit', 'smtp', 'webhooks', 'imapProxy'
 // command answering every request does not read Redis for it
 let subscriptionDeadline = null;
 
-// The pools resizeWorkerPools() may resize while running. The API pool is sized at startup only: its
+// The pools restartLimitedPools() restarts while running. The API pool is sized at startup only: its
 // workers share the listening port and carry their index
 const TRIMMABLE_POOLS = ['imap', 'webhooks', 'submit', 'export'];
 
+// The singleWorkers limit the running pools were started under (restartLimitedPools)
+let poolsSingleWorkers = false;
+// Workers restartLimitedPools() replaced: their exit is deliberate, not a crash
+const retiringWorkers = new WeakSet();
+
 /**
  * Sizes the worker pools for the license in effect: one of each kind under singleWorkers, otherwise
- * as configured. Applies to the next spawn and resume; resizeWorkerPools() follows up on running ones
+ * as configured. Applies to the next spawn and resume; restartLimitedPools() follows up on running ones
  * @returns {void}
  */
 const applyLicenseWorkerLimits = () => {
@@ -2060,27 +2079,40 @@ const applyLicenseWorkerLimits = () => {
 };
 
 /**
- * Brings the running pools to the size the license in effect allows, after a license was registered
- * at runtime: the workers above a clamped pool's size are terminated, newest first, and the exit
- * handler does not refill them; a pool a new license no longer clamps is filled up. A suspended
- * worker type is left alone, the resume spawns it at the new size
+ * Records that the pools were (re)started under the license in effect, at startup and on resume
+ * @returns {void}
+ */
+const markPoolsStarted = () => {
+    poolsSingleWorkers = isSingleWorkers(licenseInfo.details);
+};
+
+/**
+ * Restarts every worker of the pools a license limits when the singleWorkers limit changed with a
+ * license registered at runtime: the pool size and every queue's concurrency (workerData) are fixed
+ * when a worker starts, so a worker started under the previous license would keep both. The new
+ * workers start first; the exit handler does not refill a pool that is already at its size, so the
+ * old ones are simply let go. A suspended worker type is left alone, the resume starts it fresh. The
+ * API pool is sized at startup only, and the Workers page says when it needs a restart
  * @returns {Promise<void>}
  */
-const resizeWorkerPools = async () => {
+const restartLimitedPools = async () => {
+    let single = isSingleWorkers(licenseInfo.details);
+    if (single === poolsSingleWorkers) {
+        return;
+    }
+    poolsSingleWorkers = single;
     for (let type of TRIMMABLE_POOLS) {
         if (suspendedWorkerTypes.has(type)) {
             continue;
         }
-        let running = workers.has(type) ? Array.from(workers.get(type)) : [];
-        let extra = running.slice(config.workers[type]);
-        if (extra.length) {
-            logger.info({ msg: 'Reducing a worker pool to the size the license allows', type, size: config.workers[type], stopping: extra.length });
-            for (let worker of extra) {
-                worker.terminate();
-            }
-        }
-        for (let i = running.length; i < config.workers[type]; i++) {
+        let previous = workers.has(type) ? Array.from(workers.get(type)) : [];
+        logger.info({ msg: 'Restarting a worker pool for the license', type, size: config.workers[type], singleWorkers: single });
+        for (let i = 0; i < config.workers[type]; i++) {
             await spawnWorker(type);
+        }
+        for (let worker of previous) {
+            retiringWorkers.add(worker);
+            worker.terminate();
         }
     }
 };
@@ -2235,7 +2267,7 @@ let licenseCheckHandler = async opts => {
     try {
         opts = opts || {};
         let now = Date.now();
-        let [subexp, subsusp, kv, ks] = await redis.hmget(`${REDIS_PREFIX}settings`, 'subexp', 'subsusp', 'kv', 'ks');
+        let [subexp, subsusp, kv, ks, subok] = await redis.hmget(`${REDIS_PREFIX}settings`, 'subexp', 'subsusp', 'kv', 'ks', 'subok');
         // daily, and hourly while the subscription is not in good standing
         let subscriptionCheckTimeout = opts.subscriptionCheckTimeout || checkInterval({ subexp, subsusp });
 
@@ -2251,7 +2283,7 @@ let licenseCheckHandler = async opts => {
         // A suspended license is still registered and still checked, which is how it resumes. A
         // stored deadline that has passed suspends on its own, whether or not the license server
         // can be reached to say so; its next answer decides what happens after that
-        let { subscriptionLicense, localSuspension } = subscriptionCheckState(licenseInfo, { subexp, subsusp, now });
+        let { subscriptionLicense, localSuspension } = subscriptionCheckState(licenseInfo, { subexp, subsusp, subok, now });
         // a trial checks in once a day with the usage report, and nothing it is told changes it
         let trialCheckIn = !subscriptionLicense && checkMode(licenseInfo, BEACON_DISABLED) === 'trial';
         if (localSuspension) {
@@ -2279,11 +2311,12 @@ let licenseCheckHandler = async opts => {
             try {
                 let { res, data, body } = await postLicenseValidation(licenseValidationContext(now));
 
-                await applySubscriptionDecision(decide({ ok: res.ok, data, now, subexp }), data);
+                await applySubscriptionDecision(decide({ ok: res.ok, data, now, subexp, limited: !!licenseInfo.details.tier }), data);
                 outcome = res.ok ? 'ok' : data && data.invalidate ? 'refused' : 'error';
 
                 if (res.ok) {
-                    await redis.hset(`${REDIS_PREFIX}settings`, 'kv', Buffer.from(packageData.version).toString('hex'));
+                    // subok: a limited license that goes unchecked for too long is paused (uncheckedSuspension)
+                    await redis.hset(`${REDIS_PREFIX}settings`, 'kv', Buffer.from(packageData.version).toString('hex'), 'subok', now.toString());
 
                     // Persist beacon markers so the full snapshot is only resent when it changes.
                     if (body.fh) {
@@ -2323,6 +2356,7 @@ let licenseCheckHandler = async opts => {
                 }
             }
         } else if (workerChange === 'resume') {
+            markPoolsStarted();
             // Re-enable workers after license activated
             for (let type of suspendedWorkerTypes) {
                 suspendedWorkerTypes.delete(type);
@@ -2831,7 +2865,7 @@ async function commandUpdateLicense(worker, message) {
         licenseInfo.type = 'EmailEngine License';
 
         await applyLicenseLimits('API');
-        await resizeWorkerPools();
+        await restartLimitedPools();
 
         // The same key registered again keeps a suspension (setLicense keeps the stored state), so
         // posting the file again does not lift one; a subscription license is checked online before
@@ -2992,7 +3026,9 @@ async function commandApiWorkerScaling() {
     return {
         requested: apiWorkersRequested,
         fallback: apiWorkersRequested > 1 && !apiWorkerReusePort,
-        reason: apiWorkerReusePortFallbackReason
+        reason: apiWorkerReusePortFallbackReason,
+        // the license in effect asks for another API pool size than the one started: a restart applies it
+        restartNeeded: poolSize(CONFIGURED_WORKERS.api, licenseInfo.details) !== apiWorkersRequested
     };
 }
 
@@ -3591,9 +3627,11 @@ const loadStoredLicense = async () => {
  * @returns {Promise<boolean>} whether to check the subscription online right away
  */
 const applyStartupSubscriptionState = async () => {
-    let [subexp, subsusp, subcheck] = await redis.hmget(`${REDIS_PREFIX}settings`, 'subexp', 'subsusp', 'subcheck');
+    // a license registered before the unchecked time was recorded counts it from this start
+    await redis.hsetnx(`${REDIS_PREFIX}settings`, 'subok', Date.now().toString());
+    let [subexp, subsusp, subcheck, subok] = await redis.hmget(`${REDIS_PREFIX}settings`, 'subexp', 'subsusp', 'subcheck', 'subok');
     subscriptionDeadline = toTime(subexp);
-    let plan = startupPlan({ details: licenseInfo.active && licenseInfo.details, subexp, subsusp, subcheck, now: Date.now() });
+    let plan = startupPlan({ details: licenseInfo.active && licenseInfo.details, subexp, subsusp, subcheck, subok, now: Date.now() });
 
     if (plan.suspension) {
         logger.warn({ msg: 'Subscription not in good standing, starting suspended', license: redactLicense(licenseInfo.details), suspension: plan.suspension });
@@ -4054,6 +4092,7 @@ const startApplication = async () => {
     }
 
     await loadStoredLicense();
+    markPoolsStarted();
 
     startupLicenseCheck = await applyStartupSubscriptionState();
 

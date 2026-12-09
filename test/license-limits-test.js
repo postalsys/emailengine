@@ -32,12 +32,23 @@ const {
     UPGRADE_URL
 } = require('../lib/license-limits');
 const { isPermanentDeliveryError } = require('../lib/delivery-error');
-const { checkMode, beaconAllowed, isSubscriptionLicense, startupPlan, decide } = require('../lib/license-subscription');
+const {
+    checkMode,
+    beaconAllowed,
+    isSubscriptionLicense,
+    startupPlan,
+    decide,
+    uncheckedSuspension,
+    subscriptionCheckState,
+    UNCHECKED_LIMIT
+} = require('../lib/license-subscription');
+const settings = require('../lib/settings');
 const { applyAccountCap, heldAccounts, heldRefusal } = require('../lib/account-cap');
 const { offersEligible, parseOffers, getOffers, CACHE_KEY } = require('../lib/license-offers');
 const { trialLicenseCheckIn } = require('../lib/license-validation');
 const { accountBucket } = require('../lib/license-beacon');
-const { scrubEvent, scrubText } = require('../lib/sentry-scrub');
+const { scrubEvent, scrubText, appRelativePath } = require('../lib/sentry-scrub');
+const pathlib = require('path');
 const { resolveSentryDsn } = require('../lib/sentry');
 const { licenseSchema } = require('../lib/schemas');
 const { Account } = require('../lib/account');
@@ -88,6 +99,19 @@ test('decodeLicense reads the tier, the limits and the interval under the limits
     assert.ok(ci.expires);
     assert.equal(isSubscriptionLicense(ci), false, 'an expiring license follows the expiry rules');
 
+    // lifetime and trial markers mean nothing under the limits key: it is checked online
+    const marked = await tools.decodeLicense(signLicense(limitsKey.privateKey, Object.assign(basePayload(), DEVELOPER, { l: true, t: true })), keys);
+    assert.equal(marked.lt, undefined);
+    assert.equal(marked.trial, undefined);
+    assert.equal(isSubscriptionLicense(marked), true);
+
+    // and a limits-key license without limits is no license at all
+    await assert.rejects(tools.decodeLicense(signLicense(limitsKey.privateKey, basePayload()), keys), err => err.code === 'ELicenseValidation');
+    await assert.rejects(
+        tools.decodeLicense(signLicense(limitsKey.privateKey, Object.assign(basePayload(), { p: 'developer', x: { a: 0, w: 1 } })), keys),
+        err => err.code === 'ELicenseValidation'
+    );
+
     // the same fields under any other key are ignored
     const forged = await tools.decodeLicense(signLicense(standard.privateKey, Object.assign(basePayload(), DEVELOPER)), keys);
     assert.equal(forged.tier, undefined);
@@ -95,14 +119,17 @@ test('decodeLicense reads the tier, the limits and the interval under the limits
     assert.equal(accountCap(forged), null);
 });
 
-test('readLicenseLimits keeps only well-formed values', () => {
-    assert.deepEqual(readLicenseLimits({}), {}, 'no limits object without x');
-    assert.deepEqual(readLicenseLimits({ x: {} }), { limits: { singleWorkers: false, forceSentry: false, forceBeacon: false, notice: false } });
-    assert.equal(readLicenseLimits({ p: 'enterprise', x: {} }).tier, undefined, 'an unknown tier');
-    assert.equal(readLicenseLimits({ x: { a: -1 } }).limits.accounts, undefined, 'a negative cap');
-    assert.equal(readLicenseLimits({ x: { a: 2.5 } }).limits.accounts, undefined, 'a fractional cap');
+test('a limits-key license needs its limits and a positive account cap, or it is invalid', () => {
+    const invalid = err => err.code === 'ELicenseValidation';
+    assert.throws(() => readLicenseLimits({}), invalid, 'no x');
+    assert.throws(() => readLicenseLimits({ x: {} }), invalid, 'no cap');
+    assert.throws(() => readLicenseLimits({ x: { a: 0 } }), invalid, 'a cap of zero');
+    assert.throws(() => readLicenseLimits({ x: { a: -1 } }), invalid, 'a negative cap');
+    assert.throws(() => readLicenseLimits({ x: { a: 2.5 } }), invalid, 'a fractional cap');
+    assert.throws(() => readLicenseLimits({ x: { a: 'many' } }), invalid, 'not a number');
     assert.equal(readLicenseLimits({ x: { a: '5' } }).limits.accounts, 5, 'msgpack may carry it as a string');
-    assert.equal(readLicenseLimits({ x: { w: 2 } }).limits.singleWorkers, false, 'only 1 or true switches a limit on');
+    assert.equal(readLicenseLimits({ p: 'enterprise', x: { a: 5 } }).tier, undefined, 'an unknown tier');
+    assert.equal(readLicenseLimits({ x: { a: 5, w: 2 } }).limits.singleWorkers, false, 'only 1 or true switches a limit on');
 });
 
 test('the limit readers answer for a license without limits too', () => {
@@ -454,7 +481,7 @@ test('a forced error report carries no addresses, hostnames, server name or free
     assert.equal(event.tags.worker, 'imap');
     assert.equal(event.tags.host, '[host]');
     assert.equal(event.exception.values[0].value, 'Connection to [host] failed for [email], see lib/tools.js');
-    assert.equal(event.exception.values[0].stacktrace.frames[0].filename, '/app/lib/tools.js', 'our own code stays');
+    assert.equal(event.exception.values[0].stacktrace.frames[0].filename, 'tools.js', 'outside the application only the file name stays');
     assert.equal(event.exception.values[0].stacktrace.frames[0].vars, undefined);
     assert.equal(scrubText('x'.repeat(2000)).length, 500);
 });
@@ -522,13 +549,11 @@ test('a Developer plan that ended or a key bound elsewhere pauses at once, even 
     const now = Date.now();
     for (const code of ['DeveloperPlanEnded', 'LicenseBoundElsewhere']) {
         // postalsys.com sends graceUntil as its own now, which can be a little after this one
-        const result = decide({
-            ok: false,
-            data: { code, invalidate: true, keepLicense: true, graceUntil: new Date(now + 500).toISOString() },
-            now,
-            subexp: null
-        });
+        const data = { code, invalidate: true, keepLicense: true, graceUntil: new Date(now + 500).toISOString() };
+        const result = decide({ ok: false, data, now, subexp: null, limited: true });
         assert.equal(result.suspend.code, code);
+        // a license without a tier keeps the usual handling of a deadline
+        assert.equal(decide({ ok: false, data, now, subexp: null, limited: false }).suspend, null, `${code} for an unlimited license`);
         assert.equal(result.removeLicense, false, 'the key is kept');
         assert.equal(result.resume, false);
     }
@@ -537,7 +562,8 @@ test('a Developer plan that ended or a key bound elsewhere pauses at once, even 
         ok: false,
         data: { code: 'PaymentOverdue', invalidate: true, keepLicense: true, graceUntil: new Date(now + 500).toISOString() },
         now,
-        subexp: null
+        subexp: null,
+        limited: true
     });
     assert.equal(overdue.suspend, null);
 });
@@ -577,4 +603,95 @@ test('the IMAP proxy refuses a held account by itself, naming the cap the main t
 
     await applyAccountCap(redis, null);
     await redis.del(accountsKey, createdKey);
+});
+
+test('a limited license that goes unchecked for 14 days pauses, and a successful check resumes it', () => {
+    const now = Date.now();
+    const limited = { key: 'a', tier: 'developer', limits: { accounts: 5 } };
+    const old = now - UNCHECKED_LIMIT - 1000;
+
+    const suspension = uncheckedSuspension(limited, { subok: old, subsusp: null, now });
+    assert.equal(suspension.code, 'LicenseUnchecked');
+    assert.equal(uncheckedSuspension(limited, { subok: now - UNCHECKED_LIMIT + 60000, subsusp: null, now }), null, 'inside the 14 days');
+    assert.equal(uncheckedSuspension({ key: 'b' }, { subok: old, subsusp: null, now }), null, 'an unlimited license is not affected');
+    assert.equal(
+        uncheckedSuspension({ key: 'c', tier: 'developer', limits: {}, expires: new Date(now + 1000).toISOString() }, { subok: old, now }),
+        null,
+        'an expiring license is not checked online'
+    );
+    assert.equal(uncheckedSuspension(limited, { subok: old, subsusp: JSON.stringify({ code: 'x' }), now }), null, 'already paused');
+
+    // the periodic check and a start both apply it
+    assert.equal(
+        subscriptionCheckState({ active: true, details: limited }, { subexp: null, subsusp: null, subok: old, now }).localSuspension.code,
+        'LicenseUnchecked'
+    );
+    const plan = startupPlan({ details: limited, subexp: null, subsusp: null, subcheck: null, subok: old, now });
+    assert.equal(plan.suspension.code, 'LicenseUnchecked');
+    assert.equal(plan.checkNow, true, 'and checks at once, which resumes it when postalsys.com answers');
+
+    // a successful answer lifts every suspension
+    const resumed = decide({ ok: true, data: { validatedUntil: new Date(now + 3600000).toISOString() }, now, subexp: null, limited: true });
+    assert.equal(resumed.clear, true);
+    assert.equal(resumed.resume, true);
+});
+
+test('the online-check state is kept per license key, so switching keys back and forth lifts nothing', async () => {
+    const settingsKey = `${REDIS_PREFIX}settings`;
+    await redis.del(`${REDIS_PREFIX}lstate`);
+    await redis.hdel(settingsKey, 'subexp', 'subsusp', 'subcheck', 'subok');
+    await redis.hset(settingsKey, 'subsusp', '{"code":"DeveloperPlanEnded"}', 'subexp', '123', 'subok', '1000');
+
+    const swap = async (from, to) => (await settings.swapLicenseState(redis.multi(), from, to)).exec();
+
+    await swap('key-a', 'key-b');
+    let [subsusp, subexp, subok] = await redis.hmget(settingsKey, 'subsusp', 'subexp', 'subok');
+    assert.equal(subsusp, null, 'a key never seen starts clean');
+    assert.equal(subexp, null);
+    assert.ok(Number(subok) > 1000, 'and counts its unchecked time from now');
+
+    await swap('key-b', 'key-a');
+    [subsusp, subexp, subok] = await redis.hmget(settingsKey, 'subsusp', 'subexp', 'subok');
+    assert.equal(subsusp, '{"code":"DeveloperPlanEnded"}', 'the first key gets its suspension back');
+    assert.equal(subexp, '123');
+    assert.equal(subok, '1000');
+
+    await redis.del(`${REDIS_PREFIX}lstate`);
+    await redis.hdel(settingsKey, 'subexp', 'subsusp', 'subcheck', 'subok');
+});
+
+test('the OAuth2 access token of a held account is refused', async () => {
+    const accountsKey = `${REDIS_PREFIX}ia:accounts`;
+    const createdKey = `${REDIS_PREFIX}ia:created`;
+    await redis.del(accountsKey, createdKey, `${REDIS_PREFIX}ia:capheld`);
+    await redis.sadd(accountsKey, 't1', 't2');
+    await redis.zadd(createdKey, 1, 't1', 2, 't2');
+    await applyAccountCap(redis, 1);
+
+    const call = async () => ({ accountLimit: { limit: 1, held: 1 } });
+    await new Account({ redis, account: 't1', call }).assertNotHeld();
+    await assert.rejects(new Account({ redis, account: 't2', call }).assertNotHeld(), err => {
+        assert.equal(err.output.statusCode, 403);
+        assert.equal(err.output.payload.code, 'EAccountLimit');
+        return true;
+    });
+
+    await applyAccountCap(redis, null);
+    await redis.del(accountsKey, createdKey);
+});
+
+test('error reports lose URLs, quoted text, IPv6 addresses, hosts and the install path', () => {
+    assert.equal(scrubText('connect ECONNREFUSED mailhost:993'), 'connect ECONNREFUSED [host]:993');
+    assert.equal(scrubText('getaddrinfo ENOTFOUND mailhost'), 'getaddrinfo ENOTFOUND [host]');
+    assert.equal(scrubText('Connection to [2001:db8::1]:993 failed'), 'Connection to [ip]:993 failed');
+    assert.equal(scrubText('fe80::1%en0 down'), '[ip] down');
+    assert.equal(scrubText('Request to https://api.example.com/v1/x?token=abc failed'), 'Request to https://[url] failed');
+    assert.equal(scrubText('Mailbox "Inbox/Secret plans" not found'), 'Mailbox "[text]" not found');
+    assert.equal(scrubText('Error at 12:30:45, see lib/tools.js:42'), 'Error at 12:30:45, see lib/tools.js:42', 'times and file positions stay');
+
+    assert.equal(appRelativePath(pathlib.join(__dirname, '..', 'lib', 'tools.js')), 'lib/tools.js');
+    assert.equal(appRelativePath('/opt/ee/node_modules/imapflow/lib/imap-flow.js'), 'node_modules/imapflow/lib/imap-flow.js');
+
+    const event = scrubEvent({ contexts: { culture: { timezone: 'Europe/Tallinn' }, os: { name: 'Linux' } } });
+    assert.deepEqual(Object.keys(event.contexts), ['os'], 'no culture context');
 });

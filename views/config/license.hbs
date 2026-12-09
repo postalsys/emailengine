@@ -18,8 +18,10 @@ class="mb-1"}}
 <p class="mb-4">{{suspensionReason.next}}</p>
 
 <div class="flex flex-wrap gap-2">
+    {{#if suspensionReason.action}}
     {{> ui/btn href=suspensionReason.action.href external=true label=suspensionReason.action.label
     icon=suspensionReason.action.icon}}
+    {{/if}}
     <form method="post" action="/admin/config/license/recheck" class="inline">
         <input type="hidden" name="crumb" value="{{crumb}}" />
         {{> ui/btn type="submit" label="Check again" variant="primary" style="soft"
