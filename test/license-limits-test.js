@@ -28,10 +28,12 @@ const {
     isBeaconForced,
     hasDeveloperNotice,
     accountLimitMessage,
+    heldAccountRefusal,
     UPGRADE_URL
 } = require('../lib/license-limits');
+const { isPermanentDeliveryError } = require('../lib/delivery-error');
 const { checkMode, beaconAllowed, isSubscriptionLicense, startupPlan, decide } = require('../lib/license-subscription');
-const { applyAccountCap, heldAccounts } = require('../lib/account-cap');
+const { applyAccountCap, heldAccounts, heldRefusal } = require('../lib/account-cap');
 const { offersEligible, parseOffers, getOffers, CACHE_KEY } = require('../lib/license-offers');
 const { trialLicenseCheckIn } = require('../lib/license-validation');
 const { accountBucket } = require('../lib/license-beacon');
@@ -538,4 +540,41 @@ test('a Developer plan that ended or a key bound elsewhere pauses at once, even 
         subexp: null
     });
     assert.equal(overdue.suspend, null);
+});
+
+test('an account held over the cap is refused every operation, sending included, with the cap named', () => {
+    const held = new Set(['acct6', 'acct7']);
+    assert.equal(heldAccountRefusal('acct1', held, 5), null, 'an account under the cap works');
+    assert.equal(heldAccountRefusal('acct6', new Set(), 5), null, 'nothing held');
+
+    const err = heldAccountRefusal('acct6', held, 5);
+    assert.equal(err.code, 'EAccountLimit');
+    assert.equal(err.statusCode, 403);
+    assert.match(err.message, /allows 5 accounts/);
+    assert.ok(err.message.includes(UPGRADE_URL));
+    assert.equal(isPermanentDeliveryError(err), false, 'a queued send is retried and goes out once the cap allows the account');
+    assert.match(heldAccountRefusal('acct6', held, 1).message, /allows 1 account and/);
+});
+
+test('the IMAP proxy refuses a held account by itself, naming the cap the main thread reports', async () => {
+    const accountsKey = `${REDIS_PREFIX}ia:accounts`;
+    const createdKey = `${REDIS_PREFIX}ia:created`;
+    await redis.del(accountsKey, createdKey, `${REDIS_PREFIX}ia:capheld`);
+    await redis.sadd(accountsKey, 'p1', 'p2', 'p3');
+    await redis.zadd(createdKey, 1, 'p1', 2, 'p2', 3, 'p3');
+    await applyAccountCap(redis, 2);
+
+    const call = async () => ({ accountLimit: { limit: 2, held: 1 } });
+    assert.equal(await heldRefusal(redis, 'p1', call), null);
+    const err = await heldRefusal(redis, 'p3', call);
+    assert.equal(err.code, 'EAccountLimit');
+    assert.match(err.message, /allows 2 accounts/);
+
+    const unreachable = await heldRefusal(redis, 'p3', async () => {
+        throw new Error('timeout');
+    });
+    assert.equal(unreachable.code, 'EAccountLimit', 'refused even when the cap cannot be read');
+
+    await applyAccountCap(redis, null);
+    await redis.del(accountsKey, createdKey);
 });
