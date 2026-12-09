@@ -1,8 +1,17 @@
-{{> ui/page-header title="AI processing" icon="icon-[tabler--robot]" class="mb-1"}}
+{{> ui/page-header title="AI processing" icon="icon-[tabler--robot]"
+badgeLabel=(when values.generateEmailSummary "enabled" "disabled")
+badgeVariant=(when values.generateEmailSummary "success" "warning")
+class="mb-1"}}
 
-<p class="mb-6">Analyze new Inbox emails with AI and include the model's answer as <code>summary</code> in
-    <code>messageNew</code> webhooks. EmailEngine sends email content to the AI provider configured below.
-</p>
+<p class="mb-6">Have an AI model read new Inbox emails and add its answer as <code>summary</code> to
+    <code>messageNew</code> webhooks.</p>
+
+{{#if openAiError}}
+{{#> ui/clear-alert alert="open-ai" class="mb-6"}}
+    <p><strong>The last request to the AI provider failed</strong></p>
+    <p class="mb-0"><code>{{openAiError.message}}{{#if openAiError.code}} ({{openAiError.code}}){{/if}}</code></p>
+{{/ui/clear-alert}}
+{{/if}}
 
 {{> ui/env-managed-alert}}
 
@@ -11,56 +20,44 @@
     <input type="hidden" name="crumb" value="{{crumb}}" />
     <input type="hidden" id="fn-content-element" name="contentFnJson" value="{{values.contentFnJson}}">
 
+    {{!-- The switch on its own, as on the Webhooks page: the privacy consequence is spelled
+          out next to it rather than behind a tooltip, since turning it on is what sends mail
+          content to a third party --}}
+    <div class="card bg-base-100 shadow-md mb-6">
+        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
+            {{> ui/checkbox id="generateEmailSummary" label="Process new emails with AI"
+            checked=values.generateEmailSummary error=errors.generateEmailSummary
+            hint="The content of every email picked below is sent to the AI provider. Check the provider's data handling terms before you turn this on."}}
+
+            <div class="text-end">
+                {{> ui/setting-ref name="generateEmailSummary" class="whitespace-nowrap"}}
+            </div>
+        </div>
+    </div>
+
+    {{!-- Endpoint and key first: the model list below is fetched with both --}}
     <div class="card bg-base-100 shadow-md mb-6" id="openai_settings">
         <div class="card-header">
-            <h6 class="card-title text-primary">AI configuration</h6>
-        </div>
-
-        {{#if openAiError}}
-        <div class="card-body pb-0">
-            {{#> ui/clear-alert alert="open-ai" class="mb-0"}}
-                <p><strong>OpenAI Error</strong></p>
-                <p>The last API request failed:</p>
-                <hr class="my-2">
-                <p class="mb-0">
-                    <code>{{openAiError.message}}{{#if openAiError.code}} ({{openAiError.code}}){{/if}}</code>
-                </p>
-            {{/ui/clear-alert}}
-        </div>
-        {{/if}}
-
-        <div class="px-6 py-4 border-b border-base-content/10 ee-toggle-row flex items-start justify-between gap-4">
-            <div>
-                {{#> ui/checkbox id="generateEmailSummary" label="Enable AI email processing"
-                checked=values.generateEmailSummary error=errors.generateEmailSummary}}
-                {{#> ui/tooltip-rich icon="icon-[tabler--info-circle]"}}
-                <strong>Privacy notice</strong><br>
-                Email content is sent to the configured AI provider. Review that provider's data handling terms
-                before enabling processing.
-                {{/ui/tooltip-rich}}
-                {{/ui/checkbox}}
-                <span class="helper-text">Process new emails with AI and include the results as
-                    <code>summary</code> in <code>messageNew</code> webhooks.</span>
-            </div>
-
-            <div class="text-end space-y-1">
-                {{> ui/setting-ref name="generateEmailSummary" class="whitespace-nowrap"}}
-                {{#if values.generateEmailSummary}}
-                {{> ui/badge label="enabled" variant="success"}}
-                {{else}}
-                {{> ui/badge label="disabled" variant="warning"}}
-                {{/if}}
-            </div>
+            <h6 class="card-title text-primary">AI provider</h6>
         </div>
         <div class="card-body space-y-4">
+            <p class="text-sm text-base-content/70">OpenAI, or any service with an OpenAI-compatible API.</p>
 
+            <div>
+                {{> ui/setting-ref name="openAiAPIUrl"}}
+                {{#> ui/form-field id="openAiAPIUrl" label="API endpoint" error=errors.openAiAPIUrl}}
+                <input type="url" class="input{{#if errors.openAiAPIUrl}} is-invalid{{/if}}" id="openAiAPIUrl"
+                    name="openAiAPIUrl" value="{{values.openAiAPIUrl}}" placeholder="https://api.openai.com" />
+                <span class="helper-text">Leave empty for OpenAI. Include the path the service mounts the API
+                    under, for Azure OpenAI <code class="break-all">https://&lt;resource&gt;.openai.azure.com/openai/v1</code></span>
+                {{/ui/form-field}}
+            </div>
 
             <div>
                 {{> ui/setting-ref name="openAiAPIKey"}}
-                {{#> ui/form-field id="openAiAPIKey" label="API Key" error=errors.openAiAPIKey}}
+                {{#> ui/form-field id="openAiAPIKey" label="API key" error=errors.openAiAPIKey}}
                 {{> ui/secret-field id="openAiAPIKey" value=values.openAiAPIKey error=errors.openAiAPIKey
                 toggleId="showOpenAiAPIKey" toggleLabel="Show API key" placeholder=(when hasOpenAiAPIKey "Key is set (hidden for security)")}}
-                <span class="helper-text">API key for the AI provider configured below.</span>
                 {{/ui/form-field}}
             </div>
 
@@ -68,7 +65,7 @@
                 {{> ui/setting-ref name="openAiModel"}}
 
                 <div class="flex items-center gap-2">
-                    <label class="label-text" for="openAiModel-search">AI Model</label>
+                    <label class="label-text" for="openAiModel-search">Model</label>
 
                     {{> ui/btn label="Refresh models" style="text" size="sm" id="reload-models-btn"
                     icon="icon-[tabler--refresh] reload-icon"}}
@@ -77,24 +74,21 @@
                 {{> ui/model-picker id="openAiModel" models=openAiModels value=values.openAiModel error=errors.openAiModel
                 hint="Type to search. Refresh models lists what your API key can use; the recommended entries suit reading mail, and Default follows the built-in model across upgrades."}}
             </div>
-
-            <div>
-                {{> ui/setting-ref name="openAiAPIUrl"}}
-                {{#> ui/form-field id="openAiAPIUrl" label="API Endpoint" error=errors.openAiAPIUrl}}
-                <input type="url" class="input{{#if errors.openAiAPIUrl}} is-invalid{{/if}}" id="openAiAPIUrl"
-                    name="openAiAPIUrl" value="{{values.openAiAPIUrl}}" placeholder="https://api.openai.com" />
-                <span class="helper-text">Custom API endpoint for OpenAI-compatible services. Leave empty for the default
-                    OpenAI servers. Include the URL path if the service mounts the API under one - for Azure OpenAI, use
-                    https://&lt;your-resource&gt;.openai.azure.com/openai/v1</span>
-                {{/ui/form-field}}
-            </div>
-
         </div>
     </div>
 
-    {{#> ui/card title="Which emails to send" id="filtering_settings" bodyClass="space-y-4"}}
+    {{!-- The deprecated script is a tab only while one is stored, and Conditions is always the
+          tab the page opens on: the script is on its way out, so the page leads with what
+          replaces it and says plainly what saving does to the stored script --}}
+    <div class="card bg-base-100 shadow-md mb-6" id="filtering_settings">
+        <div class="card-header flex flex-wrap items-center justify-between gap-3">
+            <h6 class="card-title text-primary">Which emails to send</h6>
+            {{> ui/setting-ref name="openAiPreProcessingFilter" class="whitespace-nowrap"}}
+        </div>
+        <div class="card-body space-y-4">
 
-        <p class="text-sm text-base-content/70">Only new emails in the Inbox that have text are ever sent. Narrow them further here; leave every list empty to send all of them.</p>
+        <p class="text-sm text-base-content/70">Only new Inbox emails that have text are ever sent. Narrow them down
+            here, or leave everything empty to send all of them.</p>
 
         {{#if hasFilterScript}}
         {{#> ui/choice-tabs label="How emails are picked" elId="filter-mode-tabs"}}
@@ -106,26 +100,31 @@
         {{/if}}
 
         {{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
-        <div id="route-mode-filter" class="route-mode-section space-y-4{{#if filterModeScript}} hidden{{/if}}">
+        <div id="route-mode-filter" class="route-mode-section space-y-5{{#if filterModeScript}} hidden{{/if}}">
             {{#if hasFilterScript}}
-            {{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]" class="mb-0"}}
-            <p>Saving with <strong>Conditions</strong> selected replaces the stored script, which is deprecated and stops running after {{scriptRemovalLabel}}. Rebuild what the script checked as conditions below, and use the test to check them.</p>
+            {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-5"}}
+            <p>A filter script is stored. Saving with <strong>Conditions</strong> selected replaces it, and with no
+                conditions every new Inbox email is sent. Rebuild what the script checked below and try it with the
+                test, or switch to <strong>Script (deprecated)</strong> to keep it until {{scriptRemovalLabel}}.</p>
             {{/ui/alert-banner}}
             {{/if}}
 
-            {{> ui/setting-ref name="openAiPreProcessingFilter"}}
+            <div class="grid gap-4 md:grid-cols-2">
+                {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Empty means every account."}}
+                <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
+                {{/ui/form-field}}
 
-            {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Leave empty for every account."}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
-            {{/ui/form-field}}
-
-            {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Leave empty for every folder."}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
-            {{/ui/form-field}}
+                {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Empty means every folder."}}
+                <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false">{{values.filterPaths}}</textarea>
+                {{/ui/form-field}}
+            </div>
 
             <fieldset id="filter-conditions">
                 <legend class="label-text mb-1">Conditions</legend>
-                <p class="text-sm text-base-content/70 mb-3">Send an email only when every condition holds. Fields are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or <code>data.from.address</code>. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does.</p>
+                <p class="text-sm text-base-content/70 mb-3">An email is sent only when every condition holds. Fields
+                    are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or
+                    <code>data.from.address</code>; a list field such as <code>data.to.address</code> matches when
+                    any entry does.</p>
                 {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
                 <div id="condition-rows" class="space-y-3">
                     {{#each conditionRows}}
@@ -168,7 +167,7 @@
         {{#if hasFilterScript}}
         {{!-- The deprecated script: operator code, run with full server privileges --}}
         <div id="route-mode-script" class="route-mode-section space-y-4{{#unless filterModeScript}} hidden{{/unless}}">
-            {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-0"}}
+            {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-4"}}
             <p><strong>The filter script is deprecated and stops running after {{scriptRemovalLabel}}.</strong> Switch to <strong>Conditions</strong> above and rebuild it there: conditions cover the accounts, folders and message fields a script usually checks, and nothing runs inside EmailEngine.</p>
             {{/ui/alert-banner}}
 
@@ -183,20 +182,10 @@
                 <div id="fn" role="tabpanel" aria-labelledby="fn-tab">
 
                     <div>
-                        <div class="text-base-content/60 float-right code-link">[<a
-                                href="https://learn.emailengine.app/docs/webhooks/pre-processing" target="_blank"
-                                rel="noopener noreferrer" referrerpolicy="no-referrer"
-                                class="link link-animated">documentation</a>]
-
-                            [<a href="/admin/reference/settings#postV1Settings" target="_blank" rel="noopener noreferrer"
-                                referrerpolicy="no-referrer" class="link link-animated">openAiPreProcessingFn</a>]
-                        </div>
-                        <label class="label-text" for="editor-fn">Filter function</label>
-                        <div class="mb-2 leading-tight">
-                            <small>JavaScript code to decide which emails to process. Return <code>true</code> to
-                                process the email, <code>false</code> to skip. The email data is available as
-                                <code>payload</code>.</small>
-                        </div>
+                        {{> ui/setting-ref name="openAiPreProcessingFn"}}
+                        <span class="label-text">Filter function</span>
+                        <p class="text-sm text-base-content/70 mb-2">JavaScript that gets the email as <code>payload</code>
+                            and returns <code>true</code> to send it or <code>false</code> to skip it.</p>
                         {{#> ui/code-editor id="editor-fn" title="Email filter"}}
                         <div class="editor-embed-content editor-embed-content-left editor-embed-content-right">
                             <button type="button" id="test-payload-btn">Test with sample data</button>
@@ -269,50 +258,62 @@
         </div>
         {{/if}}
 
-    {{/ui/card}}
+        </div>
+    </div>
 
     <div id="prompt_settings" class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
             <h6 class="card-title text-primary">AI instructions</h6>
-            {{> ui/btn label="Reset to default" variant="neutral" style="soft" size="sm"
-            icon="icon-[tabler--arrow-back-up]" id="prompt-reset-btn"}}
+            <div class="flex flex-wrap items-center gap-2">
+                {{> ui/btn label="Test with an email" variant="primary" style="soft" size="sm"
+                icon="icon-[tabler--flask]" id="prompt-try-btn"}}
+                {{> ui/btn label="Reset to default" variant="neutral" style="soft" size="sm"
+                icon="icon-[tabler--arrow-back-up]" id="prompt-reset-btn"}}
+            </div>
         </div>
         <div class="card-body space-y-4">
 
             <div>
                 {{> ui/setting-ref name="openAiPrompt"}}
 
-                <label class="label-text">AI Prompt</label>
+                <span class="label-text">Prompt</span>
+                <p class="text-sm text-base-content/70 mb-2">Sent as the system message ahead of the email, and it must
+                    say which JSON properties to return. The built-in prompt asks for a summary, the sentiment, whether
+                    a reply is expected, a risk score, and the events and actions the email mentions. Properties your
+                    own prompt adds are passed on too, cut to size: text to 1000 characters, lists to 50 entries,
+                    nesting to four levels.</p>
 
                 <input type="hidden" class="{{#if errors.openAiPromptElement}}is-invalid{{/if}}"
                     id="openAiPromptElement" name="openAiPrompt" value="{{values.openAiPrompt}}">
 
-                {{#> ui/code-editor id="editor-prompt" title="AI instructions"}}
-                <div class="editor-embed-content editor-embed-content-right">
-                    <button type="button" id="prompt-try-btn">Test with email file</button>
-                </div>
-                
-                {{/ui/code-editor}}
+                {{> ui/code-editor id="editor-prompt" title="AI instructions"}}
 
                 {{#if errors.openAiPrompt}}
                 <span class="helper-text text-error">{{errors.openAiPrompt}}</span>
                 {{/if}}
-
-                <span class="helper-text">Instructions for the AI, sent as the system message ahead of the email. They must
-                    say which JSON properties to return. The built-in instructions ask for a summary, the sentiment,
-                    whether a reply is expected, a risk score, and the events and actions the email mentions, and the
-                    webhook carries only those. Properties your own instructions add are passed on too, cut to size:
-                    text to 1000 characters, lists to 50 entries, nesting to four levels.</span>
             </div>
 
+        </div>
+    </div>
+
+    {{!-- Sampling knobs most operators never touch: their own card, two up, so the prompt above
+          is not buried under them --}}
+    <div class="card bg-base-100 shadow-md mb-6" id="model_settings">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Model parameters</h6>
+        </div>
+        <div class="card-body space-y-4">
+            <p class="text-sm text-base-content/70">Leave these empty to use the defaults. Temperature and top-p
+                are not sent to a reasoning model while it reasons.</p>
+
+            <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
             <div>
                 {{> ui/setting-ref name="openAiTemperature"}}
                 {{#> ui/form-field id="settingsOpenAiTemperature" label="Temperature" error=errors.openAiTemperature}}
                 <input type="number" class="input text-list{{#if errors.openAiTemperature}} is-invalid{{/if}}"
                     id="settingsOpenAiTemperature" step="0.001" min="0" max="2" name="openAiTemperature"
                     value="{{values.openAiTemperature}}" />
-                <span class="helper-text">Controls randomness (0-2). Lower = more focused, higher = more creative. Not
-                    sent to a reasoning model while it reasons. <a
+                <span class="helper-text">Randomness, 0 to 2. Lower is more focused, higher more creative. <a
                         href="https://platform.openai.com/docs/api-reference/chat/create#temperature" target="_blank"
                         rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Learn
                         more</a></span>
@@ -325,8 +326,7 @@
                 <input type="number" class="input text-list{{#if errors.openAiTopP}} is-invalid{{/if}}"
                     id="settingsOpenAiTopP" step="0.001" min="0" max="1" name="openAiTopP"
                     value="{{values.openAiTopP}}" />
-                <span class="helper-text">Alternative to temperature (0-1). Controls diversity of word choices. Not sent
-                    to a reasoning model while it reasons. <a
+                <span class="helper-text">An alternative to temperature, 0 to 1: how wide the choice of words is. <a
                         href="https://platform.openai.com/docs/api-reference/chat/create#top_p" target="_blank"
                         rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Learn
                         more</a></span>
@@ -335,22 +335,18 @@
 
             <div>
                 {{> ui/setting-ref name="openAiReasoningEffort"}}
-
-                <label class="label-text" for="settingsOpenAiReasoningEffort">Reasoning effort</label>
-
+                {{#> ui/form-field id="settingsOpenAiReasoningEffort" label="Reasoning effort" error=errors.openAiReasoningEffort}}
                 <select id="settingsOpenAiReasoningEffort"
-                    class="select max-w-md{{#if errors.openAiReasoningEffort}} is-invalid{{/if}}"
+                    class="select w-full{{#if errors.openAiReasoningEffort}} is-invalid{{/if}}"
                     name="openAiReasoningEffort">
                     {{#each reasoningEffortOptions}}
                     <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
                     {{/each}}
                 </select>
-                {{#if errors.openAiReasoningEffort}}
-                <span class="helper-text text-error">{{errors.openAiReasoningEffort}}</span>
-                {{/if}}
-                <span class="helper-text">How much a reasoning model, GPT-5 and later, thinks before answering. Default
-                    sends "low" to such a model and nothing to any other. A value the model does not support is
-                    dropped.</span>
+                <span class="helper-text">How long a reasoning model, GPT-5 and later, thinks before answering.
+                    Default sends "low" to such a model and nothing to any other; a value the model does not
+                    support is dropped.</span>
+                {{/ui/form-field}}
             </div>
 
             <div>
@@ -358,11 +354,11 @@
                 {{#> ui/form-field id="settingsOpenAiMaxTokens" label="Input token limit" error=errors.openAiMaxTokens}}
                 <input type="number" class="input text-list{{#if errors.openAiMaxTokens}} is-invalid{{/if}}"
                     id="settingsOpenAiMaxTokens" step="1" min="0" name="openAiMaxTokens"
-                    value="{{values.openAiMaxTokens}}" />
-                <span class="helper-text">Maximum tokens in the input prompt: the instructions and the email together.
-                    EmailEngine shortens the email text to fit this limit. Leave blank for the default of
-                    {{aiDefaults.maxTokens}}.</span>
+                    value="{{values.openAiMaxTokens}}" placeholder="{{aiDefaults.maxTokens}}" />
+                <span class="helper-text">The instructions and the email together. Longer email text is shortened
+                    to fit. Empty means {{aiDefaults.maxTokens}}.</span>
                 {{/ui/form-field}}
+            </div>
             </div>
 
         </div>

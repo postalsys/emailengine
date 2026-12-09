@@ -61,7 +61,7 @@ badgeVariant=pageLabel.type class="mb-1"}}
                             </div>
                         </td>
                         <td class="align-top" data-label="Default certificate">
-                            {{> ui/setting-ref name=this.settingKey class="whitespace-nowrap"}}
+                            {{> ui/setting-ref name=this.settingKey class="max-sm:break-all"}}
                             <select id="tlsDefault-{{this.key}}" name="{{this.settingKey}}" class="select max-w-md"
                                 data-tls-default="{{this.key}}" aria-label="Default certificate for {{this.name}}">
                                 {{#each this.options}}
@@ -232,6 +232,41 @@ badgeVariant=pageLabel.type class="mb-1"}}
     {{/if}}
 </div>
 
+{{> ui/env-managed-alert}}
+
+<form method="post" action="/admin/config/tls">
+    {{!-- no id: the layout already renders the #crumb element the scripts read --}}
+    <input type="hidden" name="crumb" value="{{crumb}}" />
+
+    <div class="card bg-base-100 shadow-md mb-6" id="tls-source">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Certificate source</h6>
+        </div>
+        {{!-- The setting selects which stored sources a name is resolved from, not which one is
+              used, so each option says what gets served: in Let's Encrypt mode an uploaded
+              certificate still wins for the names it covers. A default a listener was set to
+              present is presented in every mode - it is a choice, like environment material. --}}
+        <div class="card-body space-y-4">
+            <div>
+                {{> ui/setting-ref name="tlsProvisioning"}}
+                {{> ui/radio id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt (recommended)"
+                selected=values.tlsProvisioning hint="Automatically request and renew certificates for public hostnames. Uploaded certificates take priority for the names they cover."}}
+            </div>
+            <div>
+                {{> ui/radio id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate only"
+                selected=values.tlsProvisioning hint="Use the uploaded certificate. Hostnames it does not cover use the self-signed fallback."}}
+            </div>
+            <div>
+                {{> ui/radio id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed only"
+                selected=values.tlsProvisioning hint="Use a self-signed certificate. Clients must be configured to trust it, for example by pinning its fingerprint."}}
+            </div>
+        </div>
+        <div class="card-footer border-base-content/10 border-t px-6 py-4">
+            {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}
+        </div>
+    </div>
+</form>
+
 {{!-- Every certificate the instance holds, one row each, whatever it came from: the material a
       listener's environment variables supply, the uploaded certificate, each issued one, and the
       self-signed fallback. "Used by" is which listeners present it by default. --}}
@@ -246,14 +281,14 @@ badgeVariant=pageLabel.type class="mb-1"}}
             <thead>
                 <tr>
                     <th>Certificate</th>
-                    <th class="w-52">Covers</th>
-                    <th class="w-32">Status</th>
+                    <th class="w-44">Covers</th>
+                    <th class="w-28">Status</th>
                     <th class="w-32">Expires</th>
-                    <th class="w-44">Used by</th>
-                    <th class="w-28 text-end"><span class="sr-only">Actions</span></th>
+                    <th class="w-48">Used by</th>
+                    <th class="w-14 text-end"><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="[&>tr>td]:align-top">
                 {{#each catalog}}
                 <tr data-certificate-row="{{this.id}}">
                     <td>
@@ -265,10 +300,11 @@ badgeVariant=pageLabel.type class="mb-1"}}
                         {{/if}}
                         {{#equals this.source "self-signed"}}
                         {{#if this.certificate}}
-                        <div class="flex items-start gap-2 mt-1">
-                            <span class="text-base-content/60 text-xs shrink-0">SHA-256</span>
-                            <code class="text-xs break-all min-w-0" id="selfSignedFingerprint">{{this.certificate.fingerprint256}}</code>
-                            {{> ui/copy-btn target="selfSignedFingerprint" small=true btnClass="btn-text"}}
+                        {{!-- What a client pins, so it is on the row and copyable, not only in Details --}}
+                        <div class="mt-2">
+                            <div class="flex items-center gap-1 text-base-content/60 text-xs">SHA-256 fingerprint
+                                {{> ui/copy-btn target="selfSignedFingerprint" small=true btnClass="btn-text"}}</div>
+                            <code class="block text-xs break-all" id="selfSignedFingerprint">{{this.certificate.fingerprint256}}</code>
                         </div>
                         {{/if}}
                         {{/equals}}
@@ -296,11 +332,13 @@ badgeVariant=pageLabel.type class="mb-1"}}
                     </td>
                     <td data-label="Used by">
                         {{#if this.usedBy}}
-                        <div class="flex flex-wrap gap-1">
+                        {{!-- Plain lines, not badges: a status-looking pill per listener wrapped
+                              into a stack of grey blocks and read as three more states --}}
+                        <ul class="text-sm space-y-0.5">
                             {{#each this.usedBy}}
-                            {{> ui/badge label=this.label variant="neutral" soft=true dataName="used-by" dataValue=this.key}}
+                            <li data-used-by="{{this.key}}">{{this.label}}</li>
                             {{/each}}
-                        </div>
+                        </ul>
                         {{else}}
                         <span class="text-base-content/60 text-sm">No listener presents it by default</span>
                         {{/if}}
@@ -337,41 +375,6 @@ badgeVariant=pageLabel.type class="mb-1"}}
         </table>
     </div>
 </div>
-
-{{> ui/env-managed-alert}}
-
-<form method="post" action="/admin/config/tls">
-    {{!-- no id: the layout already renders the #crumb element the scripts read --}}
-    <input type="hidden" name="crumb" value="{{crumb}}" />
-
-    <div class="card bg-base-100 shadow-md mb-6" id="tls-source">
-        <div class="card-header">
-            <h6 class="card-title text-primary">Certificate source</h6>
-        </div>
-        {{!-- The setting selects which stored sources a name is resolved from, not which one is
-              used, so each option says what gets served: in Let's Encrypt mode an uploaded
-              certificate still wins for the names it covers. A default a listener was set to
-              present is presented in every mode - it is a choice, like environment material. --}}
-        <div class="card-body space-y-4">
-            <div>
-                {{> ui/setting-ref name="tlsProvisioning"}}
-                {{> ui/radio id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt (recommended)"
-                selected=values.tlsProvisioning hint="Automatically request and renew certificates for public hostnames. Uploaded certificates take priority for the names they cover."}}
-            </div>
-            <div>
-                {{> ui/radio id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate only"
-                selected=values.tlsProvisioning hint="Use the uploaded certificate. Hostnames it does not cover use the self-signed fallback."}}
-            </div>
-            <div>
-                {{> ui/radio id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed only"
-                selected=values.tlsProvisioning hint="Use a self-signed certificate. Clients must be configured to trust it, for example by pinning its fingerprint."}}
-            </div>
-        </div>
-        <div class="card-footer border-base-content/10 border-t px-6 py-4">
-            {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}
-        </div>
-    </div>
-</form>
 
 {{#> ui/details summary="How certificates are chosen" class="card bg-base-100 shadow-md mb-6"}}
 <p class="mb-2">Each listener presents its <strong>default certificate</strong> to a client that names no host, and for

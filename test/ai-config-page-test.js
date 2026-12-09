@@ -155,7 +155,29 @@ test('the page offers the deprecated script only while one is stored', async t =
         assert.match(html, /id="route-mode-script"/);
         assert.match(html, /Script \(deprecated\)/);
         assert.match(html, /stops running after July 1, 2027/);
-        assert.match(html, /Saving with <strong>Conditions<\/strong> selected replaces the stored script/);
-        assert.match(html, /id="route-mode-filter" class="route-mode-section space-y-4 hidden"/);
+        assert.match(html, /Saving with <strong>Conditions<\/strong> selected replaces it, and with no\s+conditions every new Inbox email is sent/);
+        assert.match(html, /id="route-mode-filter" class="route-mode-section space-y-5 hidden"/);
     });
+});
+
+test('the page opens on Conditions even while a script is stored', async t => {
+    // A stub, not a stored script: the unit tier runs files in parallel on one database, and
+    // test/settings-ai-filter-test.js reads the same key
+    const settings = require('../lib/settings');
+    const getMulti = settings.getMulti.bind(settings);
+    t.mock.method(settings, 'getMulti', async (...keys) => {
+        const stored = await getMulti(...keys);
+        if (keys.includes('openAiPreProcessingFn')) {
+            stored.openAiPreProcessingFn = 'return true;';
+        }
+        return stored;
+    });
+
+    const page = route('GET', '/admin/config/ai');
+    let context;
+    await page.handler({ app: { gt: { gettext: text => text } } }, { view: (view, ctx) => (context = ctx) });
+    assert.equal(context.values.filterMode, 'filter');
+    assert.equal(context.hasFilterScript, true);
+    assert.equal(context.filterModeFilter, true);
+    assert.equal(context.filterModeScript, false);
 });

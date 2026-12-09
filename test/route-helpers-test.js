@@ -799,7 +799,7 @@ test('compiled view fragments', async t => {
         assert.equal((html.match(/checkbox-entry/g) || []).length, 2);
         assert.match(html, /value="10\.0\.0\.1" checked>/);
         assert.doesNotMatch(html, /value="10\.0\.0\.2" checked>/);
-        assert.match(html, /badge-soft">default</);
+        assert.match(html, /badge-soft badge-sm ms-1">server default</);
         assert.match(html, /Not routable/);
     });
 });

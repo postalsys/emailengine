@@ -4,13 +4,16 @@
     The add button clones the <template> copy, whose ids carry __INDEX__ for the script to fill.
     Params: index, field, op, ops (from conditionRows()), values, caseMatch, valueless
 --}}
-<div role="group" aria-label="Condition" class="condition-row grid grid-cols-1 gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-12">
-    <div class="sm:col-span-4">
+{{!-- One line from sm up: field, test, values, and the remove button pinned to the last
+     column (col-start) so it stays put when a valueless test hides the values column. Letter
+     case belongs to the values it compares, so it sits under them and hides with them. --}}
+<div role="group" aria-label="Condition" class="condition-row grid grid-cols-1 items-start gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)_auto]">
+    <div>
         <label class="label-text text-xs" for="conditionField_{{index}}">Field</label>
         <input type="text" class="input font-mono w-full" id="conditionField_{{index}}" name="conditionField" value="{{field}}"
             list="condition-field-suggestions" placeholder="data.subject" spellcheck="false" autocomplete="off">
     </div>
-    <div class="sm:col-span-3">
+    <div>
         <label class="label-text text-xs" for="conditionOp_{{index}}">Test</label>
         <select class="select w-full condition-op" id="conditionOp_{{index}}" name="conditionOp">
             {{#each ops}}
@@ -18,11 +21,11 @@
             {{/each}}
         </select>
     </div>
-    <div class="condition-values sm:col-span-5{{#if valueless}} hidden{{/if}}">
-        <label class="label-text text-xs" for="conditionValues_{{index}}">Values <span class="text-base-content/60">(one per line, any of them matches)</span></label>
-        <textarea class="textarea font-mono w-full" id="conditionValues_{{index}}" name="conditionValues" rows="2" spellcheck="false">{{values}}</textarea>
-    </div>
-    <div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-12">
+    <div class="condition-values space-y-2{{#if valueless}} hidden{{/if}}">
+        <div>
+            <label class="label-text text-xs" for="conditionValues_{{index}}">Values <span class="text-base-content/60">(one per line, any of them matches)</span></label>
+            <textarea class="textarea font-mono w-full" id="conditionValues_{{index}}" name="conditionValues" rows="2" spellcheck="false">{{values}}</textarea>
+        </div>
         <label class="flex items-center gap-2 text-sm condition-case{{#if valueless}} invisible{{/if}}">
             <span class="text-base-content/70">Letter case</span>
             <select class="select select-sm w-auto" name="conditionCase" aria-label="Letter case">
@@ -30,9 +33,11 @@
                 <option value="match"{{#if caseMatch}} selected{{/if}}>Must match</option>
             </select>
         </label>
-        <button type="button" class="btn btn-text btn-sm condition-remove">
+    </div>
+    <div class="flex justify-end sm:col-start-4 sm:pt-5">
+        <button type="button" class="btn btn-text btn-sm condition-remove" aria-label="Remove condition" title="Remove condition">
             <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
-            Remove condition
+            <span class="sm:hidden">Remove condition</span>
         </button>
     </div>
 </div>

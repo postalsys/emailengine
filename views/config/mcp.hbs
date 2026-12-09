@@ -1,16 +1,13 @@
-{{> ui/page-header title="MCP" icon="icon-[tabler--plug-connected]" class="mb-1"}}
+{{> ui/page-header title="MCP" icon="icon-[tabler--plug-connected]"
+badgeLabel=(when values.mcpEnabled "enabled" "disabled")
+badgeVariant=(when values.mcpEnabled "success" "warning")
+class="mb-1"}}
 
 <p class="mb-6">
-    Connect AI agents through the Model Context Protocol (MCP). Choose whether each agent can manage this
-    EmailEngine instance, work with email, calendars, contacts and tasks, or any of these. Access tokens control
-    which tools and accounts it can use.
+    Connect AI agents to EmailEngine through the Model Context Protocol. Each agent uses an access token that decides
+    which tools and accounts it can use, and every agent also gets built-in documentation and prompts, so it can look
+    up how EmailEngine works instead of guessing.
 </p>
-
-{{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]"}}
-    <span>The endpoint at <code>/mcp</code> works with any MCP client. Besides the tools a token allows, every agent
-        gets built-in documentation and ready-made prompts, so it can look up how EmailEngine works instead of
-        guessing. The endpoint is off by default.</span>
-{{/ui/alert-banner}}
 
 {{#unless mcpFeatureEnabled}}
 {{#> ui/alert-banner variant="warning"}}
@@ -19,68 +16,62 @@
 {{/ui/alert-banner}}
 {{/unless}}
 
-{{!-- Two jobs share this page: configuring the instance (a settings form, done once) and
-     connecting agents (done every time a new client shows up). Tabbed so each reads as the
-     other settings pages do - the form's Save sits at the bottom of its own content instead
-     of mid-page above a wall of unrelated cards. Settings stays the default tab so a
-     validation-error re-render can never hide the errors behind the other tab. --}}
-{{#> ui/tabs label="MCP configuration sections" class="mb-6"}}
-{{> ui/tab target="mcp-settings" label="Settings" active=true}}
-{{> ui/tab target="mcp-connect" label="Connect an agent"}}
-{{/ui/tabs}}
-
-<div id="mcp-settings" role="tabpanel" aria-labelledby="mcp-settings-tab">
-
 {{> ui/env-managed-alert}}
 
+{{!-- One page, top to bottom, in the order an operator works through it: switch the endpoint
+      on (a small form with its own Save, done once), then connect agents (done every time a
+      new client shows up), then look up what an agent can be offered. The settings used to be
+      a tab of their own, which hid the connect flow behind a click and left a two-checkbox tab
+      floating in an empty page. --}}
 <form method="post" action="/admin/config/mcp">
     {{!-- no id: the layout already renders the #crumb element scripts read --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card bodyClass="space-y-4"}}
-    <div>
-        {{> ui/setting-ref name="mcpEnabled"}}
-        {{> ui/checkbox id="settingsMcpEnabled" name="mcpEnabled" label="Enable the MCP endpoint"
-        checked=values.mcpEnabled error=errors.mcpEnabled}}
-        <span class="helper-text">Serves the Model Context Protocol at <code>/mcp</code>. The
-            <button type="button" class="link cursor-pointer" data-goto-tab="mcp-connect">Connect an agent</button> tab
-            generates access tokens and ready-to-paste setup for clients; a token with the <code>mcp-manage</code> or
-            <code>mcp</code> scope works only here and not against the REST API.</span>
-    </div>
+    <div class="card bg-base-100 shadow-md mb-6 scroll-mt-20" id="mcp-settings">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Endpoint</h6>
+        </div>
+        <div class="card-body space-y-4">
+            <div>
+                {{> ui/setting-ref name="mcpEnabled"}}
+                {{> ui/checkbox id="settingsMcpEnabled" name="mcpEnabled" label="Enable the MCP endpoint"
+                checked=values.mcpEnabled error=errors.mcpEnabled}}
+                <span class="helper-text ps-7">Serves MCP at <code class="break-all">{{mcpUrl}}</code>. A token with the
+                    <code>mcp-manage</code> or <code>mcp</code> scope works only here, not against the REST API.</span>
+            </div>
 
-    {{!-- Nested rather than a peer: OAuth is a sub-option of an endpoint that is already on,
-          not a second decision of equal weight. It adds the sign-in path for clients that
-          cannot hold a static token, so with the endpoint off it decides nothing. The nesting
-          is presentational only - the checkbox is never disabled, so toggling the endpoint off
-          and back on cannot silently clear the stored setting. --}}
-    <div class="ps-6">
-        {{> ui/setting-ref name="mcpOAuthEnabled"}}
-        {{> ui/checkbox id="settingsMcpOAuthEnabled" name="mcpOAuthEnabled" label="Enable OAuth sign-in for MCP clients"
-        checked=values.mcpOAuthEnabled error=errors.mcpOAuthEnabled}}
-        <span class="helper-text">For web connectors and other MCP clients that cannot be configured with a static
-            token. Requires the Service URL to be set under General. The
-            <button type="button" class="link cursor-pointer" data-goto-tab="mcp-connect-oauth">Connect an agent</button>
-            tab shows exactly what to enter in the client's connector form.</span>
-    </div>
-    {{/ui/card}}
+            {{!-- Nested rather than a peer: OAuth is a sub-option of an endpoint that is already on.
+                  The nesting is presentational only - the checkbox is never disabled, so toggling
+                  the endpoint off and back on cannot silently clear the stored setting. --}}
+            <div class="ps-7">
+                {{> ui/setting-ref name="mcpOAuthEnabled"}}
+                {{> ui/checkbox id="settingsMcpOAuthEnabled" name="mcpOAuthEnabled" label="Let web connectors sign in with OAuth"
+                checked=values.mcpOAuthEnabled error=errors.mcpOAuthEnabled}}
+                <span class="helper-text ps-7">For clients that cannot hold a static token, such as a claude.ai
+                    connector. Needs the Service URL set under <a href="/admin/config/service" class="link">General</a>.</span>
+            </div>
 
-    <div class="mb-6">
-        {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}
+            <div class="pt-2">
+                {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}
+            </div>
+        </div>
     </div>
 </form>
 
-</div>
-
-<div id="mcp-connect" class="hidden" role="tabpanel" aria-labelledby="mcp-connect-tab">
+<div class="card bg-base-100 shadow-md mb-6 scroll-mt-20" id="mcp-connect">
+    <div class="card-header">
+        <h6 class="card-title text-primary">Connect an agent</h6>
+    </div>
+    <div class="card-body space-y-5">
 
 {{!-- Only the "gate on, setting off" state: with the deployment gate off, the page-level
      warning above already says the settings are inert, and telling the operator to flip a
      switch that will not help would contradict it --}}
 {{#if mcpFeatureEnabled}}
 {{#unless values.mcpEnabled}}
-{{#> ui/alert-banner variant="warning"}}
-    <span>Enable the MCP endpoint before connecting a client. Turn it on under
-        <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button> first.</span>
+{{#> ui/alert-banner variant="warning" class="text-sm"}}
+    <span>The endpoint is off, so a connected agent gets no answer yet. Turn on <a href="#mcp-settings"
+            class="link">Enable the MCP endpoint</a> above first.</span>
 {{/ui/alert-banner}}
 {{/unless}}
 {{/if}}
@@ -92,19 +83,19 @@
      The badge and the OAuth panel's warnings all key on the one route-supplied
      oauthMethodBlocker, which also owns the rationale for keeping a blocked method's tab
      clickable. --}}
-{{#> ui/tabs label="Connection methods" variant="segment" class="mb-4"}}
-{{> ui/tab target="mcp-connect-token" label="Desktop and self-hosted agents" active=true}}
-{{> ui/tab target="mcp-connect-oauth" label="Web connectors"
-    badgeLabel=(when oauthMethodBlocker "not enabled" "") badgeVariant="warning"}}
-{{/ui/tabs}}
+<div>
+    <p class="label-text mb-2">What are you connecting?</p>
+    {{#> ui/tabs label="Connection methods" variant="segment"}}
+    {{> ui/tab target="mcp-connect-token" label="Desktop and self-hosted agents" active=true}}
+    {{> ui/tab target="mcp-connect-oauth" label="Web connectors"
+        badgeLabel=(when oauthMethodBlocker "not enabled" "") badgeVariant="warning"}}
+    {{/ui/tabs}}
+</div>
 
-<div id="mcp-connect-token" role="tabpanel" aria-labelledby="mcp-connect-token-tab">
+<div id="mcp-connect-token" role="tabpanel" aria-labelledby="mcp-connect-token-tab" class="space-y-5">
 
-{{#> ui/card bodyClass="space-y-4"}}
-
-<p class="text-sm">Generate an access token and ready-to-paste client configuration in one step. The token gets the MCP
-    scopes you choose below (<code>mcp-manage</code> for the instance, <code>mcp</code> for mail), so it works against
-    the MCP endpoint and nothing else.</p>
+<p class="text-sm text-base-content/70">Claude Code, Cursor and other agents that take a URL and an access token. Pick
+    what the agent may do and EmailEngine creates the token and the client configuration in one step.</p>
 
 {{#unless canProvision}}
 {{#> ui/alert-banner variant="warning" icon="icon-[tabler--lock]" class="text-sm"}}
@@ -112,26 +103,28 @@
 {{/ui/alert-banner}}
 {{/unless}}
 
-<div id="mcpTokenGen" data-mcp-url="{{mcpUrl}}" class="space-y-4">
-    {{!-- One column on purpose: two-up put the account field a full screen away from its
-          label-mate on wide displays, and the form reads as one top-to-bottom flow --}}
-    {{> ui/form-field id="mcpGenLabel" label="What is this token for?" placeholder="for example Cursor or Claude"
-        hint="Shows up as the token description, so you can tell agents apart on the Access Tokens page."}}
+<div id="mcpTokenGen" data-mcp-url="{{mcpUrl}}" class="space-y-5">
+    {{> ui/form-field id="mcpGenLabel" label="Agent name" placeholder="for example Cursor or Claude Code"
+        hint="Becomes the token description, so you can tell agents apart on the Access Tokens page."}}
 
-    {{!-- The same two sections, in the same order and from the same table, as the OAuth consent
-          prompt: management first, mail declined unless picked. The radio group of a section is
-          named mcpGen_<key>, which is what ui.js reads the selection back from. --}}
-    {{#each mcpSections}}
-    <fieldset class="space-y-2">
-        <legend class="label-text mb-1">{{label}}</legend>
-        {{> mcp_access_levels section=this name=(concat "mcpGen_" @key) idPrefix=(concat "mcpGen_" @key) selected=defaultLevel includeNone=true}}
-    </fieldset>
-    {{/each}}
-
-    {{!-- At the decision point rather than only in the collapsed manual-config block: the
-          level chosen here is what decides whether injected instructions can act --}}
-    <p class="text-base-content/60 text-sm">The connected client may send email content to its AI model. Instructions in received emails can influence
-        the agent. Grant permission to send or delete email only when the agent needs it.</p>
+    {{!-- The same sections, in the same order and from the same table, as the OAuth consent
+          prompt: management first, mail declined unless picked. Side by side from lg up, so the
+          whole choice fits on one screen instead of a column of thirteen radios. The radio group
+          of a section is named mcpGen_<key>, which is what ui.js reads the selection back from. --}}
+    <div>
+        <p class="label-text mb-1">What the agent can do</p>
+        <p class="text-sm text-base-content/70 mb-3">The agent may pass email content to its AI model, and
+            instructions hidden in received email can steer it. Allow sending or deleting only when the agent needs
+            it.</p>
+        <div class="grid gap-4 lg:grid-cols-3">
+            {{#each mcpSections}}
+            <fieldset class="space-y-2 rounded-box border border-base-content/10 p-4">
+                <legend class="label-text px-1 font-medium">{{label}}</legend>
+                {{> mcp_access_levels section=this name=(concat "mcpGen_" @key) idPrefix=(concat "mcpGen_" @key) selected=defaultLevel includeNone=true}}
+            </fieldset>
+            {{/each}}
+        </div>
+    </div>
 
     {{!-- Offered while the mail level can send; hidden at the default (no mail access) --}}
     {{> send_restrictions prefix="mcpGen" hidden=true}}
@@ -141,43 +134,33 @@
     {{!-- What the selected levels actually leave the client able to call, which the level names
           alone cannot say: the count follows both sections and the account limit, exactly as
           tools/list will --}}
-    {{> mcp_tool_count id="mcpGenToolCount" autoWire=true levelPrefix="mcpGen_" accountId="mcpGenAccount" class="pt-1"}}
+    <div class="rounded-box bg-base-200/60 p-4 space-y-3">
+        {{> mcp_tool_count id="mcpGenToolCount" autoWire=true levelPrefix="mcpGen_" accountId="mcpGenAccount"}}
 
-    {{> audit_log_notice class="mb-0"}}
+        {{> audit_log_notice}}
 
-    <div class="flex items-center gap-3">
-        {{#if canProvision}}
-        <button type="button" id="mcpGenSubmit" class="btn btn-primary">
-            <span class="icon-[tabler--key] size-4 shrink-0"></span><span id="mcpGenSubmitLabel">Generate connection command</span>
-        </button>
-        {{/if}}
-        <span id="mcpGenError" class="text-error text-sm hidden"></span>
+        <div class="flex flex-wrap items-center gap-3">
+            {{#if canProvision}}
+            <button type="button" id="mcpGenSubmit" class="btn btn-primary">
+                <span class="icon-[tabler--key] size-4 shrink-0"></span><span id="mcpGenSubmitLabel">Generate token and setup</span>
+            </button>
+            {{/if}}
+            <span id="mcpGenError" class="text-error text-sm hidden"></span>
+        </div>
     </div>
 
-    <div id="mcpGenResult" class="hidden space-y-4">
+    <div id="mcpGenResult" class="hidden space-y-4 scroll-mt-20">
         {{!-- Just the one-time warning: the standing footer below already carries the
               Access Tokens review/revoke pointer --}}
         {{#> ui/alert-banner variant="warning" class="text-sm"}}
-            <span>The token below is shown only once.</span>
+            <span>The token below is shown only once. Copy the setup for your client now.</span>
         {{/ui/alert-banner}}
 
         {{> mcp_client_snippets prefix="mcpGen"}}
     </div>
-
-    <div class="text-sm text-base-content/60 space-y-1">
-        <p>Each agent connects using an access token with the <code>mcp-manage</code> or <code>mcp</code> scope.
-            Review or revoke these tokens on the <a href="/admin/tokens?scope=mcp-manage&amp;scope=mcp" class="link">Access
-                Tokens</a> page.</p>
-        <p>Setup guides are in the <a href="https://learn.emailengine.app/docs/mcp" class="link" target="_blank"
-                rel="noopener noreferrer">MCP documentation</a>. Coding agents can also load the
-            <a href="https://github.com/postalsys/emailengine-skills" class="link" target="_blank"
-                rel="noopener noreferrer">EmailEngine agent skills</a>.</p>
-    </div>
 </div>
 
-{{/ui/card}}
-
-{{#> ui/details summary="Manual configuration" class="card bg-base-100 shadow-md mb-6"}}
+{{#> ui/details summary="Set up a client by hand" class="rounded-box border border-base-content/10" summaryClass="px-4 py-2"}}
 <div class="space-y-4">
 
     <div>
@@ -193,35 +176,33 @@
     {{/ui/alert-banner}}
     {{/unless}}
 
-    {{> mcp_client_snippets prefix="mcpManual"}}
-
-    {{!-- No prompt-injection sentence here: the generator fieldset in this same panel already
-          carries it, at the point where the access level is chosen --}}
-    <div class="text-sm text-base-content/60">
+    {{!-- No prompt-injection sentence here: the generator in this same panel already carries
+          it, at the point where the access level is chosen --}}
+    <p class="text-sm text-base-content/70">
         Create a token on the <a href="/admin/tokens" class="link">Access Tokens</a> page with
-        <code>mcp-manage</code> scope for instance management, <code>mcp</code> scope for email, or both.
-        If the agent only needs one mailbox, limit the token to that account.
-    </div>
+        <code>mcp-manage</code> scope for instance management, <code>mcp</code> scope for email, or both, and put it
+        in place of <code>&lt;access token&gt;</code> below. If the agent only needs one mailbox, limit the token to
+        that account.
+    </p>
+
+    {{> mcp_client_snippets prefix="mcpManual"}}
 
 </div>
 {{/ui/details}}
 
 </div>
 
-<div id="mcp-connect-oauth" class="hidden" role="tabpanel" aria-labelledby="mcp-connect-oauth-tab">
+<div id="mcp-connect-oauth" class="hidden space-y-5" role="tabpanel" aria-labelledby="mcp-connect-oauth-tab">
 
-{{#> ui/card bodyClass="space-y-4"}}
-
-<p class="text-sm">Web-based agents (for example a claude.ai connector) cannot store a pre-made token, so the
-    client signs itself in with OAuth instead. In the client, fill the connector form like this:</p>
+<p class="text-sm text-base-content/70">claude.ai and other web-based agents cannot store a token, so the client signs
+    itself in with OAuth. Add a custom connector in the client and fill its form like this:</p>
 
 {{!-- One blocking precondition at a time, keyed on the same oauthMethodBlocker the tab badge
       reads, so the badge and its "matching warning" cannot disagree --}}
 {{#equals oauthMethodBlocker 'setting'}}
 {{#> ui/alert-banner variant="warning" class="text-sm"}}
-    <span>OAuth sign-in is not enabled yet, so a connector cannot sign itself in. Turn on "Enable OAuth sign-in for
-        MCP clients" under <button type="button" class="link cursor-pointer" data-goto-tab="mcp-settings">Settings</button>
-        first.</span>
+    <span>OAuth sign-in is off, so a connector cannot sign itself in. Turn on <a href="#mcp-settings"
+            class="link">Let web connectors sign in with OAuth</a> above first.</span>
 {{/ui/alert-banner}}
 {{/equals}}
 {{#equals oauthMethodBlocker 'serviceUrl'}}
@@ -232,47 +213,56 @@
 {{/ui/alert-banner}}
 {{/equals}}
 
-<div>
-    <span class="label-text">Name</span>
-    <p class="text-base-content/60 text-sm">Anything that identifies this instance in the client, for example
-        "EmailEngine".</p>
-</div>
+{{!-- Laid out as the connector form itself: the client's field on the left, what goes in it
+      on the right, so the operator can work down both side by side --}}
+<dl class="divide-y divide-base-content/10 rounded-box border border-base-content/10">
+    <div class="grid gap-1 p-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
+        <dt class="label-text font-medium">Name</dt>
+        <dd class="text-sm text-base-content/70">Anything that identifies this instance, for example "EmailEngine".</dd>
+    </div>
+    <div class="grid gap-1 p-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
+        <dt class="label-text font-medium"><label for="mcpOAuthUrl">Remote MCP server URL</label></dt>
+        <dd>
+            {{> ui/copy-field id="mcpOAuthUrl" value=mcpUrl ariaLabel="MCP endpoint URL for OAuth connectors"}}
+            <span class="helper-text">The full endpoint address, including the <code>/mcp</code> path.</span>
+        </dd>
+    </div>
+    <div class="grid gap-1 p-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
+        <dt class="label-text font-medium">OAuth client ID and secret</dt>
+        <dd class="text-sm text-base-content/70">Leave both empty. The connector registers itself and creates its own
+            credentials when it first connects. Some clients, claude.ai among them, keep these fields behind an
+            "Advanced settings" toggle.</dd>
+    </div>
+</dl>
 
 <div>
-    <label class="label-text" for="mcpOAuthUrl">Remote MCP server URL</label>
-    {{> ui/copy-field id="mcpOAuthUrl" value=mcpUrl ariaLabel="MCP endpoint URL for OAuth connectors"}}
-    <span class="helper-text">The full endpoint address, including the <code>/mcp</code> path.</span>
-</div>
-
-<div>
-    <span class="label-text">OAuth client ID and client secret</span>
-    <p class="text-base-content/60 text-sm">Leave both empty - there is no pre-made client ID to copy. EmailEngine
-        supports automatic client registration, so the connector creates its own credentials when it first connects.
-        Some clients, claude.ai among them, keep these fields behind an "Advanced settings" toggle.</p>
-</div>
-
-<div>
-    <span class="label-text">What happens next</span>
-    <ol class="text-base-content/80 ms-4 mt-1 list-decimal space-y-1 text-sm">
-        <li>When you connect, the client opens this instance's authorization prompt in the browser. Sign in with the
-            admin credentials if asked.</li>
-        <li>On the prompt, pick what the connector may manage (observing the instance is the default), switch on mail
-            access if it should read mail, optionally limit it to a single account, then approve.</li>
-        <li>The connector receives its own access token with the MCP scopes you chose - review or revoke it at any
-            time on the <a href="/admin/tokens?scope=mcp-manage&amp;scope=mcp" class="link">Access Tokens</a> page.</li>
+    <p class="label-text mb-1">What happens next</p>
+    <ol class="text-base-content/80 ms-5 list-decimal space-y-1 text-sm">
+        <li>The client opens this instance's authorization prompt in the browser. Sign in with the admin credentials
+            if asked.</li>
+        <li>Pick what the connector may do there, the same choices as for a desktop agent, and approve.</li>
+        <li>The connector gets its own access token with the scopes you chose.</li>
     </ol>
+    <p class="text-sm text-base-content/60 mt-2">Approval happens in the admin interface, so if admin access is limited
+        to specific IP addresses (<code>EENGINE_ADMIN_ACCESS_ADDRESSES</code>), connect new clients from one of
+        them.</p>
 </div>
 
-<div class="text-base-content/60 text-sm">Approval happens on the admin interface, so it works wherever admin access
-    works - if admin access is limited to specific IP addresses (<code>EENGINE_ADMIN_ACCESS_ADDRESSES</code>), connect
-    new clients from one of those addresses.</div>
+</div>
 
-{{/ui/card}}
+<div class="border-t border-base-content/10 pt-4 text-sm text-base-content/60 space-y-1">
+    <p>Review or revoke agent tokens on the <a href="/admin/tokens?scope=mcp-manage&amp;scope=mcp" class="link">Access
+            Tokens</a> page. Setup guides are in the <a href="https://learn.emailengine.app/docs/mcp" class="link"
+            target="_blank" rel="noopener noreferrer">MCP documentation</a>, and coding agents can also load the
+        <a href="https://github.com/postalsys/emailengine-skills" class="link" target="_blank"
+            rel="noopener noreferrer">EmailEngine agent skills</a>.</p>
+</div>
 
+    </div>
 </div>
 
 {{!-- Outside the method panels: what a connected agent receives is the same either way --}}
-{{#> ui/details summary="Exposed tools" summarySmall=(concat toolCatalog.total " tools") class="card bg-base-100 shadow-md mb-6"}}
+{{#> ui/details summary="Tools an agent can be offered" summarySmall=(concat toolCatalog.total " tools") class="card bg-base-100 shadow-md mb-6"}}
 <div class="space-y-6">
     <p class="text-sm text-base-content/60">Available MCP tools, grouped by scope. A connected agent receives only the tools allowed by its token
         scopes, permissions, and account restriction.</p>
@@ -307,8 +297,6 @@
     {{/if}}
 </div>
 {{/ui/details}}
-
-</div>
 
 <script data-cfasync="false" nonce="{{cspNonce}}">
     (() => {
@@ -353,7 +341,7 @@
 
         fillSnippets('mcpManual', '<access token>');
 
-        // Cross-tab pointers on this page use data-goto-tab, handled centrally in ui.js
+        // The Claude Desktop snippet points at the Web connectors switch through data-goto-tab, handled centrally in ui.js
 
         let submitElm = document.getElementById('mcpGenSubmit');
         if (!submitElm) {

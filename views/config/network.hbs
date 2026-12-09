@@ -1,6 +1,7 @@
 {{> ui/page-header title="Network" icon="icon-[tabler--network]" class="mb-1"}}
 
-<p class="mb-6">Control how EmailEngine connects to email servers and routes traffic.</p>
+<p class="mb-6">How EmailEngine reaches mail servers and other services: through a proxy, and from which of this
+    server's IP addresses.</p>
 
 {{> ui/env-managed-alert}}
 
@@ -8,142 +9,132 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{#> ui/card title="Proxy settings" bodyClass="space-y-4"}}
-            <p>Route all outbound connections through a proxy: IMAP and SMTP sessions, Gmail API and Microsoft
-                Graph requests, OAuth2 token exchange, webhook delivery, and EmailEngine's own requests such as
-                license validation. Supports HTTP CONNECT, SOCKS4, and SOCKS5.</p>
-
-            <div>
-                {{> ui/setting-ref name="proxyEnabled"}}
-                {{> ui/checkbox id="proxy_enabled" name="proxyEnabled" label="Enable global proxy" class="proxy-status"
-                checked=values.proxyEnabled error=errors.proxyEnabled
-                hint="Routes all outbound connections through the proxy below. Individual accounts can override it for their IMAP and SMTP connections."}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="proxyUrl"}}
-                {{#> ui/form-field id="proxyUrl" label="Proxy URL" error=errors.proxyUrl}}
-                <input type="text" class="input or-else-all{{#if errors.proxyUrl}} is-invalid{{/if}}" id="proxyUrl"
-                    placeholder="socks://localhost:1080" value="{{values.proxyUrl}}" name="proxyUrl"
-                    data-target="proxy-status">
-                <span class="helper-text" id="proxyUrlBlock">Format: <code>http://</code>, <code>https://</code>,
-                    <code>socks://</code>, <code>socks4://</code>, or <code>socks5://</code> followed by
-                    host:port</span>
-                {{/ui/form-field}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="smtpEhloName"}}
-                {{#> ui/form-field id="smtpEhloName" label="SMTP greeting name" error=errors.smtpEhloName}}
-                <input type="text" class="input{{#if errors.smtpEhloName}} is-invalid{{/if}}" id="smtpEhloName"
-                    placeholder="mail.example.com" value="{{values.smtpEhloName}}" name="smtpEhloName">
-                <span class="helper-text" id="smtpEhloNameBlock">Hostname used in SMTP EHLO/HELO greetings. Defaults to
-                    <code>{{defaultSmtpEhloName}}</code>. For dedicated IPs, use the IP's reverse DNS hostname.</span>
-                {{/ui/form-field}}
-            </div>
-        
-    {{/ui/card}}
-
-    {{#> ui/card title="HTTP proxy settings" bodyClass="space-y-4"}}
-            <p>Optional. Use a different proxy for HTTP/HTTPS requests only: webhook delivery, OAuth2 token exchange,
-                Gmail API and Microsoft Graph calls, and license validation. When disabled, these requests use the
-                global proxy above.</p>
-
-            <div>
-                {{> ui/setting-ref name="httpProxyEnabled"}}
-                {{> ui/checkbox id="http_proxy_enabled" name="httpProxyEnabled" label="Enable HTTP proxy"
-                class="http-proxy-status" checked=values.httpProxyEnabled error=errors.httpProxyEnabled
-                hint="Routes outbound HTTP/HTTPS requests through the proxy below instead of the global proxy."}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="httpProxyUrl"}}
-                {{#> ui/form-field id="httpProxyUrl" label="HTTP proxy URL" error=errors.httpProxyUrl}}
-                <input type="text" class="input or-else-all{{#if errors.httpProxyUrl}} is-invalid{{/if}}"
-                    id="httpProxyUrl" placeholder="http://proxy:8080" value="{{values.httpProxyUrl}}"
-                    name="httpProxyUrl" data-target="http-proxy-status">
-                <span class="helper-text" id="httpProxyUrlBlock">Format: <code>http://</code>, <code>https://</code>,
-                    <code>socks4://</code>, or <code>socks5://</code> followed by host:port</span>
-                {{/ui/form-field}}
-            </div>
-        
-    {{/ui/card}}
-
-    <div class="card bg-base-100 shadow-md mb-6">
+    {{!-- Both proxies in one card, the global one first: the HTTP one only ever narrows it. In
+          each, the URL comes before its switch, because the switch stays disabled until there
+          is a URL to switch on (or-else-all in app.js) - with the switch on top the operator
+          met a dead checkbox before the field that brings it to life. --}}
+    <div class="card bg-base-100 shadow-md mb-6" id="network-proxy">
         <div class="card-header">
-            <h6 class="card-title text-primary">IP address strategy</h6>
+            <h6 class="card-title text-primary">Proxy</h6>
         </div>
-        <div class="card-body">
-            <p class="mb-2">Choose how EmailEngine selects IP addresses when your server has multiple IPs:</p>
-            <ul class="list-disc ps-6 space-y-1">
-                <li><strong>Dedicated</strong> - Each account always uses the same IP from your pool</li>
-                <li><strong>Random</strong> - Each connection uses a randomly selected IP</li>
-                <li><strong>Default</strong> - Uses your server's default network configuration</li>
-            </ul>
-        </div>
+        <div class="card-body space-y-6">
+            <div class="space-y-3">
+                <div>
+                    <h3 class="font-semibold">Global proxy</h3>
+                    <p class="text-sm text-base-content/70">Every outbound connection: IMAP and SMTP sessions, Gmail API
+                        and Microsoft Graph requests, OAuth2 token exchange, webhooks, and EmailEngine's own requests
+                        such as license validation. An account can set its own proxy for IMAP and SMTP.</p>
+                </div>
 
-        <div class="overflow-x-auto">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Traffic</th>
-                        <th>Selection method</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <span class="block">Mailbox access</span>
-                            <small class="text-base-content/60">IMAP sessions, Gmail API and MS Graph requests, and OAuth2 token requests. One address per account under Dedicated</small>
-                        </td>
-                        <td>
-                            {{> ui/setting-ref name="imapStrategy"}}
-                            <select class="select max-w-xs{{#if errors.imapStrategy}} is-invalid{{/if}}"
-                                name="imapStrategy" aria-label="Mailbox access IP selection method">
-                                {{#each imapStrategies}}
-                                <option value="{{key}}" {{#if selected}}selected{{/if}}>{{title}}</option>
-                                {{/each}}
-                            </select>
-                            {{#if errors.imapStrategy}}
-                            <span class="helper-text text-error">{{errors.imapStrategy}}</span>
-                            {{/if}}
-                        </td>
-                    </tr>
+                <div>
+                    {{> ui/setting-ref name="proxyUrl"}}
+                    {{#> ui/form-field id="proxyUrl" label="Proxy URL" error=errors.proxyUrl}}
+                    <input type="text" class="input or-else-all{{#if errors.proxyUrl}} is-invalid{{/if}}" id="proxyUrl"
+                        placeholder="socks5://localhost:1080" value="{{values.proxyUrl}}" name="proxyUrl"
+                        data-target="proxy-status">
+                    <span class="helper-text" id="proxyUrlBlock"><code>http://</code>, <code>https://</code>,
+                        <code>socks://</code>, <code>socks4://</code> or <code>socks5://</code>, then host:port</span>
+                    {{/ui/form-field}}
+                </div>
 
-                    <tr>
-                        <td>
-                            <span class="block">Sending over SMTP</span>
-                            <small class="text-base-content/60">SMTP delivery of submitted messages</small>
-                        </td>
-                        <td>
-                            {{> ui/setting-ref name="smtpStrategy"}}
-                            <select class="select max-w-xs{{#if errors.smtpStrategy}} is-invalid{{/if}}"
-                                name="smtpStrategy" aria-label="Sending over SMTP IP selection method">
-                                {{#each smtpStrategies}}
-                                <option value="{{key}}" {{#if selected}}selected{{/if}}>{{title}}</option>
-                                {{/each}}
-                            </select>
-                            {{#if errors.smtpStrategy}}
-                            <span class="helper-text text-error">{{errors.smtpStrategy}}</span>
-                            {{/if}}
-                        </td>
-                    </tr>
+                <div>
+                    {{> ui/setting-ref name="proxyEnabled"}}
+                    {{> ui/checkbox id="proxy_enabled" name="proxyEnabled" label="Send traffic through this proxy" class="proxy-status"
+                    checked=values.proxyEnabled error=errors.proxyEnabled}}
+                </div>
+            </div>
 
-                </tbody>
-            </table>
+            <div class="space-y-3 border-t border-base-content/10 pt-6">
+                <div>
+                    <h3 class="font-semibold">HTTP proxy <span class="text-base-content/60 font-normal text-sm">(optional)</span></h3>
+                    <p class="text-sm text-base-content/70">A different proxy for HTTP and HTTPS requests only: webhooks,
+                        OAuth2 token exchange, Gmail API and Microsoft Graph calls, and license validation. While it is
+                        off, those requests use the global proxy.</p>
+                </div>
+
+                <div>
+                    {{> ui/setting-ref name="httpProxyUrl"}}
+                    {{#> ui/form-field id="httpProxyUrl" label="HTTP proxy URL" error=errors.httpProxyUrl}}
+                    <input type="text" class="input or-else-all{{#if errors.httpProxyUrl}} is-invalid{{/if}}"
+                        id="httpProxyUrl" placeholder="http://proxy:8080" value="{{values.httpProxyUrl}}"
+                        name="httpProxyUrl" data-target="http-proxy-status">
+                    <span class="helper-text" id="httpProxyUrlBlock"><code>http://</code>, <code>https://</code>,
+                        <code>socks4://</code> or <code>socks5://</code>, then host:port</span>
+                    {{/ui/form-field}}
+                </div>
+
+                <div>
+                    {{> ui/setting-ref name="httpProxyEnabled"}}
+                    {{> ui/checkbox id="http_proxy_enabled" name="httpProxyEnabled" label="Send HTTP traffic through this proxy"
+                    class="http-proxy-status" checked=values.httpProxyEnabled error=errors.httpProxyEnabled}}
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header flex flex-wrap items-center justify-between gap-3">
-            <h6 class="card-title text-primary">Available IP addresses</h6>
-            {{> ui/btn label="Scan for IPs" id="reload-btn" icon="icon-[tabler--refresh] reload-icon"}}
+    {{!-- Strategy, pool and greeting name are one decision - which address mail leaves from and
+          what it calls itself there - so they share a card. The scan belongs to the pool. --}}
+    <div class="card bg-base-100 shadow-md mb-6" id="network-addresses">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Outgoing IP addresses</h6>
         </div>
+        <div class="card-body space-y-5">
+            <p class="text-sm text-base-content/70">For a server with more than one IP address. <strong>Default</strong>
+                leaves the choice to the server's own routing, <strong>Dedicated</strong> gives each account one
+                fixed address from the pool below, and <strong>Random</strong> picks an address from the pool for each
+                connection.</p>
 
-        <div class="card-body">
-            {{> ui/setting-ref name="localAddresses"}}
-            Select which IP addresses EmailEngine can use with the Dedicated or Random strategies. If selected IPs
-            become unavailable, EmailEngine falls back to server defaults.
+            <div class="grid gap-x-6 gap-y-5 md:grid-cols-2">
+                <div>
+                    {{> ui/setting-ref name="imapStrategy"}}
+                    {{#> ui/form-field id="imapStrategy" label="Mailbox access" error=errors.imapStrategy}}
+                    <select class="select w-full{{#if errors.imapStrategy}} is-invalid{{/if}}" id="imapStrategy"
+                        name="imapStrategy">
+                        {{#each imapStrategies}}
+                        <option value="{{key}}" {{#if selected}}selected{{/if}}>{{title}}</option>
+                        {{/each}}
+                    </select>
+                    <span class="helper-text">IMAP sessions, Gmail API and MS Graph requests, and OAuth2 token
+                        requests.</span>
+                    {{/ui/form-field}}
+                </div>
+
+                <div>
+                    {{> ui/setting-ref name="smtpStrategy"}}
+                    {{#> ui/form-field id="smtpStrategy" label="Sending over SMTP" error=errors.smtpStrategy}}
+                    <select class="select w-full{{#if errors.smtpStrategy}} is-invalid{{/if}}" id="smtpStrategy"
+                        name="smtpStrategy">
+                        {{#each smtpStrategies}}
+                        <option value="{{key}}" {{#if selected}}selected{{/if}}>{{title}}</option>
+                        {{/each}}
+                    </select>
+                    <span class="helper-text">SMTP delivery of submitted messages.</span>
+                    {{/ui/form-field}}
+                </div>
+
+                <div class="md:col-start-2">
+                    {{> ui/setting-ref name="smtpEhloName"}}
+                    {{#> ui/form-field id="smtpEhloName" label="SMTP greeting name" error=errors.smtpEhloName}}
+                    <input type="text" class="input{{#if errors.smtpEhloName}} is-invalid{{/if}}" id="smtpEhloName"
+                        placeholder="{{defaultSmtpEhloName}}" value="{{values.smtpEhloName}}" name="smtpEhloName">
+                    <span class="helper-text" id="smtpEhloNameBlock">The hostname sent in SMTP EHLO and HELO. Empty
+                        means <code>{{defaultSmtpEhloName}}</code>. With dedicated addresses, use the address's
+                        reverse DNS name.</span>
+                    {{/ui/form-field}}
+                </div>
+            </div>
+
+            <div class="border-t border-base-content/10 pt-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-semibold">Address pool</h3>
+                    <div class="flex items-center gap-3">
+                        {{> ui/setting-ref name="localAddresses" nofloat=true}}
+                        {{> ui/btn label="Scan for IPs" id="reload-btn" variant="primary" style="soft" size="sm" icon="icon-[tabler--refresh] reload-icon"}}
+                    </div>
+                </div>
+                <p class="text-sm text-base-content/70 mt-1">The addresses Dedicated and Random choose from. If a
+                    selected address goes away, EmailEngine falls back to the server's default.</p>
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="table ee-table-stack">
@@ -159,9 +150,10 @@
                         <th>
                             Public IP
                         </th>
-                        <th colspan="2">
+                        <th>
                             Hostname
                         </th>
+                        <th class="w-14"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody id="address-list">

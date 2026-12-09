@@ -166,7 +166,6 @@ test.describe('MCP consent and generator pages', () => {
         // other half - that the wiring on the page actually follows every control.
         const errors = trackConsoleErrors(page);
         await page.goto(`${BASE_URL}/admin/config/mcp`);
-        await page.locator('#mcp-connect-tab').click();
 
         const count = page.locator('#mcpGenToolCount');
         const counted = async () => {
@@ -215,7 +214,6 @@ test.describe('MCP consent and generator pages', () => {
     test('the generator mints a token for the sections chosen, management first', async ({ page, request }) => {
         const errors = trackConsoleErrors(page);
         await page.goto(`${BASE_URL}/admin/config/mcp`);
-        await page.locator('#mcp-connect-tab').click();
 
         await expect(page.locator('#mcpGen_manage_observe')).toBeChecked();
         await expect(page.locator('#mcpGen_mail_none')).toBeChecked();
@@ -298,7 +296,6 @@ test.describe('MCP consent and generator pages', () => {
     test('the generator mints the send safeguards it offers', async ({ page, request }) => {
         const errors = trackConsoleErrors(page);
         await page.goto(`${BASE_URL}/admin/config/mcp`);
-        await page.locator('#mcp-connect-tab').click();
 
         const block = page.locator('#mcpGenSendRestrictions');
         await expect(block).toBeHidden();
