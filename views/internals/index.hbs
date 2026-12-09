@@ -24,6 +24,15 @@
 {{/ui/alert-banner}}
 {{/if}}
 
+{{#if apiRestartNeeded}}
+<div class="alert alert-soft alert-warning mb-6 block" role="alert">
+    <span class="icon-[tabler--alert-triangle] size-4 align-text-bottom"></span>
+    <strong>Restart EmailEngine to apply the license to the HTTP and API server.</strong>
+    The license registered since the last start sizes the API worker pool differently. The other workers have
+    already been restarted; the API workers are sized only when EmailEngine starts.
+</div>
+{{/if}}
+
 {{#each groups}}
 <div class="card bg-base-100 shadow-md mb-6">
 
