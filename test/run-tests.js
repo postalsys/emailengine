@@ -81,7 +81,10 @@ const TIERS = {
             EENGINE_GMAIL_FALLBACK_POLL_INTERVAL: '15000',
             // The same for the Graph periodic recovery pass and outlook-polling-test. A pass that
             // finds a message api-test's Outlook account already saw does not announce it again
-            EENGINE_OUTLOOK_FALLBACK_POLL_INTERVAL: '15000'
+            EENGINE_OUTLOOK_FALLBACK_POLL_INTERVAL: '15000',
+            // The unlicensed test server would otherwise ask postalsys.com which plans it is offered
+            // whenever a test views the license page (lib/license-offers.js)
+            EENGINE_BEACON_DISABLED: 'true'
         }
     },
     dovecot: {

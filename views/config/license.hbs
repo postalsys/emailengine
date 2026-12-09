@@ -62,18 +62,19 @@ class="mb-1"}}
 {{/ui/stat-card}}
 {{/if}}
 
+{{#unless licenseInfo.details}}
+
+{{!-- after an expired trial the offer leads the page; during a trial it follows the license --}}
 {{#if offers.developer}}{{#if trialOffer}}
 {{> license_trial_offer}}
 {{/if}}{{/if}}
-
-{{#unless licenseInfo.details}}
 
 {{#> ui/card title="Get a license key"}}
         <p class="mb-4">
             Buy and manage license keys at <a href="https://postalsys.com/licenses" target="_blank"
                 rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Postal Systems License
-                Central</a>.{{#if offers.developer}} For development and evaluation, the Developer plan is free: it runs
-            up to 5 accounts and is not for production use.{{/if}}
+                Central</a>.{{#if offers.developer}}{{#unless trialOffer}} For development and evaluation, the Developer plan
+            is free: it runs up to 5 accounts and is not for production use.{{/unless}}{{/if}}
         </p>
         <div class="flex flex-wrap gap-2 mb-6">
             {{#if offers.developer}}{{#unless trialOffer}}
@@ -97,7 +98,7 @@ class="mb-1"}}
             {{#if isSubscriptionLicense}}{{#unless licenseInfo.subscription}}
             <form method="post" action="/admin/config/license/recheck" class="inline">
                 <input type="hidden" name="crumb" value="{{crumb}}" />
-                {{> ui/btn type="submit" label="Check subscription now" variant="primary" style="soft" size="sm"
+                {{> ui/btn type="submit" label=(when developerNotice "Check license now" "Check subscription now") variant="primary" style="soft" size="sm"
                 icon="icon-[tabler--refresh]"}}
             </form>
             {{/unless}}{{/if}}
@@ -142,8 +143,9 @@ class="mb-1"}}
 
             {{#each limitRows}}
             <dt>{{label}}</dt>
-            <dd>{{#if warn}}<span class="text-warning">{{value}}</span> - <a href="/admin/accounts"
-                    class="link link-animated">see accounts</a>{{else}}{{value}}{{/if}}</dd>
+            <dd>{{value}}{{#if held}} <a href="/admin/accounts" class="ms-1 inline-flex align-middle">{{> ui/badge
+                    label=(ngettext '%d account not connected' '%d accounts not connected' held) variant="warning"
+                    soft=true}}</a>{{/if}}</dd>
             {{/each}}
 
         </dl>
@@ -156,6 +158,10 @@ class="mb-1"}}
 {{/if}}
 
 
+
+{{#if licenseInfo.details}}{{#if offers.developer}}{{#if trialOffer}}
+{{> license_trial_offer}}
+{{/if}}{{/if}}{{/if}}
 
 {{#> ui/details summary="Add license key" class="card bg-base-100 shadow-md mb-6" open=showLicenseText}}
 

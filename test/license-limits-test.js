@@ -30,7 +30,7 @@ const {
     accountLimitMessage,
     UPGRADE_URL
 } = require('../lib/license-limits');
-const { checkMode, beaconAllowed, isSubscriptionLicense, startupPlan } = require('../lib/license-subscription');
+const { checkMode, beaconAllowed, isSubscriptionLicense, startupPlan, decide } = require('../lib/license-subscription');
 const { applyAccountCap, heldAccounts } = require('../lib/account-cap');
 const { offersEligible, parseOffers, getOffers, CACHE_KEY } = require('../lib/license-offers');
 const { trialLicenseCheckIn } = require('../lib/license-validation');
@@ -78,6 +78,14 @@ test('decodeLicense reads the tier, the limits and the interval under the limits
     const yearly = await tools.decodeLicense(signLicense(limitsKey.privateKey, Object.assign(basePayload(), STARTER_MONTHLY, { i: 'year' })), keys);
     assert.equal(yearly.billing, undefined);
 
+    // a CI license of a tier expires and still carries its limits; it is not checked online
+    const ci = await tools.decodeLicense(signLicense(limitsKey.privateKey, Object.assign(basePayload(), DEVELOPER, { e: Date.now() + 3600 * 1000 })), keys);
+    assert.equal(ci.tier, 'developer');
+    assert.equal(accountCap(ci), 5);
+    assert.equal(isSentryForced(ci), true);
+    assert.ok(ci.expires);
+    assert.equal(isSubscriptionLicense(ci), false, 'an expiring license follows the expiry rules');
+
     // the same fields under any other key are ignored
     const forged = await tools.decodeLicense(signLicense(standard.privateKey, Object.assign(basePayload(), DEVELOPER)), keys);
     assert.equal(forged.tier, undefined);
@@ -86,8 +94,9 @@ test('decodeLicense reads the tier, the limits and the interval under the limits
 });
 
 test('readLicenseLimits keeps only well-formed values', () => {
-    assert.deepEqual(readLicenseLimits({}), { limits: { singleWorkers: false, forceSentry: false, forceBeacon: false, notice: false } });
-    assert.equal(readLicenseLimits({ p: 'enterprise' }).tier, undefined, 'an unknown tier');
+    assert.deepEqual(readLicenseLimits({}), {}, 'no limits object without x');
+    assert.deepEqual(readLicenseLimits({ x: {} }), { limits: { singleWorkers: false, forceSentry: false, forceBeacon: false, notice: false } });
+    assert.equal(readLicenseLimits({ p: 'enterprise', x: {} }).tier, undefined, 'an unknown tier');
     assert.equal(readLicenseLimits({ x: { a: -1 } }).limits.accounts, undefined, 'a negative cap');
     assert.equal(readLicenseLimits({ x: { a: 2.5 } }).limits.accounts, undefined, 'a fractional cap');
     assert.equal(readLicenseLimits({ x: { a: '5' } }).limits.accounts, 5, 'msgpack may carry it as a string');
@@ -317,25 +326,25 @@ test('a trial check-in sends the usage report and nothing the server answers tou
     }
 });
 
-test('the usage report v2 account bucket', () => {
+test('the usage report v2 account bucket is an ordinal 0..8', () => {
     const cases = [
-        [0, '0'],
-        [1, '1'],
-        [2, '2-5'],
-        [5, '2-5'],
-        [6, '6-9'],
-        [9, '6-9'],
-        [10, '10-25'],
-        [25, '10-25'],
-        [26, '26-99'],
-        [99, '26-99'],
-        [100, '100-999'],
-        [999, '100-999'],
-        [1000, '1000-9999'],
-        [9999, '1000-9999'],
-        [10000, '10000+'],
-        [-3, '0'],
-        ['x', '0']
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [5, 2],
+        [6, 3],
+        [9, 3],
+        [10, 4],
+        [25, 4],
+        [26, 5],
+        [99, 5],
+        [100, 6],
+        [999, 6],
+        [1000, 7],
+        [9999, 7],
+        [10000, 8],
+        [-3, 0],
+        ['x', 0]
     ];
     for (const [count, bucket] of cases) {
         assert.equal(accountBucket(count), bucket, `${count}`);
@@ -499,10 +508,34 @@ test('the license page lists the plan and the limits of a limited license', () =
         context.limitRows.map(row => row.label),
         ['Accounts', 'Workers', 'Error reports', 'Usage report']
     );
-    assert.equal(context.limitRows[0].value, 'Up to 5, 2 more not connected');
-    assert.equal(context.limitRows[0].warn, true);
+    assert.equal(context.limitRows[0].value, 'Up to 5');
+    assert.equal(context.limitRows[0].held, 2);
 
     const full = licensePageContext({ active: true, details: { key: 'b' } });
     assert.equal(full.tierLabel, null);
     assert.equal(full.limitRows, null);
+});
+
+test('a Developer plan that ended or a key bound elsewhere pauses at once, even with a deadline a moment ahead', () => {
+    const now = Date.now();
+    for (const code of ['DeveloperPlanEnded', 'LicenseBoundElsewhere']) {
+        // postalsys.com sends graceUntil as its own now, which can be a little after this one
+        const result = decide({
+            ok: false,
+            data: { code, invalidate: true, keepLicense: true, graceUntil: new Date(now + 500).toISOString() },
+            now,
+            subexp: null
+        });
+        assert.equal(result.suspend.code, code);
+        assert.equal(result.removeLicense, false, 'the key is kept');
+        assert.equal(result.resume, false);
+    }
+    // any other code keeps its deadline
+    const overdue = decide({
+        ok: false,
+        data: { code: 'PaymentOverdue', invalidate: true, keepLicense: true, graceUntil: new Date(now + 500).toISOString() },
+        now,
+        subexp: null
+    });
+    assert.equal(overdue.suspend, null);
 });

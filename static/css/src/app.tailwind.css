@@ -79,6 +79,8 @@
 @source inline('icon-[tabler--package-export]');
 /* client-side rendered delivery-test status icons (built by browser JS) */
 @source inline('icon-[tabler--circle-check] icon-[tabler--circle-off] icon-[tabler--alert-triangle]');
+/* license notices emitted from lib/ (lib/ui-view-context.js, lib/license-page.js) */
+@source inline('icon-[tabler--users-minus] icon-[tabler--arrow-up-right] icon-[tabler--key] icon-[tabler--player-pause]');
 /* server-driven icon classes emitted by lib/ui-routes/route-helpers.js,
    lib/oauth2-apps.js and the systemAlerts list in workers/api.js - those
    files are not scanned, so the classes are safelisted here */
