@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.94.0](https://github.com/postalsys/emailengine/compare/v2.93.0...v2.94.0) (2026-12-09)
+
+
+### Features
+
+* limited licenses for the Developer plan and the Starter tier ([5a57064](https://github.com/postalsys/emailengine/commit/5a57064bc74365a3791282c01e0d3a417356fded))
+
+
+### Bug Fixes
+
+* an account held over the account cap does not send either ([7fa0c1d](https://github.com/postalsys/emailengine/commit/7fa0c1d740a76059c5dcd57fa339ff2cbba06050))
+* choose an OAuth2 app's connection by what each mode trades off ([c05433d](https://github.com/postalsys/emailengine/commit/c05433d35b51f0e8d8aea4ba4e77a8a4ad149a9e))
+* connect a Gmail API app only to a Pub/Sub app of its own project ([a3d5a97](https://github.com/postalsys/emailengine/commit/a3d5a97751b7be677efabf1a9f0c295bea6416c5))
+* describe every calendar, contacts and tasks endpoint in the API reference ([15eb0ee](https://github.com/postalsys/emailengine/commit/15eb0eef1de4eb625a3653867bc3f6043ceb334c))
+* harden limited licenses after the security review ([00b3c9a](https://github.com/postalsys/emailengine/commit/00b3c9aa3038da46ff2b271ff6766e817ee40a65))
+* lay out an OAuth2 app's page like its form ([34ecacd](https://github.com/postalsys/emailengine/commit/34ecacd3d2853c75d88b91a31f4d47005abfe588))
+* limited license review fixes ([ee75dcf](https://github.com/postalsys/emailengine/commit/ee75dcf6ff7d6575294cd9aa2b086c9325f90b5e))
+* list every scope an OAuth2 app asks for on its page ([70d2878](https://github.com/postalsys/emailengine/commit/70d2878b9d4e0a36f30fe8554ba9f7587e0845b4))
+* offer the Left out row on every OAuth2 app form ([9a32c4b](https://github.com/postalsys/emailengine/commit/9a32c4bb92b00db4bdc8f0b06ed5a7bd22eb4255))
+* regroup the OAuth2 app form's application, credential and sign-in fields ([fb38e86](https://github.com/postalsys/emailengine/commit/fb38e86626bd11e44b0c48466e09c5a4618da5af))
+* return the id a managed CalDAV attachment is read and deleted by ([7851933](https://github.com/postalsys/emailengine/commit/7851933a1c4d80d1f40a1a637cbfbab16dfeb48f))
+* send an empty Mail.ru payload as no body so a throttled call is still retried ([6821ec9](https://github.com/postalsys/emailengine/commit/6821ec92ac1a0f06fe9c723257db8312234a1be1))
+* send Google API updates as PATCH, not patch ([af4891b](https://github.com/postalsys/emailengine/commit/af4891bae1542f8e2628eec2575aafd165018840))
+* set an OAuth2 app's access in one table that shows the scopes it requests ([3365102](https://github.com/postalsys/emailengine/commit/33651025c0cc85ad12d157b9f38a66372b838cf5))
+* show the scopes to grant while an OAuth2 app is being set up ([44381c1](https://github.com/postalsys/emailengine/commit/44381c1306cb05d9dccab499d1b5342d4dd6601f))
+* update dependencies ([04bb5e5](https://github.com/postalsys/emailengine/commit/04bb5e55fe861dafef68e7b4662ccecdd5afb832))
+
 ## [2.93.0](https://github.com/postalsys/emailengine/compare/v2.92.0...v2.93.0) (2026-12-08)
 
 
