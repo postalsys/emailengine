@@ -73,6 +73,7 @@ const GOLDEN_ROUTES = [
     'GET /admin/config/oauth/app/{app}',
     'GET /admin/config/oauth/edit/{app}',
     'GET /admin/config/oauth/new',
+    'GET /admin/config/oauth/pubsub-apps',
     'GET /admin/config/oauth/subscriptions',
     'GET /admin/config/security',
     'GET /admin/config/service',

@@ -1,0 +1,72 @@
+{{!-- The Change notifications card body of a Gmail API application (interactive or service account):
+"No Pub/Sub" (polled about every 10 minutes) or real time through a Cloud Pub/Sub app. Pub/Sub is
+optional. A Gmail API app can only use a Pub/Sub app of its own Google Cloud project
+(lib/oauth/pubsub-link.js refuses any other on save), so the project comes first: an interactive app
+enters it here, a service account has it under Credentials. Every Pub/Sub app is rendered as a card
+(oauth_pubsub_card.hbs, from pubSubChoices() in lib/ui-routes/pubsub-choices.js) and
+static/js/oauth-pubsub.js shows the ones of that project, works out the default on a new app (real
+time with the healthy one used most, when there is one) and explains it in the status line. The
+radios post pubSubMode (a form-only field: "poll" clears the link) and pubSubApp. It sits in the
+Change notifications card, which belongs to the API mode; checkScopesRadio() in oauth_form.hbs
+disables its fields while that card is hidden. --}}
+{{#*inline "pubsub-body"}}
+<div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Change notifications" id="pubSubModes">
+    {{> ui/choice-card id="pubSubModePoll" name="pubSubMode" value="poll" label="No Pub/Sub" checked=(when realtime "" "1") class="pubsub-mode-radio"
+    description="Mail access only, nothing to set up in Google Cloud. Changes are checked about every 10 minutes, so webhooks arrive up to 10 minutes late."}}
+    {{> ui/choice-card id="pubSubModeRealtime" name="pubSubMode" value="pubsub" label="Real time with Cloud Pub/Sub" checked=realtime class="pubsub-mode-radio"
+    description="Gmail pushes each change through a Pub/Sub topic in your project, and webhooks follow within seconds. Needs a Pub/Sub app in the same project."}}
+</div>
+<p class="hidden text-sm text-base-content/70 border-s-2 border-primary ps-3" id="pubSubStatus" role="status" aria-live="polite"></p>
+<div class="hidden flex-wrap items-center gap-2 rounded-box bg-primary/10 px-3 py-2 text-sm" id="pubSubSuggestion">
+    <span>A Pub/Sub app exists for this project: <strong data-suggested-name></strong></span>
+    <button type="button" class="btn btn-sm btn-outline btn-primary" id="pubSubUseSuggestion">Use it for real time</button>
+</div>
+<div class="space-y-2{{#unless realtime}} hidden{{/unless}}" id="pubSubChoices">
+    <p class="hidden text-sm text-base-content/70" id="pubSubNoProject">{{#if @root.activeGmailService}}Fill in the project ID under
+        Credentials{{else}}Enter the project ID above{{/if}} to see the Pub/Sub apps that can deliver to this app.</p>
+    <div class="grid gap-2" role="radiogroup" aria-label="Pub/Sub app" id="pubSubList">
+        {{#each @root.pubSubApps}}{{> oauth_pubsub_card}}{{/each}}
+    </div>
+    <p class="hidden text-xs text-base-content/60" id="pubSubOthers"></p>
+    <div class="hidden space-y-2 rounded-box border border-dashed border-base-content/25 p-4" id="pubSubEmpty">
+        <p class="font-semibold">No Pub/Sub app in <span data-project-name></span> yet</p>
+        <p class="text-sm text-base-content/70">One Pub/Sub app serves every Gmail API app of the project.</p>
+        {{#if @root.activeGmailService}}
+        {{> ui/checkbox id="pubSubAutoCreate" name="pubSubAutoCreate" label="Also set up Pub/Sub with this service account"
+        hint="Creates a Pub/Sub app named after this one when you save. The service account needs the Pub/Sub Admin role in the project."
+        checked=@root.values.pubSubAutoCreate error=""}}
+        {{/if}}
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/admin/config/oauth/new?provider=gmailService&amp;baseScopes=pubsub" target="_blank" rel="noopener"
+                class="btn btn-sm btn-outline btn-primary" id="pubSubCreateLink">Create a Pub/Sub app</a>
+            <button type="button" class="btn btn-sm btn-soft btn-primary" id="pubSubRefresh">Refresh list</button>
+        </div>
+        <span class="helper-text">Opens in a new tab with the project filled in. Come back and refresh the list; nothing typed here is
+            lost.</span>
+    </div>
+    {{#if @root.errors.pubSubApp}}<span class="helper-text text-error">{{@root.errors.pubSubApp}}</span>{{/if}}
+    <template id="pubSubCardTemplate">{{> oauth_pubsub_card id="" name="" googleProjectId="" topic="" status="pending" statusLabel="" problem="" usedBy=0 checked=false}}</template>
+</div>
+{{/inline}}
+
+<div class="space-y-4" id="pubsub-notifications" data-create="{{#if actionCreate}}true{{else}}false{{/if}}"
+    data-chosen="{{#if values.pubSubMode}}true{{else}}false{{/if}}">
+    <p class="text-sm text-base-content/70">How EmailEngine learns about new and changed messages. Optional: an app works without
+        Pub/Sub.</p>
+    {{#if activeGmail}}
+    <div>
+        {{#> ui/form-field id="googleProjectId" label="Google Cloud project ID" error=errors.googleProjectId}}
+        <input type="text" class="input max-w-md{{#if errors.googleProjectId}} is-invalid{{/if}}" id="googleProjectId"
+            name="googleProjectId" value="{{values.googleProjectId}}" placeholder="For example &quot;project-name-425411&quot;" />
+        <span class="helper-text">Optional. The project of this OAuth client, filled in by Load from the client JSON file under
+            Credentials. Used to find a Pub/Sub app for it.</span>
+        {{/ui/form-field}}
+    </div>
+    {{else}}
+    <p class="text-sm">Project <code id="pubSubProjectReadout">{{#if values.googleProjectId}}{{values.googleProjectId}}{{else}}not set{{/if}}</code>
+        <span class="text-base-content/60">from Credentials</span></p>
+    {{/if}}
+    {{!-- the stored or submitted choice: a submitted mode wins, otherwise a stored link means real time --}}
+    {{#equals values.pubSubMode "pubsub"}}{{> pubsub-body realtime=true}}{{else}}{{#equals values.pubSubMode "poll"}}{{> pubsub-body realtime=false}}{{else}}{{> pubsub-body realtime=values.pubSubApp}}{{/equals}}{{/equals}}
+</div>
+<script data-cfasync="false" src="/static/js/oauth-pubsub.js"></script>

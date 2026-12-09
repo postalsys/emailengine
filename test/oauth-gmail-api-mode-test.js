@@ -149,27 +149,30 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.match(html, /id="connection-choices">\s*<label[^>]*>\s*<span[^>]*>\s*Gmail API/, 'the fixed connection names the mode');
     });
 
-    await t.test('the service account gets the Pub/Sub app selector and the mail levels', () => {
-        // Both belong to the API mode rather than to the interactive provider: the selector arms
+    await t.test('the service account gets the Pub/Sub app choice and the mail levels', () => {
+        // Both belong to the API mode rather than to the interactive provider: the Pub/Sub app arms
         // watches, and the mail levels write the delegated scope list
         const html = render('gmailService', 'api');
-        assert.match(html, /id="pubSubApp"/);
+        assert.match(html, /id="pubsub-notifications"/);
+        assert.match(html, /name="pubSubApp" value="pubsub-app-1"/);
         assert.match(html, /id="mailAccessSend"/);
-        assert.doesNotMatch(html.match(/<select[^>]*id="pubSubApp"[^>]*>/)[0], /\bdisabled\b/, 'the selector is usable in API mode');
+        // its project comes from Credentials, so the card only shows it
+        assert.match(html, /id="pubSubProjectReadout"/);
+        assert.equal((html.match(/id="googleProjectId"/g) || []).length, 1, 'one project field, under Credentials');
     });
 
     await t.test('the stored service accounts stay selectable in every mode', () => {
-        // `{{#unless baseScopesApi}}` inside the {{#each}} resolved against the ITEM rather than the
-        // page, so every option shipped disabled in every mode. On a stored app's page, where the script
-        // leaves the server's visibility alone, that was the only control for its Pub/Sub service
-        // account. The select carries the state of the whole control; filterPubSubApps() in the form
-        // script owns which options are selectable, and nothing else may write it.
+        // A page-level flag inside the {{#each}} resolved against the ITEM rather than the page, so
+        // every option of the old select shipped disabled in every mode, and on a stored app's page that
+        // was the only control for its Pub/Sub app. No card input carries a state of its own: which
+        // cards show belongs to static/js/oauth-pubsub.js, and a hidden card's fields are disabled by
+        // checkScopesRadio() as the whole card is
         for (const baseScopes of ['api', 'imap', 'pubsub']) {
             for (const actionCreate of [true, false]) {
-                const options = render('gmailService', baseScopes, { actionCreate }).match(/<option[^>]*data-project[^>]*>/g) || [];
-                assert.ok(options.length, `options are rendered for ${baseScopes}`);
-                for (const option of options) {
-                    assert.doesNotMatch(option, /\bdisabled\b/, `${baseScopes}, actionCreate=${actionCreate}`);
+                const inputs = render('gmailService', baseScopes, { actionCreate }).match(/<input[^>]*data-pubsub-input[^>]*>/g) || [];
+                assert.ok(inputs.length, `cards are rendered for ${baseScopes}`);
+                for (const input of inputs) {
+                    assert.doesNotMatch(input, /\bdisabled\b/, `${baseScopes}, actionCreate=${actionCreate}`);
                 }
             }
         }
@@ -182,11 +185,12 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.deepEqual(toggledSections(render('gmailService', 'pubsub')), { 'change-notifications': 'hidden', 'pubsub-topic': 'shown' });
         assert.deepEqual(toggledSections(render('gmailService', 'imap')), { 'change-notifications': 'hidden', 'pubsub-topic': 'hidden' });
 
-        // A hidden selector is disabled, so it is left out of the submitted form rather than riding along
-        for (const baseScopes of ['imap', 'pubsub']) {
-            const select = render('gmailService', baseScopes).match(/<select[^>]*id="pubSubApp"[^>]*>/)[0];
-            assert.match(select, /\bdisabled\b/, `the selector is disabled for ${baseScopes}`);
-        }
+        // the card opens on the stored choice: a linked Pub/Sub app means real time
+        const linked = formTemplate(
+            context('gmailService', 'api', { actionCreate: false, values: { provider: 'gmailService', baseScopes: 'api', pubSubApp: 'pubsub-app-1' } })
+        );
+        assert.match(linked, /<input[^>]*id="pubSubModeRealtime"[^>]*checked/);
+        assert.match(render('gmailService', 'api'), /<input[^>]*id="pubSubModePoll"[^>]*checked/);
     });
 
     await t.test("the app page names the scopes a service account's delegation needs", () => {
@@ -224,14 +228,16 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
     await t.test('the other providers are unchanged', () => {
         const gmail = render('gmail', 'api');
         assert.match(scopeRadio(gmail, 'api') || '', /id="baseScopesAPI"/);
-        assert.match(gmail, /id="pubSubApp"/);
+        assert.match(gmail, /id="pubsub-notifications"/);
+        // an interactive app's project is asked for here, where it is used
+        assert.match(gmail.slice(gmail.indexOf('id="pubsub-notifications"')), /id="googleProjectId"/);
         assert.doesNotMatch(gmail, /id="baseScopesPubsub"/, 'an interactive app has no Pub/Sub base scope');
         assert.deepEqual(toggledSections(gmail), { 'change-notifications': 'shown' });
 
         // Microsoft keeps its own API row and gains no Gmail control
         const outlook = render('outlook', 'api');
         assert.match(scopeRadio(outlook, 'api') || '', /id="baseScopesAPI"/);
-        assert.doesNotMatch(outlook, /id="pubSubApp"/);
+        assert.doesNotMatch(outlook, /id="pubsub-notifications"/);
         assert.match(outlook, /id="mailAccessSend"/, 'an Outlook API app has the same levels');
 
         // Application access has the one mode: its notifications are always shown, and there is no choice

@@ -1215,6 +1215,62 @@ test('OAuth2 app forms', async t => {
         assert.equal('mailAccess' in updates, false);
     });
 
+    await t.test('the Change notifications choice: No Pub/Sub clears the link, a service account can set one up', async t => {
+        const created = [];
+        const updates = [];
+        stub(t, oauth2Apps, {
+            async create(data) {
+                created.push(data);
+                return { id: `app-${created.length}` };
+            },
+            async get(id) {
+                return {
+                    id,
+                    name: 'Workspace',
+                    provider: 'gmailService',
+                    baseScopes: 'api',
+                    googleProjectId: 'proj-1',
+                    authMethod: 'serviceKey',
+                    serviceClient: '1042',
+                    serviceClientEmail: 'sa@proj-1.iam.gserviceaccount.com'
+                };
+            },
+            async update(id, data) {
+                updates.push([id, data]);
+                return { id };
+            }
+        });
+        const newRoute = route('POST', '/admin/config/oauth/new');
+        const submit = async fields => {
+            const { error, value } = newRoute.options.validate.payload.validate(fields, newRoute.options.validate.options);
+            assert.ifError(error);
+            return newRoute.handler(makeRequest({ payload: value }), makeToolkit());
+        };
+
+        await submit({ ...interactiveApp, baseScopes: 'api', googleProjectId: 'proj-1', pubSubMode: 'poll', pubSubApp: 'AAAB' });
+        assert.equal(created[0].pubSubApp, '', 'No Pub/Sub stores no link');
+        assert.equal('pubSubMode' in created[0], false);
+
+        const serviceApp = {
+            provider: 'gmailService',
+            name: 'Workspace',
+            baseScopes: 'api',
+            googleProjectId: 'proj-1',
+            serviceClient: '1042',
+            serviceClientEmail: 'sa@proj-1.iam.gserviceaccount.com',
+            serviceKey: '-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----',
+            pubSubMode: 'pubsub',
+            pubSubAutoCreate: 'true'
+        };
+        await submit(serviceApp);
+        const companion = created[2];
+        assert.equal(companion.baseScopes, 'pubsub');
+        assert.equal(companion.googleProjectId, 'proj-1');
+        assert.equal(companion.serviceKey, serviceApp.serviceKey, 'the same credentials');
+        assert.equal(companion.name, 'Workspace Pub/Sub');
+        assert.deepEqual(updates.at(-1), ['app-2', { pubSubApp: 'app-3' }], 'and linked');
+    });
+
     // The form's scope list is the app page's, rendered from the fields the browser posts
     await t.test('the scope preview renders what the form values would ask for', async () => {
         // the fragment renders with the helpers and partials of the handlebars singleton, which a

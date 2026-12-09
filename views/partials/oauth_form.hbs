@@ -326,17 +326,6 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
             {{/ui/form-field}}
         </div>
 
-        {{#if activeGmail}}
-        <div>
-            {{#> ui/form-field id="googleProjectId" label="Google Cloud project ID" error=errors.googleProjectId}}
-            <input type="text" class="input{{#if errors.googleProjectId}} is-invalid{{/if}}" id="googleProjectId"
-                name="googleProjectId" value="{{values.googleProjectId}}"
-                placeholder="For example &quot;project-name-425411&quot;" />
-            <span class="helper-text">Optional. The project that owns the OAuth client; a Gmail API app uses it to
-                offer Pub/Sub apps from the same project.</span>
-            {{/ui/form-field}}
-        </div>
-        {{/if}}
 
         {{#if providerData.microsoft}}
         <div>
@@ -428,7 +417,7 @@ chosen mode and disables the fields of the other. --}}
         <h6 class="card-title text-primary">Change notifications</h6>
     </div>
     <div class="card-body space-y-4 wrap-anywhere">
-        {{#if providerData.gmailApi}}{{> oauth_pubsub_app_select}}{{else}}{{> oauth_graph_endpoints}}{{/if}}
+        {{#if providerData.gmailApi}}{{> oauth_pubsub_notifications}}{{else}}{{> oauth_graph_endpoints}}{{/if}}
     </div>
 </div>
 {{/unless}}
@@ -502,8 +491,13 @@ open=(when values.extraScopes true values.skipScopes)}}
 
     document.addEventListener('DOMContentLoaded', () => {
 
-        const projectIdElm = document.getElementById('googleProjectId');
-        const pubSubAppElm = document.getElementById('pubSubApp');
+        // A loaded file or the metadata server fills in the project ID; the Change notifications card
+        // (static/js/oauth-pubsub.js) follows the field's input events, which a script write does not fire
+        const setProjectId = value => {
+            const projectIdElm = document.getElementById('googleProjectId');
+            projectIdElm.value = value;
+            projectIdElm.dispatchEvent(new Event('input', { bubbles: true }));
+        };
 
         /**
          * Shows the sections whose data-base-scopes matches the selected base scope and disables the
@@ -533,7 +527,7 @@ open=(when values.extraScopes true values.skipScopes)}}
 
             // The cards a connection needs and the two mail cells of the Access card. A hidden section's
             // controls are disabled, so nothing chosen under another base scope is submitted with this
-            // one. Which Pub/Sub options are selectable belongs to filterPubSubApps() alone.
+            // one.
             document.querySelectorAll('[data-base-scopes]').forEach(sectionElm => {
                 let shown = sectionElm.dataset.baseScopes === selected.value;
                 sectionElm.classList.toggle('hidden', !shown);
@@ -549,35 +543,6 @@ open=(when values.extraScopes true values.skipScopes)}}
 
         checkScopesRadio();
 
-        /**
-         * Filters available Pub/Sub service accounts to only show those matching the selected Google Cloud Project ID.
-         * Auto-selects the first matching option if none is currently selected.
-         */
-        let filterPubSubApps = () => {
-            if (!projectIdElm || !pubSubAppElm) {
-                return
-            }
-            let projectId = projectIdElm.value;
-            if (projectId) {
-                let unselected = !pubSubAppElm.value;
-                pubSubAppElm.querySelectorAll('option').forEach(entry => {
-                    if (entry.value && entry.dataset.project !== projectId) {
-                        entry.disabled = true;
-                    } else {
-                        entry.disabled = false;
-                        if (unselected) {
-                            entry.selected = true;
-                            unselected = false;
-                        }
-                    }
-                });
-            }
-        }
-
-        if (projectIdElm && pubSubAppElm) {
-            projectIdElm.addEventListener('input', filterPubSubApps)
-            filterPubSubApps()
-        }
 
 
         let gmailConfigFileElm = document.getElementById('gmailConfigFile');
@@ -610,15 +575,13 @@ open=(when values.extraScopes true values.skipScopes)}}
                     // ui/secret-field enables its reveal and copy buttons on input, which a script write does not fire
                     clientSecretElm.dispatchEvent(new Event('input', { bubbles: true }));
 
-                    document.getElementById('googleProjectId').value = data.web.project_id || '';
+                    setProjectId(data.web.project_id || '');
 
                     let redirectUrlValue = document.getElementById('redirectUrl').value
 
                     if (data.web.redirect_uris && !data.web.redirect_uris.includes(redirectUrlValue)) {
                         showToast('Provided redirect URI does not match redirect URIs in the configuration file', 'alert-triangle');
                     }
-
-                    filterPubSubApps()
 
                     return showToast('Loaded configuration values from file', 'check-circle');
                 }).catch(err => {
@@ -673,7 +636,7 @@ open=(when values.extraScopes true values.skipScopes)}}
 
                     document.getElementById('serviceClient').value = data.client_id;
                     document.getElementById('serviceKey').value = data.private_key;
-                    document.getElementById('googleProjectId').value = data.project_id;
+                    setProjectId(data.project_id);
                     document.getElementById('serviceClientEmail').value = data.client_email;
 
                     return showToast('Loaded service values from file', 'check-circle');
@@ -812,7 +775,7 @@ open=(when values.extraScopes true values.skipScopes)}}
                                 resultElm.textContent = (data && data.error) || 'The metadata server could not be reached';
                                 return;
                             }
-                            document.getElementById('googleProjectId').value = data.projectId || '';
+                            setProjectId(data.projectId || '');
                             resultElm.textContent = `Service account ${data.serviceAccountEmail}, project ${data.projectId}`;
                         })
                         .catch(err => {

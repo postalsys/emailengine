@@ -124,6 +124,9 @@ const MODULE_BUDGETS = {
     // the app form's Access card, re-rendered as the form changes
     'oauth-scopes-preview.js': 15,
     'outlook-subscription-view.js': 15,
+    // the Change notifications card of a Gmail API app: the Pub/Sub apps by project and health, who
+    // uses each, the one-step Pub/Sub setup for a service account, and the list's refresh route
+    'pubsub-choices.js': 61,
     'overridable-fields.js': 18,
     // the hosted form's OAuth2 sign-in page on the IMAP path and the discovery it runs on
     'provider-signin.js': 50,

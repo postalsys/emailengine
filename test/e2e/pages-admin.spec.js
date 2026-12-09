@@ -1318,10 +1318,22 @@ test.describe('admin shell', () => {
         await page.locator('#baseScopesAPI').check();
         await expect(apiPanel).toBeVisible();
         await expect(page.locator('#mailAccessToggle')).toBeVisible();
-        await expect(page.locator('#pubSubApp')).toBeEnabled();
+        await expect(page.locator('#pubSubModeRealtime')).toBeEnabled();
+
+        // Pub/Sub is optional and starts off; a project with no Pub/Sub app says so, and choosing real
+        // time offers to create one for that project
+        await expect(page.locator('#pubSubModePoll')).toBeChecked();
+        await page.locator('#googleProjectId').fill('e2e-project-without-pubsub');
+        await expect(page.locator('#pubSubStatus')).toContainText('No Pub/Sub app in e2e-project-without-pubsub');
+        await page.locator('label[for="pubSubModeRealtime"]').click();
+        await expect(page.locator('#pubSubEmpty')).toBeVisible();
+        await expect(page.locator('#pubSubCreateLink')).toHaveAttribute('href', /googleProjectId=e2e-project-without-pubsub/);
+        await page.locator('label[for="pubSubModePoll"]').click();
+        await expect(page.locator('#pubSubChoices')).toBeHidden();
+
         await page.locator('#baseScopesImap').check();
         await expect(apiPanel).toBeHidden();
-        await expect(page.locator('#pubSubApp')).toBeDisabled();
+        await expect(page.locator('#pubSubModeRealtime')).toBeDisabled();
 
         // a mail level changes the scopes the Access card lists, before anything is saved
         await page.locator('#baseScopesAPI').check();
@@ -1373,7 +1385,7 @@ test.describe('admin shell', () => {
         await expect(page.locator('#change-notifications')).toBeVisible();
         await expect(page.locator('[data-base-scopes="pubsub"]')).toBeHidden();
         await expect(page.locator('#mailAccessToggle')).toBeVisible();
-        await expect(page.locator('#pubSubApp')).toBeEnabled();
+        await expect(page.locator('#pubSubModeRealtime')).toBeEnabled();
 
         // a Pub/Sub app reaches no mailbox, so it has no Access card
         await page.locator('#baseScopesPubsub').check();
@@ -1381,7 +1393,7 @@ test.describe('admin shell', () => {
         await expect(page.locator('#change-notifications')).toBeHidden();
         await expect(page.locator('#oauth-access')).toBeHidden();
         await expect(page.locator('#googleTopicName')).toBeVisible();
-        await expect(page.locator('#pubSubApp')).toBeDisabled();
+        await expect(page.locator('#pubSubModeRealtime')).toBeDisabled();
         await page.locator('#baseScopesImap').check();
 
         // the authentication method is a ui/choice-tabs strip: radios drawn as tabs, each swapping
@@ -2132,7 +2144,8 @@ test.describe('admin shell', () => {
         // this page is the only way to change an API-mode app's Pub/Sub service account.
         await expect(page.locator('.base-scopes-radio')).toHaveCount(0);
         await expect(page.locator('#change-notifications')).toBeVisible();
-        await expect(page.locator('#pubSubApp')).toBeEnabled();
+        await expect(page.locator('#pubSubModeRealtime')).toBeEnabled();
+        await expect(page.locator('#pubSubModePoll')).toBeChecked();
         await expect(page.locator('#mailAccessToggle')).toHaveText('Full access');
         await page.fill('#name', 'E2E OAuth Edited App');
         await page.locator('button[type="submit"]', { hasText: 'Update app' }).click();

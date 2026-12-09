@@ -96,8 +96,10 @@
                     {{app.cloudData.description}}</em></dd>
             {{/if}}
 
+            {{#unless baseScopesPubsub}}
             <dt>Accounts</dt>
             <dd class="font-mono"><small>{{app.accounts}}</small></dd>
+            {{/unless}}
 
             {{#if app.clientId}}
             <dt>Client ID</dt>
@@ -155,21 +157,6 @@
             <dt>Connection</dt>
             <dd>{{baseScopeLabel}}</dd>
 
-            {{#if app.pubSubApp}}
-            <dt>Cloud Pub/Sub app for webhooks</dt>
-            <dd>
-
-                {{#if app.pubSubAppData}}
-                <a href="/admin/config/oauth/app/{{app.pubSubAppData.id}}"
-                    class="link link-animated">{{app.pubSubAppData.name}}{{#if
-                    app.pubSubAppData.description}} - <em>{{app.pubSubAppData.description}}</em>{{/if}}</a>
-                {{else}}
-                <em>App set but not found</em>
-                {{/if}}
-
-            </dd>
-            {{/if}}
-
         </dl>
 
     
@@ -177,6 +164,10 @@
 
 {{#if permissions}}
 {{> oauth_access}}
+{{/if}}
+
+{{#if notifications}}
+{{> oauth_app_notifications}}
 {{/if}}
 
 {{#if isServiceAccount}}
@@ -258,12 +249,31 @@
         </dl>
     
 {{/ui/card}}
+
+{{!-- the Gmail API apps this Pub/Sub app delivers to (lib/ui-routes/pubsub-choices.js linkedApps()) --}}
+{{#> ui/card title="Used by"}}
+{{#if usedBy.length}}
+<ul class="divide-y divide-base-content/10">
+    {{#each usedBy}}
+    <li class="flex items-center justify-between gap-3 py-2"><a href="/admin/config/oauth/app/{{id}}"
+            class="link link-animated">{{name}}</a><span class="text-sm text-base-content/60">{{accounts}} {{#equals accounts 1}}account{{else}}accounts{{/equals}}</span></li>
+    {{/each}}
+</ul>
+{{else}}
+<p class="text-sm text-base-content/70">No Gmail API app uses this Pub/Sub app yet. Choose it under Change notifications on a
+    Gmail API app of project <code>{{app.googleProjectId}}</code>.</p>
+{{/if}}
+{{/ui/card}}
 {{/if}}
 
 
 {{#> ui/confirm-modal id="deleteModal" title="Delete OAuth2 app" action="/admin/config/oauth/delete"
 fieldName="app" fieldValue=app.id submitLabel="Delete app" submitIcon="icon-[tabler--trash]"}}
 <p>Delete the OAuth2 app "{{app.name}}"? Accounts using this app will stop working until reconfigured. This action cannot be undone.</p>
+{{#if usedBy.length}}
+<p class="mt-2">{{#each usedBy}}<strong>{{name}}</strong>{{#unless @last}}, {{/unless}}{{/each}} {{#if usedBy.[1]}}use{{else}}uses{{/if}}
+    it for change notifications and will be checked about every 10 minutes instead.</p>
+{{/if}}
 {{/ui/confirm-modal}}
 
 {{#> ui/modal id="verifySetupModal" title="Verify OAuth2 setup" titleId="verifySetupModalLabel" dialogClass="max-w-3xl"}}
