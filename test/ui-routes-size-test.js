@@ -117,7 +117,11 @@ const MODULE_BUDGETS = {
     'network-config-routes.js': 121,
     // 285: the OAuth2 apps list's paging and filter live in list-filters.js
     'oauth-config-routes.js': 285,
-    'oauth-form-context.js': 7,
+    // 21: the app form's scope list (scopesPreviewContext) and the setup guide link it shares with
+    // the app page
+    'oauth-form-context.js': 21,
+    // the app form's scope list, re-rendered as the form changes
+    'oauth-scopes-preview.js': 14,
     'outlook-subscription-view.js': 15,
     'overridable-fields.js': 18,
     // the hosted form's OAuth2 sign-in page on the IMAP path and the discovery it runs on

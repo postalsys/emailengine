@@ -162,6 +162,7 @@ const GOLDEN_ROUTES = [
     'POST /admin/config/oauth/edit',
     'POST /admin/config/oauth/metadata-probe',
     'POST /admin/config/oauth/new',
+    'POST /admin/config/oauth/scopes-preview',
     'POST /admin/config/oauth/subscriptions',
     'POST /admin/config/oauth/verify/{app}',
     'POST /admin/config/security',

@@ -69,7 +69,9 @@ test('the OAuth2 app form layout', async t => {
         // how the scopes are granted differs per provider
         assert.match(render('outlookService'), /admin consent/);
         assert.match(render('gmailService'), /domain-wide delegation as well/);
-        assert.match(render('outlook'), /sign in again/);
+        // only a stored app has accounts that signed in before a scope was added
+        assert.match(render('outlook', { actionCreate: false }), /sign in again/);
+        assert.doesNotMatch(render('outlook'), /sign in again/);
     });
 
     await t.test('the base scope is a choice on create and a fixed fact on edit', () => {

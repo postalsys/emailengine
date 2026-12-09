@@ -20,7 +20,7 @@
     {{else}}
     Add the matching scopes to the app's
     {{#if providerData.microsoft}}API permissions in Microsoft Entra{{else}}consent screen in Google Cloud{{/if}} as
-    well. Accounts that already signed in keep what they granted until they sign in again.
+    well.{{#unless actionCreate}} Accounts that already signed in keep what they granted until they sign in again.{{/unless}}
     {{/if}}
 </p>
 <div class="grid gap-6 md:grid-cols-3">

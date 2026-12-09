@@ -526,6 +526,12 @@
             "surface": "admin"
         },
         {
+            "method": "POST",
+            "path": "/admin/config/oauth/scopes-preview",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
             "method": "GET",
             "path": "/admin/config/oauth/subscriptions",
             "auth": "inherited",

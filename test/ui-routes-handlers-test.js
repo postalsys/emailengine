@@ -1159,6 +1159,39 @@ test('OAuth2 app forms', async t => {
         assert.deepEqual(updates.extraScopes, ['one', 'two', 'three']);
         assert.equal('skipScopes' in updates, false, 'an absent field is not written');
     });
+
+    // The form's scope list is the app page's, rendered from the fields the browser posts
+    await t.test('the scope preview renders what the form values would ask for', async () => {
+        const previewRoute = route('POST', '/admin/config/oauth/scopes-preview');
+        const preview = async fields => {
+            const { error, value } = previewRoute.options.validate.payload.validate(fields, previewRoute.options.validate.options);
+            assert.ifError(error);
+            return previewRoute.handler(makeRequest({ payload: value }), makeToolkit());
+        };
+
+        const graph = await preview({
+            provider: 'outlook',
+            baseScopes: 'api',
+            calendarAccess: 'write',
+            extraScopes: 'https://graph.microsoft.com/Files.Read',
+            skipScopes: 'Mail.Send',
+            actionCreate: 'true'
+        });
+        assert.match(graph.html, /<tr data-permission="calendar">[\s\S]*?Calendars\.ReadWrite/);
+        assert.match(graph.html, /<tr data-permission="custom">[\s\S]*?Files\.Read/);
+        assert.match(graph.html, /Disabled, so not requested:[\s\S]*?Mail\.Send/);
+        assert.doesNotMatch(graph.html, /sign in again/, 'a new app has no accounts to sign in again');
+
+        // a Pub/Sub app is granted a role, not scopes
+        assert.equal((await preview({ provider: 'gmailService', baseScopes: 'pubsub' })).html, '');
+
+        // a project ID still being typed is left out instead of failing the request
+        const typing = await preview({ provider: 'gmail', baseScopes: 'api', googleProjectId: 'pr' });
+        assert.doesNotMatch(typing.html, /project=/);
+
+        const invalid = previewRoute.options.validate.payload.validate({ provider: 'nope' }, previewRoute.options.validate.options);
+        assert.ok(invalid.error, 'an unknown provider is refused');
+    });
 });
 
 test('webhook settings form', async t => {
