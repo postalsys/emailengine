@@ -17641,6 +17641,7 @@
       "get": {
         "summary": "Get an address book",
         "operationId": "getV1AccountAccountAddressbookAddressbook",
+        "description": "Reads one address book: its name, kind and whether the account can only read it.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -17788,6 +17789,7 @@
       "put": {
         "summary": "Rename an address book",
         "operationId": "putV1AccountAccountAddressbookAddressbook",
+        "description": "Changes the name of an address book and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -17944,7 +17946,7 @@
       "delete": {
         "summary": "Delete an address book",
         "operationId": "deleteV1AccountAccountAddressbookAddressbook",
-        "description": "On Google this removes the contact group, not the contacts in it.",
+        "description": "Deletes an address book and the contacts in it.<br/><br/>On Google accounts this deletes the contact group only: the contacts in it stay in \"myContacts\", which holds every contact and can not be deleted itself.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18087,6 +18089,9 @@
           }
         },
         "x-ee-impact": "destructive",
+        "x-ee-behavior": [
+          "On Google accounts this deletes the contact group only: the contacts in it stay in \"myContacts\", which holds every contact and can not be deleted itself."
+        ],
         "x-ee-action": "destructive",
         "x-ee-group": "contacts"
       }
@@ -18095,6 +18100,7 @@
       "post": {
         "summary": "Create a contact",
         "operationId": "postV1AccountAccountAddressbookAddressbookContact",
+        "description": "Adds a contact to an address book and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18253,6 +18259,7 @@
       "get": {
         "summary": "Get a contact",
         "operationId": "getV1AccountAccountAddressbookAddressbookContactContact",
+        "description": "Reads one contact: names, email addresses, phone numbers, postal addresses, organization, notes and metadata.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18412,7 +18419,7 @@
       "put": {
         "summary": "Update a contact",
         "operationId": "putV1AccountAccountAddressbookAddressbookContactContact",
-        "description": "Replaces the fields given. A list field (emails, phones, ...) is replaced as a whole.",
+        "description": "Changes the fields given and returns the contact as stored. Fields left out stay as they are, and a list field (emails, phones, addresses and the like) is replaced as a whole.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18581,6 +18588,7 @@
       "delete": {
         "summary": "Delete a contact",
         "operationId": "deleteV1AccountAccountAddressbookAddressbookContactContact",
+        "description": "Deletes a contact from an address book.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18743,6 +18751,7 @@
       "get": {
         "summary": "Download a contact photo",
         "operationId": "getV1AccountAccountAddressbookAddressbookContactContactPhoto",
+        "description": "Returns the contact's photo as an image.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -18902,6 +18911,7 @@
       "put": {
         "summary": "Set a contact photo",
         "operationId": "putV1AccountAccountAddressbookAddressbookContactContactPhoto",
+        "description": "Sets or replaces the contact's photo with a JPEG, PNG or GIF image of up to 4 MB.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19070,7 +19080,7 @@
       "delete": {
         "summary": "Remove a contact photo",
         "operationId": "deleteV1AccountAccountAddressbookAddressbookContactContactPhoto",
-        "description": "Not available on Microsoft 365, which only allows replacing a photo.",
+        "description": "Removes the contact's photo.<br/><br/>Not available on Microsoft 365 accounts, which only allow replacing a contact photo.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19225,6 +19235,9 @@
           }
         },
         "x-ee-impact": "destructive",
+        "x-ee-behavior": [
+          "Not available on Microsoft 365 accounts, which only allow replacing a contact photo."
+        ],
         "x-ee-action": "destructive",
         "x-ee-group": "contacts"
       }
@@ -19233,6 +19246,7 @@
       "get": {
         "summary": "Download a contact as vCard",
         "operationId": "getV1AccountAccountAddressbookAddressbookContactContactVcf",
+        "description": "Returns the contact as a vCard (.vcf) document.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19394,6 +19408,7 @@
       "get": {
         "summary": "List contacts",
         "operationId": "getV1AccountAccountAddressbookAddressbookContacts",
+        "description": "Lists the contacts of an address book, a page at a time. The results can be narrowed by text in the name, organization, email address or phone number, or by metadata.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19602,7 +19617,7 @@
       "post": {
         "summary": "Import contacts from vCard",
         "operationId": "postV1AccountAccountAddressbookAddressbookContactsImport",
-        "description": "Creates a contact from every vCard in the document.",
+        "description": "Creates a contact from every vCard in the document and returns the contacts as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19761,7 +19776,7 @@
       "get": {
         "summary": "List address books",
         "operationId": "getV1AccountAccountAddressbooks",
-        "description": "Contact folders on Microsoft 365, contact groups on Google (\"myContacts\" holds every contact), address books on CardDAV.",
+        "description": "Lists the account's address books. Each entry tells whether it is the default one (which every contact endpoint also accepts as `primary`), whether the account can only read it, and its kind: a contact folder on Microsoft 365, a contact group on Google (\"myContacts\" holds every contact) or an address book on CardDAV.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -19897,6 +19912,7 @@
       "post": {
         "summary": "Create an address book",
         "operationId": "postV1AccountAccountAddressbooks",
+        "description": "Creates an address book (a contact folder, a contact group or a CardDAV address book) and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -20178,7 +20194,7 @@
       "get": {
         "summary": "Calendar, contacts and tasks status",
         "operationId": "getV1AccountAccountCalendarcontacts",
-        "description": "Which backend serves the account, what access its authorization carries for calendars, contacts and tasks (write, read or none), whether sync is on, and the state of the last sync round.",
+        "description": "Which backend serves the account (Microsoft Graph, Google or CalDAV/CardDAV), what access its authorization carries for calendars, contacts and tasks (write, read or none), whether sync is on for each, and how the last sync round went. A calendar, contacts or tasks request refused with a 403 for missing access can be checked against it.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -20316,6 +20332,7 @@
       "get": {
         "summary": "Get a calendar",
         "operationId": "getV1AccountAccountCalendarCalendar",
+        "description": "Reads one calendar: its name, description, color, time zone, owner, and what the account can do with it.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -20463,7 +20480,7 @@
       "put": {
         "summary": "Update a calendar",
         "operationId": "putV1AccountAccountCalendarCalendar",
-        "description": "Microsoft 365 only allows renaming a calendar.",
+        "description": "Changes the fields given and returns the calendar as stored. `capabilities.update` of the calendar lists the fields its provider allows to change.<br/><br/>Only Google accounts can change the description and time zone of a calendar. On Microsoft 365 and CalDAV accounts a calendar can only be renamed, and a request changing anything else is refused.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -20614,6 +20631,9 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "Only Google accounts can change the description and time zone of a calendar. On Microsoft 365 and CalDAV accounts a calendar can only be renamed, and a request changing anything else is refused."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       },
@@ -20771,7 +20791,7 @@
       "post": {
         "summary": "Create an event",
         "operationId": "postV1AccountAccountCalendarCalendarEvent",
-        "description": "Creates an event and returns it as stored. When the event has attendees the provider emails them the invitation. An Idempotency-Key header makes a retried request return the event the first one created.",
+        "description": "Creates an event and returns it as stored. When the event has attendees they get an invitation, as `notify` says. An `Idempotency-Key` header makes a retried request return the event the first one created instead of creating another.<br/><br/>Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.<br/><br/>On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -20937,6 +20957,10 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.",
+          "On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       }
@@ -20945,6 +20969,7 @@
       "get": {
         "summary": "Get an event",
         "operationId": "getV1AccountAccountCalendarCalendarEventEvent",
+        "description": "Reads one event: its times, location, description, organizer, attendees and their answers, recurrence, online meeting link and metadata.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -21104,7 +21129,7 @@
       "put": {
         "summary": "Update an event",
         "operationId": "putV1AccountAccountCalendarCalendarEventEvent",
-        "description": "Changes the fields given and returns the event as stored. Attendees are notified as `notify` says.",
+        "description": "Changes the fields given and returns the event as stored. For an occurrence of a recurring event, `scope` says whether the change applies to that occurrence, to it and the ones after it, or to the whole series. Attendees are notified as `notify` says.<br/><br/>Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.<br/><br/>On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -21297,13 +21322,17 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.",
+          "On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       },
       "delete": {
         "summary": "Delete an event",
         "operationId": "deleteV1AccountAccountCalendarCalendarEventEvent",
-        "description": "Deletes the event, or the series an occurrence belongs to with scope=series. When the account organizes a meeting the attendees get a cancellation.",
+        "description": "Deletes the event. For an occurrence of a recurring event, `scope` says whether that occurrence, it and the ones after it, or the whole series is removed. When the account organizes a meeting the attendees get a cancellation, as `notify` says, with `comment` included.<br/><br/>Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.<br/><br/>On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -21499,6 +21528,10 @@
           }
         },
         "x-ee-impact": "destructive",
+        "x-ee-behavior": [
+          "Microsoft 365 always emails the attendees of an event that has any, and refuses notify=none for such an event.",
+          "On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends."
+        ],
         "x-ee-action": "destructive",
         "x-ee-group": "calendar"
       }
@@ -21507,6 +21540,7 @@
       "get": {
         "summary": "Download an event attachment",
         "operationId": "getV1AccountAccountCalendarCalendarEventEventAttachmentAttachment",
+        "description": "Returns the content of a file attached to an event.<br/><br/>On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -21672,12 +21706,16 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API."
+        ],
         "x-ee-action": "read",
         "x-ee-group": "calendar"
       },
       "delete": {
         "summary": "Delete an event attachment",
         "operationId": "deleteV1AccountAccountCalendarCalendarEventEventAttachmentAttachment",
+        "description": "Removes a file from an event.<br/><br/>On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -21844,6 +21882,9 @@
           }
         },
         "x-ee-impact": "destructive",
+        "x-ee-behavior": [
+          "On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API."
+        ],
         "x-ee-action": "destructive",
         "x-ee-group": "calendar"
       }
@@ -21852,7 +21893,7 @@
       "get": {
         "summary": "List event attachments",
         "operationId": "getV1AccountAccountCalendarCalendarEventEventAttachments",
-        "description": "On Google accounts attachments are Drive links, listed with their url.",
+        "description": "Lists the files attached to an event, with their name, type and size.<br/><br/>On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22006,13 +22047,16 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API."
+        ],
         "x-ee-action": "read",
         "x-ee-group": "calendar"
       },
       "post": {
         "summary": "Add an event attachment",
         "operationId": "postV1AccountAccountCalendarCalendarEventEventAttachments",
-        "description": "Not available on Google accounts, whose events only link Drive files. On CalDAV a file is stored inline up to a size limit when the server offers no attachment store.",
+        "description": "Attaches a file of up to 25 MB to an event and returns the attachment ID.<br/><br/>On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API.<br/><br/>On a CalDAV server that has no attachment store of its own, the file is stored inside the event, up to 1 MB.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22175,6 +22219,10 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "On Google accounts the attachments of an event are links to Drive files. They are listed with their url, and they can not be downloaded, added or removed through this API.",
+          "On a CalDAV server that has no attachment store of its own, the file is stored inside the event, up to 1 MB."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       }
@@ -22183,6 +22231,7 @@
       "get": {
         "summary": "Download an event as iCalendar",
         "operationId": "getV1AccountAccountCalendarCalendarEventEventIcs",
+        "description": "Returns the event as an iCalendar (.ics) document, for importing it elsewhere or attaching it to a message.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22344,7 +22393,7 @@
       "post": {
         "summary": "Answer an event invitation",
         "operationId": "postV1AccountAccountCalendarCalendarEventEventRsvp",
-        "description": "Accepts, tentatively accepts or declines an event the account was invited to, in the account's calendar, and tells the organizer unless notify is none.",
+        "description": "Accepts, tentatively accepts or declines an event the account was invited to, records the answer in the account's calendar and returns the event. The organizer is told unless `notify` is none.<br/><br/>On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22507,6 +22556,9 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "On CalDAV accounts whose server does not send meeting messages itself, EmailEngine emails the invitation, update, cancellation or reply through the account's own submit queue, so it is delivered like any other message the account sends."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       }
@@ -22515,7 +22567,7 @@
       "post": {
         "summary": "Import an event from iCalendar",
         "operationId": "postV1AccountAccountCalendarCalendarEventImport",
-        "description": "Creates an event from an iCalendar (.ics) document. Attendees are not notified.",
+        "description": "Creates an event from an iCalendar (.ics) document and returns it as stored. Attendees are not notified.<br/><br/>On Microsoft 365 and Google accounts a recurring event whose occurrences were changed can not be imported; import the series alone. CalDAV accounts store the document as it is, and refuse it with a 409 when the calendar already holds an event with its UID.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22666,6 +22718,9 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "On Microsoft 365 and Google accounts a recurring event whose occurrences were changed can not be imported; import the series alone. CalDAV accounts store the document as it is, and refuse it with a 409 when the calendar already holds an event with its UID."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "calendar"
       }
@@ -22674,7 +22729,7 @@
       "get": {
         "summary": "List events of a calendar",
         "operationId": "getV1AccountAccountCalendarCalendarEvents",
-        "description": "Events of one calendar inside a time window, ordered by start.",
+        "description": "Lists the events of one calendar that fall inside a time window of at most 400 days, ordered by start. Recurring events are expanded into their occurrences unless `expand` is false. The results can be narrowed by text or by metadata and are returned a page at a time.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -22917,7 +22972,7 @@
       "get": {
         "summary": "List calendars",
         "operationId": "getV1AccountAccountCalendars",
-        "description": "Every calendar the provider lists for the account, its own and those shared with it, with what each one allows.",
+        "description": "Lists every calendar the provider has for the account, its own and those shared with it. Each entry tells whether it is the default calendar (which every calendar endpoint also accepts as `primary`), whether the account can only read it, which components it holds, and which of its fields can be changed.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -23053,6 +23108,7 @@
       "post": {
         "summary": "Create a calendar",
         "operationId": "postV1AccountAccountCalendars",
+        "description": "Creates a calendar for the account and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -23199,7 +23255,7 @@
       "get": {
         "summary": "Search contacts",
         "operationId": "getV1AccountAccountContactsSearch",
-        "description": "Searches the account's contacts by name, email or phone, through the provider's own search.",
+        "description": "Searches every address book of the account for contacts whose name, email address or phone number matches, through the provider's own search.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -23350,7 +23406,7 @@
       "get": {
         "summary": "List events of every calendar",
         "operationId": "getV1AccountAccountEvents",
-        "description": "Events of all the account's calendars (or the ones named in `calendars`) inside a time window, ordered by start.",
+        "description": "Lists the events of all the account's calendars, or of the ones named in `calendars`, that fall inside a time window of at most 400 days, ordered by start. Recurring events are expanded into their occurrences unless `expand` is false. The results can be narrowed by text or by metadata and are returned a page at a time.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -24366,7 +24422,7 @@
       "post": {
         "summary": "Check free/busy",
         "operationId": "postV1AccountAccountFreebusy",
-        "description": "The busy times of the account (and, on Microsoft 365 and Google, of other addresses its organization shares them for) inside a window.",
+        "description": "Returns the busy times of up to 20 addresses inside a window of at most 400 days, one schedule per address. On Microsoft 365 and Google these can be other people of the account's organization, as far as the organization shares their availability; an address whose times are not available gets an error in its entry.<br/><br/>CalDAV accounts report the busy times of the account's own addresses only. Any other address gets an error in its entry instead of busy times.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -24506,6 +24562,9 @@
           }
         },
         "x-ee-impact": "readonly",
+        "x-ee-behavior": [
+          "CalDAV accounts report the busy times of the account's own addresses only. Any other address gets an error in its entry instead of busy times."
+        ],
         "x-ee-action": "read",
         "x-ee-group": "calendar"
       }
@@ -28700,6 +28759,7 @@
       "get": {
         "summary": "Get a task list",
         "operationId": "getV1AccountAccountTasklistTasklist",
+        "description": "Reads one task list: its name and whether it is the default one.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -28847,6 +28907,7 @@
       "put": {
         "summary": "Rename a task list",
         "operationId": "putV1AccountAccountTasklistTasklist",
+        "description": "Changes the name of a task list and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29154,6 +29215,7 @@
       "post": {
         "summary": "Create a task",
         "operationId": "postV1AccountAccountTasklistTasklistTask",
+        "description": "Adds a task to a task list and returns it as stored.<br/><br/>Microsoft To Do has no cancelled status, and Google Tasks keeps only open (needsAction) and completed tasks. Any other status is refused on those accounts.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29304,6 +29366,9 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "Microsoft To Do has no cancelled status, and Google Tasks keeps only open (needsAction) and completed tasks. Any other status is refused on those accounts."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "tasks"
       }
@@ -29312,6 +29377,7 @@
       "get": {
         "summary": "Get a task",
         "operationId": "getV1AccountAccountTasklistTasklistTaskTask",
+        "description": "Reads one task: its title, notes, status, due date, priority, completion time and the task it is a subtask of.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29471,7 +29537,7 @@
       "put": {
         "summary": "Change a task",
         "operationId": "putV1AccountAccountTasklistTasklistTaskTask",
-        "description": "Fields left out stay as they are. Setting status to completed completes the task.",
+        "description": "Changes the fields given and returns the task as stored. Fields left out stay as they are. Setting `status` to completed completes the task, and setting it back to needsAction reopens it.<br/><br/>Microsoft To Do has no cancelled status, and Google Tasks keeps only open (needsAction) and completed tasks. Any other status is refused on those accounts.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29634,12 +29700,16 @@
             }
           }
         },
+        "x-ee-behavior": [
+          "Microsoft To Do has no cancelled status, and Google Tasks keeps only open (needsAction) and completed tasks. Any other status is refused on those accounts."
+        ],
         "x-ee-action": "write",
         "x-ee-group": "tasks"
       },
       "delete": {
         "summary": "Delete a task",
         "operationId": "deleteV1AccountAccountTasklistTasklistTaskTask",
+        "description": "Deletes a task from its list.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29802,6 +29872,7 @@
       "get": {
         "summary": "List tasks",
         "operationId": "getV1AccountAccountTasklistTasklistTasks",
+        "description": "Lists the tasks of a task list, a page at a time. Completed and cancelled tasks are left out unless `showCompleted` is true.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -29987,7 +30058,7 @@
       "get": {
         "summary": "List task lists",
         "operationId": "getV1AccountAccountTasklists",
-        "description": "Microsoft To Do lists on Microsoft 365, task lists on Google, calendars that hold tasks (VTODO) on CalDAV.",
+        "description": "Lists the account's task lists: Microsoft To Do lists on Microsoft 365, task lists on Google, and calendars that hold tasks (VTODO) on CalDAV. Each entry tells whether it is the default list, which every task endpoint also accepts as `primary`.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -30123,6 +30194,7 @@
       "post": {
         "summary": "Create a task list",
         "operationId": "postV1AccountAccountTasklists",
+        "description": "Creates a task list and returns it as stored.",
         "parameters": [
           {
             "name": "x-ee-timeout",
