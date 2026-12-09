@@ -54,16 +54,25 @@ test.describe('calendar and contacts pages', () => {
         await page.fill('#name', `E2E Calendar App ${RUN}`);
         await page.fill('#clientId', '00000000-0000-0000-0000-000000000001');
         await page.fill('#clientSecret', 'secret');
+        // each level is a radio inside the row's level menu (ui/level-menu): open it, pick the level
+        const pick = async (name, level) => {
+            await page.locator(`#${name}Toggle`).click();
+            await page.locator(`label[for="${name}${level}"]`).click();
+            await expect(page.locator(`#${name}Toggle`)).toHaveAttribute('aria-expanded', 'false');
+        };
         await expect(page.locator('#calendarAccessNone')).toBeChecked();
-        await page.locator('#calendarAccessRead').check();
-        await page.locator('#contactsAccessWrite').check();
+        await pick('calendarAccess', 'Read');
+        await pick('contactsAccess', 'Write');
         await expect(page.locator('#tasksAccessNone')).toBeChecked();
-        await page.locator('#tasksAccessWrite').check();
+        await pick('tasksAccess', 'Write');
+        await expect(page.locator('#tasksAccessToggle')).toHaveText('Read and write');
+        // the scopes beside the rows follow the choices before anything is saved
+        await expect(page.locator('#oauth-access tr[data-permission="calendar"]')).toContainText('Calendars.Read');
         await page.getByRole('button', { name: 'Register app' }).click();
 
         await expect(page).toHaveURL(/\/admin\/config\/oauth\/app\//);
-        // the required-scopes card lists each feature with its access and the Graph permissions to grant
-        const permissions = page.locator('#app-permissions');
+        // the Access card lists each feature with its access and the Graph permissions to grant
+        const permissions = page.locator('#oauth-access');
         const row = feature => permissions.locator(`tr[data-permission="${feature}"]`);
         await expect(row('calendar').locator('td[data-label="Access"]')).toHaveText('Read only');
         await expect(row('calendar')).toContainText('Calendars.Read');

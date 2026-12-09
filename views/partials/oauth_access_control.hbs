@@ -1,0 +1,23 @@
+{{!-- The Access cell of one row of the editable Access card (views/partials/oauth_access.hbs), in its
+row context. A calendar, contacts or tasks row (it has a level) gets a level menu. Mail has levels
+only in API mode: the create form renders both cells and the base scope tabs show one
+(data-base-scopes, checkScopesRadio() in oauth_form.hbs); a stored app gets the one its fixed base
+scope needs. The other rows say what they are. --}}
+{{#if level}}
+{{> ui/level-menu name=(concat id "Access") label=label levels=(lookup @root.access.pimLevels id)}}
+{{else}}{{#equals id "mail"}}
+{{#if @root.access.mailLevels}}
+<div data-base-scopes="api" class="{{#unless @root.access.mailApi}}hidden{{/unless}}">
+    {{> ui/level-menu name="mailAccess" label="Mail" levels=@root.access.mailLevels}}
+</div>
+<div data-base-scopes="imap" class="{{#if @root.access.mailApi}}hidden{{/if}}">
+    <span class="font-semibold">Full access</span>
+    <span class="block text-xs text-base-content/60">IMAP has no finer levels</span>
+</div>
+{{else}}
+<span class="font-semibold">{{access}}</span>
+{{#if @root.permissions.application}}<span class="block text-xs text-base-content/60">Every mailbox of the tenant</span>{{/if}}
+{{/if}}
+{{else}}
+<span class="text-base-content/60">{{access}}</span>
+{{/equals}}{{/if}}

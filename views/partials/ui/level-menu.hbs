@@ -1,0 +1,33 @@
+{{!--
+    ui/level-menu - a radio group drawn as a dropdown button, for a row of a settings table that picks
+    one level out of a few, each needing a line of explanation (the Access card of the OAuth2 app
+    form). The toggle shows the chosen level; the menu lists every level with its description. The
+    inputs are real radios inside the menu, so the form posts the choice with no hidden-field sync and
+    a test can check() an input once the menu is open. static/js/oauth-access.js renames the toggle
+    and closes the menu when a level is picked. A level whose value is "none" shows muted.
+      {{> ui/level-menu name="calendarAccess" label="Calendars" levels=levels}}
+    Params:
+      name   - radio group name (required); input ids are the name plus the level's suffix
+      label  - what the levels are of, for the accessible names (required)
+      levels - [{ value, label, description, checked, suffix }] (required)
+    The menu uses the fixed positioning strategy so it is not clipped by the table's scroll wrapper.
+--}}
+<div class="dropdown relative inline-flex w-full sm:w-auto [--strategy:fixed] [--placement:bottom-start]" data-level-menu>
+    <button type="button" class="dropdown-toggle btn btn-outline btn-sm w-full sm:w-44 justify-between gap-2 font-semibold text-base-content border-base-content/25 bg-base-100 hover:bg-base-200 hover:border-base-content/40"
+        aria-haspopup="menu" aria-expanded="false" id="{{name}}Toggle">
+        <span data-level-label class="{{#each levels}}{{#if checked}}{{#equals value "none"}}font-normal text-base-content/60{{/equals}}{{/if}}{{/each}}">{{#each levels}}{{#if checked}}{{label}}{{/if}}{{/each}}</span>
+        <span class="icon-[tabler--chevron-down] size-4 opacity-60"></span>
+    </button>
+    <div class="dropdown-menu dropdown-open:opacity-100 hidden w-72 max-w-[calc(100vw-2rem)] p-1" role="radiogroup" aria-labelledby="{{name}}Toggle">
+        {{#each levels}}
+        <label class="dropdown-item flex items-start gap-2 cursor-pointer py-2 has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-primary" for="{{../name}}{{suffix}}">
+            <input type="radio" class="peer sr-only" id="{{../name}}{{suffix}}" name="{{../name}}" value="{{value}}" data-level-name="{{label}}" {{#if checked}}checked {{/if}}/>
+            <span class="icon-[tabler--check] size-4 mt-0.5 shrink-0 text-primary invisible peer-checked:visible"></span>
+            <span class="min-w-0">
+                <span class="block font-semibold">{{label}}</span>
+                <span class="block text-xs text-base-content/70 whitespace-normal">{{description}}</span>
+            </span>
+        </label>
+        {{/each}}
+    </div>
+</div>

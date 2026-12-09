@@ -15,16 +15,27 @@ const VIEWS_DIR = pathlib.join(__dirname, '..', '..', 'views');
 const PARTIALS_DIR = pathlib.join(VIEWS_DIR, 'partials');
 
 const hbs = handlebars.create();
-registerHandlebarsHelpers(hbs, { gt: { gettext: s => s, ngettext: (a, b, n) => (n === 1 ? a : b) } });
 
-for (const file of listFiles(PARTIALS_DIR, '.hbs')) {
-    const name = pathlib
-        .relative(PARTIALS_DIR, file)
-        .replace(/\.hbs$/, '')
-        .split(pathlib.sep)
-        .join('/');
-    hbs.registerPartial(name, fs.readFileSync(file, 'utf-8'));
+/**
+ * Registers the admin view helpers and every partial under views/partials on a Handlebars instance,
+ * as workers/api.js and vision do in a running server. A route's compiled fragment (compiledFragments
+ * in lib/ui-routes/route-helpers.js) resolves both on the require('handlebars') singleton at render
+ * time, so a test calling such a handler registers them there.
+ * @param {Object} instance - a Handlebars environment
+ */
+function registerViewEnvironment(instance) {
+    registerHandlebarsHelpers(instance, { gt: { gettext: s => s, ngettext: (a, b, n) => (n === 1 ? a : b) } });
+    for (const file of listFiles(PARTIALS_DIR, '.hbs')) {
+        const name = pathlib
+            .relative(PARTIALS_DIR, file)
+            .replace(/\.hbs$/, '')
+            .split(pathlib.sep)
+            .join('/');
+        instance.registerPartial(name, fs.readFileSync(file, 'utf-8'));
+    }
 }
+
+registerViewEnvironment(hbs);
 
 /**
  * @param {string} view - template path relative to views/, e.g. 'partials/oauth_form.hbs'
@@ -43,4 +54,4 @@ function compileTemplate(source) {
     return hbs.compile(source);
 }
 
-module.exports = { compileView, compileTemplate };
+module.exports = { compileView, compileTemplate, registerViewEnvironment };

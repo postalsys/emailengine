@@ -1,7 +1,7 @@
 'use strict';
 
 // The Graph application-permission text appears on the new app form (views/partials/oauth_form.hbs)
-// and on a registered app's page (views/partials/oauth_app_permissions.hbs). Both have to tell an operator
+// and on a registered app's page (views/partials/oauth_access.hbs). Both have to tell an operator
 // weighing the consent the same thing about the optional User.Read.All permission, list the two
 // required permissions, and write the names the same way as the Verify setup dialog does: bare,
 // without quotes. Rendered from the real templates for an Outlook application, so the text is
@@ -17,7 +17,7 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 registerRedisTeardown(redis);
 
 const formTemplate = compileView('partials/oauth_form.hbs');
-const permissionsTemplate = compileView('partials/oauth_app_permissions.hbs');
+const permissionsTemplate = compileView('partials/oauth_access.hbs');
 const { appPermissions } = require('../lib/oauth/app-permissions');
 
 function context() {

@@ -1,0 +1,7 @@
+{{!-- One custom scope of the Access card's editor (oauth_access_custom.hbs). Rendered empty into the
+editor's <template> too, which static/js/oauth-access.js fills in for a scope added in the browser.
+Params:
+  scope - the scope (required, may be empty for the template) --}}
+<li class="badge badge-soft badge-neutral h-auto gap-1 py-0.5 font-mono text-xs wrap-anywhere" data-scope="{{scope}}"><span
+        data-chip-text>{{scope}}</span><button type="button" class="cursor-pointer opacity-60 hover:opacity-100"
+        data-remove-scope aria-label="Remove {{scope}}"><span class="icon-[tabler--x] size-3.5"></span></button></li>

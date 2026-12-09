@@ -101,12 +101,24 @@ test('the calendar, contacts and tasks access is listed with its scopes', async 
         assert.deepEqual(row(permissions, 'calendar'), {
             id: 'calendar',
             label: 'Calendars',
+            description: 'Events, free/busy and invitations',
+            icon: 'icon-[tabler--calendar]',
+            level: 'write',
             access: 'Read and write',
             muted: false,
             scopes: ['Calendars.ReadWrite']
         });
         assert.deepEqual(row(permissions, 'contacts').scopes, ['Contacts.Read']);
-        assert.deepEqual(row(permissions, 'tasks'), { id: 'tasks', label: 'Tasks', access: 'No access', muted: true, scopes: [] });
+        assert.deepEqual(row(permissions, 'tasks'), {
+            id: 'tasks',
+            label: 'Tasks',
+            description: 'Microsoft To Do task lists',
+            icon: 'icon-[tabler--checklist]',
+            level: 'none',
+            access: 'Off',
+            muted: true,
+            scopes: []
+        });
     });
 
     await t.test('an Outlook application app names the application permissions', () => {
@@ -137,7 +149,7 @@ test('custom and disabled scopes', async t => {
     await t.test('a custom scope naming a default is listed once', () => {
         const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', extraScopes: ['User.Read'] });
         assert.deepEqual(row(permissions, 'signin').scopes.slice().sort(), ['User.Read', 'offline_access']);
-        assert.equal(row(permissions, 'custom'), undefined);
+        assert.deepEqual(row(permissions, 'custom').scopes, []);
     });
 
     await t.test('a narrower Gmail scope added by a preset is mail access, not a custom extra', () => {
@@ -148,7 +160,7 @@ test('custom and disabled scopes', async t => {
             extraScopes: ['https://www.googleapis.com/auth/gmail.send']
         });
         assert.deepEqual(row(permissions, 'mail').scopes, ['https://www.googleapis.com/auth/gmail.send']);
-        assert.equal(row(permissions, 'custom'), undefined);
+        assert.deepEqual(row(permissions, 'custom').scopes, []);
     });
 
     await t.test('a custom scope a feature also asks for is listed under the feature only', () => {
@@ -159,7 +171,7 @@ test('custom and disabled scopes', async t => {
             extraScopes: ['https://graph.microsoft.com/Calendars.Read']
         });
         assert.deepEqual(row(permissions, 'calendar').scopes, ['Calendars.Read']);
-        assert.equal(row(permissions, 'custom'), undefined);
+        assert.deepEqual(row(permissions, 'custom').scopes, []);
     });
 
     await t.test("another resource's scope keeps its full name", () => {
@@ -181,4 +193,31 @@ test('custom and disabled scopes', async t => {
 test('apps without a scope table', () => {
     assert.equal(appPermissions({ provider: 'gmailService', baseScopes: 'pubsub' }), null);
     assert.equal(appPermissions({ provider: 'mailRu' }), null);
+});
+
+test('the Access card summary', async t => {
+    await t.test('the mail row names the level the scope lists stand for', () => {
+        assert.equal(row(appPermissions({ provider: 'outlook', baseScopes: 'api' }), 'mail').access, 'Full access');
+        assert.equal(
+            row(appPermissions({ provider: 'outlook', baseScopes: 'api', extraScopes: ['Mail.Read'], skipScopes: ['Mail.ReadWrite', 'Mail.Send'] }), 'mail')
+                .access,
+            'Read only'
+        );
+        assert.equal(row(appPermissions({ provider: 'outlook', baseScopes: 'api', skipScopes: ['Mail.Send'] }), 'mail').access, 'Custom');
+        assert.equal(row(appPermissions({ provider: 'outlook', baseScopes: 'imap' }), 'mail').access, 'Full access');
+        assert.equal(row(appPermissions({ provider: 'outlook', baseScopes: 'imap' }), 'mail').description, 'IMAP and SMTP');
+    });
+
+    await t.test('the footer counts every scope once and copies them one per line', () => {
+        const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', calendarAccess: 'read', extraScopes: ['Files.Read'] });
+        const names = [...new Set(permissions.rows.flatMap(entry => entry.scopes))];
+        assert.equal(permissions.scopeCount, names.length);
+        assert.equal(permissions.copyText, names.join('\n'));
+        assert.ok(names.includes('Calendars.Read') && names.includes('Files.Read'));
+    });
+
+    await t.test('the custom row is always there for an app that takes custom scopes', () => {
+        assert.deepEqual(row(appPermissions({ provider: 'gmail', baseScopes: 'imap' }), 'custom').scopes, []);
+        assert.equal(row(appPermissions({ provider: 'outlookService', baseScopes: 'api' }), 'custom'), undefined, 'client credentials take no scope list');
+    });
 });

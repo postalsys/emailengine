@@ -1,6 +1,7 @@
 {{!-- The OAuth2 application form, shared by the new and edit pages for every provider. Top to bottom it
 asks what the app is (Application), what it connects with (Base scope, which decides which fields and
-sections apply, then the calendar, contacts and tasks access), how it signs in (Credentials) and, optionally, which scopes to add or drop. --}}
+sections apply), what it may do with each mailbox and the scopes that takes (Access, which also says
+where to grant them), and how it signs in (Credentials). --}}
 
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 <div class="space-y-2">
@@ -150,14 +151,10 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
                 {{> graph_app_permissions}}
             </div>
             {{/if}}
-            {{!-- Guarded on providerData.gmailApi, not on one provider: a service account in Gmail API mode
-            takes the same delegated scopes an interactive app takes, so the presets apply to it too --}}
             {{#if providerData.gmailApi}}
-            {{> oauth_scope_presets provider="gmail"}}
             {{> oauth_pubsub_app_select}}
             {{/if}}
             {{#if activeOutlook}}
-            {{> oauth_scope_presets provider="outlook"}}
             {{> oauth_graph_endpoints}}
             {{/if}}
             {{#if activeOutlookService}}
@@ -202,8 +199,15 @@ matching panel visible. Mail.ru has a single mode and no card. --}}
 {{/ui/card}}
 {{/unless}}
 
-{{!-- What the app reaches besides mail, beside the base scope that says what it reaches for mail --}}
-{{> oauth_pim_access}}
+{{!-- What the app may do with each mailbox and the scopes that takes, right after the base scope that
+decides the mail scopes. A Cloud Pub/Sub app reaches no mailbox: the create form renders the card
+hidden while that base scope is chosen (checkScopesRadio() shows it again and disables its inputs
+while hidden), and a stored Pub/Sub app's form leaves it out. Mail.ru has no scope table and keeps
+the plain custom scope lists further down. --}}
+{{#unless activeMailRu}}{{#if (when baseScopesPubsub actionCreate "1")}}
+{{> oauth_access editable=true}}
+<script data-cfasync="false" src="/static/js/oauth-access.js"></script>
+{{/if}}{{/unless}}
 
 {{!-- Hand-rolled rather than ui/card: the whole body is one {{#if}}/{{else}}, which is the shape that
 loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
@@ -487,25 +491,12 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
     </div>
 </div>
 
+{{!-- Mail.ru has no Access card, so its scope lists stay plain text fields --}}
+{{#if activeMailRu}}
 {{#> ui/details summary="Custom scopes" summarySmall="Optional" id="setupScopes" class="card bg-base-100 shadow-md mb-6"
 bodyClass="space-y-4 wrap-anywhere"
 open=(when values.extraScopes true values.skipScopes)}}
-<p>Add scopes beyond the defaults, for example when your application uses the access tokens for other services,
-    or drop default scopes your integration does not need.</p>
-
-{{#if providerData.gmailApi}}
-<div class="alert alert-soft alert-info block">Enable the matching APIs for the project (<em>Enabled APIs &amp;
-    services</em> in the <a href="https://console.cloud.google.com/apis/dashboard" target="_blank"
-        rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Google Cloud console</a>)
-    before adding accounts with new scopes, or token requests will fail.</div>
-{{/if}}
-
-{{#if activeOutlook}}
-<div class="alert alert-soft alert-info block">A Microsoft token is issued for one API, so every scope must come
-    from <code>{{#if baseScopesApi}}https://graph.microsoft.com/{{else}}https://outlook.office.com/{{/if}}</code>
-    while this app uses {{#if baseScopesApi}}MS Graph API{{else}}IMAP and SMTP{{/if}}.</div>
-{{/if}}
-
+<p>Add scopes beyond the defaults, or drop default scopes your integration does not need.</p>
 <div class="grid gap-4 md:grid-cols-2">
     <div>
         {{#> ui/form-field id="extraScopes" label="Additional scopes" error=errors.extraScopes}}
@@ -520,20 +511,12 @@ open=(when values.extraScopes true values.skipScopes)}}
         <textarea class="textarea w-full font-mono{{#if errors.skipScopes}} is-invalid{{/if}}" id="skipScopesList"
             name="skipScopes" rows="5" spellcheck="false" data-enable-grammarly="false"
             placeholder="One scope per line">{{values.skipScopes}}</textarea>
-        <span class="helper-text">Default scopes to leave out, such as
-            {{#if providerData.gmailApi}}<code>https://www.googleapis.com/auth/gmail.modify</code>{{else}}<code>SMTP.Send</code>{{/if}}.</span>
+        <span class="helper-text">Default scopes to leave out.</span>
         {{/ui/form-field}}
     </div>
 </div>
 {{/ui/details}}
-
-{{!-- What the app will have to be granted at the provider, as its page lists it once saved. Rendered
-here from the form's values and kept current by static/js/oauth-scopes-preview.js, which asks the
-server for it as the base scope, the access choices, the cloud and the custom scopes change --}}
-<div id="scopes-preview" data-action-create="{{#if actionCreate}}true{{else}}false{{/if}}" aria-live="polite">
-    {{#if permissions}}{{> oauth_app_permissions}}{{/if}}
-</div>
-<script data-cfasync="false" src="/static/js/oauth-scopes-preview.js"></script>
+{{/if}}
 
 <script data-cfasync="false" nonce="{{cspNonce}}">
 
@@ -543,8 +526,8 @@ server for it as the base scope, the access choices, the cloud and the custom sc
         const pubSubAppElm = document.getElementById('pubSubApp');
 
         /**
-         * Shows the panel whose data-base-scopes matches the selected base scope, and disables the
-         * Pub/Sub selector while its panel is hidden.
+         * Shows the sections whose data-base-scopes matches the selected base scope and disables the
+         * fields of the others, and hides the Access card for a Cloud Pub/Sub app.
          */
         function checkScopesRadio() {
             let selected = document.querySelector('.base-scopes-radio:checked');
@@ -556,33 +539,28 @@ server for it as the base scope, the access choices, the cloud and the custom sc
                 return;
             }
 
-            let shownElm = null;
-            document.querySelectorAll('[data-base-scopes]').forEach(sectionElm => {
-                let shown = sectionElm.dataset.baseScopes === selected.value;
-                sectionElm.classList.toggle('hidden', !shown);
-                if (shown) {
-                    shownElm = sectionElm;
-                }
-            });
-
-            if (pubSubAppElm) {
-                // A disabled control is left out of the submitted form, which is how a hidden Pub/Sub
-                // selection stays out of the payload instead of riding along. Only the select is touched
-                // here - which options are selectable belongs to filterPubSubApps() alone.
-                pubSubAppElm.disabled = !shownElm || !shownElm.contains(pubSubAppElm);
-            }
-
-            // A Cloud Pub/Sub app reaches no mailbox: no calendar, contacts or tasks access, and a
-            // choice made under another base scope is not submitted with it
-            let pimElm = document.getElementById('pim-access');
-            if (pimElm) {
+            // A Cloud Pub/Sub app reaches no mailbox: no Access card, and nothing chosen in it under
+            // another base scope is submitted with it. First, so the sections below can disable the
+            // mail levels of a mode not chosen inside a shown card
+            let accessElm = document.getElementById('oauth-access');
+            if (accessElm) {
                 let off = selected.value === 'pubsub';
-                pimElm.classList.toggle('hidden', off);
-                pimElm.querySelectorAll('input').forEach(inputElm => {
+                accessElm.classList.toggle('hidden', off);
+                accessElm.querySelectorAll('input, textarea').forEach(inputElm => {
                     inputElm.disabled = off;
                 });
             }
 
+            // The base scope card's panels and the two mail cells of the Access card. A hidden section's
+            // controls are disabled, so nothing chosen under another base scope is submitted with this
+            // one. Which Pub/Sub options are selectable belongs to filterPubSubApps() alone.
+            document.querySelectorAll('[data-base-scopes]').forEach(sectionElm => {
+                let shown = sectionElm.dataset.baseScopes === selected.value;
+                sectionElm.classList.toggle('hidden', !shown);
+                sectionElm.querySelectorAll('input, select, textarea').forEach(fieldElm => {
+                    fieldElm.disabled = !shown;
+                });
+            });
         }
 
         document.querySelectorAll('.base-scopes-radio').forEach(radioElm => {
@@ -684,120 +662,6 @@ server for it as the base scope, the access choices, the cloud and the custom sc
             };
             authorityElm.addEventListener('change', checkAuthorityState);
             checkAuthorityState();
-        }
-
-        const accountTypeButtons = document.querySelectorAll('.account-type-btn');
-        const extraScopesElm = document.querySelector('textarea#extraScopes');
-        const skipScopesElm = document.querySelector('textarea[name="skipScopes"]');
-        const customScopesCard = document.getElementById('setupScopes');
-
-        // Scope configurations
-        const scopeConfigs = {
-            gmail: {
-                normal: {
-                    extraScopes: [],
-                    skipScopes: []
-                },
-                readonly: {
-                    extraScopes: [
-                        'https://www.googleapis.com/auth/gmail.readonly',
-                        'https://www.googleapis.com/auth/gmail.labels'
-                    ],
-                    skipScopes: ['https://www.googleapis.com/auth/gmail.modify']
-                },
-                readonlysend: {
-                    extraScopes: [
-                        'https://www.googleapis.com/auth/gmail.readonly',
-                        'https://www.googleapis.com/auth/gmail.send',
-                        'https://www.googleapis.com/auth/gmail.labels'
-                    ],
-                    skipScopes: ['https://www.googleapis.com/auth/gmail.modify']
-                },
-                sendonly: {
-                    extraScopes: ['https://www.googleapis.com/auth/gmail.send'],
-                    skipScopes: ['https://www.googleapis.com/auth/gmail.modify']
-                }
-            },
-            outlook: {
-                normal: {
-                    extraScopes: [],
-                    skipScopes: []
-                },
-                readonly: {
-                    extraScopes: ['Mail.Read'],
-                    skipScopes: ['Mail.ReadWrite', 'Mail.Send']
-                },
-                readonlysend: {
-                    extraScopes: ['Mail.Read'],
-                    skipScopes: ['Mail.ReadWrite']
-                },
-                sendonly: {
-                    extraScopes: [],
-                    skipScopes: ['Mail.ReadWrite']
-                }
-            }
-        };
-
-        /**
-         * Updates the extra and skip scopes textareas based on the selected account type preset.
-         * Preserves any third-party scopes that are not managed by the preset configurations.
-         *
-         * @param {string} provider - The OAuth provider ('gmail' or 'outlook')
-         * @param {string} type - The account type ('normal', 'readonly', 'readonlysend', 'sendonly')
-         */
-        function updateScopesFromAccountType(provider, type) {
-            if (!extraScopesElm || !skipScopesElm) {
-                return;
-            }
-
-            let config = scopeConfigs[provider] && scopeConfigs[provider][type];
-
-            if (!config) {
-                return;
-            }
-
-            // Get current scopes and filter out managed ones
-            let currentExtraScopes = extraScopesElm.value.split('\n').map(s => s.trim()).filter(s => s);
-            let currentSkipScopes = skipScopesElm.value.split('\n').map(s => s.trim()).filter(s => s);
-
-            // Filter out managed scopes to preserve third-party scopes
-            let unmanagedExtraScopes = currentExtraScopes.filter(scope =>
-                !managedScopes[provider].extra.includes(scope)
-            );
-            let unmanagedSkipScopes = currentSkipScopes.filter(scope =>
-                !managedScopes[provider].skip.includes(scope)
-            );
-
-            // Combine unmanaged scopes with new configuration
-            let newExtraScopes = [...config.extraScopes, ...unmanagedExtraScopes];
-            let newSkipScopes = [...config.skipScopes, ...unmanagedSkipScopes];
-
-            // Update textarea values
-            extraScopesElm.value = newExtraScopes.join('\n');
-            skipScopesElm.value = newSkipScopes.join('\n');
-
-            // Expand the custom scopes card when the preset left anything in it
-            customScopesCard.open = newExtraScopes.length > 0 || newSkipScopes.length > 0;
-        }
-
-        // The scopes the preset buttons own: every scope any preset adds or skips. Derived from the presets
-        // so a scope added to one cannot be left behind when another preset replaces it
-        const managedScopes = Object.fromEntries(
-            Object.entries(scopeConfigs).map(([provider, presets]) => [
-                provider,
-                {
-                    extra: [...new Set(Object.values(presets).flatMap(preset => preset.extraScopes))],
-                    skip: [...new Set(Object.values(presets).flatMap(preset => preset.skipScopes))]
-                }
-            ])
-        );
-
-        for (let btn of accountTypeButtons) {
-            btn.addEventListener('click', function () {
-                const provider = this.getAttribute('data-provider');
-                const type = this.getAttribute('data-type');
-                updateScopesFromAccountType(provider, type);
-            });
         }
 
         // Shared by the new/edit pages: gmailService credential-file loaders

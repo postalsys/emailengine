@@ -216,30 +216,39 @@ test('views', async t => {
 
 test('the OAuth2 app form offers the calendar and contacts access and keeps the stored choice', () => {
     const { oauth2ProviderData } = require('../lib/oauth2-apps');
+    const { scopesPreviewContext, accessFormContext } = require('../lib/ui-routes/oauth-form-context');
     const form = compileView('partials/oauth_form.hbs');
-    const context = provider => ({
-        [`active${oauth2ProviderData(provider).caseName}`]: true,
-        providerData: oauth2ProviderData(provider),
-        values: { provider, baseScopes: 'api', calendarAccess: 'read' },
-        errors: {},
-        pubSubApps: [],
-        baseScopesApi: true,
-        pimEnabled: true,
-        azureClouds: [],
-        mainServiceUrl: 'https://ee.example.com',
-        actionCreate: true
-    });
+    const context = (provider, baseScopes = 'api', extra = {}) => {
+        const values = { provider, baseScopes, calendarAccess: 'read' };
+        const create = extra.actionCreate !== false;
+        return Object.assign(
+            {
+                [`active${oauth2ProviderData(provider).caseName}`]: true,
+                providerData: oauth2ProviderData(provider),
+                values,
+                errors: {},
+                pubSubApps: [],
+                baseScopesApi: baseScopes === 'api',
+                baseScopesPubsub: baseScopes === 'pubsub',
+                azureClouds: [],
+                mainServiceUrl: 'https://ee.example.com',
+                actionCreate: create
+            },
+            scopesPreviewContext(Object.assign({}, values, baseScopes === 'pubsub' ? { baseScopes: 'imap' } : {}), oauth2ProviderData(provider)),
+            accessFormContext(values, { create, hidden: create && baseScopes === 'pubsub' }),
+            extra
+        );
+    };
     const html = form(context('outlook'));
     assert.match(html, /<input[^>]*id="calendarAccessRead"[^>]*checked/);
     assert.match(html, /<input[^>]*id="contactsAccessNone"[^>]*checked/, 'an app that never chose starts with no access');
-    assert.doesNotMatch(form(Object.assign(context('outlook'), { pimEnabled: false })), /calendarAccess/);
     // a Cloud Pub/Sub app reaches no mailbox: the create form keeps the card hidden for its script to
     // show again when another base scope is chosen, and a stored Pub/Sub app's form leaves it out
-    const pubsub = extra => form(Object.assign(context('gmailService'), { baseScopesApi: false, baseScopesPubsub: true }, extra));
-    assert.match(pubsub(), /<div class="card [^"]*\bhidden\b[^"]*" id="pim-access">/);
-    assert.doesNotMatch(pubsub({ actionCreate: false }), /calendarAccess/);
-    assert.match(form(context('gmailService')), /<div class="card [^"]*" id="pim-access">/);
-    assert.doesNotMatch(form(context('gmailService')).match(/<div class="card [^"]*" id="pim-access">/)[0], /\bhidden\b/);
+    const card = html => (html.match(/<div class="card [^"]*" id="oauth-access"/) || [])[0];
+    assert.match(card(form(context('gmailService', 'pubsub'))), /\bhidden\b/);
+    assert.doesNotMatch(form(context('gmailService', 'pubsub', { actionCreate: false })), /calendarAccess/);
+    assert.ok(card(form(context('gmailService'))));
+    assert.doesNotMatch(card(form(context('gmailService'))), /\bhidden\b/);
 });
 
 test('pimEditUpdates() turns the edit form section into the account update', () => {

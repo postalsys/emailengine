@@ -1160,8 +1160,66 @@ test('OAuth2 app forms', async t => {
         assert.equal('skipScopes' in updates, false, 'an absent field is not written');
     });
 
+    await t.test("the Access card's mail level is stored as the scope lists it stands for", async t => {
+        let created;
+        let updates;
+        stub(t, oauth2Apps, {
+            async create(data) {
+                created = data;
+                return { id: 'app-2' };
+            },
+            async get(id) {
+                return {
+                    id,
+                    provider: 'gmail',
+                    baseScopes: 'api',
+                    extraScopes: ['https://www.googleapis.com/auth/gmail.send'],
+                    skipScopes: ['https://www.googleapis.com/auth/gmail.modify']
+                };
+            },
+            async update(id, data) {
+                updates = data;
+                return { id };
+            }
+        });
+
+        const newRoute = route('POST', '/admin/config/oauth/new');
+        const fields = {
+            ...interactiveApp,
+            baseScopes: 'api',
+            mailAccess: 'read',
+            extraScopes: 'https://www.googleapis.com/auth/drive.readonly',
+            skipScopes: ''
+        };
+        const parsed = newRoute.options.validate.payload.validate(fields, newRoute.options.validate.options);
+        assert.ifError(parsed.error);
+        await newRoute.handler(makeRequest({ payload: parsed.value }), makeToolkit());
+        assert.deepEqual(created.extraScopes, [
+            'https://www.googleapis.com/auth/gmail.readonly',
+            'https://www.googleapis.com/auth/gmail.labels',
+            'https://www.googleapis.com/auth/drive.readonly'
+        ]);
+        assert.deepEqual(created.skipScopes, ['https://www.googleapis.com/auth/gmail.modify']);
+        assert.equal('mailAccess' in created, false, 'the level itself is not stored');
+
+        // switching a stored send-only app to full access drops the send-only scopes
+        const editRoute = route('POST', '/admin/config/oauth/edit');
+        const edit = editRoute.options.validate.payload.validate(
+            { ...interactiveApp, app: 'app-2', mailAccess: 'full', extraScopes: '', skipScopes: '' },
+            editRoute.options.validate.options
+        );
+        assert.ifError(edit.error);
+        await editRoute.handler(makeRequest({ payload: edit.value }), makeToolkit());
+        assert.deepEqual(updates.extraScopes, []);
+        assert.deepEqual(updates.skipScopes, []);
+        assert.equal('mailAccess' in updates, false);
+    });
+
     // The form's scope list is the app page's, rendered from the fields the browser posts
     await t.test('the scope preview renders what the form values would ask for', async () => {
+        // the fragment renders with the helpers and partials of the handlebars singleton, which a
+        // running server registers there
+        require('./helpers/admin-templates').registerViewEnvironment(require('handlebars'));
         const previewRoute = route('POST', '/admin/config/oauth/scopes-preview');
         const preview = async fields => {
             const { error, value } = previewRoute.options.validate.payload.validate(fields, previewRoute.options.validate.options);
@@ -1179,8 +1237,12 @@ test('OAuth2 app forms', async t => {
         });
         assert.match(graph.html, /<tr data-permission="calendar">[\s\S]*?Calendars\.ReadWrite/);
         assert.match(graph.html, /<tr data-permission="custom">[\s\S]*?Files\.Read/);
-        assert.match(graph.html, /Disabled, so not requested:[\s\S]*?Mail\.Send/);
+        assert.match(graph.html, /Left out:[\s\S]*?Mail\.Send/);
         assert.doesNotMatch(graph.html, /sign in again/, 'a new app has no accounts to sign in again');
+
+        // a mail level is previewed as the scope lists it is stored as
+        const readOnly = await preview({ provider: 'outlook', baseScopes: 'api', mailAccess: 'read', skipScopes: 'Mail.Send' });
+        assert.match(readOnly.html, /<div data-live="scopes-mail">\s*<ul[^>]*>\s*<li><code[^>]*>Mail\.Read<\/code><\/li>\s*<\/ul>/);
 
         // a Pub/Sub app is granted a role, not scopes
         assert.equal((await preview({ provider: 'gmailService', baseScopes: 'pubsub' })).html, '');

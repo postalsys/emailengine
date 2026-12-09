@@ -17,13 +17,14 @@ const { compileView } = require('./helpers/admin-templates');
 const { oauth2ProviderData, isApiBasedApp } = require('../lib/oauth2-apps');
 const { isSendOnlyGmailApp } = require('../lib/oauth/scope-checker');
 const { appPermissions } = require('../lib/oauth/app-permissions');
+const { accessCardContext } = require('../lib/ui-routes/oauth-form-context');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 
 registerRedisTeardown(redis);
 
 const formTemplate = compileView('partials/oauth_form.hbs');
-const permissionsTemplate = compileView('partials/oauth_app_permissions.hbs');
+const permissionsTemplate = compileView('partials/oauth_access.hbs');
 
 // The view context the OAuth2 app routes build, reduced to what these templates read
 function context(provider, baseScopes, extra = {}) {
@@ -44,7 +45,8 @@ function context(provider, baseScopes, extra = {}) {
 }
 
 function render(provider, baseScopes, { actionCreate = true } = {}) {
-    return formTemplate(context(provider, baseScopes, { actionCreate }));
+    const values = { provider, baseScopes };
+    return formTemplate(context(provider, baseScopes, { actionCreate, ...accessCardContext(values, oauth2ProviderData(provider), { create: actionCreate }) }));
 }
 
 // The scopes the stored app's page tells the operator to enable for mail, short-named for readability.
@@ -146,12 +148,12 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.match(html, /<strong>Gmail API<\/strong>/, 'the read-only row names the mode');
     });
 
-    await t.test('the service account gets the Pub/Sub app selector and the scope presets', () => {
+    await t.test('the service account gets the Pub/Sub app selector and the mail levels', () => {
         // Both belong to the API mode rather than to the interactive provider: the selector arms
-        // watches, and the presets write the delegated scope list
+        // watches, and the mail levels write the delegated scope list
         const html = render('gmailService', 'api');
         assert.match(html, /id="pubSubApp"/);
-        assert.match(html, /id="account-type-card-gmail"/);
+        assert.match(html, /id="mailAccessSend"/);
         assert.doesNotMatch(html.match(/<select[^>]*id="pubSubApp"[^>]*>/)[0], /\bdisabled\b/, 'the selector is usable in API mode');
     });
 
@@ -230,7 +232,7 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         const outlook = render('outlook', 'api');
         assert.match(scopeRadio(outlook, 'api') || '', /id="baseScopesAPI"/);
         assert.doesNotMatch(outlook, /id="pubSubApp"/);
-        assert.doesNotMatch(outlook, /id="account-type-card-gmail"/);
+        assert.match(outlook, /id="mailAccessSend"/, 'an Outlook API app has the same levels');
 
         // Application access has the one mode: its panel is always shown, and there is no strip
         const outlookService = render('outlookService', 'imap');

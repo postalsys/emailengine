@@ -1,6 +1,6 @@
 {{!-- The setup requirements of the two OAuth2 applications whose page has no scope table: a Cloud
 Pub/Sub app (a role, not scopes) and a Mail.ru app. Every other application lists what it has to be
-granted in views/partials/oauth_app_permissions.hbs, built from what it actually requests. --}}
+granted in views/partials/oauth_access.hbs, built from what it actually requests. --}}
 {{#if activeGmailService}}{{#if baseScopesPubsub}}
 <div>Your OAuth2 service app credentials <strong>must</strong> have the following role enabled:</div>
 <ul class="list-disc ps-6 my-2">

@@ -1,0 +1,83 @@
+{{!-- The Access card of an OAuth2 application: one row per thing the app can reach (mail, sign-in,
+calendars, contacts, tasks, custom scopes), the level it has, and the exact scopes that level
+requests, from appPermissions() in lib/oauth/app-permissions.js, which reads the same inputs the
+sign-in requests with. Rendered three ways:
+  - on the app form (editable=true): the levels are pickers (ui/level-menu) and the custom scopes an
+    editor. The form-only values come from accessFormContext() as @root.access;
+  - on a registered app's page (editable unset): the same table, levels as text;
+  - as the fragment POST /admin/config/oauth/scopes-preview returns, from which
+    static/js/oauth-access.js copies every [data-live] element into the form's card, so the scopes
+    follow the choices without the inputs being replaced.
+Hand-rolled rather than ui/card: the header carries the setup guide link and the body is a table. --}}
+<div class="card bg-base-100 shadow-md mb-6{{#if editable}}{{#if @root.access.hidden}} hidden{{/if}}{{/if}}" id="oauth-access"
+    {{#if editable}}data-editable="true" data-action-create="{{#if actionCreate}}true{{else}}false{{/if}}"
+    data-app-base-scopes="{{@root.access.baseScopes}}"{{/if}}>
+    <div class="card-header flex flex-wrap items-center justify-between gap-2">
+        <h6 class="card-title text-primary">{{#if editable}}Access{{else}}Access and scopes{{/if}}</h6>
+        <span data-live="guide">{{#if guideUrl}}<a href="{{guideUrl}}" target="_blank" rel="noopener noreferrer"
+            referrerpolicy="no-referrer" class="link link-animated text-sm">Setup guide <span
+                class="icon-[tabler--external-link] size-3.5 align-text-bottom"></span></a>{{/if}}</span>
+    </div>
+
+    <div class="card-body pb-2">
+        <p class="text-sm text-base-content/80">
+            {{#if editable}}What the app may do with each mailbox it connects. The scopes beside each row are
+            exactly what it requests.{{else}}What this app requests for each mailbox it connects.{{/if}}
+        </p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table ee-table-stack ee-table-wrap">
+            <thead>
+                <tr>
+                    <th class="md:w-[26%]">Used for</th>
+                    <th class="md:w-44">Access</th>
+                    <th>{{#if permissions.application}}Permissions{{else}}Scopes{{/if}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each permissions.rows}}
+                <tr data-permission="{{id}}">
+                    <td>
+                        <div class="flex items-start gap-3">
+                            <span class="grid size-8 shrink-0 place-items-center rounded-md {{#if muted}}bg-base-200 text-base-content/60{{else}}bg-primary/10 text-primary{{/if}}"
+                                data-live="icon-{{id}}"><span class="{{icon}} size-4.5"></span></span>
+                            <span class="min-w-0">
+                                <span class="block font-semibold">{{label}}</span>
+                                <span class="block text-xs text-base-content/70" data-live="desc-{{id}}">{{description}}</span>
+                            </span>
+                        </div>
+                    </td>
+                    <td data-label="Access">
+                        {{#if ../editable}}{{> oauth_access_control}}{{else}}
+                        {{#if muted}}<span class="text-base-content/60">{{access}}</span>{{else}}<span class="font-semibold">{{access}}</span>{{/if}}
+                        {{/if}}
+                    </td>
+                    <td data-label="{{#if ../permissions.application}}Permissions{{else}}Scopes{{/if}}" class="wrap-anywhere">
+                        {{!-- only the editable card's custom row is an editor --}}
+                        {{#equals (when ../editable id "") "custom"}}{{> oauth_access_custom}}{{else}}<div data-live="scopes-{{id}}">{{> oauth_access_scopes}}</div>{{/equals}}
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-body pt-4 space-y-3 text-sm">
+        {{#if editable}}{{#unless permissions.application}}
+        <details class="group" id="leaveOutScopes" {{#if @root.access.skipScopesText}}open{{else if @root.errors.skipScopes}}open{{/if}}>
+            <summary class="cursor-pointer text-base-content/70 hover:text-base-content">Leave out default scopes</summary>
+            <div class="mt-2 max-w-xl">
+                {{#> ui/form-field id="skipScopesList" label="Default scopes to leave out" error=@root.errors.skipScopes}}
+                <textarea class="textarea w-full font-mono{{#if @root.errors.skipScopes}} is-invalid{{/if}}" id="skipScopesList"
+                    name="skipScopes" rows="3" spellcheck="false" data-enable-grammarly="false"
+                    placeholder="One scope per line">{{@root.access.skipScopesText}}</textarea>
+                <span class="helper-text">For a scope the levels above do not cover, such as <code>offline_access</code>.</span>
+                {{/ui/form-field}}
+            </div>
+        </details>
+        {{/unless}}{{/if}}
+
+        <div data-live="footer" class="space-y-2 wrap-anywhere">{{> oauth_access_footer}}</div>
+    </div>
+</div>

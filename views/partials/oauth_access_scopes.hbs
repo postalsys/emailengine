@@ -1,0 +1,10 @@
+{{!-- The scopes of one row of the Access card (views/partials/oauth_access.hbs), in its row context --}}
+{{#if scopes.length}}
+<ul class="flex flex-col gap-0.5">
+    {{#each scopes}}
+    <li><code class="text-sm">{{this}}</code></li>
+    {{/each}}
+</ul>
+{{else}}
+<span class="text-base-content/60">Not requested</span>
+{{/if}}
