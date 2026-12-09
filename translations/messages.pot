@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-08 09:43+0000\n"
+"POT-Creation-Date: 2026-12-09 17:28+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -15,19 +15,19 @@ msgstr ""
 msgid "Requested page not found"
 msgstr ""
 
-#: lib/tools.js:1762
+#: lib/tools.js:1778
 #: lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr ""
 
-#: lib/tools.js:2727
+#: lib/tools.js:2747
 msgid "Signature validation failed"
 msgstr ""
 
-#: lib/tools.js:2750
-#: lib/tools.js:2756
-#: lib/tools.js:2761
+#: lib/tools.js:2770
+#: lib/tools.js:2776
+#: lib/tools.js:2781
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr ""
@@ -92,16 +92,16 @@ msgid "Unexpected server response"
 msgstr ""
 
 #: lib/ui-routes/account-routes.js:221
-#: lib/ui-routes/account-routes.js:730
-#: lib/ui-routes/account-routes.js:877
-#: lib/ui-routes/account-routes.js:890
-#: lib/ui-routes/account-routes.js:938
-#: lib/ui-routes/account-routes.js:1068
-#: lib/ui-routes/account-routes.js:1176
-#: lib/ui-routes/account-routes.js:1234
+#: lib/ui-routes/account-routes.js:736
+#: lib/ui-routes/account-routes.js:883
+#: lib/ui-routes/account-routes.js:896
+#: lib/ui-routes/account-routes.js:944
+#: lib/ui-routes/account-routes.js:1074
+#: lib/ui-routes/account-routes.js:1182
+#: lib/ui-routes/account-routes.js:1240
 #: lib/ui-routes/provider-signin.js:160
-#: lib/ui-routes/route-helpers.js:350
-#: lib/ui-routes/route-helpers.js:373
+#: lib/ui-routes/route-helpers.js:354
+#: lib/ui-routes/route-helpers.js:377
 #: workers/api.js:1138
 msgid "Email Account Setup"
 msgstr ""
@@ -110,14 +110,14 @@ msgstr ""
 msgid "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:755
-#: lib/ui-routes/account-routes.js:789
+#: lib/ui-routes/account-routes.js:761
+#: lib/ui-routes/account-routes.js:795
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:925
-#: lib/ui-routes/account-routes.js:1217
+#: lib/ui-routes/account-routes.js:931
+#: lib/ui-routes/account-routes.js:1223
 msgid "Couldn't set up your account. Try again."
 msgstr ""
 
@@ -129,12 +129,13 @@ msgstr ""
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:241
+#: lib/ui-routes/oauth-config-routes.js:233
 msgid "Unknown"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:248
-#: views/config/license.hbs:28
+#: lib/ui-routes/oauth-config-routes.js:240
+#: views/config/license.hbs:50
+#: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10
 #: views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -143,37 +144,37 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ui-routes/oauth-config-routes.js:250
+#: lib/ui-routes/oauth-config-routes.js:242
 msgid "Indefinite"
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:69
+#: lib/ui-routes/route-helpers.js:73
 msgid "The server unexpectedly closed the connection."
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:71
+#: lib/ui-routes/route-helpers.js:75
 msgid ""
 "The server unexpectedly closed the connection. This usually happens when "
 "attempting to connect to a TLS port without TLS enabled."
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:126
+#: lib/ui-routes/route-helpers.js:130
 msgid ""
 "Connection timed out. A firewall may be blocking the connection, or the "
 "port may be incorrect."
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:133
+#: lib/ui-routes/route-helpers.js:137
 msgid ""
 "The server refused the connection. This typically occurs if the server is "
 "not running, is overloaded, or you are connecting to the wrong host or port."
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:187
+#: lib/ui-routes/route-helpers.js:191
 msgid "Delegated"
 msgstr ""
 
-#: lib/ui-routes/route-helpers.js:188
+#: lib/ui-routes/route-helpers.js:192
 msgid "Using credentials from \"%s\""
 msgstr ""
 
@@ -239,6 +240,12 @@ msgstr ""
 #: views/accounts/contacts.hbs:59
 msgid "%d contact"
 msgid_plural "%d contacts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/index.hbs:10
+msgid "%d account is not connected"
+msgid_plural "%d accounts are not connected"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -498,6 +505,24 @@ msgstr ""
 #: views/accounts/register/validating.hbs:70
 msgid "Continue to review your mail server settings."
 msgstr ""
+
+#: views/accounts/tasks.hbs:76
+msgid "%d completed task hidden"
+msgid_plural "%d completed tasks hidden"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/tasks.hbs:76
+msgid "%d task"
+msgid_plural "%d tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/config/license.hbs:149
+msgid "%d account not connected"
+msgid_plural "%d accounts not connected"
+msgstr[0] ""
+msgstr[1] ""
 
 #: views/config/tls.hbs:416
 msgid "%d certificate"
