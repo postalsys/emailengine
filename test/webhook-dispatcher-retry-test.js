@@ -59,9 +59,12 @@ test('webhook dispatcher does not retry on its own', async t => {
         });
     });
 
-    await t.test('control: the shared retrying dispatcher sends the same POST again', async () => {
+    // The control has to use a request the retrying dispatcher can repeat. undici does not retry a
+    // fetch() whose body was already sent (from 8.14.1; 8.14.0 resent the headers without the body),
+    // so a body-less request is what shows the dropped socket would otherwise be retried
+    await t.test('control: the shared retrying dispatcher sends a body-less request again', async () => {
         await withDroppingServer(async ({ url, requestCount }) => {
-            const res = await fetchCmd(url, { method: 'post', body: '{}', dispatcher: httpAgent.retry });
+            const res = await fetchCmd(url, { method: 'get', dispatcher: httpAgent.retry });
             await res.text();
 
             assert.strictEqual(res.status, 202);

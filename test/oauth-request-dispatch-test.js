@@ -112,6 +112,30 @@ test('Buffer payload dispatcher and Gmail endpoint selection', async t => {
         }
     });
 
+    // undici does not retry a fetch() whose body was sent, even an empty one, so an empty Buffer
+    // has to go out as no body at all for the 429 retry above to happen
+    await t.test('Mail.ru: an empty Buffer payload is sent without a body', async () => {
+        let seen;
+        const server = http.createServer((req, res) => {
+            let size = 0;
+            req.on('data', chunk => (size += chunk.length));
+            req.on('end', () => {
+                seen = { headers: req.headers, size };
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end('{}');
+            });
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        try {
+            await createMailRu().request('fake-token', `http://127.0.0.1:${server.address().port}/mailru-no-body`, 'post', Buffer.alloc(0));
+            assert.strictEqual(seen.size, 0);
+            assert.strictEqual(seen.headers['content-type'], undefined, 'no body means no Content-Type');
+            assert.strictEqual(seen.headers['transfer-encoding'], undefined);
+        } finally {
+            await stopServer(server);
+        }
+    });
+
     await t.test('Mail.ru: non-empty Buffer payload does not retry on 429', async () => {
         const { server, baseUrl, requestCounts } = await startTestServer('always-429');
         try {
