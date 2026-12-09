@@ -51,14 +51,41 @@ test('the OAuth2 app form layout', async t => {
         // connection needs besides credentials follows them, since the Pub/Sub app list is filtered by
         // the project ID entered there
         for (const provider of ['gmail', 'outlook']) {
-            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Connection', 'Access', 'Credentials', 'Change notifications'], provider);
+            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Connection', 'Access', 'Credentials', 'Change notifications', 'Sign-in'], provider);
         }
         assert.deepEqual(cardTitles(render('gmailService')), ['Application', 'Connection', 'Access', 'Credentials', 'Change notifications', 'Pub/Sub topic']);
         // Outlook application access has the one mode, so there is nothing to choose
         assert.deepEqual(cardTitles(render('outlookService', { baseScopes: 'api' })), ['Application', 'Access', 'Credentials', 'Change notifications']);
         assert.match(render('outlookService', { baseScopes: 'api' }), /<input type="hidden" name="baseScopes" value="api" \/>/);
         // Mail.ru has the one mode, so there is nothing to ask
-        assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Credentials']);
+        assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Credentials', 'Sign-in']);
+    });
+
+    await t.test('how users sign in is its own card, which a service account does not have', () => {
+        const html = render('gmail', { values: { enabled: true, title: 'Work mail' } });
+        const signIn = html.slice(html.indexOf('>Sign-in</h6>'));
+        for (const id of ['enabled', 'title', 'googleWorkspaceAccounts']) {
+            assert.ok(openingTag(signIn, id), id);
+        }
+        assert.doesNotMatch(openingTag(html, 'title-field'), /\bhidden\b/);
+        // the title is only shown in the hosted form, so it is hidden, never disabled, while the app
+        // is not listed there: a disabled field would drop the stored title on save
+        const unlisted = render('outlook', { values: { title: 'Work mail' } });
+        assert.match(openingTag(unlisted, 'title-field'), /\bhidden\b/);
+        assert.doesNotMatch(openingTag(unlisted, 'title'), /\bdisabled\b/);
+        assert.equal(openingTag(render('outlook'), 'googleWorkspaceAccounts'), null);
+        for (const provider of ['gmailService', 'outlookService']) {
+            assert.ok(!cardTitles(render(provider)).includes('Sign-in'), provider);
+            assert.equal(openingTag(render(provider), 'enabled'), null, provider);
+        }
+    });
+
+    await t.test('the redirect URL can be copied, and a custom one is told apart from the default', () => {
+        const own = render('gmail', { values: { redirectUrl: 'https://ee.example.com/oauth' } });
+        assert.match(own, /data-copy-target="#redirectUrl"/);
+        assert.match(own, /Change it only if you run your own OAuth2\s+flow/);
+        const custom = render('gmail', { values: { redirectUrl: 'https://app.example.com/cb' } });
+        assert.match(custom, /EmailEngine's own is <code>https:\/\/ee\.example\.com\/oauth<\/code>/);
     });
 
     await t.test('each connection says what it trades off, and its own settings show with it', () => {

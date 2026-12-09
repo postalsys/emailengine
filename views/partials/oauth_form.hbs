@@ -1,8 +1,8 @@
 {{!-- The OAuth2 application form, shared by the new and edit pages for every provider. Top to bottom it
 asks what the app is (Application), how it reaches the mailboxes (Connection, which decides which fields
 and sections apply), what it may do with each mailbox and the scopes that takes (Access, which also says
-where to grant them), how it signs in (Credentials), and what the chosen connection needs besides
-(Change notifications, or the Pub/Sub topic). --}}
+where to grant them), how it signs in (Credentials), what the chosen connection needs besides
+(Change notifications, or the Pub/Sub topic), and how users reach it (Sign-in, interactive apps only). --}}
 
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 <div class="space-y-2">
@@ -44,46 +44,25 @@ where to grant them), how it signs in (Credentials), and what the chosen connect
 </div>
 {{/ui/stat-card}}
 
-{{#> ui/card title="Application" bodyClass="space-y-4"}}
-<div>
-    {{#> ui/form-field id="name" label="Application name" error=errors.name}}
-    <input type="text" class="input{{#if errors.name}} is-invalid{{/if}}" id="name" name="name" value="{{values.name}}"
-        placeholder="For example &quot;My App&quot;" required />
-    <span class="helper-text">Shown in the OAuth2 app list.</span>
-    {{/ui/form-field}}
+{{!-- What the app is called in EmailEngine. How users reach it (the hosted authentication form, its
+button, who may sign in) is the Sign-in card at the end. --}}
+{{#> ui/card title="Application"}}
+<div class="grid gap-4 md:grid-cols-2">
+    <div>
+        {{#> ui/form-field id="name" label="Application name" error=errors.name}}
+        <input type="text" class="input{{#if errors.name}} is-invalid{{/if}}" id="name" name="name" value="{{values.name}}"
+            placeholder="For example &quot;My App&quot;" required />
+        <span class="helper-text">Shown in the OAuth2 app list.</span>
+        {{/ui/form-field}}
+    </div>
+    <div>
+        {{#> ui/form-field id="description" label="Description" error=errors.description}}
+        <input type="text" class="input{{#if errors.description}} is-invalid{{/if}}" id="description" name="description"
+            value="{{values.description}}" />
+        <span class="helper-text">Optional. A note on what this app is used for.</span>
+        {{/ui/form-field}}
+    </div>
 </div>
-
-<div>
-    {{#> ui/form-field id="description" label="Description" error=errors.description}}
-    <input type="text" class="input{{#if errors.description}} is-invalid{{/if}}" id="description" name="description"
-        value="{{values.description}}" />
-    <span class="helper-text">Optional. A note on what this app is used for.</span>
-    {{/ui/form-field}}
-</div>
-
-{{#unless providerData.serviceAccount}}
-<div>
-    {{#> ui/form-field id="title" label="Display title" error=errors.title}}
-    <input type="text" class="input{{#if errors.title}} is-invalid{{/if}}" id="title" name="title"
-        value="{{values.title}}" />
-    <span class="helper-text">Optional. Shown on this app's button in the hosted authentication form.</span>
-    {{/ui/form-field}}
-</div>
-
-<div>
-    {{> ui/checkbox id="enabled" name="enabled" label="Enable this app" checked=values.enabled error=errors.enabled
-    hint="Offer this app as an account type in the hosted authentication form."}}
-</div>
-{{/unless}}
-
-{{#if activeGmail}}
-<div>
-    {{> ui/checkbox id="googleWorkspaceAccounts" name="googleWorkspaceAccounts"
-    label="Accept only Google Workspace accounts" checked=values.googleWorkspaceAccounts
-    error=errors.googleWorkspaceAccounts
-    hint="Shows only Google Workspace accounts on the Gmail sign-in screen, and refuses the setup if a personal account signs in anyway."}}
-</div>
-{{/if}}
 {{/ui/card}}
 
 {{!-- How EmailEngine reaches the mailboxes (the app's base scope), before everything it decides: the
@@ -181,85 +160,76 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
         </div>
         {{/if}}
 
-        <div class="auth-method-section auth-method-section-serviceKey space-y-3{{#unless authMethodIsServiceKey}} hidden{{/unless}}">
-            {{#unless authMethodLocked}}
-            <p class="text-sm">Signs in with a JSON key file downloaded from the Google Cloud console.</p>
-            {{/unless}}
-            <div>
-                {{> ui/btn label="Load from the key file..." variant="info" id="serviceFile"
-                icon="icon-[tabler--cloud-upload]"}}
-                <span class="helper-text">Choose a service account key JSON file to fill in the credentials below.</span>
+        {{!-- Each method opens with what it is and the file that fills in its fields, the way the
+              interactive providers' Credentials card does --}}
+        <div class="auth-method-section auth-method-section-serviceKey flex flex-wrap items-center justify-between gap-3{{#unless authMethodIsServiceKey}} hidden{{/unless}}">
+            <p class="text-sm text-base-content/80">{{#unless authMethodLocked}}Signs in with a JSON key file downloaded
+                from the Google Cloud console.{{else}}To rotate the key, load the new key file or paste its private key below.{{/unless}}</p>
+            {{> ui/btn label="Load from the key file..." style="soft" size="sm" id="serviceFile"
+            icon="icon-[tabler--file-upload]"}}
+        </div>
+
+        <div class="auth-method-section auth-method-section-externalAccount flex flex-wrap items-center justify-between gap-3{{#unless authMethodIsExternalAccount}} hidden{{/unless}}">
+            <p class="text-sm text-base-content/80">{{#unless authMethodLocked}}No long-lived key: EmailEngine exchanges a
+                credential issued by its runtime (GKE, EKS, AKS or any OIDC-emitting workload) for Google access
+                tokens. {{/unless}}The configuration file comes from
+                <code>gcloud iam workload-identity-pools create-cred-config</code>.</p>
+            {{> ui/btn label="Load from the configuration file..." style="soft" size="sm"
+            id="externalAccountFile" icon="icon-[tabler--file-upload]"}}
+        </div>
+
+        <div class="auth-method-section auth-method-section-metadataServer space-y-3{{#unless authMethodIsMetadataServer}} hidden{{/unless}}">
+            <p class="text-sm text-base-content/80">Uses the service account of the VM, GKE workload or Cloud Run
+                service EmailEngine runs on, so there is nothing to store. Grant that service account the
+                <code>Pub/Sub Admin</code> role, and on Compute Engine give the VM the <code>cloud-platform</code>
+                access scope.</p>
+            {{#if actionCreate}}
+            <div class="flex flex-wrap items-center gap-3">
+                {{> ui/btn label="Detect from this host" style="soft" size="sm" id="metadataProbe"
+                icon="icon-[tabler--cloud-search]"}}
+                <span class="helper-text" id="metadataProbeResult" aria-live="polite"></span>
             </div>
+            {{/if}}
         </div>
 
-        <div class="auth-method-section auth-method-section-externalAccount space-y-3{{#unless authMethodIsExternalAccount}} hidden{{/unless}}">
-            {{#unless authMethodLocked}}
-            <p class="text-sm">No long-lived key: EmailEngine exchanges a credential issued by its runtime (GKE,
-                EKS, AKS or any OIDC-emitting workload) for Google access tokens.</p>
-            {{/unless}}
-            <div>
-                {{> ui/btn label="Load from the configuration file..." variant="info"
-                id="externalAccountFile" icon="icon-[tabler--cloud-upload]"}}
-                <span class="helper-text">Select the credential configuration file produced by
-                    <code>gcloud iam workload-identity-pools create-cred-config</code>.</span>
-            </div>
-        </div>
-
-        <div class="auth-method-section auth-method-section-metadataServer{{#unless authMethodIsMetadataServer}} hidden{{/unless}}">
-            <div class="space-y-2">
-                <p class="text-sm">Uses the service account of the VM, GKE workload or Cloud Run service EmailEngine
-                    runs on, so there is nothing to store. Available for Cloud Pub/Sub apps only. Grant that service
-                    account the <code>Pub/Sub Admin</code> role, and on Compute Engine give the VM the
-                    <code>cloud-platform</code> access scope.</p>
-                {{#if actionCreate}}
-                <div class="flex flex-wrap items-center gap-3">
-                    {{> ui/btn label="Detect from this host" variant="info" id="metadataProbe"
-                    icon="icon-[tabler--cloud-search]"}}
-                    <span class="helper-text" id="metadataProbeResult" aria-live="polite"></span>
-                </div>
-                {{/if}}
-            </div>
-        </div>
-
-        <div>
-            {{#> ui/form-field id="googleProjectId" label="Google Cloud project ID" error=errors.googleProjectId}}
-            <input type="text" class="input{{#if errors.googleProjectId}} is-invalid{{/if}}" id="googleProjectId"
-                name="googleProjectId" value="{{values.googleProjectId}}"
-                placeholder="For example &quot;project-name-425411&quot;"
-                required />
-            <span class="helper-text">The project that owns the service account. A Cloud Pub/Sub app creates its
-                topic and subscription there.</span>
-            {{/ui/form-field}}
-        </div>
-
-        {{!-- Not used by the attached service account, which the metadata server identifies. The
-              inputs of a hidden auth-method section are disabled, so their required attribute cannot
-              block the form and their values are not submitted --}}
-        <div
-            class="auth-method-section auth-method-section-serviceKey auth-method-section-externalAccount space-y-4{{#if authMethodIsMetadataServer}} hidden{{/if}}">
-            <div>
+        {{!-- The service account's identity. The email and client ID are not used by the attached
+              service account, which the metadata server identifies: the inputs of a hidden auth-method
+              section are disabled, so their required attribute cannot block the form and their values
+              are not submitted --}}
+        <div class="grid gap-4 md:grid-cols-2">
+            <div class="auth-method-section auth-method-section-serviceKey auth-method-section-externalAccount{{#if authMethodIsMetadataServer}} hidden{{/if}}">
                 {{#> ui/form-field id="serviceClientEmail" label="Service account email" error=errors.serviceClientEmail}}
                 <input type="email" class="input{{#if errors.serviceClientEmail}} is-invalid{{/if}}" id="serviceClientEmail"
                     name="serviceClientEmail" value="{{values.serviceClientEmail}}"
                     placeholder="For example &quot;name@project-123.iam.gserviceaccount.com&quot;"
                     required {{#if authMethodIsMetadataServer}}disabled{{/if}} />
-                <span class="helper-text">Email address of the Google service account.</span>
                 {{/ui/form-field}}
             </div>
 
-            <div>
+            <div class="auth-method-section auth-method-section-serviceKey auth-method-section-externalAccount{{#if authMethodIsMetadataServer}} hidden{{/if}}">
                 {{#> ui/form-field id="serviceClient" label="Service account client ID" error=errors.serviceClient}}
                 <input type="text" class="input{{#if errors.serviceClient}} is-invalid{{/if}}" id="serviceClient"
                     name="serviceClient" value="{{values.serviceClient}}" placeholder="For example &quot;104226123456789012345&quot;"
                     required {{#if authMethodIsMetadataServer}}disabled{{/if}} />
-                <span class="helper-text">Numeric client ID used to configure domain-wide delegation.</span>
+                <span class="helper-text">The numeric ID that domain-wide delegation is granted to.</span>
+                {{/ui/form-field}}
+            </div>
+
+            <div>
+                {{#> ui/form-field id="googleProjectId" label="Google Cloud project ID" error=errors.googleProjectId}}
+                <input type="text" class="input{{#if errors.googleProjectId}} is-invalid{{/if}}" id="googleProjectId"
+                    name="googleProjectId" value="{{values.googleProjectId}}"
+                    placeholder="For example &quot;project-name-425411&quot;"
+                    required />
+                <span class="helper-text">The project that owns the service account. A Cloud Pub/Sub app creates its
+                    topic and subscription there.</span>
                 {{/ui/form-field}}
             </div>
         </div>
 
         <div class="auth-method-section auth-method-section-serviceKey{{#unless authMethodIsServiceKey}} hidden{{/unless}}">
             <div>
-                {{#> ui/form-field id="serviceKey" label="Private key" error=errors.serviceKey}}
+                {{#> ui/form-field id="serviceKey" label="Private key" wide=true error=errors.serviceKey}}
                 <textarea class="textarea w-full droptxt autoselect{{#if errors.serviceKey}} is-invalid{{/if}}"
                     id="serviceKey" name="serviceKey" rows="8" data-enable-grammarly="false" spellcheck="false" {{#if
                     hasServiceKey}}placeholder="Service key is set but not shown&mldr;" {{else}}
@@ -271,7 +241,7 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
 
         <div class="auth-method-section auth-method-section-externalAccount{{#unless authMethodIsExternalAccount}} hidden{{/unless}}">
             <div>
-                {{#> ui/form-field id="externalAccount" label="External account configuration"
+                {{#> ui/form-field id="externalAccount" label="External account configuration" wide=true
                 error=errors.externalAccount}}
                 <textarea
                     class="textarea w-full droptxt autoselect font-mono{{#if errors.externalAccount}} is-invalid{{/if}}"
@@ -281,121 +251,123 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
                     {{else}}
                     placeholder="{&quot;type&quot;:&quot;external_account&quot;,&quot;audience&quot;:&quot;...&quot;,&quot;credential_source&quot;:{&quot;file&quot;:&quot;/var/run/secrets/...&quot;}}"
                     {{/if}}>{{values.externalAccount}}</textarea>
-                <span class="helper-text">Paste the JSON produced by
-                    <code>gcloud iam workload-identity-pools create-cred-config</code>. Only the
-                    <code>file</code> and <code>url</code> credential sources are supported.</span>
+                <span class="helper-text">Paste the file's JSON, or load it above. Only the <code>file</code> and
+                    <code>url</code> credential sources are supported.</span>
                 {{/ui/form-field}}
             </div>
         </div>
 
         {{else}}
 
-        {{#if activeGmail}}
-        <div>
-            {{> ui/btn label="Load from the client JSON file..." variant="info" id="gmailConfigFile"
-            icon="icon-[tabler--cloud-upload]"}}
-            <span class="helper-text">Fills in the fields below from the client file downloaded from the Google Cloud
-                console.</span>
-        </div>
-        {{/if}}
-
-        <div>
-            {{#> ui/form-field id="clientId" label=(when providerData.microsoft "Application (client) ID" "Client ID") error=errors.clientId}}
-            <input type="text" class="input{{#if errors.clientId}} is-invalid{{/if}}" id="clientId" name="clientId"
-                value="{{values.clientId}}" required />
-            <span class="helper-text">
-                {{#if activeGmail}}From APIs &amp; Services &gt; Credentials in the Google Cloud console.{{/if}}
-                {{#if providerData.microsoft}}From the Overview page of the app registration in Microsoft
-                Entra.{{/if}}
+        {{!-- One line says where every value comes from, so the fields need no helper of their own
+              except where the provider's console makes a common mistake easy --}}
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-base-content/80">
+                {{#if activeGmail}}From the OAuth client under <em>APIs &amp; Services &gt; Credentials</em> in the
+                Google Cloud console.{{/if}}
+                {{#if providerData.microsoft}}From the app registration in Microsoft Entra, whose
+                <em>Overview</em> page lists the IDs.{{/if}}
                 {{#if activeMailRu}}From the settings of your Mail.ru OAuth2 application.{{/if}}
-            </span>
-            {{/ui/form-field}}
+            </p>
+            {{#if activeGmail}}
+            {{> ui/btn label="Load from the client JSON file..." style="soft" size="sm" id="gmailConfigFile"
+            icon="icon-[tabler--file-upload]"}}
+            {{/if}}
         </div>
 
-        <div>
-            {{#> ui/form-field id="clientSecret" label="Client secret" error=errors.clientSecret}}
-            {{> ui/secret-field id="clientSecret" value=values.clientSecret toggleId="showClientSecret"
-            toggleLabel="Show client secret" error=errors.clientSecret required=(when hasClientSecret "" "required")
-            placeholder=(when hasClientSecret "Set, not shown. Leave empty to keep it." "")}}
-            <span class="helper-text">
-                {{#if activeGmail}}Shown next to the client ID in the Google Cloud console.{{/if}}
-                {{#if providerData.microsoft}}The secret's Value from Certificates &amp; secrets, not its Secret
-                ID.{{/if}}
-                {{#if activeMailRu}}From the settings of your Mail.ru OAuth2 application.{{/if}}
-            </span>
-            {{/ui/form-field}}
+        <div class="grid gap-4 md:grid-cols-2">
+            <div>
+                {{#> ui/form-field id="clientId" label=(when providerData.microsoft "Application (client) ID" "Client ID") error=errors.clientId}}
+                <input type="text" class="input{{#if errors.clientId}} is-invalid{{/if}}" id="clientId" name="clientId"
+                    value="{{values.clientId}}" required />
+                {{/ui/form-field}}
+            </div>
+
+            <div>
+                {{#> ui/form-field id="clientSecret" label="Client secret" error=errors.clientSecret}}
+                {{> ui/secret-field id="clientSecret" value=values.clientSecret toggleId="showClientSecret"
+                toggleLabel="Show client secret" error=errors.clientSecret required=(when hasClientSecret "" "required")
+                placeholder=(when hasClientSecret "Set, not shown. Leave empty to keep it." "")}}
+                {{#if providerData.microsoft}}
+                <span class="helper-text">The secret's <em>Value</em> from Certificates &amp; secrets, not its Secret
+                    ID.</span>
+                {{/if}}
+                {{/ui/form-field}}
+            </div>
+
+            {{#if providerData.microsoft}}
+            <div>
+                {{#> ui/form-field id="cloud" label="Azure cloud environment" error=errors.cloud}}
+                <select class="select{{#if errors.cloud}} is-invalid{{/if}}" id="cloud" name="cloud" required>
+                    {{#each azureClouds}}
+                    <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}{{#if description}} -
+                        {{description}}{{/if}}</option>
+                    {{/each}}
+                </select>
+                <span class="helper-text">Each cloud has its own sign-in endpoints.</span>
+                {{/ui/form-field}}
+            </div>
+            {{/if}}
+
+            {{#if activeOutlook}}
+            <div>
+                {{#> ui/form-field id="authority" label="Supported account types" error=errors.authority}}
+                <select class="select{{#if errors.authority}} is-invalid{{/if}}" id="authority"
+                    name="authority" required>
+                    {{!-- an app stored without an account type gets no silent default: saving it asks --}}
+                    {{#unless authorityCommon}}{{#unless authorityOrganizations}}{{#unless authorityConsumers}}{{#unless
+                    authorityTenant}}<option value="" selected disabled>Choose...</option>{{/unless}}{{/unless}}{{/unless}}{{/unless}}
+                    <option value="common" {{#if authorityCommon}}selected{{/if}}>Work, school and personal Microsoft
+                        accounts</option>
+                    <option value="organizations" {{#if authorityOrganizations}}selected{{/if}}>Work and school accounts
+                        from any organization</option>
+                    <option value="consumers" {{#if authorityConsumers}}selected{{/if}}>Personal Microsoft accounts only
+                    </option>
+                    <option value="tenant" {{#if authorityTenant}}selected{{/if}}>Work and school accounts from one
+                        organization</option>
+                </select>
+                <span class="helper-text">Must match "Supported account types" in the app registration.</span>
+                {{/ui/form-field}}
+            </div>
+
+            <div class="{{#unless authorityTenant}}hidden{{/unless}}" id="tenant-field">
+                {{#> ui/form-field id="tenant" label="Directory (tenant) ID" error=errors.tenant}}
+                <input type="text" class="input{{#if errors.tenant}} is-invalid{{/if}}" id="tenant" name="tenant"
+                    value="{{values.tenant}}" placeholder="For example &quot;f8cdef31-a31e-4b4a-93e4-5f571e91255a&quot;"
+                    {{#unless authorityTenant}}disabled{{/unless}} />
+                <span class="helper-text">The organization whose accounts may sign in.</span>
+                {{/ui/form-field}}
+            </div>
+            {{/if}}
+
+            {{#if activeOutlookService}}
+            <div>
+                {{#> ui/form-field id="authority" label="Directory (tenant) ID" error=errors.authority}}
+                <input type="text" class="input{{#if errors.authority}} is-invalid{{/if}}" id="authority" name="authority"
+                    value="{{values.authority}}" placeholder="For example &quot;f8cdef31-a31e-4b4a-93e4-5f571e91255a&quot;"
+                    required />
+                <span class="helper-text">Application access always works in one tenant.</span>
+                {{/ui/form-field}}
+            </div>
+            {{/if}}
         </div>
-
-
-        {{#if providerData.microsoft}}
-        <div>
-            {{#> ui/form-field id="cloud" label="Azure cloud environment" error=errors.cloud}}
-            <select class="select max-w-md{{#if errors.cloud}} is-invalid{{/if}}" id="cloud" name="cloud" required>
-                {{#each azureClouds}}
-                <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}{{#if description}} -
-                    {{description}}{{/if}}</option>
-                {{/each}}
-            </select>
-            <span class="helper-text">Accounts in different cloud environments use different OAuth2 endpoints.</span>
-            {{/ui/form-field}}
-        </div>
-        {{/if}}
-
-        {{#if activeOutlook}}
-        <div>
-            {{#> ui/form-field id="authority" label="Supported account types" error=errors.authority}}
-            <select class="select max-w-md{{#if errors.authority}} is-invalid{{/if}}" id="authority"
-                name="authority" required>
-                {{!-- an app stored without an account type gets no silent default: saving it asks --}}
-                {{#unless authorityCommon}}{{#unless authorityOrganizations}}{{#unless authorityConsumers}}{{#unless
-                authorityTenant}}<option value="" selected disabled>Choose...</option>{{/unless}}{{/unless}}{{/unless}}{{/unless}}
-                <option value="common" {{#if authorityCommon}}selected{{/if}}>Work, school and personal Microsoft
-                    accounts</option>
-                <option value="organizations" {{#if authorityOrganizations}}selected{{/if}}>Work and school accounts
-                    from any organization</option>
-                <option value="consumers" {{#if authorityConsumers}}selected{{/if}}>Personal Microsoft accounts only
-                </option>
-                <option value="tenant" {{#if authorityTenant}}selected{{/if}}>Work and school accounts from one
-                    organization</option>
-            </select>
-            <span class="helper-text">Must match "Supported account types" in the app registration.</span>
-            {{/ui/form-field}}
-        </div>
-
-        <div class="{{#unless authorityTenant}}hidden{{/unless}}" id="tenant-field">
-            {{#> ui/form-field id="tenant" label="Directory (tenant) ID" error=errors.tenant}}
-            <input type="text" class="input{{#if errors.tenant}} is-invalid{{/if}}" id="tenant" name="tenant"
-                value="{{values.tenant}}" placeholder="For example &quot;f8cdef31-a31e-4b4a-93e4-5f571e91255a&quot;"
-                {{#unless authorityTenant}}disabled{{/unless}} />
-            <span class="helper-text">From the Overview page of the app registration in Microsoft Entra.</span>
-            {{/ui/form-field}}
-        </div>
-        {{/if}}
-
-        {{#if activeOutlookService}}
-
-        <div>
-            {{#> ui/form-field id="authority" label="Directory (tenant) ID" error=errors.authority}}
-            <input type="text" class="input{{#if errors.authority}} is-invalid{{/if}}" id="authority" name="authority"
-                value="{{values.authority}}" placeholder="For example &quot;f8cdef31-a31e-4b4a-93e4-5f571e91255a&quot;"
-                required />
-            <span class="helper-text">From the Overview page of the app registration. Application access always
-                needs a specific tenant.</span>
-            {{/ui/form-field}}
-        </div>
-        {{/if}}
 
         {{#unless activeOutlookService}}
+        {{!-- The one value that goes the other way: copied from here into the provider's console --}}
         <div>
             {{#> ui/form-field id="redirectUrl" label="Redirect URL" error=errors.redirectUrl}}
-            <input type="url" class="input{{#if errors.redirectUrl}} is-invalid{{/if}}" id="redirectUrl"
-                name="redirectUrl" value="{{values.redirectUrl}}" required />
+            <div class="join w-full">
+                <input type="url" class="input join-item grow{{#if errors.redirectUrl}} is-invalid{{/if}}" id="redirectUrl"
+                    name="redirectUrl" value="{{values.redirectUrl}}" required />
+                {{> ui/copy-btn target="redirectUrl" join=true}}
+            </div>
             <span class="helper-text">
                 {{#if activeGmail}}Add it to the authorized redirect URIs of the OAuth client.{{/if}}
                 {{#if activeOutlook}}Add it as a Web redirect URI under Authentication in the app registration.{{/if}}
                 {{#if activeMailRu}}Add it to the redirect URIs of your Mail.ru application.{{/if}}
-                Change it only if you run your own OAuth2 flow; EmailEngine's own is
-                <code>{{defaultRedirectUrl}}</code>.
+                {{#equals values.redirectUrl defaultRedirectUrl}}Change it only if you run your own OAuth2
+                flow.{{else}}EmailEngine's own is <code>{{defaultRedirectUrl}}</code>, so this
+                one is for your own OAuth2 flow.{{/equals}}
             </span>
             {{/ui/form-field}}
         </div>
@@ -459,6 +431,37 @@ chosen mode and disables the fields of the other. --}}
     </div>
 </div>
 {{/if}}
+
+{{!-- How users reach the app, after everything it needs to work: whether the hosted authentication
+form lists it, the label of its button there, and (Gmail) who may sign in, which applies to your own
+OAuth2 flow too. A service account has no user sign-in, so it has no such card. --}}
+{{#unless providerData.serviceAccount}}
+{{#> ui/card title="Sign-in" bodyClass="space-y-4"}}
+<p class="text-sm text-base-content/80">How users connect their mailboxes with this app.</p>
+<div>
+    {{> ui/checkbox id="enabled" name="enabled" label="List in the hosted authentication form" checked=values.enabled
+    error=errors.enabled hint="Users choose it from the account types the form offers. Your own OAuth2 flow works either way."}}
+</div>
+{{!-- Only the hosted form shows it, so it is hidden, never disabled, while the app is not listed:
+     a disabled field would not be submitted and the stored title would be lost --}}
+<div class="ps-7{{#unless values.enabled}} hidden{{/unless}}" id="title-field">
+    {{#> ui/form-field id="title" label="Title in the form" error=errors.title}}
+    <input type="text" class="input{{#if errors.title}} is-invalid{{/if}}" id="title" name="title"
+        value="{{values.title}}" />
+    <span class="helper-text">Optional. Shown above this app's sign-in button, which tells apart several apps of
+        one provider.</span>
+    {{/ui/form-field}}
+</div>
+{{#if activeGmail}}
+<div>
+    {{> ui/checkbox id="googleWorkspaceAccounts" name="googleWorkspaceAccounts"
+    label="Accept only Google Workspace accounts" checked=values.googleWorkspaceAccounts
+    error=errors.googleWorkspaceAccounts
+    hint="Shows only Google Workspace accounts on the Google sign-in screen, and refuses the setup if a personal account signs in anyway."}}
+</div>
+{{/if}}
+{{/ui/card}}
+{{/unless}}
 
 {{!-- Mail.ru has no Access card, so its scope lists stay plain text fields --}}
 {{#if activeMailRu}}
@@ -589,6 +592,14 @@ open=(when values.extraScopes true values.skipScopes)}}
                     return showToast('Failed to load configuration file', 'alert-triangle');
                 });
             });
+        }
+
+        // The title is shown in the hosted authentication form only, so it is offered while the app
+        // is listed there
+        let enabledElm = document.getElementById('enabled');
+        let titleFieldElm = document.getElementById('title-field');
+        if (enabledElm && titleFieldElm) {
+            enabledElm.addEventListener('change', () => titleFieldElm.classList.toggle('hidden', !enabledElm.checked));
         }
 
         // The tenant ID applies to the single-tenant choice only, so it is shown, required and submitted
