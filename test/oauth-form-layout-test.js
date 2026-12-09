@@ -121,9 +121,8 @@ test('the OAuth2 app form layout', async t => {
         const custom = render('outlook', { baseScopes: 'api', actionCreate: false, values: { skipScopes: ['Mail.Send'] } });
         assert.match(openingTag(custom, 'mailAccessCustom'), /\bchecked\b/);
         assert.deepEqual(chips(custom, 'skip'), ['Mail.Send']);
-        // Google has nothing to leave out (its defaults are the mail scope the levels manage and the
-        // OpenID scopes every sign-in adds), so its form offers the row only while a list is stored
-        assert.match(render('gmail', { baseScopes: 'api' }), /<tr data-permission="skip" class="hidden">/);
+        // every form offers the Left out row, also while nothing is left out
+        assert.match(render('gmail', { baseScopes: 'api' }), /<tr data-permission="skip">/);
         assert.match(render('outlook'), /<tr data-permission="skip">/);
         // the Custom and Left out rows are typed in across both columns
         assert.match(custom, /<td colspan="2" data-label="Scopes">\s*<div class="space-y-1" data-tag-field>/);
