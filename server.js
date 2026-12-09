@@ -192,7 +192,7 @@ const {
     toTime,
     CHECK_INTERVAL
 } = require('./lib/license-subscription');
-const { accountCap, isSingleWorkers, hasDeveloperNotice, poolSize, UPGRADE_URL } = require('./lib/license-limits');
+const { accountCap, isSingleWorkers, hasDeveloperNotice, poolSize, heldAccountRefusal, UPGRADE_URL } = require('./lib/license-limits');
 const { applyAccountCap } = require('./lib/account-cap');
 const tokens = require('./lib/tokens');
 
@@ -1216,6 +1216,11 @@ let spawnWorker = async (type, opts, slot) => {
             // extra workers terminated by resizeWorkerPools() end here
             if (TRIMMABLE_POOLS.includes(type) && workers.get(type).size >= config.workers[type]) {
                 logger.info({ msg: 'Worker not restarted, the pool is at its size', type, size: config.workers[type] });
+                if (type === 'imap' && unassigned && unassigned.size) {
+                    // no worker is coming back for its accounts, so the others take them now rather
+                    // than after the reassignment failsafe
+                    assignAccounts().catch(err => logger.error({ msg: 'Unable to reassign accounts after a pool reduction', err }));
+                }
                 return;
             }
 
@@ -3144,6 +3149,13 @@ async function commandReloadCertificates(worker, message) {
 
 // IMAP operations - forward to assigned worker
 async function commandAccountOperation(worker, message) {
+    // an account above the account cap of a limited license is not connected: it does not send or
+    // answer mailbox operations either, and says why rather than to try again later
+    let refusal = heldAccountRefusal(message.account, capHeld, accountCapState.limit);
+    if (refusal) {
+        throw refusal;
+    }
+
     if (!assigned.has(message.account)) {
         throw NO_ACTIVE_HANDLER_RESP_ERR;
     }
