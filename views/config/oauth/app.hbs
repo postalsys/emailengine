@@ -2,13 +2,15 @@
 
 {{> ui/breadcrumb parentHref="/admin/config/oauth" parentLabel="OAuth2 Apps" current=app.name class="mt-6 mb-6"}}
 
-{{!-- An app with a scope table lists its requirements below the app details; the two without one
-(Cloud Pub/Sub, Mail.ru) keep them in this panel --}}
-{{#unless permissions}}
+{{!-- The page follows the app form's cards: what the app is and how it connects (the summary), what it
+requests (Access), what it signs in with (Credentials), what its connection needs besides (Change
+notifications, or a Cloud Pub/Sub app's topic and the apps it serves) and how users reach it (Sign-in).
+Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
+{{#if activeMailRu}}
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 {{>scope_info}}
 {{/ui/stat-card}}
-{{/unless}}
+{{/if}}
 
 {{#> ui/card}}
 
@@ -35,24 +37,15 @@
         {{> ui/overflow-menu label="More OAuth2 app actions" deleteLabel="Delete app"}}
         {{/ui/detail-toolbar}}
 
-        {{#*inline "appStatusBadge"}}
-        {{#if app.enabled}}
-        {{#if app.meta.authFlag}}
-        {{> ui/badge label="Failing" variant="error"}}
-        {{else}}
-        {{> ui/badge label="Enabled" variant="success"}}
-        {{/if}}
-        {{else}}
-        {{> ui/badge label="Disabled" variant="warning"}}
-        {{/if}}
-        {{/inline}}
-        <h6 class="card-title{{#unless app.description}} mb-6{{/unless}}">{{app.name}} {{> appStatusBadge}}</h6>
+        {{!-- Only a problem earns a badge. Whether the hosted authentication form lists the app is a
+              Sign-in setting, shown there: it says nothing about whether the app works --}}
+        <h6 class="card-title">{{app.name}}{{#if app.meta.authFlag}} {{> ui/badge label="Failing" variant="error"}}{{/if}}</h6>
         {{#if app.description}}
-        <h6 class="mb-6 text-base-content/60">{{app.description}}</h6>
+        <p class="text-base-content/70">{{app.description}}</p>
         {{/if}}
 
         {{#if app.meta.authFlag}}
-        <div class="alert alert-soft alert-error mb-6 block">{{app.meta.authFlag.message}}
+        <div class="alert alert-soft alert-error mt-4 block">{{app.meta.authFlag.message}}
 
             {{#if app.meta.authFlag.description}}
             <hr class="my-2">
@@ -65,7 +58,7 @@
         {{/if}}
 
         {{#if app.meta.ttlWarning}}
-        <div class="alert alert-soft alert-warning mb-6 block">{{app.meta.ttlWarning.message}}
+        <div class="alert alert-soft alert-warning mt-4 block">{{app.meta.ttlWarning.message}}
             {{#if app.meta.ttlWarning.description}}
             <hr class="my-2">
             <p class="mb-0">
@@ -75,7 +68,7 @@
         </div>
         {{/if}}
 
-        <dl class="ee-dl">
+        <dl class="ee-dl mt-6">
             <dt>Provider ID</dt>
             <dd>
                 {{> ui/copy-field id="appIdValue" value=app.id ariaLabel="ID" small=true join=true
@@ -90,92 +83,191 @@
                 {{/if}}
             </dd>
 
-            {{#if app.cloudData}}
-            <dt>Cloud environment</dt>
-            <dd>{{app.cloudData.name}} <em>-
-                    {{app.cloudData.description}}</em></dd>
-            {{/if}}
-
-            {{#unless baseScopesPubsub}}
-            <dt>Accounts</dt>
-            <dd class="font-mono"><small>{{app.accounts}}</small></dd>
-            {{/unless}}
-
-            {{#if app.clientId}}
-            <dt>Client ID</dt>
-            <dd class="font-mono"><small>{{app.clientId}}</small></dd>
-            {{/if}}
-
-            {{#if app.serviceClient}}
-            <dt>Service client</dt>
-            <dd class="font-mono"><small>{{app.serviceClient}}</small></dd>
-            {{/if}}
-
-            {{#if app.googleProjectId}}
-            <dt>Google Cloud project ID</dt>
-            <dd class="font-mono"><small>{{app.googleProjectId}}</small></dd>
-            {{/if}}
-
-            {{#if app.serviceClientEmail}}
-            <dt>Service account email</dt>
-            <dd class="font-mono"><small>{{app.serviceClientEmail}}</small></dd>
-            {{/if}}
-
-            {{#if app.clientSecret}}
-            <dt>Client secret</dt>
-            <dd class="font-mono"><small>*****</small></dd>
-            {{/if}}
-
-            {{#if app.serviceKey}}
-            <dt>Private key</dt>
-            <dd class="font-mono"><small>*****</small></dd>
-            {{/if}}
-
-            {{#if appShowAuthMethod}}
-            <dt>Authentication method</dt>
-            <dd>
-                {{#if authMethodIsExternalAccount}}
-                Workload Identity Federation
-                {{else if authMethodIsMetadataServer}}
-                Attached service account (metadata server)
-                {{else}}
-                Service account key
-                {{/if}}
-            </dd>
-            {{/if}}
-
-            {{#if app.externalAccount}}
-            <dt>External account config</dt>
-            <dd class="font-mono"><small>***** (set)</small></dd>
-            {{/if}}
-
-            {{#if app.redirectUrl}}
-            <dt>Redirect URL</dt>
-            <dd class="font-mono"><small>{{app.redirectUrl}}</small></dd>
-            {{/if}}
-
             <dt>Connection</dt>
             <dd>{{baseScopeLabel}}</dd>
 
+            {{#unless baseScopesPubsub}}
+            <dt>Accounts</dt>
+            <dd>{{app.accounts}}</dd>
+            {{/unless}}
         </dl>
 
-    
 {{/ui/card}}
 
 {{#if permissions}}
 {{> oauth_access}}
 {{/if}}
 
+{{!-- Secrets are never shown, only whether one is stored --}}
+{{#> ui/card title="Credentials"}}
+<dl class="ee-dl">
+    {{#if appShowAuthMethod}}
+    <dt>Authentication method</dt>
+    <dd>
+        {{#if authMethodIsExternalAccount}}
+        Workload Identity Federation
+        {{else if authMethodIsMetadataServer}}
+        Attached service account
+        {{else}}
+        Service account key
+        {{/if}}
+    </dd>
+
+    {{#if app.serviceClientEmail}}
+    <dt>Service account email</dt>
+    <dd class="font-mono wrap-anywhere"><small>{{app.serviceClientEmail}}</small></dd>
+    {{/if}}
+
+    {{#if app.serviceClient}}
+    <dt>Service account client ID</dt>
+    <dd class="font-mono"><small>{{app.serviceClient}}</small></dd>
+    {{/if}}
+
+    <dt>Google Cloud project ID</dt>
+    <dd>{{#if app.googleProjectId}}<span class="font-mono"><small>{{app.googleProjectId}}</small></span>{{else}}<span class="text-base-content/60">Not set</span>{{/if}}</dd>
+
+    {{#if app.serviceKey}}
+    <dt>Private key</dt>
+    <dd>Stored, not shown</dd>
+    {{/if}}
+
+    {{#if app.externalAccount}}
+    <dt>External account configuration</dt>
+    <dd>Stored, not shown</dd>
+    {{/if}}
+    {{else}}
+
+    <dt>{{#if providerData.microsoft}}Application (client) ID{{else}}Client ID{{/if}}</dt>
+    <dd class="font-mono wrap-anywhere"><small>{{app.clientId}}</small></dd>
+
+    <dt>Client secret</dt>
+    <dd>{{#if app.clientSecret}}Stored, not shown{{else}}<span class="text-error">Not set</span>{{/if}}</dd>
+
+    {{#if app.cloudData}}
+    <dt>Azure cloud environment</dt>
+    <dd>{{app.cloudData.name}}</dd>
+    {{/if}}
+
+    {{#if authority.accountTypes}}
+    <dt>Supported account types</dt>
+    <dd>{{authority.accountTypes}}</dd>
+    {{/if}}
+
+    {{#if authority.tenant}}
+    <dt>Directory (tenant) ID</dt>
+    <dd class="font-mono wrap-anywhere"><small>{{authority.tenant}}</small></dd>
+    {{/if}}
+
+    {{!-- a Gmail API app shows its project under Change notifications, where the form asks for it --}}
+    {{#if app.googleProjectId}}{{#unless notifications}}
+    <dt>Google Cloud project ID</dt>
+    <dd class="font-mono"><small>{{app.googleProjectId}}</small></dd>
+    {{/unless}}{{/if}}
+
+    {{#if app.redirectUrl}}
+    <dt>Redirect URL</dt>
+    <dd>
+        {{> ui/copy-field id="redirectUrlValue" value=app.redirectUrl ariaLabel="Redirect URL" small=true join=true
+        class="w-full max-w-md" inputClass="bg-base-200 border-0 font-mono"}}
+    </dd>
+    {{/if}}
+    {{/if}}
+</dl>
+{{/ui/card}}
+
 {{#if notifications}}
 {{> oauth_app_notifications}}
 {{/if}}
+{{#if providerData.microsoft}}{{#if baseScopesApi}}
+{{#> ui/card title="Change notifications"}}
+{{> oauth_graph_endpoints}}
+{{/ui/card}}
+{{/if}}{{/if}}
 
-{{#if isServiceAccount}}
-{{#> ui/card title="API usage example"}}
-        <p class="text-base-content/60 text-sm mb-2">This application uses service credentials, so accounts cannot be
-            added through the hosted authentication form. Use the API to register email accounts instead.</p>
+{{#if baseScopesPubsub}}
+{{#> ui/card title="Pub/Sub topic" bodyClass="space-y-4"}}
+<p class="text-sm text-base-content/80">EmailEngine creates and manages the topic and subscription that deliver
+    real-time changes to the Gmail API apps below. The service account needs the <code>Pub/Sub Admin</code> role
+    in the project. <a href="https://learn.emailengine.app/docs/accounts/gmail/gmail-api" target="_blank"
+        rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Setup guide</a></p>
+
+{{#if app.meta.pubSubFlag}}
+<div class="alert alert-soft alert-error block">{{app.meta.pubSubFlag.message}}
+
+    {{#if app.meta.pubSubFlag.description}}
+    <hr class="my-2">
+    <p class="mb-0">
+        <small>{{app.meta.pubSubFlag.description}}</small>
+    </p>
+    {{/if}}
+
+</div>
+{{/if}}
+
+{{#*inline "pubSubPart"}}
+{{#if value}}
+{{> ui/badge label="Created" variant="success" soft=true}}
+{{#> ui/tooltip text=full}}<small class="font-mono wrap-anywhere">{{short}}</small>{{/ui/tooltip}}
+{{else}}
+{{> ui/badge label="Not created yet" variant="warning" soft=true}}
+{{/if}}
+{{/inline}}
+<dl class="ee-dl">
+    <dt>Topic</dt>
+    <dd>{{> pubSubPart value=app.pubSubTopic full=app.pubSubTopic short=(lastVal app.pubSubTopic "/")}}</dd>
+
+    <dt>Subscription</dt>
+    <dd>{{> pubSubPart value=app.pubSubSubscription full=app.pubSubSubscription short=(lastVal app.pubSubSubscription "/")}}</dd>
+
+    <dt>Gmail publisher</dt>
+    <dd>{{> pubSubPart value=app.pubSubIamPolicy full=(concat app.pubSubIamPolicy.members.[0] ": " app.pubSubIamPolicy.role) short=app.pubSubIamPolicy.members.[0]}}</dd>
+</dl>
+{{/ui/card}}
+
+{{!-- the Gmail API apps this Pub/Sub app delivers to (lib/ui-routes/pubsub-choices.js linkedApps()) --}}
+{{#> ui/card title="Used by"}}
+{{#if usedBy.length}}
+<ul class="divide-y divide-base-content/10">
+    {{#each usedBy}}
+    <li class="flex items-center justify-between gap-3 py-2"><a href="/admin/config/oauth/app/{{id}}"
+            class="link link-animated">{{name}}</a><span class="text-sm text-base-content/60">{{accounts}} {{#equals accounts 1}}account{{else}}accounts{{/equals}}</span></li>
+    {{/each}}
+</ul>
+{{else}}
+<p class="text-sm text-base-content/70">No Gmail API app uses this Pub/Sub app yet. Choose it under Change notifications on a
+    Gmail API app of project <code>{{app.googleProjectId}}</code>.</p>
+{{/if}}
+{{/ui/card}}
+{{/if}}
+
+{{!-- How users reach an interactive app; a service account has no user sign-in, and its page shows how
+accounts are added through the API instead --}}
+{{#unless providerData.serviceAccount}}
+{{#> ui/card title="Sign-in"}}
+<dl class="ee-dl">
+    <dt>Hosted form</dt>
+    <dd>{{#if app.includeInListing}}Listed as an account type{{else}}Not listed<span class="block text-sm text-base-content/60">Users
+            connect through your own OAuth2 flow only.</span>{{/if}}</dd>
+
+    {{#if app.includeInListing}}
+    <dt>Title in the form</dt>
+    <dd>{{#if app.title}}{{app.title}}{{else}}<span class="text-base-content/60">None</span>{{/if}}</dd>
+    {{/if}}
+
+    {{#if activeGmail}}
+    <dt>Accepted accounts</dt>
+    <dd>{{#if app.googleWorkspaceAccounts}}Google Workspace accounts only{{else}}Any Google account{{/if}}</dd>
+    {{/if}}
+</dl>
+{{/ui/card}}
+{{/unless}}
+
+{{#if canAddServiceAccount}}
+{{#> ui/card title="Adding accounts"}}
+        <p class="text-base-content/70 text-sm mb-2">No user signs in to a service application, so accounts are
+            registered with <strong>Add account</strong> above or through the API:</p>
         <pre
-            class="ee-code-block mb-0 whitespace-pre-wrap break-words"><code>curl -XPOST "{{serviceUrl}}/v1/account" \
+            class="ee-code-block mb-0 whitespace-pre-wrap break-words"><code>curl -XPOST "{{mainServiceUrl}}/v1/account" \
   -H "Authorization: Bearer <span class="text-error">YOUR_ACCESS_TOKEN</span>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -192,77 +284,6 @@
             access token is an API token generated in <a href="/admin/tokens" class="link link-animated">access
                 tokens</a>.</span>
     
-{{/ui/card}}
-{{/if}}
-
-{{#if baseScopesPubsub}}
-{{#> ui/card title="Cloud Pub/Sub configuration"}}
-
-        {{#if app.meta.pubSubFlag}}
-        <div class="alert alert-soft alert-error mb-6 block">{{app.meta.pubSubFlag.message}}
-
-            {{#if app.meta.pubSubFlag.description}}
-            <hr class="my-2">
-            <p class="mb-0">
-                <small>{{app.meta.pubSubFlag.description}}</small>
-            </p>
-            {{/if}}
-
-        </div>
-        {{/if}}
-
-        <dl class="ee-dl">
-            <dt>Pub/Sub topic</dt>
-            <dd>
-                {{#if app.pubSubTopic}}
-                {{#> ui/tooltip text=app.pubSubTopic}}
-                {{> ui/badge label="Created" variant="success"}}
-                {{/ui/tooltip}}
-                <small class="font-mono">{{lastVal app.pubSubTopic "/"}}</small>
-                {{else}}
-                {{> ui/badge label="Not set" variant="warning"}}
-                {{/if}}
-            </dd>
-
-            <dt>Pub/Sub subscription</dt>
-            <dd>
-                {{#if app.pubSubSubscription}}
-                {{#> ui/tooltip text=app.pubSubSubscription}}
-                {{> ui/badge label="Created" variant="success"}}
-                {{/ui/tooltip}}
-                <small class="font-mono">{{lastVal app.pubSubSubscription "/"}}</small>
-                {{else}}
-                {{> ui/badge label="Not set" variant="warning"}}
-                {{/if}}
-            </dd>
-
-            <dt>Gmail publishing bindings</dt>
-            <dd>
-                {{#if app.pubSubIamPolicy}}
-                {{#> ui/tooltip text=(concat app.pubSubIamPolicy.members.[0] ": " app.pubSubIamPolicy.role)}}
-                {{> ui/badge label="Created" variant="success"}}
-                {{/ui/tooltip}}
-                {{else}}
-                {{> ui/badge label="Not set" variant="warning"}}
-                {{/if}}
-            </dd>
-        </dl>
-    
-{{/ui/card}}
-
-{{!-- the Gmail API apps this Pub/Sub app delivers to (lib/ui-routes/pubsub-choices.js linkedApps()) --}}
-{{#> ui/card title="Used by"}}
-{{#if usedBy.length}}
-<ul class="divide-y divide-base-content/10">
-    {{#each usedBy}}
-    <li class="flex items-center justify-between gap-3 py-2"><a href="/admin/config/oauth/app/{{id}}"
-            class="link link-animated">{{name}}</a><span class="text-sm text-base-content/60">{{accounts}} {{#equals accounts 1}}account{{else}}accounts{{/equals}}</span></li>
-    {{/each}}
-</ul>
-{{else}}
-<p class="text-sm text-base-content/70">No Gmail API app uses this Pub/Sub app yet. Choose it under Change notifications on a
-    Gmail API app of project <code>{{app.googleProjectId}}</code>.</p>
-{{/if}}
 {{/ui/card}}
 {{/if}}
 

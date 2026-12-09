@@ -3,6 +3,9 @@ Cloud Pub/Sub app, and how that app is doing (notificationsContext() in lib/ui-r
 Each account's own watch state is on its page. --}}
 {{#> ui/card title="Change notifications"}}
 <dl class="ee-dl">
+    <dt>Google Cloud project ID</dt>
+    <dd>{{#if app.googleProjectId}}<span class="font-mono"><small>{{app.googleProjectId}}</small></span>{{else}}<span
+            class="text-base-content/60">Not set</span>{{/if}}</dd>
     <dt>Mode</dt>
     <dd>{{#if notifications.realtime}}Real time with Cloud Pub/Sub{{else}}No Pub/Sub - changes are checked about every 10
         minutes{{/if}}</dd>
@@ -12,8 +15,9 @@ Each account's own watch state is on its page. --}}
         {{#if notifications.pubsub}}
         <a href="/admin/config/oauth/app/{{notifications.pubsub.id}}" class="link link-animated">{{notifications.pubsub.name}}</a>
         {{> ui/badge label=notifications.pubsub.statusLabel variant=notifications.pubsub.variant soft=true}}
-        {{#if notifications.pubsub.problem}}<span class="block text-sm text-error">{{notifications.pubsub.problem}} Accounts are checked
-            about every 10 minutes until it is fixed.</span>{{/if}}
+        {{#if notifications.pubsub.problem}}<span class="block text-sm text-error">{{notifications.pubsub.problem}}</span>
+        <span class="block text-sm text-base-content/60">Accounts are checked about every 10 minutes until it is
+            fixed.</span>{{/if}}
         {{#if notifications.mismatch}}<span class="block text-sm text-warning">It is in project <code>{{notifications.mismatch}}</code>
             and this app in <code>{{app.googleProjectId}}</code>, so Gmail refuses its watches. Edit the app to choose one of its own
             project.</span>{{/if}}

@@ -106,6 +106,6 @@ test('the attached service account on the gmailService form', async t => {
             ...authMethodContext('metadataServer'),
             baseScopesPubsub: true
         });
-        assert.match(html, /Attached service account \(metadata server\)/);
+        assert.match(html, /<dt>Authentication method<\/dt>\s*<dd>\s*Attached service account\s*<\/dd>/);
     });
 });
