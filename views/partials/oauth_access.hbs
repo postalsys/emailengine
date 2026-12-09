@@ -2,8 +2,9 @@
 calendars, contacts, tasks, custom scopes), the level it has, and the exact scopes that level
 requests, from appPermissions() in lib/oauth/app-permissions.js, which reads the same inputs the
 sign-in requests with. Rendered three ways:
-  - on the app form (editable=true): the levels are pickers (ui/level-menu) and the custom scopes an
-    editor. The form-only values come from accessFormContext() as @root.access;
+  - on the app form (editable=true): the levels are pickers (ui/level-menu), and the custom and
+    left-out scopes are typed in as chips (oauth_access_tags). The form-only values come from
+    accessFormContext() as @root.access;
   - on a registered app's page (editable unset): the same table, levels as text;
   - as the fragment POST /admin/config/oauth/scopes-preview returns, from which
     static/js/oauth-access.js copies every [data-live] element into the form's card, so the scopes
@@ -37,7 +38,8 @@ Hand-rolled rather than ui/card: the header carries the setup guide link and the
             </thead>
             <tbody>
                 {{#each permissions.rows}}
-                <tr data-permission="{{id}}">
+                {{!-- an empty optional row (nothing left out) shows only where the form edits it --}}
+                <tr data-permission="{{id}}"{{#if optional}}{{#unless (lookup @root.access.editors id)}} class="hidden"{{/unless}}{{/if}}>
                     <td>
                         <div class="flex items-start gap-3">
                             <span class="grid size-8 shrink-0 place-items-center rounded-md {{#if muted}}bg-base-200 text-base-content/60{{else}}bg-primary/10 text-primary{{/if}}"
@@ -48,15 +50,19 @@ Hand-rolled rather than ui/card: the header carries the setup guide link and the
                             </span>
                         </div>
                     </td>
+                    {{#if (lookup @root.access.editors id)}}
+                    {{!-- the form's Custom and Left out rows: a scope list typed in as chips, across both columns --}}
+                    <td colspan="2" data-label="Scopes">{{> oauth_access_tags (lookup @root.access.editors id)}}</td>
+                    {{else}}
                     <td data-label="Access">
                         {{#if ../editable}}{{> oauth_access_control}}{{else}}
                         {{#if muted}}<span class="text-base-content/60">{{access}}</span>{{else}}<span class="font-semibold">{{access}}</span>{{/if}}
                         {{/if}}
                     </td>
                     <td data-label="{{#if ../permissions.application}}Permissions{{else}}Scopes{{/if}}" class="wrap-anywhere">
-                        {{!-- only the editable card's custom row is an editor --}}
-                        {{#equals (when ../editable id "") "custom"}}{{> oauth_access_custom}}{{else}}<div data-live="scopes-{{id}}">{{> oauth_access_scopes}}</div>{{/equals}}
+                        <div data-live="scopes-{{id}}">{{> oauth_access_scopes}}</div>
                     </td>
+                    {{/if}}
                 </tr>
                 {{/each}}
             </tbody>
@@ -64,20 +70,6 @@ Hand-rolled rather than ui/card: the header carries the setup guide link and the
     </div>
 
     <div class="card-body pt-4 space-y-3 text-sm">
-        {{#if editable}}{{#unless permissions.application}}
-        <details class="group" id="leaveOutScopes" {{#if @root.access.skipScopesText}}open{{else if @root.errors.skipScopes}}open{{/if}}>
-            <summary class="cursor-pointer text-base-content/70 hover:text-base-content">Leave out default scopes</summary>
-            <div class="mt-2 max-w-xl">
-                {{#> ui/form-field id="skipScopesList" label="Default scopes to leave out" error=@root.errors.skipScopes}}
-                <textarea class="textarea w-full font-mono{{#if @root.errors.skipScopes}} is-invalid{{/if}}" id="skipScopesList"
-                    name="skipScopes" rows="3" spellcheck="false" data-enable-grammarly="false"
-                    placeholder="One scope per line">{{@root.access.skipScopesText}}</textarea>
-                <span class="helper-text">For a scope the levels above do not cover, such as <code>offline_access</code>.</span>
-                {{/ui/form-field}}
-            </div>
-        </details>
-        {{/unless}}{{/if}}
-
         <div data-live="footer" class="space-y-2 wrap-anywhere">{{> oauth_access_footer}}</div>
     </div>
 </div>

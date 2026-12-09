@@ -5,7 +5,7 @@
 //  - a level picked in a ui/level-menu renames its toggle and closes the menu. Choosing a mail level
 //    over Custom leaves the custom lists alone: the server drops the scopes a level owns when it
 //    stores the level (applyMailAccess() in lib/oauth/access-levels.js), so switching back keeps them;
-//  - the custom scopes are chips, kept equal to the hidden extraScopes field;
+//  - the custom and left-out scopes are chips, each list kept equal to its hidden field;
 //  - whenever a choice the scopes depend on changes, the card is rendered again by the server
 //    (POST /admin/config/oauth/scopes-preview, the same appPermissions() the app page uses) and
 //    every [data-live] part of that render replaces its counterpart here. The inputs are never
@@ -77,56 +77,63 @@
             timer = setTimeout(refresh, 200);
         };
 
-        // Custom scopes
+        // Scope lists typed in as chips (oauth_access_tags.hbs): the Custom and Left out rows
 
-        const chipsElm = cardElm.querySelector('[data-custom-scopes]');
-        const extraScopesElm = cardElm.querySelector('#extraScopes');
-        const inputElm = cardElm.querySelector('#customScopeInput');
+        for (const fieldElm of cardElm.querySelectorAll('[data-tag-field]')) {
+            const tagsElm = fieldElm.querySelector('[data-tags]');
+            const inputElm = fieldElm.querySelector('input[type="text"]');
+            const valueElm = fieldElm.querySelector('[data-tag-value]');
+            const chipTemplate = fieldElm.querySelector('template[data-chip-template]');
 
-        const chipScopes = () => (chipsElm ? [...chipsElm.querySelectorAll('[data-scope]')].map(elm => elm.dataset.scope) : []);
+            const scopes = () => [...tagsElm.querySelectorAll('[data-scope]')].map(elm => elm.dataset.scope);
 
-        const syncChips = () => {
-            if (extraScopesElm) {
-                extraScopesElm.value = chipScopes().join('\n');
+            // the hidden field is what the form posts
+            const sync = () => {
+                valueElm.value = scopes().join('\n');
                 schedule();
-            }
-        };
+            };
 
-        const chipTemplate = cardElm.querySelector('template[data-chip-template]');
-        const addChip = scope => {
-            const chipElm = chipTemplate.content.firstElementChild.cloneNode(true);
-            chipElm.dataset.scope = scope;
-            chipElm.querySelector('[data-chip-text]').textContent = scope;
-            chipElm.querySelector('[data-remove-scope]').setAttribute('aria-label', `Remove ${scope}`);
-            chipsElm.append(chipElm);
-        };
-
-        const addFromInput = () => {
-            const known = new Set(chipScopes());
-            for (const scope of inputElm.value.split(/[\s,]+/).filter(Boolean)) {
-                if (!known.has(scope)) {
-                    known.add(scope);
-                    addChip(scope);
+            const addTyped = () => {
+                const known = new Set(scopes());
+                for (const scope of inputElm.value.split(/[\s,]+/).filter(Boolean)) {
+                    if (!known.has(scope)) {
+                        known.add(scope);
+                        const chipElm = chipTemplate.content.firstElementChild.cloneNode(true);
+                        chipElm.dataset.scope = scope;
+                        chipElm.querySelector('[data-chip-text]').textContent = scope;
+                        chipElm.querySelector('[data-remove-scope]').setAttribute('aria-label', `Remove ${scope}`);
+                        tagsElm.append(chipElm);
+                    }
                 }
-            }
-            inputElm.value = '';
-            syncChips();
-        };
+                inputElm.value = '';
+                sync();
+            };
 
-        if (chipsElm && inputElm) {
-            cardElm.querySelector('#customScopeAdd').addEventListener('click', addFromInput);
             inputElm.addEventListener('keydown', event => {
-                // Enter adds the scope instead of submitting the form
-                if (event.key === 'Enter') {
+                if (event.key === 'Enter' || event.key === ',' || event.key === ' ') {
+                    // Enter adds the scope instead of submitting the form
                     event.preventDefault();
-                    addFromInput();
+                    addTyped();
+                } else if (event.key === 'Backspace' && !inputElm.value) {
+                    const lastElm = tagsElm.querySelector('[data-scope]:last-child');
+                    if (lastElm) {
+                        lastElm.remove();
+                        sync();
+                    }
                 }
             });
-            chipsElm.addEventListener('click', event => {
+            // a scope typed and left behind is added, not lost on submit
+            inputElm.addEventListener('blur', () => inputElm.value.trim() && addTyped());
+            // pasting a list adds every entry of it
+            inputElm.addEventListener('paste', () => setTimeout(() => /[\s,]/.test(inputElm.value.trim()) && addTyped(), 0));
+
+            tagsElm.addEventListener('click', event => {
                 const removeElm = event.target.closest('[data-remove-scope]');
                 if (removeElm) {
+                    // inside the field's label: the click must not move focus by itself
+                    event.preventDefault();
                     removeElm.closest('[data-scope]').remove();
-                    syncChips();
+                    sync();
                     inputElm.focus();
                 }
             });

@@ -26,11 +26,6 @@ choices change, so it reads only `permissions` and `actionCreate`. --}}
     </button>
 </div>
 
-{{#if permissions.skipped.length}}
-<p><span class="text-base-content/60">Left out:</span>
-    {{#each permissions.skipped}}<code>{{this}}</code>{{#unless @last}}, {{/unless}}{{/each}}</p>
-{{/if}}
-
 {{#if permissions.googleApis.length}}
 <p>Also enable
     {{#each permissions.googleApis}}<strong>{{this}}</strong>{{#unless @last}}, {{/unless}}{{/each}}

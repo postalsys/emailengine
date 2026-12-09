@@ -31,7 +31,7 @@
                     <th>Name</th>
                     <th>Description</th>
                     <th>Type</th>
-                    <th>Base scopes</th>
+                    <th>Connection</th>
                     <th>Status</th>
                     <th class="w-12"><span class="sr-only">Actions</span></th>
                 </tr>
@@ -61,7 +61,7 @@
                         {{> ui/row-link href=(concat "/admin/config/oauth/app/" id)}}{{providerData.comment}}
                     </td>
 
-                    <td class="relative" data-label="Base scopes">
+                    <td class="relative" data-label="Connection">
                         {{> ui/row-link href=(concat "/admin/config/oauth/app/" id)}}{{baseScopesText}}
                     </td>
 

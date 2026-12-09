@@ -2,8 +2,8 @@
 interactive `gmail` block and the `gmailService` one: both reach Gmail over the HTTP API, so both want
 the same control, and the server-side `pubSubApp` field was never provider-specific.
 
-It sits in the API panel of the base scope card, and checkScopesRadio() at the bottom of oauth_form.hbs
-disables it while that panel is hidden, so a hidden selection is never submitted. --}}
+It sits in the Change notifications card, which belongs to the API mode, and checkScopesRadio() at the
+bottom of oauth_form.hbs disables it while that card is hidden, so a hidden selection is never submitted. --}}
 
 <div>
     <label class="label-text" for="pubSubApp">Pub/Sub app for real-time notifications <span

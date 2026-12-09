@@ -1,7 +1,8 @@
 {{!-- The OAuth2 application form, shared by the new and edit pages for every provider. Top to bottom it
-asks what the app is (Application), what it connects with (Base scope, which decides which fields and
-sections apply), what it may do with each mailbox and the scopes that takes (Access, which also says
-where to grant them), and how it signs in (Credentials). --}}
+asks what the app is (Application), how it reaches the mailboxes (Connection, which decides which fields
+and sections apply), what it may do with each mailbox and the scopes that takes (Access, which also says
+where to grant them), how it signs in (Credentials), and what the chosen connection needs besides
+(Change notifications, or the Pub/Sub topic). --}}
 
 {{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
 <div class="space-y-2">
@@ -85,119 +86,44 @@ where to grant them), and how it signs in (Credentials). --}}
 {{/if}}
 {{/ui/card}}
 
-{{!-- The base scope comes before the credentials: it decides which sections apply (the Pub/Sub app
-selector, the scope presets, the Graph notification endpoints) and, for a service account, which
-authentication methods can be offered (the attached service account is Pub/Sub only). One panel per
-scope, each marked data-base-scopes; checkScopesRadio() shows the selected one. A stored app's scope
-cannot change, so its page names the scope instead of offering the strip, and the server renders the
-matching panel visible. Mail.ru has a single mode and no card. --}}
-{{#unless activeMailRu}}
-{{!-- wrap-anywhere: the scope URLs in the descriptions have no break points of their own --}}
-{{#> ui/card title="Base scope" bodyClass="space-y-4 wrap-anywhere"}}
-
-        {{#if activeOutlookService}}
-        <input type="hidden" name="baseScopes" value="api" />
-        <p><strong>MS Graph API</strong> <span class="text-sm text-base-content/60">- the only mode application
-                access supports</span></p>
-        {{else if actionCreate}}
-        {{#> ui/choice-tabs label="Base scope" heading="What the app connects with" note="Fixed once the app is created"
-        elId="base-scope-tabs"}}
-            {{> ui/choice-tab id="baseScopesImap" name="baseScopes" value="imap" label="IMAP and SMTP"
-            checked=baseScopesImap class="base-scopes-radio"}}
-            {{> ui/choice-tab id="baseScopesAPI" name="baseScopes" value="api"
-            label=(when activeOutlook "MS Graph API" "Gmail API") checked=baseScopesApi class="base-scopes-radio"}}
-            {{#if activeGmailService}}
-            {{> ui/choice-tab id="baseScopesPubsub" name="baseScopes" value="pubsub" label="Cloud Pub/Sub"
-            checked=baseScopesPubsub class="base-scopes-radio"}}
-            {{/if}}
-            {{/ui/choice-tabs}}
-        {{else}}
-        <p>
-            <strong>{{#if baseScopesPubsub}}Cloud Pub/Sub{{else if baseScopesApi}}{{#if activeOutlook}}MS Graph API{{else}}Gmail API{{/if}}{{else}}IMAP and SMTP{{/if}}</strong>
-            <span class="text-sm text-base-content/60">- fixed once the app is created</span>
-        </p>
-        {{/if}}
-
-        {{#unless activeOutlookService}}
-        <div class="space-y-4{{#unless baseScopesImap}} hidden{{/unless}}" data-base-scopes="imap">
-            <p class="text-sm">
-                {{#if activeGmail}}Mail is synced over IMAP and sent over SMTP. Requires the
-                <code>https://mail.google.com/</code> scope on the OAuth consent screen.{{/if}}
-                {{#if activeGmailService}}Mail is synced over IMAP and sent over SMTP for any mailbox in your
-                Workspace. Authorize the domain-wide delegation for <code>https://mail.google.com/</code>.{{/if}}
-                {{#if activeOutlook}}Mail is synced over IMAP and sent over SMTP. Requires the
-                <code>IMAP.AccessAsUser.All</code> and <code>SMTP.Send</code> delegated permissions.{{/if}}
-            </p>
-        </div>
-        {{/unless}}
-
-        <div class="space-y-4{{#unless activeOutlookService}}{{#unless baseScopesApi}} hidden{{/unless}}{{/unless}}"
-            data-base-scopes="api">
-            {{#unless activeOutlookService}}
-            <p class="text-sm">
-                {{#if activeGmail}}Mail is synced and sent through the Gmail HTTP API. Requires the
-                <code>https://www.googleapis.com/auth/gmail.modify</code> scope on the OAuth consent screen.{{/if}}
-                {{#if activeGmailService}}Mail is synced and sent through the Gmail HTTP API for any mailbox in
-                your Workspace. Authorize the domain-wide delegation for
-                <code>https://www.googleapis.com/auth/gmail.modify</code>.{{/if}}
-                {{#if activeOutlook}}Mail is synced and sent through Microsoft Graph. Requires the
-                <code>Mail.ReadWrite</code> and <code>Mail.Send</code> delegated permissions.{{/if}}
-            </p>
-            {{/unless}}
-            {{#if activeOutlookService}}
-            <div class="text-sm space-y-2">
-                <p>Mail is synced and sent through Microsoft Graph. Requires these application permissions with admin
-                    consent:</p>
-                {{> graph_app_permissions}}
-            </div>
-            {{/if}}
-            {{#if providerData.gmailApi}}
-            {{> oauth_pubsub_app_select}}
-            {{/if}}
-            {{#if activeOutlook}}
-            {{> oauth_graph_endpoints}}
-            {{/if}}
-            {{#if activeOutlookService}}
-            {{> oauth_graph_endpoints}}
-            {{/if}}
-        </div>
-
-        {{#if activeGmailService}}
-        <div class="space-y-4{{#unless baseScopesPubsub}} hidden{{/unless}}" data-base-scopes="pubsub">
-            <p class="text-sm">Accesses no mailboxes: creates and manages the Pub/Sub topic and subscription that
-                deliver real-time change notifications for your Gmail API apps. The service account needs the
-                <code>Pub/Sub Admin</code> role in the project.</p>
-            {{#if actionCreate}}
-            <div>
-                {{#> ui/form-field id="googleTopicName" label="Topic name" error=errors.googleTopicName}}
-                <input type="text" class="input{{#if errors.googleTopicName}} is-invalid{{/if}}" id="googleTopicName"
-                    name="googleTopicName" value="{{values.googleTopicName}}" placeholder="ee-pub-&lt;app id&gt;" />
-                <span class="helper-text">Optional. Leave empty to use the generated name shown.</span>
-                {{/ui/form-field}}
-            </div>
-            <div>
-                {{#> ui/form-field id="googleSubscriptionName" label="Subscription name"
-                error=errors.googleSubscriptionName}}
-                <input type="text" class="input{{#if errors.googleSubscriptionName}} is-invalid{{/if}}"
-                    id="googleSubscriptionName" name="googleSubscriptionName"
-                    value="{{values.googleSubscriptionName}}" placeholder="ee-sub-&lt;app id&gt;" />
-                <span class="helper-text">Optional. Leave empty to use the generated name shown.</span>
-                {{/ui/form-field}}
-            </div>
-            {{else}}
-            <dl class="ee-dl">
-                <dt>Pub/Sub topic</dt>
-                <dd>{{#if appData.pubSubTopic}}<code>{{lastVal appData.pubSubTopic "/"}}</code>{{else}}Not created
-                    yet{{/if}}</dd>
-                <dt>Pub/Sub subscription</dt>
-                <dd>{{#if appData.pubSubSubscription}}<code>{{lastVal appData.pubSubSubscription
-                        "/"}}</code>{{else}}Not created yet{{/if}}</dd>
-            </dl>
-            {{/if}}
-        </div>
-        {{/if}}
+{{!-- How EmailEngine reaches the mailboxes (the app's base scope), before everything it decides: the
+Access card's mail scopes, the change notification settings after the credentials, and, for a service
+account, which authentication methods can be offered (the attached service account is Pub/Sub only).
+On create each mode is a ui/choice-card with a line on what it trades off, and checkScopesRadio()
+shows the sections marked data-base-scopes for the chosen one; a stored app's mode cannot change, so
+its card shows that mode alone and the server renders the matching sections visible. Outlook
+application access has the one mode (no card, a hidden field) and Mail.ru has no modes at all. --}}
+{{#if activeOutlookService}}<input type="hidden" name="baseScopes" value="api" />{{/if}}
+{{#unless activeMailRu}}{{#unless activeOutlookService}}
+{{#> ui/card title="Connection" bodyClass="space-y-3"}}
+<p class="text-sm text-base-content/80">How EmailEngine reaches the mailboxes. Fixed once the app is created.</p>
+<div class="grid gap-3 sm:grid-cols-2{{#if activeGmailService}} lg:grid-cols-3{{/if}}" role="radiogroup" aria-label="Connection" id="connection-choices">
+    {{#if actionCreate}}
+    {{> ui/choice-card id="baseScopesImap" name="baseScopes" value="imap" label="IMAP and SMTP" checked=baseScopesImap class="base-scopes-radio"
+    description="Standard mail protocols: mail syncs over IMAP, with IDLE for new messages, and is sent over SMTP."}}
+    {{#if activeOutlook}}
+    {{> ui/choice-card id="baseScopesAPI" name="baseScopes" value="api" label="MS Graph API" checked=baseScopesApi class="base-scopes-radio"
+    description="Microsoft's HTTP API. Microsoft Graph pushes changes to this instance, and mail access can be narrowed to read-only or send-only."}}
+    {{else}}
+    {{> ui/choice-card id="baseScopesAPI" name="baseScopes" value="api" label="Gmail API" checked=baseScopesApi class="base-scopes-radio"
+    description="Google's HTTP API. Changes arrive in real time with a Cloud Pub/Sub app, and mail access can be narrowed to read-only or send-only."}}
+    {{/if}}
+    {{#if activeGmailService}}
+    {{> ui/choice-card id="baseScopesPubsub" name="baseScopes" value="pubsub" label="Cloud Pub/Sub" checked=baseScopesPubsub class="base-scopes-radio"
+    description="Reaches no mailbox. Sets up the Pub/Sub topic that delivers real-time changes to your Gmail API apps."}}
+    {{/if}}
+    {{else}}
+    {{#if baseScopesPubsub}}
+    {{> ui/choice-card label="Cloud Pub/Sub" description="Reaches no mailbox. Delivers real-time changes to your Gmail API apps."}}
+    {{else if baseScopesApi}}
+    {{> ui/choice-card label=(when activeOutlook "MS Graph API" "Gmail API") description=(when activeOutlook "Microsoft's HTTP API, with change notifications pushed to this instance." "Google's HTTP API, with real-time changes through a Cloud Pub/Sub app.")}}
+    {{else}}
+    {{> ui/choice-card label="IMAP and SMTP" description="Standard mail protocols: IMAP with IDLE for new messages, SMTP for sending."}}
+    {{/if}}
+    {{/if}}
+</div>
 {{/ui/card}}
-{{/unless}}
+{{/unless}}{{/unless}}
 
 {{!-- What the app may do with each mailbox and the scopes that takes, right after the base scope that
 decides the mail scopes. A Cloud Pub/Sub app reaches no mailbox: the create form renders the card
@@ -491,6 +417,60 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
     </div>
 </div>
 
+{{!-- What the chosen connection needs besides the credentials, after them because the Pub/Sub app list
+is filtered by the project ID entered there. An API app is told about change notifications (the
+Pub/Sub app a Gmail API app arms watches with, the endpoints Microsoft Graph posts to); a Cloud
+Pub/Sub app names its topic. Marked data-base-scopes, so checkScopesRadio() shows the card of the
+chosen mode and disables the fields of the other. --}}
+{{#unless activeMailRu}}
+<div class="card bg-base-100 shadow-md mb-6{{#unless baseScopesApi}} hidden{{/unless}}" id="change-notifications" data-base-scopes="api">
+    <div class="card-header">
+        <h6 class="card-title text-primary">Change notifications</h6>
+    </div>
+    <div class="card-body space-y-4 wrap-anywhere">
+        {{#if providerData.gmailApi}}{{> oauth_pubsub_app_select}}{{else}}{{> oauth_graph_endpoints}}{{/if}}
+    </div>
+</div>
+{{/unless}}
+{{#if activeGmailService}}
+<div class="card bg-base-100 shadow-md mb-6{{#unless baseScopesPubsub}} hidden{{/unless}}" id="pubsub-topic" data-base-scopes="pubsub">
+    <div class="card-header">
+        <h6 class="card-title text-primary">Pub/Sub topic</h6>
+    </div>
+    <div class="card-body space-y-4">
+        <p class="text-sm">EmailEngine creates and manages the topic and subscription that deliver real-time changes
+            for your Gmail API apps. The service account needs the <code>Pub/Sub Admin</code> role in the project.</p>
+            {{#if actionCreate}}
+            <div>
+                {{#> ui/form-field id="googleTopicName" label="Topic name" error=errors.googleTopicName}}
+                <input type="text" class="input{{#if errors.googleTopicName}} is-invalid{{/if}}" id="googleTopicName"
+                    name="googleTopicName" value="{{values.googleTopicName}}" placeholder="ee-pub-&lt;app id&gt;" />
+                <span class="helper-text">Optional. Leave empty to use the generated name shown.</span>
+                {{/ui/form-field}}
+            </div>
+            <div>
+                {{#> ui/form-field id="googleSubscriptionName" label="Subscription name"
+                error=errors.googleSubscriptionName}}
+                <input type="text" class="input{{#if errors.googleSubscriptionName}} is-invalid{{/if}}"
+                    id="googleSubscriptionName" name="googleSubscriptionName"
+                    value="{{values.googleSubscriptionName}}" placeholder="ee-sub-&lt;app id&gt;" />
+                <span class="helper-text">Optional. Leave empty to use the generated name shown.</span>
+                {{/ui/form-field}}
+            </div>
+            {{else}}
+            <dl class="ee-dl">
+                <dt>Pub/Sub topic</dt>
+                <dd>{{#if appData.pubSubTopic}}<code>{{lastVal appData.pubSubTopic "/"}}</code>{{else}}Not created
+                    yet{{/if}}</dd>
+                <dt>Pub/Sub subscription</dt>
+                <dd>{{#if appData.pubSubSubscription}}<code>{{lastVal appData.pubSubSubscription
+                        "/"}}</code>{{else}}Not created yet{{/if}}</dd>
+            </dl>
+            {{/if}}
+    </div>
+</div>
+{{/if}}
+
 {{!-- Mail.ru has no Access card, so its scope lists stay plain text fields --}}
 {{#if activeMailRu}}
 {{#> ui/details summary="Custom scopes" summarySmall="Optional" id="setupScopes" class="card bg-base-100 shadow-md mb-6"
@@ -551,7 +531,7 @@ open=(when values.extraScopes true values.skipScopes)}}
                 });
             }
 
-            // The base scope card's panels and the two mail cells of the Access card. A hidden section's
+            // The cards a connection needs and the two mail cells of the Access card. A hidden section's
             // controls are disabled, so nothing chosen under another base scope is submitted with this
             // one. Which Pub/Sub options are selectable belongs to filterPubSubApps() alone.
             document.querySelectorAll('[data-base-scopes]').forEach(sectionElm => {
@@ -783,7 +763,7 @@ open=(when values.extraScopes true values.skipScopes)}}
                     updateSections();
 
                     // The attached service account only works for a Pub/Sub app, so choosing it chooses
-                    // that base scope too, and says so: the base scope card is above, likely out of view
+                    // that base scope too, and says so: the Connection card is above, likely out of view
                     if (radioElm.value === 'metadataServer' && pubsubScopeElm && selectedScope() !== 'pubsub') {
                         pubsubScopeElm.checked = true;
                         pubsubScopeElm.dispatchEvent(new Event('change', { bubbles: true }));

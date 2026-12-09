@@ -46,13 +46,32 @@ const openingTag = (html, id) => {
 const cardTitles = html => [...html.matchAll(/<h6 class="card-title[^"]*">([^<]+)<\/h6>/g)].map(match => match[1].trim());
 
 test('the OAuth2 app form layout', async t => {
-    await t.test('the base scope is asked before the credentials on every provider that has one', () => {
-        // the Access card follows the base scope, which decides the mail scopes it lists
-        for (const provider of ['gmail', 'gmailService', 'outlook', 'outlookService']) {
-            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Base scope', 'Access', 'Credentials'], provider);
+    await t.test('the connection is asked before the credentials on every provider that has a choice', () => {
+        // the Access card follows the connection, which decides the mail scopes it lists; what the
+        // connection needs besides credentials follows them, since the Pub/Sub app list is filtered by
+        // the project ID entered there
+        for (const provider of ['gmail', 'outlook']) {
+            assert.deepEqual(cardTitles(render(provider)), ['Application', 'Connection', 'Access', 'Credentials', 'Change notifications'], provider);
         }
+        assert.deepEqual(cardTitles(render('gmailService')), ['Application', 'Connection', 'Access', 'Credentials', 'Change notifications', 'Pub/Sub topic']);
+        // Outlook application access has the one mode, so there is nothing to choose
+        assert.deepEqual(cardTitles(render('outlookService', { baseScopes: 'api' })), ['Application', 'Access', 'Credentials', 'Change notifications']);
+        assert.match(render('outlookService', { baseScopes: 'api' }), /<input type="hidden" name="baseScopes" value="api" \/>/);
         // Mail.ru has the one mode, so there is nothing to ask
         assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Credentials']);
+    });
+
+    await t.test('each connection says what it trades off, and its own settings show with it', () => {
+        const html = render('gmail');
+        assert.match(html, /IDLE for new messages/);
+        assert.match(html, /real time with a Cloud Pub\/Sub app/);
+        // the change notification settings are the API mode's, hidden while IMAP is chosen
+        assert.match(openingTag(html, 'change-notifications'), /\bhidden\b/);
+        assert.doesNotMatch(openingTag(render('gmail', { baseScopes: 'api' }), 'change-notifications'), /\bhidden\b/);
+        assert.match(openingTag(render('gmailService', { baseScopes: 'pubsub' }), 'change-notifications'), /\bhidden\b/);
+        assert.doesNotMatch(openingTag(render('gmailService', { baseScopes: 'pubsub' }), 'pubsub-topic'), /\bhidden\b/);
+        // the scope names are the Access card's alone
+        assert.doesNotMatch(html, /Requires the/);
     });
 
     await t.test('the Access card offers a level per row and lists what each requests', () => {
@@ -89,30 +108,35 @@ test('the OAuth2 app form layout', async t => {
             }
         });
         assert.match(openingTag(html, 'mailAccessSend'), /\bchecked\b/, 'the send-only level');
-        assert.deepEqual(
-            [...html.matchAll(/data-scope="([^"]+)"/g)].map(match => match[1]),
-            ['https://www.googleapis.com/auth/drive.readonly'],
-            'only the scopes no level accounts for are chips'
-        );
+        const chips = (page, row) => {
+            const cells = page.match(new RegExp(`<tr data-permission="${row}"[\\s\\S]*?</tr>`))[0];
+            return [...cells.matchAll(/data-scope="([^"]+)"/g)].map(match => match[1]);
+        };
+        assert.deepEqual(chips(html, 'custom'), ['https://www.googleapis.com/auth/drive.readonly'], 'only the scopes no level accounts for are chips');
+        assert.deepEqual(chips(html, 'skip'), ['openid']);
         assert.match(openingTag(html, 'extraScopes'), /value="https:\/\/www\.googleapis\.com\/auth\/drive\.readonly"/);
-        assert.match(openingTag(html, 'leaveOutScopes'), /\bopen\b/);
-        assert.match(html, /<textarea[^>]*id="skipScopesList"[^>]*>openid<\/textarea>/);
+        assert.match(openingTag(html, 'skipScopes'), /value="openid"/);
 
         // lists matching no level keep every scope where it is and say so
         const custom = render('outlook', { baseScopes: 'api', actionCreate: false, values: { skipScopes: ['Mail.Send'] } });
         assert.match(openingTag(custom, 'mailAccessCustom'), /\bchecked\b/);
-        assert.match(custom, /<textarea[^>]*id="skipScopesList"[^>]*>Mail\.Send<\/textarea>/);
-        assert.doesNotMatch(openingTag(render('gmail'), 'leaveOutScopes'), /\bopen\b/);
+        assert.deepEqual(chips(custom, 'skip'), ['Mail.Send']);
+        // Google has nothing to leave out (its defaults are the mail scope the levels manage and the
+        // OpenID scopes every sign-in adds), so its form offers the row only while a list is stored
+        assert.match(render('gmail', { baseScopes: 'api' }), /<tr data-permission="skip" class="hidden">/);
+        assert.match(render('outlook'), /<tr data-permission="skip">/);
+        // the Custom and Left out rows are typed in across both columns
+        assert.match(custom, /<td colspan="2" data-label="Scopes">\s*<div class="space-y-1" data-tag-field>/);
     });
 
-    await t.test('the base scope is a choice on create and a fixed fact on edit', () => {
+    await t.test('the connection is a choice on create and a fixed fact on edit', () => {
         const created = render('gmail');
-        assert.ok(openingTag(created, 'base-scope-tabs'), 'the strip is offered on create');
         assert.match(openingTag(created, 'baseScopesImap'), /\bchecked\b/);
+        assert.ok(openingTag(created, 'baseScopesAPI'));
 
         const edited = render('gmail', { baseScopes: 'api', actionCreate: false });
-        assert.equal(openingTag(edited, 'base-scope-tabs'), null, 'a stored scope cannot change');
-        assert.match(edited, /<strong>Gmail API<\/strong>/);
+        assert.doesNotMatch(edited, /name="baseScopes"/, 'a stored scope cannot change');
+        assert.match(edited, /id="connection-choices">\s*<label[^>]*>\s*<span[^>]*>\s*Gmail API/);
     });
 
     await t.test('the Outlook tenant ID is only offered for the single-tenant choice', () => {

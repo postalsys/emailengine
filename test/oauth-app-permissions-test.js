@@ -36,7 +36,12 @@ async function storedApp(data) {
 // Scope names compared without their resource host, which the page drops for Microsoft scopes
 const bare = scope => scope.replace(/^https:\/\/[^/]+\/(auth\/)?/, '');
 
-const listed = permissions => permissions.rows.flatMap(row => row.scopes).map(bare);
+// every scope requested; the Left out row lists what is not
+const listed = permissions =>
+    permissions.rows
+        .filter(row => row.id !== 'skip')
+        .flatMap(row => row.scopes)
+        .map(bare);
 
 const row = (permissions, id) => permissions.rows.find(entry => entry.id === id);
 
@@ -144,6 +149,15 @@ test('custom and disabled scopes', async t => {
         const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', skipScopes: ['Mail.Send'] });
         assert.deepEqual(permissions.skipped, ['Mail.Send']);
         assert.ok(!listed(permissions).includes('Mail.Send'));
+        assert.deepEqual(row(permissions, 'skip').scopes, ['Mail.Send'], 'the Left out row names it');
+        assert.equal(row(permissions, 'skip').optional, false);
+    });
+
+    await t.test('what a mail level leaves out is the level, not a Left out entry', () => {
+        const permissions = appPermissions({ provider: 'outlook', baseScopes: 'api', extraScopes: ['Mail.Read'], skipScopes: ['Mail.ReadWrite', 'Mail.Send'] });
+        assert.deepEqual(row(permissions, 'skip').scopes, []);
+        assert.equal(row(permissions, 'skip').optional, true, 'the app page hides the empty row');
+        assert.ok(!permissions.copyText.split('\n').includes('Mail.ReadWrite'));
     });
 
     await t.test('a custom scope naming a default is listed once', () => {

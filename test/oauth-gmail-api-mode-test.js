@@ -62,10 +62,11 @@ function requiredScopes(app) {
     };
 }
 
-// Each base scope panel declares the scope that reveals it; returns { imap: 'shown'|'hidden', ... }
+// The cards a connection reveals declare the base scope they belong to (data-base-scopes); returns
+// { 'change-notifications': 'shown'|'hidden', ... } by card id
 function toggledSections(html) {
     const sections = {};
-    for (const match of html.matchAll(/class="([^"]*)"\s*\n?\s*data-base-scopes="(\w+)"/g)) {
+    for (const match of html.matchAll(/<div class="card ([^"]*)" id="([\w-]+)" data-base-scopes="\w+">/g)) {
         sections[match[2]] = /\bhidden\b/.test(match[1]) ? 'hidden' : 'shown';
     }
     return sections;
@@ -140,12 +141,12 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.match(scopeRadio(html, 'api') || '', /id="baseScopesAPI"/, 'the API radio is offered');
         assert.match(scopeRadio(html, 'imap') || '', /id="baseScopesImap"/, 'IMAP is still offered');
         assert.match(scopeRadio(html, 'pubsub') || '', /id="baseScopesPubsub"/, 'Pub/Sub is still offered');
-        assert.match(html, /\/auth\/gmail\.modify/, 'the delegated scope it needs is named');
+        assert.match(render('gmailService', 'api'), /data-live="scopes-mail">[\s\S]*?\/auth\/gmail\.modify/, 'the delegated scope it needs is named');
     });
 
     await t.test('a stored service-account app in API mode says so', () => {
         const html = render('gmailService', 'api', { actionCreate: false });
-        assert.match(html, /<strong>Gmail API<\/strong>/, 'the read-only row names the mode');
+        assert.match(html, /id="connection-choices">\s*<label[^>]*>\s*<span[^>]*>\s*Gmail API/, 'the fixed connection names the mode');
     });
 
     await t.test('the service account gets the Pub/Sub app selector and the mail levels', () => {
@@ -175,12 +176,11 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
     });
 
     await t.test('one section is revealed per base scope, and the selector follows it', () => {
-        // One panel per base scope - the Pub/Sub service account lives in `api`, the topic and
-        // subscription names in `pubsub` - which is why visibility is driven by data-base-scopes rather
-        // than by element ids
-        assert.deepEqual(toggledSections(render('gmailService', 'api')), { imap: 'hidden', api: 'shown', pubsub: 'hidden' });
-        assert.deepEqual(toggledSections(render('gmailService', 'pubsub')), { imap: 'hidden', api: 'hidden', pubsub: 'shown' });
-        assert.deepEqual(toggledSections(render('gmailService', 'imap')), { imap: 'shown', api: 'hidden', pubsub: 'hidden' });
+        // The Pub/Sub service account is the API mode's change notifications, the topic and subscription
+        // names the Pub/Sub mode's own card; IMAP has nothing besides the credentials
+        assert.deepEqual(toggledSections(render('gmailService', 'api')), { 'change-notifications': 'shown', 'pubsub-topic': 'hidden' });
+        assert.deepEqual(toggledSections(render('gmailService', 'pubsub')), { 'change-notifications': 'hidden', 'pubsub-topic': 'shown' });
+        assert.deepEqual(toggledSections(render('gmailService', 'imap')), { 'change-notifications': 'hidden', 'pubsub-topic': 'hidden' });
 
         // A hidden selector is disabled, so it is left out of the submitted form rather than riding along
         for (const baseScopes of ['imap', 'pubsub']) {
@@ -226,7 +226,7 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.match(scopeRadio(gmail, 'api') || '', /id="baseScopesAPI"/);
         assert.match(gmail, /id="pubSubApp"/);
         assert.doesNotMatch(gmail, /id="baseScopesPubsub"/, 'an interactive app has no Pub/Sub base scope');
-        assert.deepEqual(toggledSections(gmail), { imap: 'hidden', api: 'shown' });
+        assert.deepEqual(toggledSections(gmail), { 'change-notifications': 'shown' });
 
         // Microsoft keeps its own API row and gains no Gmail control
         const outlook = render('outlook', 'api');
@@ -234,9 +234,9 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.doesNotMatch(outlook, /id="pubSubApp"/);
         assert.match(outlook, /id="mailAccessSend"/, 'an Outlook API app has the same levels');
 
-        // Application access has the one mode: its panel is always shown, and there is no strip
-        const outlookService = render('outlookService', 'imap');
-        assert.deepEqual(toggledSections(outlookService), { api: 'shown' });
+        // Application access has the one mode: its notifications are always shown, and there is no choice
+        const outlookService = render('outlookService', 'api');
+        assert.deepEqual(toggledSections(outlookService), { 'change-notifications': 'shown' });
         assert.doesNotMatch(outlookService, /class="base-scopes-radio/, 'nothing to choose');
     });
 });

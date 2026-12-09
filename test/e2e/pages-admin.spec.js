@@ -1307,11 +1307,12 @@ test.describe('admin shell', () => {
         await expect(page.locator('#create-app-dropdown ~ ul .dropdown-item', { hasText: 'Gmail service accounts' })).toBeVisible();
         await page.keyboard.press('Escape');
 
-        // create a Gmail app with dummy credentials through the converted form; the base-scope radios
-        // reveal the sections that declare the scope they select (data-base-scopes): the base scope
-        // card's panel, and the Access card's mail levels, which only the API mode has
+        // create a Gmail app with dummy credentials through the converted form; the connection choices
+        // reveal the sections that declare the mode they belong to (data-base-scopes): the Change
+        // notifications card and the Access card's mail levels, which only the API mode has
         await page.goto('/admin/config/oauth/new?provider=gmail');
-        const apiPanel = page.locator('.card-body > [data-base-scopes="api"]');
+        const apiPanel = page.locator('#change-notifications');
+        await expect(page.locator('#connection-choices')).toContainText('IDLE for new messages');
         await expect(apiPanel).toBeHidden();
         await expect(page.locator('#mailAccessToggle')).toBeHidden();
         await page.locator('#baseScopesAPI').check();
@@ -1331,14 +1332,30 @@ test.describe('admin shell', () => {
         await expect(page.locator('#mailAccessToggle')).toHaveText('Send only');
         await expect(mailScopes).toContainText('gmail.send');
         await expect(mailScopes).not.toContainText('gmail.modify');
-        // a custom scope is a chip, kept in the submitted field
+        // a custom scope is a chip, kept in the submitted field, and counted and copied with the rest
+        const footer = page.locator('#oauth-access [data-live="footer"]');
+        await expect(footer).toContainText('4 scopes');
         await page.locator('#customScopeInput').fill('https://www.googleapis.com/auth/drive.readonly');
         await page.locator('#customScopeInput').press('Enter');
         await expect(page.locator('#oauth-access [data-scope="https://www.googleapis.com/auth/drive.readonly"]')).toBeVisible();
         await expect(page.locator('#extraScopes')).toHaveValue('https://www.googleapis.com/auth/drive.readonly');
+        await expect(footer).toContainText('5 scopes');
 
         // the Outlook tenant ID appears, and becomes required, for the single-tenant choice only
         await page.goto('/admin/config/oauth/new?provider=outlook');
+
+        // a left-out default is typed in like a custom scope and is no longer counted; Backspace in the
+        // empty field takes the last one back out
+        const outlookFooter = page.locator('#oauth-access [data-live="footer"]');
+        await expect(outlookFooter).toContainText('5 scopes');
+        await page.locator('#leaveOutScopeInput').fill('offline_access');
+        await page.locator('#leaveOutScopeInput').press('Enter');
+        await expect(page.locator('#skipScopes')).toHaveValue('offline_access');
+        await expect(outlookFooter).toContainText('4 scopes');
+        await page.locator('#leaveOutScopeInput').press('Backspace');
+        await expect(page.locator('#skipScopes')).toHaveValue('');
+        await expect(outlookFooter).toContainText('5 scopes');
+
         await expect(page.locator('#tenant')).toBeHidden();
         await page.selectOption('#authority', 'tenant');
         await expect(page.locator('#tenant')).toBeVisible();
@@ -1353,7 +1370,7 @@ test.describe('admin shell', () => {
         await page.goto('/admin/config/oauth/new?provider=gmailService');
         await expect(page.locator('#baseScopesAPI')).toBeVisible();
         await page.locator('#baseScopesAPI').check();
-        await expect(page.locator('.card-body > [data-base-scopes="api"]')).toBeVisible();
+        await expect(page.locator('#change-notifications')).toBeVisible();
         await expect(page.locator('[data-base-scopes="pubsub"]')).toBeHidden();
         await expect(page.locator('#mailAccessToggle')).toBeVisible();
         await expect(page.locator('#pubSubApp')).toBeEnabled();
@@ -1361,7 +1378,7 @@ test.describe('admin shell', () => {
         // a Pub/Sub app reaches no mailbox, so it has no Access card
         await page.locator('#baseScopesPubsub').check();
         await expect(page.locator('[data-base-scopes="pubsub"]')).toBeVisible();
-        await expect(page.locator('.card-body > [data-base-scopes="api"]')).toBeHidden();
+        await expect(page.locator('#change-notifications')).toBeHidden();
         await expect(page.locator('#oauth-access')).toBeHidden();
         await expect(page.locator('#googleTopicName')).toBeVisible();
         await expect(page.locator('#pubSubApp')).toBeDisabled();
@@ -2114,7 +2131,7 @@ test.describe('admin shell', () => {
         // rendered it. Driving visibility from "which radio is checked" hid every one of them, which on
         // this page is the only way to change an API-mode app's Pub/Sub service account.
         await expect(page.locator('.base-scopes-radio')).toHaveCount(0);
-        await expect(page.locator('.card-body > [data-base-scopes="api"]')).toBeVisible();
+        await expect(page.locator('#change-notifications')).toBeVisible();
         await expect(page.locator('#pubSubApp')).toBeEnabled();
         await expect(page.locator('#mailAccessToggle')).toHaveText('Full access');
         await page.fill('#name', 'E2E OAuth Edited App');

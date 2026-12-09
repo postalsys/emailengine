@@ -1,0 +1,23 @@
+{{!-- A list of scopes typed in as chips, for the Custom and Left out rows of the editable Access card
+(views/partials/oauth_access.hbs): the chips (oauth_access_chip) and the text field share one bordered
+box. static/js/oauth-access.js adds a scope on Enter, comma, space or leaving the field, removes the
+last one on Backspace in an empty field, and keeps the hidden field, which is what the form posts,
+equal to the chips. Without the script the hidden field still posts the list as rendered.
+Params:
+  field       - the posted field, also the hidden input's id: extraScopes or skipScopes (required)
+  inputId     - id of the text field (required)
+  label       - what the list is, for the accessible names (required)
+  scopes      - the scopes shown as chips (required, may be empty)
+  text        - the same scopes one per line, the hidden field's value (required, may be empty)
+  placeholder - example scope (optional)
+  error       - validation message (optional) --}}
+<div class="space-y-1" data-tag-field>
+    <label class="input h-auto min-h-10 w-full flex flex-wrap items-center gap-1.5 py-1.5 cursor-text{{#if error}} is-invalid{{/if}}" for="{{inputId}}">
+        <ul class="contents" data-tags aria-label="{{label}}">{{#each scopes}}{{> oauth_access_chip scope=this}}{{/each}}</ul>
+        <input type="text" id="{{inputId}}" class="grow min-w-48 basis-48 border-0 bg-transparent p-0 font-mono text-sm placeholder:font-sans shadow-none outline-none focus:outline-none focus:ring-0"
+            placeholder="{{placeholder}}" aria-label="Add to {{label}}" spellcheck="false" autocomplete="off" />
+    </label>
+    {{#if error}}<span class="helper-text text-error">{{error}}</span>{{/if}}
+    <template data-chip-template>{{> oauth_access_chip scope=""}}</template>
+    <input type="hidden" name="{{field}}" id="{{field}}" value="{{text}}" data-tag-value />
+</div>

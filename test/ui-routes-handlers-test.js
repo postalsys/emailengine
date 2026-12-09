@@ -1237,7 +1237,7 @@ test('OAuth2 app forms', async t => {
         });
         assert.match(graph.html, /<tr data-permission="calendar">[\s\S]*?Calendars\.ReadWrite/);
         assert.match(graph.html, /<tr data-permission="custom">[\s\S]*?Files\.Read/);
-        assert.match(graph.html, /Left out:[\s\S]*?Mail\.Send/);
+        assert.match(graph.html, /<tr data-permission="skip">[\s\S]*?Mail\.Send/);
         assert.doesNotMatch(graph.html, /sign in again/, 'a new app has no accounts to sign in again');
 
         // a mail level is previewed as the scope lists it is stored as

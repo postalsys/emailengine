@@ -1,0 +1,25 @@
+{{!--
+    ui/choice-card - one option of a radio group drawn as a row of cards, for a lasting choice whose
+    options need a line saying what each trades off (the connection of an OAuth2 app). A radio input is
+    laid over the whole card, as in ui/choice-tab, so the card is the hit target, the form posts the
+    choice with nothing to sync and a test can check() the input. Lay the cards out in a grid with
+    role="radiogroup" around them. Without `name` the card is a static summary of a choice already
+    made (no input), for a page where it can no longer change; it takes the whole row.
+    Params:
+      id          - input id (required with name)
+      name        - radio group name (optional, see above)
+      value       - submitted value (required with name)
+      label       - option title (required)
+      description - what the option means and trades off (required)
+      checked     - true when selected
+      class       - extra classes on the input, e.g. a page script hook (optional)
+--}}
+<label class="group relative flex flex-col gap-1 rounded-box border border-base-content/20 p-4 {{#if name}}cursor-pointer hover:border-primary/60 has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-primary{{else}}col-span-full border-primary bg-primary/5{{/if}}"{{#if id}} for="{{id}}"{{/if}}>
+    {{#if name}}<input type="radio" class="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0{{#if class}} {{class}}{{/if}}" id="{{id}}" name="{{name}}"
+        value="{{value}}" {{#if checked}}checked {{/if}}/>{{/if}}
+    <span class="flex items-center gap-2 font-semibold">
+        {{#if name}}<span class="grid size-4 shrink-0 place-items-center rounded-full border border-base-content/40 group-has-checked:border-primary"><span class="invisible size-2 rounded-full bg-primary group-has-checked:visible"></span></span>{{/if}}
+        {{label}}
+    </span>
+    <span class="text-sm text-base-content/70{{#if name}} ps-6{{/if}}">{{description}}</span>
+</label>
