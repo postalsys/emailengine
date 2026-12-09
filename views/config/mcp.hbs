@@ -108,18 +108,19 @@ class="mb-1"}}
         hint="Becomes the token description, so you can tell agents apart on the Access Tokens page."}}
 
     {{!-- The same sections, in the same order and from the same table, as the OAuth consent
-          prompt: management first, mail declined unless picked. Side by side from lg up, so the
-          whole choice fits on one screen instead of a column of thirteen radios. The radio group
-          of a section is named mcpGen_<key>, which is what ui.js reads the selection back from. --}}
+          prompt: management first, mail declined unless picked. One row per section, a segmented
+          control each, with the selected level's description under it. The radio group of a
+          section is named mcpGen_<key>, which is what ui.js reads the selection back from. --}}
     <div>
         <p class="label-text mb-1">What the agent can do</p>
         <p class="text-sm text-base-content/70 mb-3">The agent may pass email content to its AI model, and
             instructions hidden in received email can steer it. Allow sending or deleting only when the agent needs
             it.</p>
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div class="divide-y divide-base-content/10 rounded-box border border-base-content/10">
             {{#each mcpSections}}
-            <fieldset class="space-y-2 rounded-box border border-base-content/10 p-4">
-                <legend class="label-text px-1 font-medium">{{label}}</legend>
+            <fieldset class="grid gap-x-6 gap-y-2 p-4 md:grid-cols-[12rem_minmax(0,1fr)]">
+                <legend class="sr-only">{{label}}</legend>
+                <div class="label-text font-medium md:pt-1.5" aria-hidden="true">{{label}}</div>
                 {{> mcp_access_levels section=this name=(concat "mcpGen_" @key) idPrefix=(concat "mcpGen_" @key) selected=defaultLevel includeNone=true}}
             </fieldset>
             {{/each}}

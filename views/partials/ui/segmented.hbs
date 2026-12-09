@@ -1,0 +1,25 @@
+{{!--
+    ui/segmented - a radio group drawn as a segmented control, for a choice of one out of a few
+    options where each option needs a sentence (an access level, a certificate source). The
+    sentence of the selected option shows under the control; the others stay hidden, by CSS alone
+    (.ee-segmented in app.tailwind.css), so no script has to keep it in step. Block form; the
+    block holds the ui/segment items, and an inline partial named segmentHints holds one <p> per
+    option, in the same order (up to eight):
+      {{#> ui/segmented label="Certificate source"}}
+        {{#*inline "segmentHints"}}<p>Ordered and renewed for you.</p><p>...</p>{{/inline}}
+        {{> ui/segment id="srcAcme" name="source" value="acme" label="Let's Encrypt" selected=source}}
+        ...
+      {{/ui/segmented}}
+    Params:
+      label - aria-label of the group (required)
+      elId  - id of the wrapper (optional)
+      class - extra classes on the wrapper (optional)
+--}}
+<div class="ee-segmented space-y-2{{#if class}} {{class}}{{/if}}"{{#if elId}} id="{{elId}}"{{/if}}>
+    <div class="tabs tabs-segment flex-wrap max-w-full" role="radiogroup" aria-label="{{label}}">
+        {{> @partial-block label="" elId="" class=""}}
+    </div>
+    <div class="ee-segmented-hints text-sm text-base-content/70">
+        {{> segmentHints}}
+    </div>
+</div>

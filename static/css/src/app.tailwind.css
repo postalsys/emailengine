@@ -259,10 +259,42 @@
 .tabs-segment .tab:hover {
     color: var(--color-base-content);
 }
-.tabs-segment .tab.active {
+.tabs-segment .tab.active,
+.tabs-segment .tab:has(> input:checked) {
     background-color: var(--color-base-100);
     color: var(--color-primary);
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.08);
+}
+.tabs-segment .tab:has(> input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+/* ui/segmented: a radio group drawn as a segmented control, with one line under it describing
+ * the selected option. Every option's description is rendered, in option order, and the one
+ * matching the checked input is shown, so the control works without a script (the MCP consent
+ * prompt runs none for it) and a page that checks an input from code needs nothing to sync. */
+.ee-segmented-hints > * {
+    display: none;
+}
+/* On a phone the segments go two up at equal widths: wrapped at their natural widths the rows
+ * came out ragged and read as two separate controls */
+@media (width < 40rem) {
+    .ee-segmented > .tabs-segment {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+}
+.ee-segmented:has(> .tabs-segment > :nth-child(1) > input:checked) > .ee-segmented-hints > :nth-child(1),
+.ee-segmented:has(> .tabs-segment > :nth-child(2) > input:checked) > .ee-segmented-hints > :nth-child(2),
+.ee-segmented:has(> .tabs-segment > :nth-child(3) > input:checked) > .ee-segmented-hints > :nth-child(3),
+.ee-segmented:has(> .tabs-segment > :nth-child(4) > input:checked) > .ee-segmented-hints > :nth-child(4),
+.ee-segmented:has(> .tabs-segment > :nth-child(5) > input:checked) > .ee-segmented-hints > :nth-child(5),
+.ee-segmented:has(> .tabs-segment > :nth-child(6) > input:checked) > .ee-segmented-hints > :nth-child(6),
+.ee-segmented:has(> .tabs-segment > :nth-child(7) > input:checked) > .ee-segmented-hints > :nth-child(7),
+.ee-segmented:has(> .tabs-segment > :nth-child(8) > input:checked) > .ee-segmented-hints > :nth-child(8) {
+    display: block;
 }
 
 /* highlight.js colors live in the hand-vendored static/css/highlight.min.css,

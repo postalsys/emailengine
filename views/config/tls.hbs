@@ -239,27 +239,25 @@ badgeVariant=pageLabel.type class="mb-1"}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
     <div class="card bg-base-100 shadow-md mb-6" id="tls-source">
-        <div class="card-header">
+        <div class="card-header flex flex-wrap items-center justify-between gap-3">
             <h6 class="card-title text-primary">Certificate source</h6>
+            {{> ui/setting-ref name="tlsProvisioning" class="whitespace-nowrap"}}
         </div>
         {{!-- The setting selects which stored sources a name is resolved from, not which one is
               used, so each option says what gets served: in Let's Encrypt mode an uploaded
               certificate still wins for the names it covers. A default a listener was set to
               present is presented in every mode - it is a choice, like environment material. --}}
-        <div class="card-body space-y-4">
-            <div>
-                {{> ui/setting-ref name="tlsProvisioning"}}
-                {{> ui/radio id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt (recommended)"
-                selected=values.tlsProvisioning hint="Automatically request and renew certificates for public hostnames. Uploaded certificates take priority for the names they cover."}}
-            </div>
-            <div>
-                {{> ui/radio id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate only"
-                selected=values.tlsProvisioning hint="Use the uploaded certificate. Hostnames it does not cover use the self-signed fallback."}}
-            </div>
-            <div>
-                {{> ui/radio id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed only"
-                selected=values.tlsProvisioning hint="Use a self-signed certificate. Clients must be configured to trust it, for example by pinning its fingerprint."}}
-            </div>
+        <div class="card-body">
+            {{#> ui/segmented label="Certificate source"}}
+            {{#*inline "segmentHints"}}
+            <p>Recommended. Requests and renews certificates for public hostnames automatically. Uploaded certificates take priority for the names they cover.</p>
+            <p>Serves the uploaded certificate. Hostnames it does not cover get the self-signed fallback.</p>
+            <p>Serves a self-signed certificate. Clients must be set up to trust it, for example by pinning its fingerprint.</p>
+            {{/inline}}
+            {{> ui/segment id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt" selected=values.tlsProvisioning}}
+            {{> ui/segment id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate" selected=values.tlsProvisioning}}
+            {{> ui/segment id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed" selected=values.tlsProvisioning}}
+            {{/ui/segmented}}
         </div>
         <div class="card-footer border-base-content/10 border-t px-6 py-4">
             {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}

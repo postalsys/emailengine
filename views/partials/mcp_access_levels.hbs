@@ -1,7 +1,8 @@
 {{!--
-    The radio group of one MCP access section (instance management or email access), rendered
-    identically by the OAuth consent prompt, the MCP config page's generator and the token form
-    so the three cannot drift on what each level promises. The options come from MCP_SECTIONS
+    The level choice of one MCP access section (instance management, email access, calendars),
+    rendered identically by the OAuth consent prompt, the MCP config page's generator and the token
+    form so the three cannot drift on what each level promises. A ui/segmented control: the levels
+    side by side, the selected one's description under them. The options come from MCP_SECTIONS
     (lib/token-permission-view.js), which also carries the pair list each level mints.
     Params:
       section     - the section object from MCP_SECTIONS (required)
@@ -13,9 +14,15 @@
                     generator; the token form declines a section by leaving its scope unticked,
                     except a section sharing its scope with another, calendars and contacts)
 --}}
+{{#> ui/segmented label=section.label}}
+{{#*inline "segmentHints"}}
+{{#if includeNone}}<p>{{section.none.label}}. {{section.none.hint}}</p>{{/if}}
+{{#each section.levels}}<p>{{hint}}</p>{{/each}}
+{{/inline}}
 {{#if includeNone}}
-{{> ui/radio id=(concat idPrefix "_none") name=name value="none" label=section.none.label selected=selected hint=section.none.hint}}
+{{> ui/segment id=(concat idPrefix "_none") name=name value="none" label="None" selected=selected}}
 {{/if}}
 {{#each section.levels}}
-{{> ui/radio id=(concat ../idPrefix "_" value) name=../name value=value label=label selected=../selected hint=hint}}
+{{> ui/segment id=(concat ../idPrefix "_" value) name=../name value=value label=label selected=../selected}}
 {{/each}}
+{{/ui/segmented}}
