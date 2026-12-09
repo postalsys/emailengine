@@ -62,11 +62,15 @@ test.describe('calendar and contacts pages', () => {
         await page.getByRole('button', { name: 'Register app' }).click();
 
         await expect(page).toHaveURL(/\/admin\/config\/oauth\/app\//);
-        const details = page.locator('dl');
-        await expect(details.getByText('Calendars', { exact: true })).toBeVisible();
-        await expect(details.locator('dt:has-text("Calendars") + dd')).toHaveText('Read only');
-        await expect(details.locator('dt:has-text("Contacts") + dd')).toHaveText('Read and write');
-        await expect(details.locator('dt:has-text("Tasks") + dd')).toHaveText('Read and write');
+        // the required-scopes card lists each feature with its access and the Graph permissions to grant
+        const permissions = page.locator('#app-permissions');
+        const row = feature => permissions.locator(`tr[data-permission="${feature}"]`);
+        await expect(row('calendar').locator('td[data-label="Access"]')).toHaveText('Read only');
+        await expect(row('calendar')).toContainText('Calendars.Read');
+        await expect(row('contacts').locator('td[data-label="Access"]')).toHaveText('Read and write');
+        await expect(row('contacts')).toContainText('Contacts.ReadWrite');
+        await expect(row('tasks').locator('td[data-label="Access"]')).toHaveText('Read and write');
+        await expect(row('tasks')).toContainText('Tasks.ReadWrite');
 
         await page.getByRole('link', { name: 'Edit app' }).click();
         await expect(page.locator('#calendarAccessRead')).toBeChecked();
