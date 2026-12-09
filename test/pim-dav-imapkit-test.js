@@ -1,0 +1,135 @@
+'use strict';
+
+// The CalDAV backend against ImapKit's CalDAV and CardDAV emulator, which schedules on the server
+// (RFC 6638), keeps managed attachments (RFC 8607) and writes events it was not given as text with
+// a VTIMEZONE of their own zone: the paths a Radicale server (test/pim-dav-live-test.js) never
+// takes. Hermetic: ImapKit runs in this process on a loopback port.
+
+const test = require('node:test');
+const assert = require('node:assert').strict;
+
+const imapkit = require('imapkit');
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
+const exitWhenStandalone = require('./helpers/exit-standalone');
+const { DavBackend } = require('../lib/pim/backends/dav');
+
+registerRedisTeardown(redis);
+exitWhenStandalone();
+
+const WINDOW = { start: '2027-03-01T00:00:00Z', end: '2027-05-01T00:00:00Z' };
+const quiet = { warn() {}, debug() {}, info() {}, error() {} };
+
+test('CalDAV against an ImapKit server that schedules and keeps attachments', async t => {
+    const server = imapkit({
+        dav: {},
+        users: { 'ann@example.com': { password: 'secret' }, 'bob@example.com': { password: 'secret' } }
+    });
+    await server.start(0, '127.0.0.1');
+    const prefix = `pim-dav-imapkit-${process.pid}-${Date.now()}`;
+    const sent = [];
+    const backendFor = user =>
+        new DavBackend({
+            accountData: { email: user, name: user.split('@')[0], dav: { caldavUrl: server.davUrl + '/dav/', auth: { user, pass: 'secret' } } },
+            redis,
+            account: `${prefix}-${user}`,
+            logger: quiet,
+            mailer: async data => sent.push(data)
+        });
+    const ann = backendFor('ann@example.com');
+    const bob = backendFor('bob@example.com');
+
+    t.after(async () => {
+        await server.stop();
+        const keys = await redis.keys(`*${prefix}*`);
+        if (keys.length) {
+            await redis.del(...keys);
+        }
+    });
+
+    const primary = async backend => (await backend.listCalendars()).find(entry => entry.components.includes('event'));
+    let annCalendar;
+    let bobCalendar;
+    let meeting;
+
+    await t.test('discovers a server that schedules and keeps attachments itself', async () => {
+        const status = await ann.service('caldav');
+        assert.equal(status.serverSchedules, true);
+        assert.equal(status.managedAttachments, true);
+        annCalendar = await primary(ann);
+        bobCalendar = await primary(bob);
+        assert.ok(annCalendar && bobCalendar);
+    });
+
+    await t.test('an invitation reaches the attendee through the server, and no email is sent', async () => {
+        meeting = await ann.createEvent(annCalendar.id, {
+            title: 'Planning',
+            start: { dateTime: '2027-03-10T08:00:00.000Z', timeZone: 'Europe/Tallinn' },
+            end: { dateTime: '2027-03-10T09:00:00.000Z', timeZone: 'Europe/Tallinn' },
+            attendees: [{ address: 'bob@example.com' }]
+        });
+        assert.equal(sent.length, 0, 'the server schedules, so EmailEngine does not email the invitation');
+        const invited = (await bob.listEvents(bobCalendar.id, WINDOW)).find(event => event.title === 'Planning');
+        assert.ok(invited, 'the invitation is in the attendee calendar');
+        assert.equal(invited.self.organizer, false);
+        assert.equal(invited.self.status, 'needs-action');
+    });
+
+    await t.test("the attendee's answer reaches the organizer through the server", async () => {
+        const invited = (await bob.listEvents(bobCalendar.id, WINDOW)).find(event => event.title === 'Planning');
+        await bob.respondToEvent(bobCalendar.id, invited.id, { status: 'accepted' });
+        assert.equal(sent.length, 0, 'no emailed reply either');
+        const organized = await ann.getEvent(annCalendar.id, meeting.id);
+        assert.equal(organized.attendees.find(attendee => attendee.address === 'bob@example.com').status, 'accepted');
+        // an emailed iTIP message is left to the server
+        assert.deepEqual(await ann.applyItip('BEGIN:VCALENDAR\r\nMETHOD:REPLY\r\nEND:VCALENDAR\r\n', { sender: 'bob@example.com' }), {
+            applied: false,
+            reason: 'server-schedules'
+        });
+    });
+
+    await t.test('a managed attachment is added, read back by the id it was given and removed', async () => {
+        const added = await ann.addEventAttachment(annCalendar.id, meeting.id, {
+            filename: 'agenda.txt',
+            contentType: 'text/plain',
+            content: Buffer.from('1. Budget')
+        });
+        const listed = await ann.listEventAttachments(annCalendar.id, meeting.id);
+        assert.deepEqual(
+            listed.map(entry => [entry.id, entry.filename, entry.contentType, entry.size]),
+            [[added.id, 'agenda.txt', 'text/plain', 9]]
+        );
+        const file = await ann.getEventAttachment(annCalendar.id, meeting.id, added.id);
+        assert.equal(file.content.toString(), '1. Budget');
+        await ann.deleteEventAttachment(annCalendar.id, meeting.id, added.id);
+        assert.deepEqual(await ann.listEventAttachments(annCalendar.id, meeting.id), []);
+    });
+
+    await t.test('a series the server writes in its zone keeps its wall clock across a daylight saving change', async () => {
+        // made on the server's side (another device of the user), so its text comes from the server
+        const control = server.control.account('ann@example.com');
+        const collection = control.pimCollections('calendar')[0];
+        control.pimCreateItem(collection.id, {
+            title: 'Standup',
+            start: '2027-03-21T07:00:00.000Z',
+            end: '2027-03-21T07:15:00.000Z',
+            timeZone: 'Europe/Tallinn',
+            allDay: false,
+            recurrence: ['RRULE:FREQ=WEEKLY;COUNT=3']
+        });
+        const occurrences = (await ann.listEvents(annCalendar.id, Object.assign({ expand: true }, WINDOW))).filter(event => event.title === 'Standup');
+        // 09:00 in Tallinn: 07:00Z before the change on 2027-03-28, 06:00Z after it
+        assert.deepEqual(
+            occurrences.map(event => event.start.dateTime),
+            ['2027-03-21T07:00:00.000Z', '2027-03-28T06:00:00.000Z', '2027-04-04T06:00:00.000Z']
+        );
+        assert.ok(occurrences.every(event => event.start.timeZone === 'Europe/Tallinn'));
+    });
+
+    await t.test("the organizer's deletion cancels the attendee's copy", async () => {
+        await ann.deleteEvent(annCalendar.id, meeting.id, {});
+        assert.equal(sent.length, 0);
+        const copy = (await bob.listEvents(bobCalendar.id, WINDOW)).find(event => event.title === 'Planning');
+        assert.equal(copy.status, 'cancelled');
+    });
+});
