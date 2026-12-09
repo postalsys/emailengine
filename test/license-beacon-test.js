@@ -104,10 +104,10 @@ test('license beacon', async t => {
             assert.ok(Number.isInteger(value) && value >= 0 && value <= 6, `tiers.${key} is an ordinal in 0..6`);
         }
 
-        // usage report v2: the finer account bucket, a string code beside the ordinal
+        // usage report v2: the finer account bucket, an ordinal in 0..8
         assert.ok(
-            ['0', '1', '2-5', '6-9', '10-25', '26-99', '100-999', '1000-9999', '10000+'].includes(result.diag.tiers.acct2),
-            'tiers.acct2 is a bucket code'
+            Number.isInteger(result.diag.tiers.acct2) && result.diag.tiers.acct2 >= 0 && result.diag.tiers.acct2 <= 8,
+            'tiers.acct2 is an ordinal in 0..8'
         );
 
         assert.equal(typeof result.diag.dist, 'string');

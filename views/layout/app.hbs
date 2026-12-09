@@ -233,18 +233,32 @@
 
                 {{#if developerNotice}}
                 {{!-- the Developer plan notice: permanent, no close button (lib/license-limits.js) --}}
-                <div id="developer-plan-notice" class="alert alert-soft alert-warning mb-6 flex flex-wrap items-center gap-x-3 gap-y-2" role="status">
-                    <span class="icon-[tabler--code] size-5 shrink-0"></span>
-                    <span class="grow"><strong>Developer plan:</strong> for development and evaluation only, not for
-                        production use.</span>
-                    <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
-                        class="btn btn-sm btn-warning">Upgrade <span class="icon-[tabler--arrow-up-right] size-4"></span></a>
+                <div id="developer-plan-notice" class="alert alert-soft alert-warning mb-6 flex items-start gap-3" role="status">
+                    <span class="icon-[tabler--code] mt-0.5 size-5 shrink-0"></span>
+                    <div class="flex min-w-0 grow flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <span class="text-base-content"><strong>Developer plan:</strong> for development and evaluation
+                            only, not for production use.</span>
+                        <a href="{{upgradeUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+                            class="btn btn-sm btn-warning">Upgrade <span class="icon-[tabler--arrow-up-right] size-4"></span></a>
+                    </div>
                 </div>
                 {{/if}}
 
                 {{> alerts}}
 
+                {{#if licenseInfo.subscription}}{{#unless licenseInfo.active}}{{#unless hideLicenseWarning}}
+                {{!-- a registered license the license server paused: the license page says why and what to do --}}
+                {{#> ui/stat-card elId="license-paused" variant="error" title="EmailEngine is paused" icon="icon-[tabler--player-pause]" class="mb-6"}}
+                <p class="mb-4">postalsys.com reports that the registered license key is not in good standing. Accounts do not
+                    sync, and no messages or webhooks are sent. Your license key, accounts and data are kept.</p>
+                <div>
+                    {{> ui/btn href="/admin/config/license" variant="primary" icon="icon-[tabler--arrow-right]" label="See why on the License page"}}
+                </div>
+                {{/ui/stat-card}}
+                {{/unless}}{{/unless}}{{/if}}
+
                 {{#unless licenseInfo.active}}
+                {{#unless licenseInfo.subscription}}
                 {{#unless hideLicenseWarning}}
                 {{#> ui/stat-card elId="license-warning" variant="error" title="License key missing" icon="icon-[tabler--key]" class="mb-6"}}
 
@@ -277,7 +291,7 @@
                 {{!-- the trial-expiry offer, shown by static/js/license-offers.js when the Developer plan is on offer --}}
                 <div id="developer-trial-offer" class="hidden border-base-content/10 mt-6 border-t pt-4" data-offers-url="/admin/config/license/offers">
                     <p class="mb-1 font-semibold">Keep going on the free Developer plan</p>
-                    <p class="mb-4 text-base-content/80">The Developer plan is free for your team's development and testing: up to
+                    <p class="mb-4 text-base-content/80">Your trial has ended. The Developer plan is free for your team's development and testing: up to
                         5 accounts, one worker of each kind, and not for production use.</p>
                     <a id="developer-offer-btn" href="#" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
                         class="btn btn-primary btn-soft"><span class="icon-[tabler--arrow-up-right] size-4"></span>Get a free
@@ -286,6 +300,7 @@
                 {{/if}}{{/if}}
 
                 {{/ui/stat-card}}
+                {{/unless}}
                 {{/unless}}
                 {{/unless}}
 

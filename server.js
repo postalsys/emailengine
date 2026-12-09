@@ -1213,7 +1213,7 @@ let spawnWorker = async (type, opts, slot) => {
             }
 
             // A pool a license has clamped (singleWorkers) is not refilled above its new size: the
-            // extra workers terminated by trimWorkerPools() end here
+            // extra workers terminated by resizeWorkerPools() end here
             if (TRIMMABLE_POOLS.includes(type) && workers.get(type).size >= config.workers[type]) {
                 logger.info({ msg: 'Worker not restarted, the pool is at its size', type, size: config.workers[type] });
                 return;
@@ -2039,13 +2039,13 @@ const LICENSED_WORKER_TYPES = ['imap', 'submit', 'smtp', 'webhooks', 'imapProxy'
 // command answering every request does not read Redis for it
 let subscriptionDeadline = null;
 
-// The pools trimWorkerPools() may shrink while running. The API pool is sized at startup only: its
+// The pools resizeWorkerPools() may resize while running. The API pool is sized at startup only: its
 // workers share the listening port and carry their index
 const TRIMMABLE_POOLS = ['imap', 'webhooks', 'submit', 'export'];
 
 /**
  * Sizes the worker pools for the license in effect: one of each kind under singleWorkers, otherwise
- * as configured. Applies to the next spawn and resume; trimWorkerPools() follows up on running ones
+ * as configured. Applies to the next spawn and resume; resizeWorkerPools() follows up on running ones
  * @returns {void}
  */
 const applyLicenseWorkerLimits = () => {
@@ -2055,12 +2055,17 @@ const applyLicenseWorkerLimits = () => {
 };
 
 /**
- * Terminates the running workers above a pool's size, newest first, after a license that clamps the
- * pools was registered at runtime. The exit handler does not refill them
- * @returns {void}
+ * Brings the running pools to the size the license in effect allows, after a license was registered
+ * at runtime: the workers above a clamped pool's size are terminated, newest first, and the exit
+ * handler does not refill them; a pool a new license no longer clamps is filled up. A suspended
+ * worker type is left alone, the resume spawns it at the new size
+ * @returns {Promise<void>}
  */
-const trimWorkerPools = () => {
+const resizeWorkerPools = async () => {
     for (let type of TRIMMABLE_POOLS) {
+        if (suspendedWorkerTypes.has(type)) {
+            continue;
+        }
         let running = workers.has(type) ? Array.from(workers.get(type)) : [];
         let extra = running.slice(config.workers[type]);
         if (extra.length) {
@@ -2068,6 +2073,9 @@ const trimWorkerPools = () => {
             for (let worker of extra) {
                 worker.terminate();
             }
+        }
+        for (let i = running.length; i < config.workers[type]; i++) {
+            await spawnWorker(type);
         }
     }
 };
@@ -2818,7 +2826,7 @@ async function commandUpdateLicense(worker, message) {
         licenseInfo.type = 'EmailEngine License';
 
         await applyLicenseLimits('API');
-        trimWorkerPools();
+        await resizeWorkerPools();
 
         // The same key registered again keeps a suspension (setLicense keeps the stored state), so
         // posting the file again does not lift one; a subscription license is checked online before
