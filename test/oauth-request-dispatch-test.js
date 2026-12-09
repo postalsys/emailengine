@@ -306,6 +306,20 @@ test('Buffer payload dispatcher and Gmail endpoint selection', async t => {
         assert.ok(multipart.length < 35 * 1024 * 1024, `multipart overhead pushes a ${nearLimit} byte message to ${multipart.length}, over the 35MB limit`);
     });
 
+    // Calendar, People and Tasks updates are PATCH requests, and an HTTP method is case-sensitive
+    await t.test('Gmail: a patch request goes out as PATCH', async () => {
+        await withCapturingServer(
+            res => {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: true }));
+            },
+            async ({ baseUrl, getCaptured }) => {
+                await createGmail().request('fake-token', `${baseUrl}/calendar/v3/calendars/primary`, 'patch', { summary: 'Renamed' });
+                assert.equal(getCaptured().method, 'PATCH');
+            }
+        );
+    });
+
     // Outlook sendMail: Buffer payload with text/plain must not be JSON-quoted
     await t.test('Outlook: Buffer payload with text/plain contentType is sent without JSON quoting', async () => {
         const respondWithJson = res => {
