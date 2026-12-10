@@ -29,7 +29,8 @@
         aria-expanded="false" aria-label="{{#if label}}{{label}}{{else}}More actions{{/if}}">
         <span class="icon-[tabler--dots-vertical] size-4.5"></span>
     </button>
-    <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-40" role="menu" aria-orientation="vertical">
+    <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-40" role="menu" aria-orientation="vertical"
+        aria-label="{{#if label}}{{label}}{{else}}More actions{{/if}}">
         {{#if @partial-block}}
         {{!-- extra <li> items; own hash params neutralized against fallthrough into nested ui/* calls --}}
         {{> @partial-block label="" deleteLabel="" deleteModal=""}}
