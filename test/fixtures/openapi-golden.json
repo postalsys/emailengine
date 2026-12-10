@@ -12997,7 +12997,10 @@
           "sv",
           "es",
           "it",
-          "tr"
+          "tr",
+          "fi",
+          "lv",
+          "lt"
         ],
         "nullable": true,
         "maxLength": 100
@@ -14096,7 +14099,10 @@
           "sv",
           "es",
           "it",
-          "tr"
+          "tr",
+          "fi",
+          "lv",
+          "lt"
         ],
         "maxLength": 100
       },

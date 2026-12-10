@@ -63,5 +63,23 @@
         "name": "Turkish",
         "locale": "tr",
         "file": "tr.mo"
+    },
+
+    {
+        "name": "Finnish",
+        "locale": "fi",
+        "file": "fi.mo"
+    },
+
+    {
+        "name": "Latvian",
+        "locale": "lv",
+        "file": "lv.mo"
+    },
+
+    {
+        "name": "Lithuanian",
+        "locale": "lt",
+        "file": "lt.mo"
     }
 ]

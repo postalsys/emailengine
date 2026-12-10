@@ -1,0 +1,732 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: 2026-12-10 16:27+0000\n"
+"PO-Revision-Date: 2026-12-10 16:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/autodetect-imap-settings.js:174
+msgid ""
+"Microsoft no longer accepts passwords, including app passwords, for IMAP "
+"connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
+"account using Microsoft sign-in."
+msgstr ""
+"Microsoft ei enää hyväksy salasanoja, ei myöskään sovellussalasanoja, "
+"IMAP-yhteyksissä palveluihin Outlook.com, Hotmail.com tai Microsoft 365. "
+"Yhdistä tilisi kirjautumalla sisään Microsoft-tililläsi."
+
+#: lib/core-routes.js:857 workers/api.js:1716
+msgid "Requested page not found"
+msgstr "Pyydettyä sivua ei löytynyt"
+
+#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/ui-routes/unsubscribe-routes.js:102
+msgid "Invalid input"
+msgstr "Virheellinen syöte"
+
+#: lib/tools.js:2747
+msgid "Signature validation failed"
+msgstr "Allekirjoituksen tarkistus epäonnistui"
+
+#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/ui-routes/account-setup.js:82
+msgid "Invalid or expired account setup URL"
+msgstr "Tilin käyttöönoton URL-osoite on virheellinen tai vanhentunut"
+
+#: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
+#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/admin-entities-routes.js:1233
+msgid "Server hostname was not found"
+msgstr "Palvelimen isäntänimeä ei löytynyt"
+
+#: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
+#: lib/ui-routes/admin-entities-routes.js:1236
+msgid "Invalid username or password"
+msgstr "Virheellinen käyttäjätunnus tai salasana"
+
+#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
+#: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
+#: lib/ui-routes/admin-entities-routes.js:1253
+msgid "Connection timed out"
+msgstr "Yhteys aikakatkaistiin"
+
+#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
+#: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
+#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/admin-entities-routes.js:1256
+msgid "Could not connect to server"
+msgstr "Palvelimeen ei saatu yhteyttä"
+
+#: lib/ui-routes/account-page.js:182 lib/ui-routes/account-page.js:183
+#: lib/ui-routes/account-page.js:184 lib/ui-routes/account-page.js:185
+#: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
+#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
+#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/admin-entities-routes.js:1245
+#: lib/ui-routes/admin-entities-routes.js:1249
+msgid "TLS protocol error"
+msgstr "TLS-protokollavirhe"
+
+#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/admin-entities-routes.js:1239
+msgid "Authentication credentials were not provided"
+msgstr "Tunnistautumistietoja ei annettu"
+
+#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/admin-entities-routes.js:1242
+msgid "OAuth2 authentication failed"
+msgstr "OAuth2-tunnistautuminen epäonnistui"
+
+#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/admin-entities-routes.js:1259
+msgid "Unexpected server response"
+msgstr "Odottamaton vastaus palvelimelta"
+
+#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
+#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
+#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
+#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+msgid "Email Account Setup"
+msgstr "Sähköpostitilin käyttöönotto"
+
+#: lib/ui-routes/account-routes.js:344
+msgid ""
+"Too many attempts for this setup link. Request a new setup link to continue."
+msgstr ""
+"Tällä käyttöönottolinkillä on yritetty liian monta kertaa. Pyydä uusi "
+"käyttöönottolinkki jatkaaksesi."
+
+#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/unsubscribe-routes.js:74
+msgid "Invalid request. Check your input and try again."
+msgstr "Virheellinen pyyntö. Tarkista syöttämäsi tiedot ja yritä uudelleen."
+
+#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+msgid "Couldn't set up your account. Try again."
+msgstr "Tilin käyttöönotto epäonnistui. Yritä uudelleen."
+
+#: lib/ui-routes/account-setup.js:70
+msgid "A temporary error occurred. Try again."
+msgstr "Tapahtui tilapäinen virhe. Yritä uudelleen."
+
+#: lib/ui-routes/ai-config-routes.js:52
+msgid "Invalid API key for OpenAI"
+msgstr "OpenAI:n API-avain on virheellinen"
+
+#: lib/ui-routes/oauth-config-routes.js:233
+msgid "Unknown"
+msgstr "Tuntematon"
+
+#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: views/partials/license_trial_offer.hbs:5
+#: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
+#: views/queues/index.hbs:78
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d päivä"
+msgstr[1] "%d päivää"
+
+#: lib/ui-routes/oauth-config-routes.js:242
+msgid "Indefinite"
+msgstr "Ei määräaikaa"
+
+#: lib/ui-routes/route-helpers.js:73
+msgid "The server unexpectedly closed the connection."
+msgstr "Palvelin sulki yhteyden odottamatta."
+
+#: lib/ui-routes/route-helpers.js:75
+msgid ""
+"The server unexpectedly closed the connection. This usually happens when "
+"attempting to connect to a TLS port without TLS enabled."
+msgstr ""
+"Palvelin sulki yhteyden odottamatta. Näin käy yleensä, kun TLS-porttiin "
+"yritetään yhdistää ilman TLS:ää."
+
+#: lib/ui-routes/route-helpers.js:130
+msgid ""
+"Connection timed out. A firewall may be blocking the connection, or the port "
+"may be incorrect."
+msgstr ""
+"Yhteys aikakatkaistiin. Palomuuri saattaa estää yhteyden, tai portti voi "
+"olla väärä."
+
+#: lib/ui-routes/route-helpers.js:137
+msgid ""
+"The server refused the connection. This typically occurs if the server is "
+"not running, is overloaded, or you are connecting to the wrong host or port."
+msgstr ""
+"Palvelin hylkäsi yhteyden. Näin käy yleensä, jos palvelin ei ole käynnissä, "
+"se on ylikuormittunut tai yhdistät väärään isäntään tai porttiin."
+
+#: lib/ui-routes/route-helpers.js:191
+msgid "Delegated"
+msgstr "Delegoitu"
+
+#: lib/ui-routes/route-helpers.js:192
+msgid "Using credentials from \"%s\""
+msgstr "Käyttää tilin \"%s\" tunnistetietoja"
+
+#: lib/ui-routes/unsubscribe-routes.js:44
+#: lib/ui-routes/unsubscribe-routes.js:170
+#: lib/ui-routes/unsubscribe-routes.js:200
+#: lib/ui-routes/unsubscribe-routes.js:245
+msgid "Subscription Management"
+msgstr "Tilausten hallinta"
+
+#: lib/ui-routes/unsubscribe-routes.js:189
+#: lib/ui-routes/unsubscribe-routes.js:238
+msgid "Couldn't process your request. Try again."
+msgstr "Pyyntöäsi ei voitu käsitellä. Yritä uudelleen."
+
+#: views/account-identity-error.hbs:7
+msgid "Wrong Email Account"
+msgstr "Väärä sähköpostitili"
+
+#: views/account-identity-error.hbs:12
+msgid ""
+"This setup link is for a specific email account. You signed in with a "
+"different account."
+msgstr ""
+"Tämä käyttöönottolinkki on tarkoitettu tietylle sähköpostitilille. "
+"Kirjauduit sisään eri tilillä."
+
+#: views/account-identity-error.hbs:18
+msgid "Expected account"
+msgstr "Odotettu tili"
+
+#: views/account-identity-error.hbs:21 views/account-workspace-error.hbs:17
+msgid "Account used"
+msgstr "Käytetty tili"
+
+#: views/account-identity-error.hbs:27
+msgid ""
+"Try again and use the expected account. If you believe this is a mistake, "
+"contact the service that sent you this link."
+msgstr ""
+"Yritä uudelleen odotetulla tilillä. Jos tämä on mielestäsi virhe, ota "
+"yhteyttä palveluun, joka lähetti sinulle tämän linkin."
+
+#: views/account-identity-error.hbs:32 views/account-workspace-error.hbs:28
+#: views/oauth-scope-error.hbs:28
+msgid "Try Again"
+msgstr "Yritä uudelleen"
+
+#: views/account-workspace-error.hbs:7
+msgid "Work or school account required"
+msgstr "Vaaditaan työ- tai koulutili"
+
+#: views/account-workspace-error.hbs:12
+msgid ""
+"This setup requires a Google Workspace account. You signed in with a "
+"personal Google account."
+msgstr ""
+"Tämä käyttöönotto vaatii Google Workspace -tilin. Kirjauduit sisään "
+"henkilökohtaisella Google-tilillä."
+
+#: views/account-workspace-error.hbs:23
+msgid ""
+"Try again and sign in with your work or school account. If you believe this "
+"is a mistake, contact the service that sent you this link."
+msgstr ""
+"Yritä uudelleen ja kirjaudu sisään työ- tai koulutililläsi. Jos tämä on "
+"mielestäsi virhe, ota yhteyttä palveluun, joka lähetti sinulle tämän linkin."
+
+#: views/accounts/contacts.hbs:59
+msgid "%d contact"
+msgid_plural "%d contacts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/index.hbs:10
+msgid "%d account is not connected"
+msgid_plural "%d accounts are not connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/register/dav-password.hbs:20
+msgid "Try an app password for calendars and contacts"
+msgstr "Kokeile sovellussalasanaa kalentereille ja yhteystiedoille"
+
+#: views/accounts/register/dav-password.hbs:21
+msgid ""
+"Your password was not accepted for calendars and contacts. Your provider may "
+"require an app password. Create one in your account's security settings and "
+"enter it here."
+msgstr ""
+"Salasanaasi ei hyväksytty kalenterien ja yhteystietojen käyttöön. "
+"Palveluntarjoajasi saattaa vaatia sovellussalasanan. Luo sellainen tilisi "
+"suojausasetuksissa ja syötä se tähän."
+
+#: views/accounts/register/dav-password.hbs:25
+#: views/accounts/register/imap-server.hbs:114
+#: views/accounts/register/imap-server.hbs:221
+msgid "App password"
+msgstr "Sovellussalasana"
+
+#: views/accounts/register/dav-password.hbs:28
+msgid "That app password was not accepted either. Check it and try again."
+msgstr ""
+"Myöskään sovellussalasanaa ei hyväksytty. Tarkista se ja yritä uudelleen."
+
+#: views/accounts/register/dav-password.hbs:35
+#: views/accounts/register/imap.hbs:64
+#: views/accounts/register/validating.hbs:74
+msgid "Continue"
+msgstr "Jatka"
+
+#: views/accounts/register/dav-password.hbs:37
+msgid "Skip calendars and contacts"
+msgstr "Ohita kalenterit ja yhteystiedot"
+
+#: views/accounts/register/imap-server.hbs:9
+msgid "Check your mail server settings"
+msgstr "Tarkista sähköpostipalvelimen asetukset"
+
+#: views/accounts/register/imap-server.hbs:29
+msgid ""
+"Server settings could not be detected automatically for %s. Enter them below."
+msgstr ""
+"Palvelinasetuksia ei voitu tunnistaa automaattisesti (%s). Syötä ne alle."
+
+#: views/accounts/register/imap-server.hbs:41
+msgid ""
+"This appears to be a Microsoft mailbox. Microsoft no longer accepts "
+"passwords for IMAP, so the connection test is likely to fail."
+msgstr ""
+"Tämä näyttää olevan Microsoftin postilaatikko. Microsoft ei enää hyväksy "
+"salasanoja IMAP-yhteyksissä, joten yhteystesti todennäköisesti epäonnistuu."
+
+#: views/accounts/register/imap-server.hbs:43
+msgid "Ask the service that sent you this link to enable Microsoft sign-in."
+msgstr ""
+"Pyydä tämän linkin lähettänyttä palvelua ottamaan Microsoft-kirjautuminen "
+"käyttöön."
+
+#: views/accounts/register/imap-server.hbs:55
+msgid ""
+"We couldn't sign in to your mail server with those settings. Check them and "
+"try again."
+msgstr ""
+"Emme voineet kirjautua sähköpostipalvelimeesi näillä asetuksilla. Tarkista "
+"ne ja yritä uudelleen."
+
+#: views/accounts/register/imap-server.hbs:63
+msgid "IMAP"
+msgstr "IMAP"
+
+#: views/accounts/register/imap-server.hbs:66
+#: views/accounts/register/imap-server.hbs:173
+msgid "Username"
+msgstr "Käyttäjätunnus"
+
+#: views/accounts/register/imap-server.hbs:80
+#: views/accounts/register/imap-server.hbs:187
+#: views/accounts/register/imap.hbs:52
+msgid "Password"
+msgstr "Salasana"
+
+#: views/accounts/register/imap-server.hbs:92
+#: views/accounts/register/imap-server.hbs:199
+msgid "Important"
+msgstr "Tärkeää"
+
+#: views/accounts/register/imap-server.hbs:103
+#: views/accounts/register/imap-server.hbs:210
+msgid "Instructions"
+msgstr "Ohjeet"
+
+#: views/accounts/register/imap-server.hbs:105
+#: views/accounts/register/imap-server.hbs:212
+msgid "%s accounts require an app password for %s."
+msgstr "%s-tilit vaativat %s-yhteyteen sovellussalasanan."
+
+#: views/accounts/register/imap-server.hbs:128
+#: views/accounts/register/imap-server.hbs:235
+msgid "Hostname"
+msgstr "Isäntänimi"
+
+#: views/accounts/register/imap-server.hbs:138
+#: views/accounts/register/imap-server.hbs:245
+msgid "Port"
+msgstr "Portti"
+
+#: views/accounts/register/imap-server.hbs:153
+msgid "TLS for IMAP"
+msgstr "TLS IMAP-yhteydelle"
+
+#: views/accounts/register/imap-server.hbs:154
+msgid ""
+"Enable this option for a direct TLS connection, usually on port 993. "
+"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+msgstr ""
+"Ota tämä käyttöön suoraa TLS-yhteyttä varten, yleensä portissa 993. Muuten "
+"EmailEngine käyttää STARTTLS:ää, jos palvelin tukee sitä."
+
+#: views/accounts/register/imap-server.hbs:161
+#: views/accounts/register/imap-server.hbs:268
+msgid "Use TLS"
+msgstr "Käytä TLS:ää"
+
+#: views/accounts/register/imap-server.hbs:170
+msgid "SMTP"
+msgstr "SMTP"
+
+#: views/accounts/register/imap-server.hbs:260
+msgid "TLS for SMTP"
+msgstr "TLS SMTP-yhteydelle"
+
+#: views/accounts/register/imap-server.hbs:261
+msgid ""
+"Enable this option for a direct TLS connection, usually on port 465. "
+"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+msgstr ""
+"Ota tämä käyttöön suoraa TLS-yhteyttä varten, yleensä portissa 465. Muuten "
+"EmailEngine käyttää STARTTLS:ää, jos palvelin tukee sitä."
+
+#: views/accounts/register/imap-server.hbs:281
+msgid "Verify connection"
+msgstr "Tarkista yhteys"
+
+#: views/accounts/register/imap-server.hbs:287
+msgid "Save and continue"
+msgstr "Tallenna ja jatka"
+
+#: views/accounts/register/imap-server.hbs:292
+msgid "Show or hide options"
+msgstr "Näytä tai piilota vaihtoehdot"
+
+#: views/accounts/register/imap-server.hbs:296
+msgid "Skip verification"
+msgstr "Ohita tarkistus"
+
+#: views/accounts/register/imap-server.hbs:309
+msgid "Connection test failed"
+msgstr "Yhteystesti epäonnistui"
+
+#: views/accounts/register/imap-server.hbs:310
+#: views/accounts/register/imap-server.hbs:319
+#: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
+#: views/unsubscribe.hbs:33
+msgid "Close"
+msgstr "Sulje"
+
+#: views/accounts/register/imap-server.hbs:315
+msgid "We couldn't connect with these settings. Check the errors below."
+msgstr ""
+"Yhteyttä ei voitu muodostaa näillä asetuksilla. Tarkista alla olevat virheet."
+
+#: views/accounts/register/imap.hbs:8
+msgid "Enter your email account details"
+msgstr "Syötä sähköpostitilisi tiedot"
+
+#: views/accounts/register/imap.hbs:22
+msgid "Your name"
+msgstr "Nimesi"
+
+#: views/accounts/register/imap.hbs:28
+msgid "Enter your full name"
+msgstr "Syötä koko nimesi"
+
+#: views/accounts/register/imap.hbs:34 views/unsubscribe.hbs:71
+msgid "Email address"
+msgstr "Sähköpostiosoite"
+
+#: views/accounts/register/imap.hbs:44
+msgid "This setup link is restricted to this email address"
+msgstr "Tämä käyttöönottolinkki on rajattu tähän sähköpostiosoitteeseen"
+
+#: views/accounts/register/imap.hbs:46
+msgid "Enter your email address"
+msgstr "Syötä sähköpostiosoitteesi"
+
+#: views/accounts/register/imap.hbs:58
+msgid "Enter your account password"
+msgstr "Syötä tilisi salasana"
+
+#: views/accounts/register/index.hbs:6
+msgid "Choose your email account provider"
+msgstr "Valitse sähköpostipalveluntarjoajasi"
+
+#: views/accounts/register/index.hbs:19
+msgid "Standard IMAP"
+msgstr "Tavallinen IMAP"
+
+#: views/accounts/register/provider-signin.hbs:10
+msgid "Sign in with your Microsoft account"
+msgstr "Kirjaudu sisään Microsoft-tililläsi"
+
+#: views/accounts/register/provider-signin.hbs:12
+msgid "Sign in with your Google account"
+msgstr "Kirjaudu sisään Google-tililläsi"
+
+#: views/accounts/register/provider-signin.hbs:21
+msgid ""
+"This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
+"it. Password sign-in over IMAP is no longer supported."
+msgstr ""
+"Tämä näyttää olevan Microsoftin postilaatikko. Yhdistä se kirjautumalla "
+"sisään Microsoft-tililläsi. Salasanalla kirjautumista IMAP-yhteydellä ei "
+"enää tueta."
+
+#: views/accounts/register/provider-signin.hbs:23
+msgid "This appears to be a Google account. Sign in with Google to connect it."
+msgstr ""
+"Tämä näyttää olevan Google-tili. Yhdistä se kirjautumalla sisään "
+"Google-tililläsi."
+
+#: views/accounts/register/provider-signin.hbs:46
+msgid "Use IMAP with a password"
+msgstr "Käytä IMAP-yhteyttä salasanalla"
+
+#: views/accounts/register/provider-signin.hbs:48
+msgid "Use IMAP with an app password"
+msgstr "Käytä IMAP-yhteyttä sovellussalasanalla"
+
+#: views/accounts/register/provider-signin.hbs:53
+msgid "Choose this option only if your mailbox is hosted by another provider."
+msgstr ""
+"Valitse tämä vain, jos postilaatikkosi on toisen palveluntarjoajan "
+"ylläpitämä."
+
+#: views/accounts/register/provider-signin.hbs:55
+msgid ""
+"This option requires a Google app password. Your regular password will not "
+"work."
+msgstr ""
+"Tämä vaihtoehto vaatii Googlen sovellussalasanan. Tavallinen salasanasi ei "
+"toimi."
+
+#: views/accounts/register/validating.hbs:35
+msgid "Checking your mail server"
+msgstr "Tarkistetaan sähköpostipalvelintasi"
+
+#: views/accounts/register/validating.hbs:40
+msgid "Still checking. This can take up to a minute."
+msgstr "Tarkistus on yhä käynnissä. Tämä voi kestää minuutin."
+
+#: views/accounts/register/validating.hbs:47
+msgid "Enter server settings manually"
+msgstr "Syötä palvelinasetukset käsin"
+
+#: views/accounts/register/validating.hbs:53
+msgid "We couldn't sign in to your mail server"
+msgstr "Emme voineet kirjautua sähköpostipalvelimeesi"
+
+#: views/accounts/register/validating.hbs:54
+msgid "Check the settings on the next page and try again."
+msgstr "Tarkista asetukset seuraavalla sivulla ja yritä uudelleen."
+
+#: views/accounts/register/validating.hbs:61
+msgid "Continue to server settings"
+msgstr "Jatka palvelinasetuksiin"
+
+#: views/accounts/register/validating.hbs:69
+msgid "Almost there"
+msgstr "Melkein valmista"
+
+#: views/accounts/register/validating.hbs:70
+msgid "Continue to review your mail server settings."
+msgstr "Jatka tarkistamaan sähköpostipalvelimesi asetukset."
+
+#: views/accounts/tasks.hbs:76
+msgid "%d completed task hidden"
+msgid_plural "%d completed tasks hidden"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/tasks.hbs:76
+msgid "%d task"
+msgid_plural "%d tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/config/license.hbs:149
+msgid "%d account not connected"
+msgid_plural "%d accounts not connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/config/tls.hbs:417
+msgid "%d certificate"
+msgid_plural "%d certificates"
+msgstr[0] "%d varmenne"
+msgstr[1] "%d varmennetta"
+
+#: views/error.hbs:6 workers/api.js:1717
+msgid "Something went wrong"
+msgstr "Jokin meni vikaan"
+
+#: views/error.hbs:8
+msgid "Error code: %s"
+msgstr "Virhekoodi: %s"
+
+#: views/error.hbs:20
+msgid "Go back"
+msgstr "Palaa takaisin"
+
+#: views/error.hbs:28
+msgid "Dashboard"
+msgstr "Hallintapaneeli"
+
+#: views/oauth-scope-error.hbs:5
+msgid "Insufficient Permissions"
+msgstr "Riittämättömät käyttöoikeudet"
+
+#: views/oauth-scope-error.hbs:10
+msgid ""
+"Some permissions were not granted during sign-in. This service needs all the "
+"requested permissions to work."
+msgstr ""
+"Kaikkia käyttöoikeuksia ei myönnetty kirjautumisen aikana. Tämä palvelu "
+"tarvitsee toimiakseen kaikki pyydetyt käyttöoikeudet."
+
+#: views/oauth-scope-error.hbs:14
+msgid "The following permissions were not granted:"
+msgstr "Seuraavia käyttöoikeuksia ei myönnetty:"
+
+#: views/oauth-scope-error.hbs:23
+msgid ""
+"Please try again and make sure all permission checkboxes are selected on the "
+"Google consent screen."
+msgstr ""
+"Yritä uudelleen ja varmista, että kaikki käyttöoikeuksien valintaruudut on "
+"valittu Googlen suostumusnäkymässä."
+
+#: views/partials/public_test_labels.hbs:9
+msgid "Error"
+msgstr "Virhe"
+
+#: views/partials/public_test_labels.hbs:10
+msgid "Invalid settings"
+msgstr "Virheelliset asetukset"
+
+#: views/partials/public_test_labels.hbs:11
+msgid "Couldn't connect to IMAP server"
+msgstr "IMAP-palvelimeen ei saatu yhteyttä"
+
+#: views/partials/public_test_labels.hbs:12
+msgid "Couldn't connect to SMTP server"
+msgstr "SMTP-palvelimeen ei saatu yhteyttä"
+
+#: views/partials/public_test_labels.hbs:13
+msgid "Server response:"
+msgstr "Palvelimen vastaus:"
+
+#: views/partials/public_test_labels.hbs:15
+msgid "Request failed."
+msgstr "Pyyntö epäonnistui."
+
+#: views/queues/index.hbs:49
+msgid "%d job at a time per worker"
+msgid_plural "%d jobs at a time per worker"
+msgstr[0] "%d tehtävä kerrallaan työsäiettä kohden"
+msgstr[1] "%d tehtävää kerrallaan työsäiettä kohden"
+
+#: views/queues/index.hbs:49
+msgid "%d worker thread"
+msgid_plural "%d worker threads"
+msgstr[0] "%d työsäie"
+msgstr[1] "%d työsäiettä"
+
+#: views/redirect.hbs:1
+msgid "<a href=\"%s\">Continue</a>"
+msgstr "<a href=\"%s\">Jatka</a>"
+
+#: views/tokens/token.hbs:94
+msgid "%d recorded request"
+msgid_plural "%d recorded requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/unsubscribe.hbs:7 views/unsubscribe.hbs:60 views/unsubscribe.hbs:76
+msgid "Unsubscribe"
+msgstr "Peru tilaus"
+
+#: views/unsubscribe.hbs:9
+msgid "You have been unsubscribed."
+msgstr "Tilauksesi on peruttu."
+
+#: views/unsubscribe.hbs:11
+msgid "Unsubscribed by mistake? <a%s>Subscribe again</a>."
+msgstr "Peruitko tilauksen vahingossa? <a%s>Tilaa uudelleen</a>."
+
+#: views/unsubscribe.hbs:18
+msgid "Subscribe again"
+msgstr "Tilaa uudelleen"
+
+#: views/unsubscribe.hbs:24
+msgid "Subscribe again with <em>%s</em>?"
+msgstr "Tilataanko uudelleen osoitteella <em>%s</em>?"
+
+#: views/unsubscribe.hbs:35
+msgid "Subscribe"
+msgstr "Tilaa"
+
+#: views/unsubscribe.hbs:54
+msgid "Subscription resumed"
+msgstr "Tilaus jatkuu"
+
+#: views/unsubscribe.hbs:56
+msgid "You have subscribed again with <em>%s</em>."
+msgstr "Tilasit uudelleen osoitteella <em>%s</em>."
+
+#: views/unsubscribe.hbs:83
+msgid ""
+"This link is not valid. Use the unsubscribe link from the email you received."
+msgstr ""
+"Tämä linkki ei ole kelvollinen. Käytä saamassasi sähköpostiviestissä olevaa "
+"tilauksen perumislinkkiä."
+
+#: views/webhooks/index.hbs:18
+msgid "%d webhook route runs"
+msgid_plural "%d webhook routes run"
+msgstr[0] ""
+msgstr[1] ""
+
+#: workers/api.js:1050
+msgid ""
+"The sign-in was cancelled or the requested access was not granted. Open the "
+"account setup link again to retry."
+msgstr ""
+"Kirjautuminen peruttiin tai pyydettyä käyttöoikeutta ei myönnetty. Yritä "
+"uudelleen avaamalla tilin käyttöönottolinkki uudestaan."
+
+#: workers/api.js:1059
+msgid "Sign-in with the email provider failed: %s"
+msgstr "Kirjautuminen sähköpostipalveluntarjoajan kautta epäonnistui: %s"
+
+#: workers/api.js:1063
+msgid ""
+"Sign-in with the email provider failed: no authorization code was received"
+msgstr ""
+"Kirjautuminen sähköpostipalveluntarjoajan kautta epäonnistui: "
+"valtuutuskoodia ei saatu"
+
+#: workers/api.js:1067
+msgid "Sign-in with the email provider failed: the request state is not valid"
+msgstr ""
+"Kirjautuminen sähköpostipalveluntarjoajan kautta epäonnistui: pyynnön tila "
+"ei ole kelvollinen"
+
+#: workers/api.js:1076
+msgid ""
+"The account setup session has expired or was already used. Open the account "
+"setup link again to retry."
+msgstr ""
+"Tilin käyttöönottoistunto on vanhentunut tai jo käytetty. Yritä uudelleen "
+"avaamalla tilin käyttöönottolinkki uudestaan."
+
+#: workers/api.js:1082
+msgid ""
+"Sign-in with the email provider failed: the stored setup session is not valid"
+msgstr ""
+"Kirjautuminen sähköpostipalveluntarjoajan kautta epäonnistui: tallennettu "
+"käyttöönottoistunto ei ole kelvollinen"
