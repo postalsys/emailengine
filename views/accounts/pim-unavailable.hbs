@@ -1,0 +1,23 @@
+{{!-- The calendars, contacts or tasks page of an account whose provider could not be read: no
+      CalDAV or CardDAV server found, syncing switched off, the provider refused. The reason comes
+      from the backend error; the page keeps its tabs so the other two can still be tried. It used
+      to be the generic error page, which turned a 404 from the provider into "Requested page not
+      found" and dropped the reason (lib/ui-routes/pim-ui-routes.js). --}}
+{{> ui/breadcrumb parentHref="/admin/accounts" parentLabel="Accounts" midHref=(concat "/admin/accounts/" (urlpart account.account)) midLabel=account.account current=title class="mt-6 mb-6"}}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    {{> ui/page-header title=title icon=icon subtitle="Read from the provider. Read-only."}}
+    {{> pim_browse_nav}}
+</div>
+
+<div class="card bg-base-100 shadow-md">
+    <div class="card-body">
+        {{#> ui/empty-state icon="icon-[tabler--plug-connected-x]" title=(concat "Cannot read the " noun " of this account")}}
+        {{reason}}
+        {{/ui/empty-state}}
+        <div class="flex flex-wrap justify-center gap-2">
+            {{> ui/btn variant="primary" style="soft" size="sm" href=(concat "/admin/accounts/" (urlpart account.account) "/edit#ee-edit-pim") icon="icon-[tabler--settings]" label="Change sync and servers"}}
+            {{> ui/btn variant="neutral" style="soft" size="sm" href=(concat "/admin/accounts/" (urlpart account.account)) icon="icon-[tabler--arrow-left]" label="Back to the account"}}
+        </div>
+    </div>
+</div>

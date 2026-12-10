@@ -6,7 +6,7 @@
     {{> pim_browse_nav}}
 </div>
 
-<div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
+<div class="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
     <div class="card bg-base-100 shadow-md self-start">
         <div class="card-header"><h6 class="card-title text-primary">Calendars</h6></div>
         <div class="card-body">
@@ -41,8 +41,7 @@
                     <thead>
                         <tr>
                             <th>Event</th>
-                            <th>Starts</th>
-                            <th>Ends</th>
+                            <th>When</th>
                             <th>Calendar</th>
                         </tr>
                     </thead>
@@ -51,8 +50,17 @@
                         <tr>
                             <td><a href="{{href}}" class="link link-animated font-medium">{{#if title}}{{title}}{{else}}(no title){{/if}}</a>
                                 {{#if location}}<div class="text-sm text-base-content/60">{{location}}</div>{{/if}}</td>
-                            <td data-label="Starts">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{start.date}}T00:00:00">{{start.date}}</span> {{> ui/badge label="all day" variant="neutral" soft=true icon="" title=""}}{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{start.dateTime}}" title="{{start.dateTime}}">{{start.dateTime}}</span>{{/if}}</td>
-                            <td data-label="Ends">{{#if allDay}}<span class="local-time whitespace-nowrap" data-time="{{lastDay}}T00:00:00">{{lastDay}}</span>{{else}}<span class="local-date-time whitespace-nowrap" data-time="{{end.dateTime}}" title="{{end.dateTime}}">{{end.dateTime}}</span>{{/if}}</td>
+                            {{!-- start and end in one column, the end muted under the start: as two columns of
+                                  full date-times the table outgrew its card --}}
+                            <td data-label="When">
+                                {{#if allDay}}
+                                <span class="local-time whitespace-nowrap" data-time="{{start.date}}T00:00:00">{{start.date}}</span> {{> ui/badge label="all day" variant="neutral" soft=true icon="" title=""}}
+                                {{#equals start.date lastDay}}{{else}}<div class="text-base-content/60 text-sm">to <span class="local-time whitespace-nowrap" data-time="{{lastDay}}T00:00:00">{{lastDay}}</span></div>{{/equals}}
+                                {{else}}
+                                <span class="local-date-time whitespace-nowrap" data-time="{{start.dateTime}}" title="{{start.dateTime}}">{{start.dateTime}}</span>
+                                <div class="text-base-content/60 text-sm">to <span class="local-date-time whitespace-nowrap" data-time="{{end.dateTime}}" title="{{end.dateTime}}">{{end.dateTime}}</span></div>
+                                {{/if}}
+                            </td>
                             <td data-label="Calendar">{{calendarName}}</td>
                         </tr>
                         {{/each}}

@@ -3,6 +3,12 @@ settings. "Verify connection" tests the settings through
 /accounts/new/imap/test before the form is submitted; the split button's
 dropdown allows skipping the test. --}}
 
+{{!-- The step's heading, as the provider chooser and the checking step have one: the form
+      started straight with its first field. The tab title's string, already translated. --}}
+<div class="ee-center">
+    <h1>{{_ "Email Account Setup" templateLocale }}</h1>
+</div>
+
 <form method="post" id="settings-form" action="/accounts/new/imap/server">
     <input type="hidden" name="crumb" value="{{crumb}}">
     <input type="hidden" name="data" value="{{values.data}}">

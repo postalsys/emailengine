@@ -128,4 +128,14 @@ test.describe('calendar and contacts pages', () => {
 
         expect(errors).toEqual([]);
     });
+
+    test('a list page whose provider cannot be read says why and keeps its tabs', async ({ page }) => {
+        // the account cannot connect, so there is nothing to read; the page says so in place of
+        // the generic error page and points at the settings that fix it
+        await page.goto(`${BASE_URL}/admin/accounts/${ACCOUNT}/calendars`);
+        await expect(page.getByText('Cannot read the calendars of this account')).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Change sync and servers' })).toHaveAttribute('href', `/admin/accounts/${ACCOUNT}/edit#ee-edit-pim`);
+        await page.getByRole('navigation', { name: 'Calendars, contacts and tasks' }).getByRole('link', { name: 'Tasks' }).click();
+        await expect(page.getByText('Cannot read the tasks of this account')).toBeVisible();
+    });
 });

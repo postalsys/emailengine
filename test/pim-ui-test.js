@@ -11,7 +11,7 @@ const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const exitWhenStandalone = require('./helpers/exit-standalone');
 const { compileView } = require('./helpers/admin-templates');
-const { startOf, safeColor, safeHttpUrl, lastDayOf, pimAccountView, eventView: eventShape } = require('../lib/pim/ui-format');
+const { agendaStart, startOf, safeColor, safeHttpUrl, lastDayOf, pimAccountView, eventView: eventShape } = require('../lib/pim/ui-format');
 
 registerRedisTeardown(redis);
 exitWhenStandalone();
@@ -107,6 +107,9 @@ test('helpers', () => {
     }
     assert.equal(lastDayOf({ allDay: true, end: { date: '2027-03-01' } }), '2027-02-28', 'the end date of an all-day event is exclusive');
     assert.equal(lastDayOf({ allDay: false, end: { dateTime: '2027-03-01T10:00:00Z' } }), null);
+    // the agenda starts at the beginning of the day, so this morning's events are still listed
+    assert.equal(agendaStart(null, new Date('2027-01-05T16:24:00Z')).toISOString(), '2027-01-05T00:00:00.000Z');
+    assert.equal(agendaStart('2027-02-01', new Date('2027-01-05T16:24:00Z')).toISOString(), '2027-02-01T00:00:00.000Z');
 });
 
 test('views', async t => {
@@ -165,6 +168,20 @@ test('views', async t => {
         assert.match(html, /&lt;b&gt;Planning&lt;\/b&gt;/);
         assert.match(html, /background-color: #0b8043/);
         assert.match(calendarsView({ account, agendaDays: 30, calendars: [], events: [] }), /No events/);
+    });
+
+    await t.test('a list page that cannot read its provider names the reason and the way to fix it', () => {
+        const html = compileView('accounts/pim-unavailable.hbs')({
+            account: { account: 'a/1' },
+            title: 'Contacts',
+            icon: 'icon-[tabler--address-book]',
+            noun: 'contacts',
+            reason: 'No CardDAV server was found for the account. <b>x</b>',
+            browseNav: []
+        });
+        assert.match(html, /Cannot read the contacts of this account/);
+        assert.match(html, /No CardDAV server was found for the account. &lt;b&gt;x&lt;\/b&gt;/, 'the reason is escaped');
+        assert.match(html, /href="\/admin\/accounts\/a%2F1\/edit#ee-edit-pim"/);
     });
 
     await t.test('an event shows its people and its iCalendar', () => {

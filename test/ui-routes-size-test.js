@@ -102,6 +102,9 @@ const MODULE_BUDGETS = {
     // the read-only calendar and contacts browser
     // 76 with the tasks page and the pagination helper the contacts page now shares
     'pim-ui-routes.js': 76,
+    // the calendars, contacts and tasks list pages' account load, provider read and the page that
+    // says why the provider could not be read
+    'pim-list-page.js': 18,
     // 9: the one-entry-per-line splitter the webhook route form shares
     'form-lists.js': 9,
     'gmail-service-auth.js': 12,

@@ -1397,3 +1397,15 @@ test('export download', async t => {
         );
     });
 });
+
+test('the hosted form keeps a rejected email address to correct, and never the password', async () => {
+    const route = capture('../lib/ui-routes/account-routes');
+    const h = makeToolkit();
+    const request = makeRequest({ payload: { name: 'Ann', email: 'not-an-address', password: 'secret', data: 'abc', sig: 'def' } });
+    await route('POST', '/accounts/new/imap').options.validate.failAction(request, h, { details: [{ path: ['email'], message: 'bad' }] });
+
+    const { values } = h.answers.views[0].context;
+    assert.equal(values.email, 'not-an-address', 'the typed address is there to correct');
+    assert.equal(values.name, 'Ann');
+    assert.equal(values.password, undefined, 'the password is never echoed back');
+});

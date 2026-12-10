@@ -27,8 +27,9 @@
         </dl>
         {{#if event.description}}
         <div class="mt-4">
-            <span class="label-text">Description</span>
-            <div class="whitespace-pre-wrap text-sm">{{event.description}}</div>
+            {{!-- styled as the list's own terms above it: a label-text label was indented and smaller --}}
+            <p class="font-bold mb-1">Description</p>
+            <div class="whitespace-pre-wrap">{{event.description}}</div>
         </div>
         {{/if}}
     </div>
