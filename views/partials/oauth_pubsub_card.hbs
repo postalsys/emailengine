@@ -3,16 +3,15 @@ that posts its id as pubSubApp, its health and what it serves. Rendered empty in
 <template> too, which static/js/oauth-pubsub.js fills in after a refresh.
 Params: a pubSubChoices() entry (id, name, googleProjectId, topic, status, statusLabel, problem, usedBy,
 checked) --}}
-<label class="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-box border border-base-content/20 px-4 py-3 cursor-pointer hover:border-primary/60 has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-primary group"
+<label class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-box border border-base-content/20 px-4 py-3 cursor-pointer hover:border-primary/60 has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-primary group"
     data-pubsub-card data-project="{{googleProjectId}}" data-status="{{status}}" data-used-by="{{usedBy}}">
     <input type="radio" class="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0" name="pubSubApp" value="{{id}}" data-pubsub-input {{#if checked}}checked {{/if}}/>
-    <span class="grid size-4 place-items-center rounded-full border border-base-content/40 group-has-checked:border-primary"><span class="invisible size-2 rounded-full bg-primary group-has-checked:visible"></span></span>
     <span class="font-semibold" data-field="name">{{name}}</span>
     <span class="badge badge-soft badge-sm {{#equals status "ok"}}badge-success{{else}}{{#equals status "fail"}}badge-error{{else}}badge-warning{{/equals}}{{/equals}}" data-field="status">{{statusLabel}}</span>
-    <span class="col-start-2 col-span-2 text-xs text-base-content/70 wrap-anywhere">
+    <span class="col-span-full text-xs text-base-content/70 wrap-anywhere">
         <span data-field="topic">{{#if topic}}Topic <code>{{topic}}</code>{{else}}No topic yet{{/if}}</span>
         <span data-field="used">- {{#if usedBy}}used by {{usedBy}} {{#equals usedBy 1}}Gmail app{{else}}Gmail apps{{/equals}}{{else}}not used yet{{/if}}</span>
         <span class="text-error" data-field="problem">{{#if problem}}- {{problem}}{{/if}}</span>
     </span>
-    <span class="col-start-2 col-span-2 hidden text-xs text-warning" data-pubsub-mismatch>In project <code data-field="project">{{googleProjectId}}</code>, so Gmail refuses its watches</span>
+    <span class="col-span-full hidden text-xs text-warning" data-pubsub-mismatch>In project <code data-field="project">{{googleProjectId}}</code>, so Gmail refuses its watches</span>
 </label>
