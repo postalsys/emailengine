@@ -1051,15 +1051,12 @@ dialog.ee-modal.ee-modal-wide {
  * Error page panel
  * ------------------------------------------------------------------------- */
 
+/* The layout's .ee-card already frames the page, so the error card draws no frame of its own:
+ * a second shadowed box inside the first read as a card in a card */
 .ee-error-card {
     display: flex;
     align-items: flex-start;
     gap: 1rem;
-    margin: 1.5rem 1rem 0;
-    padding: 1.5rem;
-    background-color: var(--ee-surface);
-    border-radius: var(--ee-radius-box);
-    box-shadow: var(--ee-shadow-sm);
 }
 
 .ee-error-card-content {

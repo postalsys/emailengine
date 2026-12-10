@@ -1,10 +1,14 @@
-{{> ui/breadcrumb parentHref="/admin/suppression-lists" parentLabel="Suppression Lists" current=listId class="mb-6"}}
+{{> ui/page-header title="Suppression Lists" icon="icon-[tabler--mail-off]"}}
+
+{{> ui/breadcrumb parentHref="/admin/suppression-lists" parentLabel="Suppression Lists" current=listId class="mt-6 mb-6"}}
 
 {{#> ui/card}}
 
     {{#> ui/detail-toolbar label="Suppression list actions"}}
     {{> ui/btn variant="primary" style="outline" size="sm" icon="icon-[tabler--plus]" label="Add address" overlay="#addAddressModal"}}
-    {{> ui/btn variant="error" style="outline" size="sm" icon="icon-[tabler--trash]" label="Delete list" overlay="#deleteListModal"}}
+    {{#> ui/overflow-menu label="More suppression list actions"}}
+    <li><button type="button" class="dropdown-item text-error" data-overlay="#deleteListModal" id="delete-list-btn">Delete list</button></li>
+    {{/ui/overflow-menu}}
     {{/ui/detail-toolbar}}
 
     <h6 class="card-title">{{listId}}</h6>

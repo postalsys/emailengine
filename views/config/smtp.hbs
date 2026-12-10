@@ -2,10 +2,9 @@
       tooltip through the /admin/changes SSE feed (targets .state-info[data-type]) --}}
 {{> ui/page-header title="SMTP server" icon="icon-[tabler--server]" stateLabel=serverState.label stateType="smtp" class="mb-1"}}
 
-<p>Let applications submit email through EmailEngine using SMTP. You can also send email with the <a
+<p class="mb-6">Let applications submit email through EmailEngine using SMTP. You can also send email with the <a
         href="/admin/reference/submit#postV1AccountAccountSubmit" target="_blank" rel="noopener noreferrer"
         referrerpolicy="no-referrer" class="link link-animated">submission API</a>.</p>
-<p class="mb-6">Set the address, authentication, and TLS options for the SMTP server.</p>
 
 {{> ui/env-managed-alert}}
 
@@ -13,23 +12,26 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
+    {{!-- The switch on its own, as on the Webhooks and AI pages --}}
     <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header">
-            <h6 class="card-title text-primary">Server configuration</h6>
-        </div>
-
-        <div class="px-6 py-4 border-b border-base-content/10 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="smtpServerEnabled" name="smtpServerEnabled" label="Enable SMTP server"
+        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
+            {{> ui/checkbox id="smtpServerEnabled" name="smtpServerEnabled" label="Run the SMTP server"
             checked=values.smtpServerEnabled error=errors.smtpServerEnabled
-            hint="Start the SMTP server to accept email submissions."}}
+            hint="Accept email submissions on the port below."}}
 
             <div class="text-end">
                 {{> ui/setting-ref name="smtpServerEnabled" class="whitespace-nowrap"}}
             </div>
         </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-md mb-6">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Listener</h6>
+        </div>
 
         <div class="card-body space-y-4">
-
+            <div class="grid gap-4 md:grid-cols-2">
 
             <div>
                 {{> ui/setting-ref name="smtpServerPort"}}
@@ -50,6 +52,7 @@
                     autocomplete="off" />
                 <span class="helper-text">IP address the server listens on. Use "0.0.0.0" or leave blank to listen on all IPv4 interfaces.</span>
                 {{/ui/form-field}}
+            </div>
             </div>
 
             <div>

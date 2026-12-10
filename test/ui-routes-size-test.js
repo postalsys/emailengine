@@ -73,8 +73,9 @@ const MODULE_BUDGETS = {
     // 291: the MCP tool catalog moved to mcp-tool-catalog.js; 292: the MCP page's send
     // safeguards view (its require of token-form.js); 295: the webhook route target hosts on the
     // Webhooks page (the parsing lives in webhook-route-form.js); 225: the AI page moved to
-    // ai-config-routes.js
-    'admin-config-routes.js': 225,
+    // ai-config-routes.js; 226: the require of webhook-event-groups.js, which took the Webhooks
+    // page's event picker model out of this module
+    'admin-config-routes.js': 226,
     // the AI page (settings form, filter test, prompt test, model refresh), moved out of
     // admin-config-routes.js when the code-free filter of which emails go to the provider came in
     'ai-config-routes.js': 115,
@@ -152,8 +153,9 @@ const MODULE_BUDGETS = {
     // the webhook route pages (list, create and edit forms, detail page, delete), moved out of
     // admin-entities-routes.js; 147: the event filter as the form's default, provenance on the
     // detail page, the target column on the list; 167: the filter test endpoint and the
-    // deprecation markers of script routes on the list and the detail page
-    'webhook-route-pages.js': 164,
+    // deprecation markers of script routes on the list and the detail page; 165: the require of
+    // webhook-event-groups.js for the categorized event picker
+    'webhook-route-pages.js': 165,
     // the detail page's description of a route, the scripts or filter choice, and the target host
     // list of the Webhooks configuration page; 35: the filter section moved to
     // webhook-route-filter-form.js

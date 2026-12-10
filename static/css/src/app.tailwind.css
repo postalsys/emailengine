@@ -683,6 +683,8 @@
     .ee-dl dd {
         margin: 0 0 0.5rem 0;
         min-width: 0;
+        /* a long username or address breaks inside its column instead of running out of the card */
+        overflow-wrap: anywhere;
     }
     @media (min-width: 640px) {
         .ee-dl {

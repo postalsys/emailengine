@@ -15,37 +15,36 @@
     <div class="card-header">
         <h6 class="card-title text-primary">Security (TLS)</h6>
     </div>
+    {{!-- One toggle row: the switch with what it means on the left, the certificate state and the
+          setting reference on the right. The badge used to sit between the full-width checkbox and
+          a floated reference and printed over the reference --}}
     <div class="card-body">
-        <div>
-            {{> ui/setting-ref name=field}}
-
-            <div class="flex items-center gap-2">
-                {{> ui/checkbox id=field name=field label="Enable TLS Encryption" class="trigger-example-render"
-                checked=(lookup values field) error=(lookup errors field)}}
-
-                {{!-- shrink-0: the checkbox beside it is w-full, so without this the badge is the
-                      flex item that gives way - it was squeezed to half its text and printed its
-                      second line over the setting reference --}}
+        <div class="ee-toggle-row flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                {{> ui/checkbox id=field name=field label="Accept TLS connections" class="trigger-example-render"
+                checked=(lookup values field) error=(lookup errors field) hint=""}}
+                <p class="helper-text ps-7">
+                    {{#if tlsSummary.hostname}}
+                    Clients connect to <em>{{tlsSummary.hostname}}</em>, which is served with
+                    {{#if tlsSummary.certificate}}a {{tlsSummary.certificate.sourceLabel}} certificate{{else}}no
+                    certificate yet{{/if}}. Manage certificates on the <a href="/admin/config/tls"
+                        class="link link-animated">TLS certificates</a> page.
+                    {{else}}
+                    No hostname is configured, so this listener serves a self-signed certificate. Set a <a
+                        href="/admin/config/service#settingsServiceUrl" class="link link-animated">Service URL</a> and
+                    manage certificates on the <a href="/admin/config/tls" class="link link-animated">TLS
+                        certificates</a> page.
+                    {{/if}}
+                </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
                 {{#if tlsSummary.label}}
                 {{#> ui/tooltip text=tlsSummary.label.title class="shrink-0"}}
                 {{> ui/badge label=tlsSummary.label.text variant=tlsSummary.label.type elId="tls-label"}}
                 {{/ui/tooltip}}
                 {{/if}}
+                {{> ui/setting-ref name=field nofloat=true class="whitespace-nowrap"}}
             </div>
-
-            <span class="helper-text">
-                {{#if tlsSummary.hostname}}
-                Clients connect to <em>{{tlsSummary.hostname}}</em>, which is served with
-                {{#if tlsSummary.certificate}}a {{tlsSummary.certificate.sourceLabel}} certificate{{else}}no
-                certificate yet{{/if}}. Manage certificates on the <a href="/admin/config/tls"
-                    class="link link-animated">TLS certificates</a> page.
-                {{else}}
-                No hostname is configured, so this listener serves a self-signed certificate. Set a <a
-                    href="/admin/config/service#settingsServiceUrl" class="link link-animated">Service URL</a> and
-                manage certificates on the <a href="/admin/config/tls" class="link link-animated">TLS
-                    Certificates</a> page.
-                {{/if}}
-            </span>
         </div>
     </div>
 </div>

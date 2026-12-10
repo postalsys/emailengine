@@ -556,7 +556,7 @@ test('webhook route forms', async t => {
             assert.equal(ctx.routeModeScripts, mode === 'scripts');
             if (mode === 'filter') {
                 assert.equal(ctx.values.filterPaths, 'INBOX');
-                assert.equal(ctx.eventOptions.find(option => option.name === 'messageNew').checked, true);
+                assert.equal(ctx.eventGroups.flatMap(group => group.events).find(option => option.name === 'messageNew').checked, true);
             }
         }
     });

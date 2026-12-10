@@ -33,15 +33,12 @@ class="mb-1"}}
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
+    {{!-- The switch on its own, as on the AI processing page --}}
     <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header">
-            <h6 class="card-title text-primary">Webhook processing</h6>
-        </div>
-
-        <div class="px-6 py-4 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="webhooks_enabled" name="webhooksEnabled" label="Enable webhooks"
+        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
+            {{> ui/checkbox id="webhooks_enabled" name="webhooksEnabled" label="Send webhooks"
             checked=values.webhooksEnabled error=errors.webhooksEnabled
-            hint="Turn on webhook notifications for email events."}}
+            hint="Post email events to the default webhook URL below, to account webhook URLs and to webhook routes. While this is off, no webhook is sent."}}
 
             <div class="text-end">
                 {{> ui/setting-ref name="webhooksEnabled" class="whitespace-nowrap"}}
@@ -54,7 +51,7 @@ class="mb-1"}}
             <h6 class="card-title text-primary">Default webhook</h6>
             {{!-- keeps the webhooks-status hook: the or-else-all rule on the
                   URL input disables this button while the URL is empty --}}
-            {{> ui/btn label="Send test webhook" variant="info" style="soft" size="sm"
+            {{> ui/btn label="Send test webhook" variant="primary" style="soft" size="sm"
             icon="icon-[tabler--cloud-upload]" id="test-payload-btn" class="webhooks-status"}}
         </div>
 
@@ -70,36 +67,144 @@ class="mb-1"}}
                 {{/ui/form-field}}
             </div>
 
-            <p><strong>Event types</strong><br>
-                <small>Choose which events go to the default webhook URL or account-specific URLs. Webhook routes use their own filters.</small>
-            </p>
-
-            <div>
-                {{> ui/setting-ref name="webhookEvents" suffix='="*"'}}
-                {{> ui/checkbox id="notifyAll" name="notifyAll" label="All events" class="or-else-all"
-                dataTarget="event-type" checked=values.notifyAll error=errors.notifyAll}}
+            {{!-- One setting reference for the whole list: per event, it was 50 copies of the same key --}}
+            <div class="ee-toggle-row flex items-start justify-between gap-4 border-t border-base-content/10 pt-4">
+                <div>
+                    <h3 class="font-semibold">Events</h3>
+                    <p class="text-sm text-base-content/70">Which events go to the default webhook URL and to account webhook
+                        URLs. Webhook routes pick their own.</p>
+                </div>
+                <div class="text-end">
+                    {{> ui/setting-ref name="webhookEvents" class="whitespace-nowrap"}}
+                </div>
             </div>
 
-            <div class="space-y-2">
-                {{#each notificationTypes}}
-                <div>
-                    {{> ui/setting-ref name="webhookEvents" suffix=(concat '="' name '"')}}
-                    {{> ui/checkbox id=(concat "notify_" name) name=(concat "notify_" name) label=description
-                    labelTitle=name class="event-type" checked=checked error=error}}
+            {{> ui/checkbox id="notifyAll" name="notifyAll" label="All events" class="or-else-all"
+            dataTarget="event-type" checked=values.notifyAll error=errors.notifyAll
+            hint="Includes event types added in later versions."}}
+
+            {{!-- Short names, in the same categories as the webhook route form's picker; hovering a
+                  name shows the event's API name and what it means --}}
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {{#each eventGroups}}
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
+                    {{#each events}}
+                    {{> ui/checkbox id=(concat "notify_" name) name=(concat "notify_" name) label=label
+                    labelTitle=title class="event-type" checked=checked error=error hint="" tooltip=""}}
+                    {{#if isMessageNew}}
+                    <div class="ps-6">
+                        {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly" label="Inbox only"
+                        labelTitle="inboxNewOnly: send new-message notifications only for the Inbox"
+                        checked=@root.values.inboxNewOnly error=@root.errors.inboxNewOnly hint="" tooltip=""}}
+                    </div>
+                    {{/if}}
+                    {{/each}}
                 </div>
-
-                {{#if isMessageNew}}
-
-                <div class="ps-6">
-                    {{> ui/setting-ref name="inboxNewOnly"}}
-                    {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly"
-                    label="Limit new-message notifications to the Inbox" checked=../values.inboxNewOnly
-                    error=../errors.inboxNewOnly}}
-                </div>
-
-                {{/if}}
                 {{/each}}
             </div>
+        </div>
+    </div>
+
+    {{!-- What every webhook carries, one card: headers, body content and attachments were three
+          cards each saying "(All webhooks)" --}}
+    <div class="card bg-base-100 shadow-md mb-6" id="webhook-payload">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Payload contents</h6>
+            <p class="text-sm text-base-content/70">Applies to every webhook: the default URL, account URLs and webhook routes.</p>
+        </div>
+        <div class="card-body divide-y divide-base-content/10 [&>section]:py-5 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
+            <section class="space-y-4">
+
+            <div>
+                <h3 class="font-semibold">Email headers</h3>
+                <p class="text-sm text-base-content/70">From, To and Message-ID are always included.</p>
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyHeaders" suffix='="*"'}}
+                {{> ui/checkbox id="headers_all" name="headersAll" label="Include all headers" class="or-else-all"
+                dataTarget="header-list" checked=values.headersAll error=errors.headersAll}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyHeaders"}}
+                {{#> ui/form-field id="settingsNotifyHeaders" label="Specific headers" error=errors.notifyHeaders}}
+                <textarea class="textarea w-full header-list{{#if errors.notifyHeaders}} is-invalid{{/if}}"
+                    id="settingsNotifyHeaders" name="notifyHeaders" rows="3" data-enable-grammarly="false"
+                    spellcheck="false"
+                    placeholder="X-Priority&#10;Reply-To&#10;List-Unsubscribe">{{values.notifyHeaders}}</textarea>
+                <span class="helper-text">One header name per line.</span>
+                {{/ui/form-field}}
+            </div>
+            </section>
+            <section class="space-y-4">
+
+            <h3 class="font-semibold">Email content</h3>
+
+            <div>
+                {{> ui/setting-ref name="notifyText"}}
+                {{> ui/checkbox id="settingsNotifyText" name="notifyText" label="Include email text and HTML"
+                class="or-else-all" dataTarget="text-list" dataReverse=true checked=values.notifyText
+                error=errors.notifyText}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyWebSafeHtml"}}
+                {{> ui/checkbox id="settingsNotifyWebSafeHtml" name="notifyWebSafeHtml"
+                label="Sanitize HTML for web display" class="text-list" checked=values.notifyWebSafeHtml
+                error=errors.notifyWebSafeHtml
+                hint="Remove unsafe HTML, convert plain text to HTML when needed, and collapse quoted thread history."}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="disableThreadCollapse"}}
+                {{> ui/checkbox id="settingsDisableThreadCollapse" name="disableThreadCollapse"
+                label="Keep quoted thread history expanded" class="text-list" checked=values.disableThreadCollapse
+                error=errors.disableThreadCollapse
+                hint="Do not fold quoted replies into a collapsed block in web-safe HTML, here and in API responses that ask for it."}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyTextSize"}}
+                {{#> ui/form-field id="settingsNotifyTextSize" label="Content size limit" error=errors.notifyTextSize}}
+                <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
+                    id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
+                    placeholder="1MB" />
+                <span class="helper-text">Maximum size of each text or HTML body. Content above this limit is truncated.</span>
+                {{/ui/form-field}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyCalendarEvents"}}
+                {{> ui/checkbox id="settingsnotifyCalendarEvents" name="notifyCalendarEvents"
+                label="Extract calendar invites" checked=values.notifyCalendarEvents
+                error=errors.notifyCalendarEvents
+                hint="Detects and includes calendar event data from ICS files in webhook payloads."}}
+            </div>
+
+            </section>
+            <section class="space-y-4">
+            <h3 class="font-semibold">Attachments</h3>
+
+            <div>
+                {{> ui/setting-ref name="notifyAttachments"}}
+                {{> ui/checkbox id="settingsNotifyAttachments" name="notifyAttachments"
+                label="Include attachments (base64-encoded)" class="or-else-all" dataTarget="attachment-list"
+                dataReverse=true checked=values.notifyAttachments error=errors.notifyAttachments}}
+            </div>
+
+            <div>
+                {{> ui/setting-ref name="notifyAttachmentSize"}}
+                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment size limit"
+                error=errors.notifyAttachmentSize}}
+                <input type="text" class="input attachment-list{{#if errors.notifyAttachmentSize}} is-invalid{{/if}}"
+                    id="settingsNotifyAttachmentSize" min="0" name="notifyAttachmentSize"
+                    value="{{values.notifyAttachmentSize}}" placeholder="2MB" />
+                <span class="helper-text">Include attachment content only when it fits this limit. Larger limits increase Redis memory use.</span>
+                {{/ui/form-field}}
+            </div>
+            </section>
         </div>
     </div>
 
@@ -147,121 +252,6 @@ class="mb-1"}}
     </div>
 
     {{/ui/details}}
-
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header">
-            <h6 class="card-title text-primary">Email headers
-                <small class="text-base-content/60 font-normal">(All webhooks)</small>
-            </h6>
-        </div>
-        <div class="card-body space-y-4">
-
-            <p>Include specific email headers in webhook payloads. Basic headers (From, To, Message-ID) are always
-                included.</p>
-
-            <div>
-                {{> ui/setting-ref name="notifyHeaders" suffix='="*"'}}
-                {{> ui/checkbox id="headers_all" name="headersAll" label="Include all headers" class="or-else-all"
-                dataTarget="header-list" checked=values.headersAll error=errors.headersAll}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="notifyHeaders"}}
-                {{#> ui/form-field id="settingsNotifyHeaders" label="Specific headers" error=errors.notifyHeaders}}
-                <textarea class="textarea w-full header-list{{#if errors.notifyHeaders}} is-invalid{{/if}}"
-                    id="settingsNotifyHeaders" name="notifyHeaders" rows="3" data-enable-grammarly="false"
-                    spellcheck="false"
-                    placeholder="X-Priority&#10;Reply-To&#10;List-Unsubscribe">{{values.notifyHeaders}}</textarea>
-                <span class="helper-text">One header name per line.</span>
-                {{/ui/form-field}}
-            </div>
-        </div>
-    </div>
-
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header">
-            <h6 class="card-title text-primary">Email content <small class="text-base-content/60 font-normal">(All
-                    webhooks)</small>
-            </h6>
-        </div>
-        <div class="card-body space-y-4">
-
-            <p>Include email body content in webhook payloads.</p>
-
-            <div>
-                {{> ui/setting-ref name="notifyText"}}
-                {{> ui/checkbox id="settingsNotifyText" name="notifyText" label="Include email text and HTML"
-                class="or-else-all" dataTarget="text-list" dataReverse=true checked=values.notifyText
-                error=errors.notifyText}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="notifyWebSafeHtml"}}
-                {{> ui/checkbox id="settingsNotifyWebSafeHtml" name="notifyWebSafeHtml"
-                label="Sanitize HTML for web display" class="text-list" checked=values.notifyWebSafeHtml
-                error=errors.notifyWebSafeHtml
-                hint="Remove unsafe HTML, convert plain text to HTML when needed, and collapse quoted thread history."}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="disableThreadCollapse"}}
-                {{> ui/checkbox id="settingsDisableThreadCollapse" name="disableThreadCollapse"
-                label="Keep quoted thread history expanded" class="text-list" checked=values.disableThreadCollapse
-                error=errors.disableThreadCollapse
-                hint="Do not fold quoted replies into a collapsed block in web-safe HTML, here and in API responses that ask for it."}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="notifyTextSize"}}
-                {{#> ui/form-field id="settingsNotifyTextSize" label="Content size limit" error=errors.notifyTextSize}}
-                <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
-                    id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
-                    placeholder="1MB" />
-                <span class="helper-text">Maximum size of each text or HTML body. Content above this limit is truncated.</span>
-                {{/ui/form-field}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="notifyCalendarEvents"}}
-                {{> ui/checkbox id="settingsnotifyCalendarEvents" name="notifyCalendarEvents"
-                label="Extract calendar invites" checked=values.notifyCalendarEvents
-                error=errors.notifyCalendarEvents
-                hint="Detects and includes calendar event data from ICS files in webhook payloads."}}
-            </div>
-
-        </div>
-    </div>
-
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="card-header">
-            <h6 class="card-title text-primary">
-                Attachments
-                <small class="text-base-content/60 font-normal">(All webhooks)</small>
-            </h6>
-        </div>
-        <div class="card-body space-y-4">
-            <p>Include file attachments in webhook payloads.</p>
-
-            <div>
-                {{> ui/setting-ref name="notifyAttachments"}}
-                {{> ui/checkbox id="settingsNotifyAttachments" name="notifyAttachments"
-                label="Include attachments (base64-encoded)" class="or-else-all" dataTarget="attachment-list"
-                dataReverse=true checked=values.notifyAttachments error=errors.notifyAttachments}}
-            </div>
-
-            <div>
-                {{> ui/setting-ref name="notifyAttachmentSize"}}
-                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment size limit"
-                error=errors.notifyAttachmentSize}}
-                <input type="text" class="input attachment-list{{#if errors.notifyAttachmentSize}} is-invalid{{/if}}"
-                    id="settingsNotifyAttachmentSize" min="0" name="notifyAttachmentSize"
-                    value="{{values.notifyAttachmentSize}}" placeholder="2MB" />
-                <span class="helper-text">Include attachment content only when it fits this limit. Larger limits increase Redis memory use.</span>
-                {{/ui/form-field}}
-            </div>
-        </div>
-    </div>
-
 
     {{#> ui/card title="Webhook routes from access tokens" id="route_target_hosts" bodyClass="space-y-4"}}
 

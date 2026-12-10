@@ -1,11 +1,13 @@
 <input type="hidden" id="fn-content-element" name="contentFnJson" value="{{values.contentFnJson}}">
 <input type="hidden" id="map-content-element" name="contentMapJson" value="{{values.contentMapJson}}">
 
-{{#> ui/card bodyClass="space-y-4"}}
+{{#> ui/card title="Route" bodyClass="space-y-4"}}
 
+        <div class="grid gap-4 md:grid-cols-2">
         {{> ui/form-field id="inputName" name="name" label="Name" value=values.name error=errors.name required=true hint="Name shown in the webhook route list."}}
 
         {{> ui/form-field id="inputDescription" name="description" label="Description" value=values.description error=errors.description hint="Describe which events this route handles and where it sends them."}}
+        </div>
 
         {{> ui/form-field id="inputTargetUrl" name="targetUrl" type="url" label="Target URL" value=values.targetUrl error=errors.targetUrl placeholder='URL like "https://myservice.com/imap/webhooks"' hint="Destination for matching events. A route without a target URL sends nothing."}}
 
@@ -48,13 +50,19 @@
                 <legend class="label-text mb-2">Events</legend>
                 {{#if errors.filterEvents}}<p class="helper-text text-error mb-2">{{errors.filterEvents}}</p>{{/if}}
                 {{> ui/checkbox id="filterAll" label="All events" checked=values.filterAll hint="Includes event types added in later versions."}}
-                <div id="filter-event-list" class="grid grid-cols-1 gap-x-6 gap-y-2 mt-3 sm:grid-cols-2 lg:grid-cols-3{{#if values.filterAll}} opacity-50{{/if}}">
-                    {{#each eventOptions}}
-                    {{> ui/checkbox id=(concat "filterEvent_" name) name="filterEvents" checkboxValue=name label=label labelTitle=title class="filter-event" checked=checked hint="" error="" tooltip=""}}
+                <div id="filter-event-list" class="mt-3 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3{{#if values.filterAll}} opacity-50{{/if}}">
+                    {{#each eventGroups}}
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
+                        {{#each events}}
+                        {{> ui/checkbox id=(concat "filterEvent_" name) name="filterEvents" checkboxValue=name label=label labelTitle=title class="filter-event" checked=checked hint="" error="" tooltip=""}}
+                        {{/each}}
+                    </div>
                     {{/each}}
                 </div>
             </fieldset>
 
+            <div class="grid gap-4 md:grid-cols-2">
             {{!-- a bound route's filter always names its own account, so there is nothing to pick --}}
             {{#unless webhook.account}}
             {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Leave empty for every account."}}
@@ -65,6 +73,7 @@
             {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Leave empty for every folder. Events that are not about a folder are skipped when this is set."}}
             <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
             {{/ui/form-field}}
+            </div>
 
             <fieldset id="filter-conditions">
                 <legend class="label-text mb-1">Conditions</legend>
@@ -81,17 +90,18 @@
                 <datalist id="condition-field-suggestions">
                     {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
                 </datalist>
-                {{> ui/btn id="condition-add" variant="secondary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
+                {{> ui/btn id="condition-add" variant="primary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
             </fieldset>
 
-            <fieldset>
-                <legend class="label-text mb-2">What to send</legend>
-                <div class="space-y-2">
-                    {{> ui/radio id="outputPayload" name="outputMode" value="payload" label="The whole event payload" checked=outputPayload class="output-mode-radio"}}
-                    {{> ui/radio id="outputFields" name="outputMode" value="fields" label="Only selected fields" checked=outputFields class="output-mode-radio"}}
-                    {{> ui/radio id="outputTemplate" name="outputMode" value="template" label="A custom JSON body" checked=outputTemplate class="output-mode-radio" hint=""}}
-                </div>
-            </fieldset>
+            {{!-- Each mode reveals its own fields, so the choice is a tab strip (ui/choice-tabs);
+                  static/js/webhook-route-form.js shows the section of the checked mode --}}
+            {{#> ui/choice-tabs label="What to send" heading="What to send"}}
+            {{> ui/choice-tab id="outputPayload" name="outputMode" value="payload" label="Whole event payload" checked=outputPayload class="output-mode-radio"}}
+            {{> ui/choice-tab id="outputFields" name="outputMode" value="fields" label="Selected fields" checked=outputFields class="output-mode-radio"}}
+            {{> ui/choice-tab id="outputTemplate" name="outputMode" value="template" label="Custom JSON body" checked=outputTemplate class="output-mode-radio"}}
+            {{/ui/choice-tabs}}
+
+            <p id="output-payload" class="output-mode-section text-sm text-base-content/70{{#unless outputPayload}} hidden{{/unless}}">The route receives the event exactly as the default webhook would.</p>
 
             <div id="output-fields" class="output-mode-section{{#unless outputFields}} hidden{{/unless}}">
             {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="One per line: a top-level name such as account, or a data path such as data.subject. The event name is always included."}}
