@@ -115,15 +115,25 @@ test('the token form names each MCP section as its own group, so a level is neve
     });
 });
 
-test('the security page shows the state of the OAuth2 token API switch', () => {
+test('the security page says a weakening state in words, and shows environment-only settings as status', () => {
     const template = compileView('config/security.hbs');
-    const render = enableOAuthTokensApi => template({ values: { enableOAuthTokensApi, tokenAuditLog: false }, errors: {} });
+    const render = values =>
+        template(Object.assign({ values: Object.assign({ enableTokens: true, tokenAuditLog: false }, values), errors: {} }, values.ctx || {}));
+    // the row of one switch: its label up to the end of the checkbox's block
+    const rowOf = (html, id) => (html.match(new RegExp(`for="${id}"[\\s\\S]*?</label>([\\s\\S]*?)</div>`)) || [])[1] || '';
 
-    // Every other switch on the card carries a state badge; this one was the exception
-    // Within the switch's own row: the label, then the badge, before the row closes
-    const badgeOf = html => (html.match(/for="enableOAuthTokensApi"[^<]*>[^<]*<\/label>\s*<span class="badge ([^"]+)">([^<]+)<\/span>/) || []).slice(1);
-    assert.deepEqual(badgeOf(render(true)), ['badge-error', 'enabled']);
-    assert.deepEqual(badgeOf(render(false)), ['badge-success', 'disabled']);
+    // the checkbox shows on and off; a badge appears only for the weaker state, in words
+    assert.match(rowOf(render({ enableOAuthTokensApi: true }), 'enableOAuthTokensApi'), /Exposes provider tokens/);
+    assert.doesNotMatch(rowOf(render({ enableOAuthTokensApi: false }), 'enableOAuthTokensApi'), /badge/);
+    assert.match(rowOf(render({ enableTokens: false }), 'enableTokens'), /Not recommended/);
+    assert.match(rowOf(render({ ignoreMailCertErrors: true }), 'ignoreMailCertErrors'), /Not recommended/);
+    assert.doesNotMatch(render({}), />\s*(enabled|disabled)\s*</, 'no badge repeats what a checkbox shows');
+
+    // what only the environment changes is a status line, not a checkbox that looks editable
+    const html = template({ values: { enableTokens: true }, errors: {}, encryption: false, adminAccessLimit: true });
+    assert.doesNotMatch(html, /<input[^>]*id="(encryption|adminAccessLimit)"/);
+    assert.match(html, /id="encryption"[^>]*>\s*Off/);
+    assert.match(html, /id="adminAccessLimit"[^>]*>\s*On/);
 });
 
 test('a choice tab writes its name and value next to each other', () => {

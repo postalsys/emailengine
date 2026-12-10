@@ -13,10 +13,11 @@
             <div>
                 {{> ui/setting-ref name="EENGINE_REQUIRE_API_AUTH" plain=true}}
 
+                {{!-- The checkbox shows the state; a badge appears only when the state weakens security,
+                      and says so in words. The block opens with a static element: a block that is
+                      only an {{#unless}} loses its content (see .claude/rules/admin-ui.md) --}}
                 {{#> ui/checkbox id="enableTokens" label="Require API authentication" checked=values.enableTokens
-                error=errors.enableTokens}}
-                {{> ui/badge label=(when values.enableTokens "enabled" "disabled") variant=(when values.enableTokens "success" "error")}}
-                {{/ui/checkbox}}
+                error=errors.enableTokens}}<span class="inline-flex">{{#unless values.enableTokens}}{{> ui/badge label="Not recommended" variant="warning" soft=true icon="icon-[tabler--alert-triangle]" class="whitespace-nowrap"}}{{/unless}}</span>{{/ui/checkbox}}
                 <span class="helper-text">Require an access token for API requests. Keep this enabled in production. Set <code>EENGINE_REQUIRE_API_AUTH=false</code> at startup to disable by default (not
                     recommended).</span>
             </div>
@@ -24,12 +25,9 @@
             <div>
                 {{> ui/setting-ref name="EENGINE_ADMIN_ACCESS_ADDRESSES" plain=true}}
 
-                {{#> ui/checkbox id="adminAccessLimit" label="Admin IP restrictions" checked=adminAccessLimit
-                disabled=true}}
-                {{> ui/badge label=(when adminAccessLimit "enabled" "disabled") variant=(when adminAccessLimit "success" "error")}}
-                {{/ui/checkbox}}
-                <span class="helper-text">Set <code>EENGINE_ADMIN_ACCESS_ADDRESSES</code> at startup with
-                    comma-separated IP addresses or CIDR ranges (e.g., "192.168.1.1,10.0.0.0/24").</span>
+                {{> ui/env-status id="adminAccessLimit" label="Admin IP restrictions" on=adminAccessLimit warnWhenOff="" warnWhenOn=""}}
+                <span class="helper-text">Set with <code>EENGINE_ADMIN_ACCESS_ADDRESSES</code> at startup:
+                    comma-separated IP addresses or CIDR ranges, for example "192.168.1.1,10.0.0.0/24".</span>
             </div>
 
             <div>
@@ -38,15 +36,10 @@
                 {{#> ui/checkbox id="dbscEnabled" name="dbscEnabled" label="Device-bound admin sessions"
                 checked=values.dbscEnabled error=errors.dbscEnabled}}
                 {{> ui/badge label="Beta" variant="info" soft=true}}
-                {{#if values.dbscEnabled}}
-                {{#if dbsc.active}}
-                {{> ui/badge label="enabled" variant="success"}}
-                {{else}}
-                {{> ui/badge label="inactive" variant="warning"}}
-                {{/if}}
-                {{else}}
-                {{> ui/badge label="disabled" variant="neutral"}}
-                {{/if}}
+                {{!-- only the state the checkbox cannot show: switched on, but not in effect --}}
+                {{#if values.dbscEnabled}}{{#unless dbsc.active}}
+                {{> ui/badge label="Not active" variant="warning" soft=true icon="icon-[tabler--alert-triangle]" class="whitespace-nowrap"}}
+                {{/unless}}{{/if}}
                 {{/ui/checkbox}}
                 <span class="helper-text">Ties each admin sign-in to a key in the device's security hardware, so a
                     copied session cookie stops working within minutes. Chrome on Windows and macOS binds
@@ -71,14 +64,10 @@
 
             <div>
                 {{> ui/setting-ref name="EENGINE_ENABLE_OAUTH_TOKENS_API" plain=true}}
-                {{!-- Carries a state badge like every other switch on this card; it was the one
-                      without, which read as if it had no state worth showing. Error-coloured when
-                      on, as for insecure certificates below: it hands out live provider tokens. --}}
+                {{!-- Warned about while on, in words: it hands out live provider tokens --}}
                 {{#> ui/checkbox id="enableOAuthTokensApi" name="enableOAuthTokensApi"
                 label="Allow OAuth2 token access via API" checked=values.enableOAuthTokensApi
-                error=errors.enableOAuthTokensApi}}
-                {{> ui/badge label=(when values.enableOAuthTokensApi "enabled" "disabled") variant=(when values.enableOAuthTokensApi "error" "success")}}
-                {{/ui/checkbox}}
+                error=errors.enableOAuthTokensApi}}<span class="inline-flex">{{#if values.enableOAuthTokensApi}}{{> ui/badge label="Exposes provider tokens" variant="warning" soft=true icon="icon-[tabler--alert-triangle]" class="whitespace-nowrap"}}{{/if}}</span>{{/ui/checkbox}}
                 <span class="helper-text">Enable <a href="/admin/reference/account#getV1AccountAccountOauthtoken"
                         target="_blank" rel="noopener noreferrer" class="link link-animated">API endpoint</a> to
                     retrieve accounts' live OAuth2 access tokens. Set <code>EENGINE_ENABLE_OAUTH_TOKENS_API=true</code> at startup to enable
@@ -88,10 +77,8 @@
             <div>
                 {{> ui/setting-ref name="tokenAuditLog"}}
 
-                {{#> ui/checkbox id="tokenAuditLog" name="tokenAuditLog" label="Access token audit log"
+                {{> ui/checkbox id="tokenAuditLog" name="tokenAuditLog" label="Access token audit log"
                 checked=values.tokenAuditLog error=errors.tokenAuditLog}}
-                {{> ui/badge label=(when values.tokenAuditLog "enabled" "disabled") variant=(when values.tokenAuditLog "success" "neutral")}}
-                {{/ui/checkbox}}
                 <span class="helper-text">Record requests made with each access token. Read the entries on each token's
                     details page under <a href="/admin/tokens" class="link link-animated">Access Tokens</a>, or at <a
                         href="/admin/reference/access-tokens#getV1TokensTokenLog" target="_blank"
@@ -141,10 +128,8 @@
             <div>
                 {{> ui/setting-ref name="EENGINE_SECRET" href="https://learn.emailengine.app/docs/deployment/encryption"}}
 
-                {{#> ui/checkbox id="encryption" label="Data encryption" checked=encryption disabled=true}}
-                {{> ui/badge label=(when encryption "enabled" "disabled") variant=(when encryption "success" "error")}}
-                {{/ui/checkbox}}
-                <span class="helper-text">Set <code>EENGINE_SECRET</code> environment variable at startup to enable. <a
+                {{> ui/env-status id="encryption" label="Data encryption" on=encryption warnWhenOff="Not recommended" warnWhenOn=""}}
+                <span class="helper-text">Set with the <code>EENGINE_SECRET</code> environment variable at startup. <a
                         href="https://learn.emailengine.app/docs/deployment/encryption" target="_blank"
                         rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Learn
                         more</a></span>
@@ -158,11 +143,8 @@
                 {{> ui/setting-ref name="ignoreMailCertErrors"}}
 
                 {{#> ui/checkbox id="ignoreMailCertErrors" label="Allow insecure email certificates"
-                checked=values.ignoreMailCertErrors error=errors.ignoreMailCertErrors}}
-                {{> ui/badge label=(when values.ignoreMailCertErrors "enabled" "disabled") variant=(when values.ignoreMailCertErrors "error" "success")}}
-                {{/ui/checkbox}}
-                <span class="helper-text">Accept self-signed or expired certificates for IMAP/SMTP connections. Not
-                    recommended.</span>
+                checked=values.ignoreMailCertErrors error=errors.ignoreMailCertErrors}}<span class="inline-flex">{{#if values.ignoreMailCertErrors}}{{> ui/badge label="Not recommended" variant="warning" soft=true icon="icon-[tabler--alert-triangle]" class="whitespace-nowrap"}}{{/if}}</span>{{/ui/checkbox}}
+                <span class="helper-text">Accept self-signed or expired certificates for IMAP and SMTP connections.</span>
             </div>
 
     {{/ui/card}}

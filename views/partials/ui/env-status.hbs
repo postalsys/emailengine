@@ -1,0 +1,18 @@
+{{!--
+    ui/env-status - a setting only an environment variable changes, shown as a status line rather
+    than a checkbox: a disabled checkbox read as something the page could change. The state is said
+    in a word, and a warning sits beside it when that state is the weaker one.
+      {{> ui/env-status id="encryption" label="Data encryption" on=encryption warnWhenOff="Not recommended"}}
+    Params:
+      id          - element id of the state badge (required, for scripts and tests)
+      label       - what the setting is (required)
+      on          - its current state
+      warnWhenOff - warning shown while it is off (optional)
+      warnWhenOn  - warning shown while it is on (optional)
+--}}
+<div class="flex flex-wrap items-center gap-2">
+    <span class="label-text p-0 font-medium">{{label}}</span>
+    {{> ui/badge label=(when on "On" "Off") variant=(when on "success" "neutral") soft=true elId=id icon="" title="" class="" dataName="" dataValue=""}}
+    {{#if on}}{{#if warnWhenOn}}{{> ui/badge label=warnWhenOn variant="warning" soft=true icon="icon-[tabler--alert-triangle]" elId="" title="" class="whitespace-nowrap" dataName="" dataValue=""}}{{/if}}
+    {{else}}{{#if warnWhenOff}}{{> ui/badge label=warnWhenOff variant="warning" soft=true icon="icon-[tabler--alert-triangle]" elId="" title="" class="whitespace-nowrap" dataName="" dataValue=""}}{{/if}}{{/if}}
+</div>

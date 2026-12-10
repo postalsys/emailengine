@@ -1226,7 +1226,8 @@ test.describe('admin shell', () => {
         await page.goto('/admin/config/security');
         await expect(page.locator('h1', { hasText: 'Security' })).toBeVisible();
         await expect(page.locator('#enableTokens')).toBeVisible();
-        await expect(page.locator('#encryption')).toBeDisabled();
+        // set only by the environment, so a status rather than a checkbox
+        await expect(page.locator('#encryption')).toHaveText(/^\s*(On|Off)\s*$/);
 
         await expectPasswordToggle(page, 'showServiceSecret', 'settingsServiceSecret');
 
