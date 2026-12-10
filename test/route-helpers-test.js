@@ -777,6 +777,10 @@ test('compiled view fragments', async t => {
         assert.match(html, /icon-\[tabler--circle-check\]/, 'a passing check gets the check icon');
         assert.match(html, /badge-error/, 'a failing check gets the error color');
         assert.match(html, /Signature #1/, 'the inc helper numbers the signatures from one');
+        // the summary badges say the result in words, not by colour and icon alone
+        assert.match(html, /<\/span> pass\s*<\/span>/, 'SPF reads pass');
+        assert.match(html, /pass, not aligned/, 'an unaligned DKIM pass says so');
+        assert.match(html, /<\/span> fail\s*<\/span>/, 'DMARC reads fail');
         assert.doesNotMatch(html, /\{\{/, 'no unrendered expression is left in the markup');
     });
 
