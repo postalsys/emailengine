@@ -21,23 +21,35 @@
 
     {{/ui/card}}
 
-    {{#> ui/card title="IMAP processing" id="imap_settings"}}
-            <div>
+    {{#> ui/card title="IMAP accounts" id="imap_settings"}}
+            <div id="settingsImapIndexer">
                 {{> ui/setting-ref name="imapIndexer"}}
-                {{#> ui/form-field id="settingsImapIndexer" label="Indexing method" error=errors.imapIndexer}}
-                <select id="settingsImapIndexer" class="select max-w-md{{#if errors.imapIndexer}} is-invalid{{/if}}"
-                    name="imapIndexer">
-                    {{#each imapIndexers}}
-                    <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
-                    {{/each}}
-                </select>
-                <span class="helper-text"><strong>Full:</strong> Track new, deleted, and updated emails.
-                    <strong>Fast:</strong> Track only new emails. This setting applies to new accounts. To change existing
-                    accounts, perform an <a href="/admin/reference/account#putV1AccountAccountFlush"
-                        class="link link-animated">account flush</a>.</span>
-                {{/ui/form-field}}
+                <p class="label-text mb-2">Indexing method</p>
+                {{#> ui/segmented label="Indexing method"}}
+                {{#*inline "segmentHints"}}{{#each imapIndexers}}<p>{{hint}}</p>{{/each}}{{/inline}}
+                {{#each imapIndexers}}
+                {{> ui/segment id=(concat "imapIndexer_" id) name="imapIndexer" value=id label=name checked=selected}}
+                {{/each}}
+                {{/ui/segmented}}
+                {{#if errors.imapIndexer}}<p class="helper-text text-error">{{errors.imapIndexer}}</p>{{/if}}
+                <p class="helper-text mt-1">Applies to accounts added from now on. To switch an existing account, run an
+                    <a href="/admin/reference/account#putV1AccountAccountFlush" class="link link-animated">account
+                        flush</a>.</p>
             </div>
 
+            <div class="border-t border-base-content/10 pt-5 mt-5">
+
+            <div>
+                {{> ui/setting-ref name="resolveGmailCategories"}}
+                {{> ui/checkbox id="resolveGmailCategories" name="resolveGmailCategories"
+                label="Detect Gmail categories" checked=values.resolveGmailCategories
+                error=errors.resolveGmailCategories}}
+                <span class="helper-text">Identify which Gmail tab (Primary, Social, Promotions, Updates, Forums) new
+                    emails belong to. Included as the <code>category</code> property in <code>messageNew</code> webhooks.
+                    Gmail API accounts get this automatically.</span>
+            </div>
+
+            </div>
     {{/ui/card}}
 
     <div class="card bg-base-100 shadow-md mb-6" id="tracking">
@@ -69,23 +81,10 @@
         </div>
     </div>
 
-    {{#> ui/card title="Gmail features" id="gmail"}}
-
-            <div>
-                {{> ui/setting-ref name="resolveGmailCategories"}}
-                {{> ui/checkbox id="resolveGmailCategories" name="resolveGmailCategories"
-                label="Detect Gmail categories (IMAP)" checked=values.resolveGmailCategories
-                error=errors.resolveGmailCategories}}
-                <span class="helper-text">Identify which Gmail tab (Primary, Social, Promotions, Updates, Forums) new
-                    emails belong to. Included as the <code>category</code> property in <code>messageNew</code> webhooks.
-                    Gmail API accounts get this automatically.</span>
-            </div>
-
-    {{/ui/card}}
-
     {{#> ui/card title="Export settings" id="export_settings" bodyClass="space-y-4"}}
-            <p>Configure batch sizes for bulk message export operations.</p>
+            <p>How many messages a bulk export fetches at once.</p>
 
+            <div class="grid gap-4 md:grid-cols-2">
             <div>
                 {{> ui/setting-ref name="gmailExportBatchSize"}}
                 {{#> ui/form-field id="settingsGmailExportBatchSize" label="Gmail export batch size"
@@ -109,6 +108,7 @@
                 <span class="helper-text">Messages per batch request for Outlook exports (1-20, default: 20). Limited by
                     Microsoft Graph API.</span>
                 {{/ui/form-field}}
+            </div>
             </div>
 
     {{/ui/card}}

@@ -118,40 +118,31 @@
             {{/ui/tooltip}}
             {{/if}}
 
-            {{!-- Logs: download, enable/disable and clear consolidated into one control --}}
-            <div class="dropdown relative inline-flex [--strategy:fixed] [--placement:bottom-end]">
-                <button type="button" class="dropdown-toggle btn btn-soft btn-sm" id="logs-info" aria-haspopup="menu"
-                    aria-expanded="false" data-logs="{{#if account.logs}}enabled{{else}}disabled{{/if}}">
-                    <span class="icon-[tabler--file-text] size-4"></span> Logs
-                    <span class="icon-[tabler--chevron-down] size-3.5"></span>
-                </button>
-                <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-56" role="menu"
-                    aria-orientation="vertical" aria-labelledby="logs-info">
-                    {{!-- Downloading or clearing an empty log is a no-op dressed as work, so both
-                    entries below render inert. This line says why: an inert entry is out of hit
-                    testing, so it cannot carry a tooltip of its own --}}
-                    <li id="no-stored-logs" class="{{#if hasStoredLogs}}hidden{{/if}}"><span
-                            class="text-base-content/60 block px-4 py-2 text-sm">No stored logs for this account</span>
-                    </li>
-                    <li>
-                        <a id="download-logs" class="dropdown-item{{#unless hasStoredLogs}} dropdown-disabled{{/unless}}"
-                            {{#if hasStoredLogs}}href="/admin/accounts/{{urlpart account.account}}/logs.txt" download{{else}}aria-disabled="true"{{/if}}>Download stored logs</a>
-                    </li>
-                    <li>
-                        <div class="divider my-1"></div>
-                    </li>
-                    {{#if logs.all}}
-                    <li><span class="text-base-content/60 block px-4 py-2 text-sm">Logging is enabled for all accounts</span></li>
-                    {{else}}
-                    <li><a class="dropdown-item" href="#" id="toggle-logs">{{#if account.logs}}Disable logging{{else}}Enable logging{{/if}}</a></li>
-                    <li><a id="flush-logs" class="dropdown-item{{#unless hasStoredLogs}} dropdown-disabled{{/unless}}"
-                            {{#if hasStoredLogs}}href="#"{{else}}aria-disabled="true"{{/if}}>Clear stored logs</a></li>
-                    {{/if}}
-                </ul>
-            </div>
-
-            {{!-- destructive action kept out of the primary row --}}
-            {{> ui/overflow-menu label="More account actions" deleteLabel="Delete account"}}
+            {{!-- The logs controls and Delete share the overflow menu: as a dropdown of its own, Logs
+                  pushed the toolbar past one row at desktop width and left the kebab alone on a
+                  second line. The toggle keeps the id the logs controls were opened by --}}
+            {{#> ui/overflow-menu label="More account actions" deleteLabel="Delete account" toggleId="logs-info"}}
+            {{!-- Downloading or clearing an empty log is a no-op dressed as work, so both entries below
+                  render inert. This line says why: an inert entry is out of hit testing, so it cannot
+                  carry a tooltip of its own --}}
+            <li id="no-stored-logs" class="{{#if hasStoredLogs}}hidden{{/if}}"><span
+                    class="text-base-content/60 block px-4 py-2 text-sm">No stored logs for this account</span>
+            </li>
+            <li>
+                <a id="download-logs" class="dropdown-item{{#unless hasStoredLogs}} dropdown-disabled{{/unless}}"
+                    {{#if hasStoredLogs}}href="/admin/accounts/{{urlpart account.account}}/logs.txt" download{{else}}aria-disabled="true"{{/if}}>Download stored logs</a>
+            </li>
+            {{#if logs.all}}
+            <li><span class="text-base-content/60 block px-4 py-2 text-sm">Logging is enabled for all accounts</span></li>
+            {{else}}
+            <li><a class="dropdown-item" href="#" id="toggle-logs" data-logs="{{#if account.logs}}enabled{{else}}disabled{{/if}}">{{#if account.logs}}Disable logging{{else}}Enable logging{{/if}}</a></li>
+            <li><a id="flush-logs" class="dropdown-item{{#unless hasStoredLogs}} dropdown-disabled{{/unless}}"
+                    {{#if hasStoredLogs}}href="#"{{else}}aria-disabled="true"{{/if}}>Clear stored logs</a></li>
+            {{/if}}
+            <li>
+                <div class="divider my-1"></div>
+            </li>
+            {{/ui/overflow-menu}}
         {{/ui/detail-toolbar}}
 
         {{!-- Related resources scoped to this account (these navigate elsewhere) --}}
@@ -405,7 +396,7 @@
 {{#unless account.isApi}}
 
 {{!-- IMAP and SMTP sit side by side on wide screens; the deep-technical server
-     info moves into the collapsed detail cards below the grid --}}
+     info is a collapsed section at the end of each card --}}
 <div class="grid gap-6 {{#if showSmtp}}lg:grid-cols-2 {{/if}}items-start mb-6">
 
 <div class="card bg-base-100 shadow-md">
@@ -543,6 +534,66 @@
         </dl>
         {{/if}}
 
+
+        {{!-- the server's own facts, folded into the card they describe --}}
+{{#if account.imapServerInfo}}
+{{#> ui/details summary="Server details" class="mt-4 border-t border-base-content/10 pt-4" summaryClass="py-0" bodyClass="px-0 pb-0 pt-3"}}
+<dl class="ee-dl">
+
+    {{#if account.imapServerInfo.name}}
+    <dt>Server Software</dt>
+    <dd>{{account.imapServerInfo.name}}</dd>
+    {{/if}}
+
+    {{#if account.imapServerInfo.vendor}}
+    <dt>Vendor</dt>
+    <dd>{{account.imapServerInfo.vendor}}</dd>
+    {{/if}}
+
+    {{#if account.imapServerInfo.version}}
+    <dt>Version</dt>
+    <dd>{{account.imapServerInfo.version}}</dd>
+    {{/if}}
+
+    {{#if account.imapServerInfo.[support-url]}}
+    <dt>Support URL</dt>
+    <dd><a href="{{account.imapServerInfo.[support-url]}}" target="_blank" rel="noopener noreferrer"
+            referrerpolicy="no-referrer" class="link link-animated">{{account.imapServerInfo.[support-url]}}</a>
+    </dd>
+    {{/if}}
+
+    <dt>Capabilities</dt>
+    <dd>
+        {{#each capabilities}}
+        {{#if url}}
+        {{#> ui/tooltip text=rfc}}<a href="{{url}}" target="_blank" rel="noopener noreferrer"
+            referrerpolicy="no-referrer" class="link link-animated"><small>{{capability}}</small></a>{{/ui/tooltip}}
+        {{else}}
+        <small class="cursor-default">{{capability}}</small>
+        {{/if}}
+        {{/each}}
+    </dd>
+
+    <dt>Authentication</dt>
+    <dd>
+        {{#each authCapabilities}}
+        {{#if url}}
+        {{#if lastUsed}}
+        {{#> ui/tooltip text=(concat "Active method | " rfc)}}<a href="{{url}}" class="badge badge-neutral badge-sm"
+            target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><small>{{capability}}</small></a>{{/ui/tooltip}}
+        {{else}}
+        {{#> ui/tooltip text=rfc}}<a href="{{url}}" class="link link-animated"
+            target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><small>{{capability}}</small></a>{{/ui/tooltip}}
+        {{/if}}
+        {{else}}
+        <small class="cursor-default">{{capability}}</small>
+        {{/if}}
+        {{/each}}
+    </dd>
+
+</dl>
+{{/ui/details}}
+{{/if}}
     </div>
 </div>
 
@@ -617,74 +668,9 @@
 
         </dl>
 
-    </div>
-</div>
-{{/if}}
-
-</div>
-{{!-- /IMAP + SMTP grid --}}
-
-{{#if account.imapServerInfo}}
-{{#> ui/details summary="IMAP server details" class="card bg-base-100 shadow-md mb-6"}}
-<dl class="ee-dl">
-
-    {{#if account.imapServerInfo.name}}
-    <dt>Server Software</dt>
-    <dd>{{account.imapServerInfo.name}}</dd>
-    {{/if}}
-
-    {{#if account.imapServerInfo.vendor}}
-    <dt>Vendor</dt>
-    <dd>{{account.imapServerInfo.vendor}}</dd>
-    {{/if}}
-
-    {{#if account.imapServerInfo.version}}
-    <dt>Version</dt>
-    <dd>{{account.imapServerInfo.version}}</dd>
-    {{/if}}
-
-    {{#if account.imapServerInfo.[support-url]}}
-    <dt>Support URL</dt>
-    <dd><a href="{{account.imapServerInfo.[support-url]}}" target="_blank" rel="noopener noreferrer"
-            referrerpolicy="no-referrer" class="link link-animated">{{account.imapServerInfo.[support-url]}}</a>
-    </dd>
-    {{/if}}
-
-    <dt>Capabilities</dt>
-    <dd>
-        {{#each capabilities}}
-        {{#if url}}
-        {{#> ui/tooltip text=rfc}}<a href="{{url}}" target="_blank" rel="noopener noreferrer"
-            referrerpolicy="no-referrer" class="link link-animated"><small>{{capability}}</small></a>{{/ui/tooltip}}
-        {{else}}
-        <small class="cursor-default">{{capability}}</small>
-        {{/if}}
-        {{/each}}
-    </dd>
-
-    <dt>Authentication</dt>
-    <dd>
-        {{#each authCapabilities}}
-        {{#if url}}
-        {{#if lastUsed}}
-        {{#> ui/tooltip text=(concat "Active method | " rfc)}}<a href="{{url}}" class="badge badge-neutral badge-sm"
-            target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><small>{{capability}}</small></a>{{/ui/tooltip}}
-        {{else}}
-        {{#> ui/tooltip text=rfc}}<a href="{{url}}" class="link link-animated"
-            target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><small>{{capability}}</small></a>{{/ui/tooltip}}
-        {{/if}}
-        {{else}}
-        <small class="cursor-default">{{capability}}</small>
-        {{/if}}
-        {{/each}}
-    </dd>
-
-</dl>
-{{/ui/details}}
-{{/if}}
 
 {{#if account.smtpServerEhlo}}
-{{#> ui/details summary="SMTP server details" class="card bg-base-100 shadow-md mb-6"}}
+{{#> ui/details summary="Server details" class="mt-4 border-t border-base-content/10 pt-4" summaryClass="py-0" bodyClass="px-0 pb-0 pt-3"}}
 <dl class="ee-dl">
     <dt>Extensions</dt>
     <dd>
@@ -707,6 +693,14 @@
 </dl>
 {{/ui/details}}
 {{/if}}
+    </div>
+</div>
+{{/if}}
+
+</div>
+{{!-- /IMAP + SMTP grid --}}
+
+
 
 {{/unless}}
 
@@ -828,7 +822,7 @@
                     <li><a href="/admin/webhooks/webhook/{{this.id}}" class="link link-primary">{{this.name}}</a> <code class="text-base-content/60">{{this.targetUrl}}</code>{{#if this.missingFilter}} {{> ui/badge label="no filter - never delivers" variant="warning" soft=true}}{{/if}}</li>
                     {{/each}}
                 </ul>
-                <small class="text-base-content/60">Enabled webhook routes deliver independently of the default target; each route applies its own filter function instead of the event type list. A route without a filter function never delivers anything.</small>
+                <small class="text-base-content/60">Enabled webhook routes deliver apart from the default target: each one sends the events its own filter picks, whatever the event list of the default target says.</small>
                 {{else}}
                 <span class="text-base-content/60">None enabled</span>
                 {{/if}}
@@ -1069,7 +1063,7 @@ submitLabel="Delete account"}}
         const toggleLogs = async () => {
             const account = document.getElementById('account-id').value.trim();
 
-            let current = document.getElementById('logs-info').dataset.logs;
+            let current = document.getElementById('toggle-logs').dataset.logs;
             let toggled = current === 'enabled' ? false : true;
 
             const data = await uiPostJson(`/admin/accounts/${encodeURIComponent(account)}/logs`, {
@@ -1077,11 +1071,11 @@ submitLabel="Delete account"}}
             });
             if (data.enabled) {
                 // mark as enabled
-                document.getElementById('logs-info').dataset.logs = 'enabled'
+                document.getElementById('toggle-logs').dataset.logs = 'enabled'
                 document.getElementById('toggle-logs').textContent = 'Disable logging';
             } else {
                 // mark as disabled
-                document.getElementById('logs-info').dataset.logs = 'disabled'
+                document.getElementById('toggle-logs').dataset.logs = 'disabled'
                 document.getElementById('toggle-logs').textContent = 'Enable logging';
             }
             return data;

@@ -4,18 +4,24 @@
 <input type="hidden" id="contentHtml" name="contentHtml" value="">
 <input type="hidden" id="contentText" name="contentText" value="">
 
-{{#> ui/card bodyClass="space-y-4"}}
-
+{{!-- Two cards: what the template is called (for the people picking it), then the message it
+      renders. One untitled card mixed the two --}}
+{{#> ui/card title="Template" bodyClass="space-y-4"}}
+        <div class="grid gap-4 md:grid-cols-2">
         {{> ui/form-field id="inputName" name="name" label="Name" value=values.name error=errors.name required=true hint="Name shown in the template list."}}
 
         {{> ui/form-field id="inputDescription" name="description" label="Description" value=values.description error=errors.description hint="Describe when to use this template."}}
+        </div>
+{{/ui/card}}
+
+{{#> ui/card title="Message" bodyClass="space-y-4"}}
 
         {{> ui/form-field id="inputSubject" name="subject" label="Subject" value=values.subject error=errors.subject hint="Subject line for the sent email. Handlebars syntax is allowed."}}
 
         {{> ui/form-field id="inputPreviewText" name="previewText" label="Preview text" value=values.previewText error=errors.previewText hint="Preview text appears in the inbox after the subject line. Handlebars syntax is allowed."}}
 
-        {{#> ui/form-field id="inputFormat" label="HTML source format" error=errors.format hint="Choose whether to write the email body in HTML or Markdown."}}
-        <select class="select{{#if errors.format}} is-invalid{{/if}}" id="inputFormat" name="format">
+        {{#> ui/form-field id="inputFormat" label="Write the body in" error=errors.format hint="Markdown is converted to HTML when the email is sent."}}
+        <select class="select max-w-xs{{#if errors.format}} is-invalid{{/if}}" id="inputFormat" name="format">
             {{#each formats}}
             <option value="{{format}}" {{#if selected}}selected{{/if}}>{{name}}</option>
             {{/each}}

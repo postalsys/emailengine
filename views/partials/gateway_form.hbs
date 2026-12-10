@@ -1,20 +1,47 @@
 {{!-- gateway settings form fields; the #name input doubles as the well-known
       service picker (gateway_js.hbs attaches a datalist + autofill via the
-      basicAutoComplete class hook) --}}
-<div class="space-y-4">
+      basicAutoComplete class hook). Grouped the way a provider's setup page lists them: what to
+      call it, the server to connect to, then the login.
+      Params:
+        showId - true on the new gateway page, where the id can still be chosen --}}
+<div class="space-y-6">
 
-    {{> ui/form-field id="name" label="Display Name" value=values.name error=errors.name placeholder="SendGrid Transactional" lpignore=true required=true class="basicAutoComplete" hint="Name shown for this gateway in EmailEngine."}}
+    <div class="grid gap-4 md:grid-cols-2">
+        {{> ui/form-field id="name" label="Name" value=values.name error=errors.name placeholder="SendGrid Transactional" lpignore=true required=true class="basicAutoComplete" hint="Shown for this gateway in EmailEngine. Type a provider name to fill in its server."}}
 
-    {{> ui/form-field id="user" label="Username" value=values.user error=errors.user lpignore=true hint="Username required by your SMTP provider, if any."}}
+        {{#if showId}}
+        {{> ui/form-field id="gateway" name="gateway" label="Gateway ID" value=values.gateway error=errors.gateway placeholder="sendgrid-main" lpignore=true hint="Used in API calls. Leave empty to generate one."}}
+        {{/if}}
+    </div>
 
-    {{> ui/form-field id="pass" type="password" label="Password" value=values.pass error=errors.pass lpignore=true placeholder=(when hasSMTPPass "Password saved") hint=(concat "Password required by your SMTP provider." (when gatewayData " Leave blank to keep the current password."))}}
+    <section class="space-y-4 border-t border-base-content/10 pt-5">
+        <h3 class="font-semibold">Server</h3>
+        <div class="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+            {{> ui/form-field id="host" label="Hostname" value=values.host error=errors.host lpignore=true placeholder="smtp.sendgrid.net" required=true hint="SMTP server hostname or IP address."}}
 
-    {{> ui/form-field id="host" label="Server Address" value=values.host error=errors.host lpignore=true placeholder="smtp.sendgrid.net" required=true hint="SMTP server hostname or IP address"}}
+            {{> ui/form-field id="port" type="number" label="Port" value=values.port error=errors.port lpignore=true placeholder="587" required=true hint="25 or 587 for STARTTLS, 465 for direct TLS."}}
+        </div>
 
-    {{> ui/form-field id="port" type="number" label="Port" value=values.port error=errors.port lpignore=true placeholder="587" required=true hint="Common ports: 25 or 587 for STARTTLS, 465 for direct TLS."}}
+        <div class="flex flex-wrap gap-x-8 gap-y-2">
+            <div>
+                {{> ui/checkbox id="secure" label="Use direct TLS" checked=values.secure error=errors.secure tooltip="Usually enabled for port 465. When disabled, EmailEngine upgrades the connection with STARTTLS."}}
+            </div>
+            <div>
+                {{> ui/checkbox id="requireTLS" label="Require STARTTLS" checked=values.requireTLS error=errors.requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a relay on a trusted network that has no TLS at all."}}
+            </div>
+        </div>
+    </section>
 
-    {{> ui/checkbox id="secure" label="Use direct TLS" checked=values.secure error=errors.secure tooltip="Usually enabled for port 465. When disabled, EmailEngine upgrades the connection with STARTTLS."}}
+    <section class="space-y-4 border-t border-base-content/10 pt-5">
+        <div>
+            <h3 class="font-semibold">Login</h3>
+            <p class="text-sm text-base-content/70">Leave both empty for a relay that takes mail without a login.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+            {{> ui/form-field id="user" label="Username" value=values.user error=errors.user lpignore=true hint=""}}
 
-    {{> ui/checkbox id="requireTLS" label="Require STARTTLS" checked=values.requireTLS error=errors.requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a relay on a trusted network that has no TLS at all."}}
+            {{> ui/form-field id="pass" type="password" label="Password" value=values.pass error=errors.pass lpignore=true placeholder=(when hasSMTPPass "Password saved") hint=(when gatewayData "Leave blank to keep the current password." "")}}
+        </div>
+    </section>
 
 </div>

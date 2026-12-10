@@ -23,7 +23,7 @@
                 <p class="text-sm text-base-content/70">Leave the servers empty to discover them from the email domain, and the
                     login empty to use the IMAP login. Many providers need an app password here.</p>
             </div>
-            <div class="space-y-4">
+            <div class="grid gap-4 md:grid-cols-2">
                 {{> ui/form-field id="dav_caldavUrl" label="CalDAV server" value=values.dav_caldavUrl placeholder="Discovered" error=errors.dav_caldavUrl}}
                 {{> ui/form-field id="dav_carddavUrl" label="CardDAV server" value=values.dav_carddavUrl placeholder="Discovered" error=errors.dav_carddavUrl}}
                 {{> ui/form-field id="dav_auth_user" label="Username" value=values.dav_auth_user placeholder="The IMAP username" lpignore=true error=errors.dav_auth_user}}

@@ -13,8 +13,10 @@
 
         <div class="card-body space-y-4">
 
+            <div class="grid gap-4 md:grid-cols-2">
             {{> ui/form-field id="name" label="Full name" value=values.name error=errors.name hint="Name shown for this account in EmailEngine."}}
             {{> ui/form-field id="email" type="email" label="Email address" value=values.email error=errors.email hint="Email address associated with this account."}}
+            </div>
             {{> ui/form-field id="expectedEmail" type="email" label="Restrict sign-in to email (optional)" value=values.expectedEmail error=errors.expectedEmail hint="The hosted authentication form only accepts sign-ins that match this address. Leave blank to remove this restriction."}}
 
         </div>
@@ -37,20 +39,27 @@
             {{#unless values.imap_disabled}}
             {{#unless values.oauth2}}
 
+            <div class="grid gap-4 md:grid-cols-2">
             {{> ui/form-field id="imap_auth_user" label="Username" value=values.imap_auth_user error=errors.imap_auth_user lpignore=true required=true}}
 
             {{> ui/form-field id="imap_auth_pass" type="password" label="Password" value=values.imap_auth_pass error=errors.imap_auth_pass lpignore=true placeholder=(when hasIMAPPass "Password saved") hint="Leave blank to keep the current IMAP password."}}
+            </div>
 
+            <div class="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
             {{> ui/form-field id="imap_host" label="Hostname" value=values.imap_host error=errors.imap_host lpignore=true required=true}}
             {{> ui/form-field id="imap_port" type="number" label="Port" value=values.imap_port error=errors.imap_port lpignore=true required=true}}
+            </div>
 
-            {{> ui/checkbox id="imap_secure" label="Use direct TLS" checked=values.imap_secure error=errors.imap_secure tooltip="Usually enabled for port 993. When disabled, EmailEngine upgrades the connection with STARTTLS."}}
+            <div class="flex flex-wrap gap-x-8 gap-y-2">
 
-            {{> ui/checkbox id="imap_requireTLS" label="Require STARTTLS" checked=values.imap_requireTLS error=errors.imap_requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a server on a trusted network that has no TLS at all."}}
+            <div>{{> ui/checkbox id="imap_secure" label="Use direct TLS" checked=values.imap_secure error=errors.imap_secure tooltip="Usually enabled for port 993. When disabled, EmailEngine upgrades the connection with STARTTLS."}}</div>
 
-            {{> ui/checkbox id="imap_tls_ignoreCertErrors" label="Allow invalid certificates" checked=values.imap_tls_ignoreCertErrors error=errors.imap_tls_ignoreCertErrors tooltip="Accept self-signed or otherwise invalid TLS certificates when connecting to the IMAP server of this account. The Allow Insecure Email Certificates option on the Security configuration page applies the same override to all accounts."}}
+            <div>{{> ui/checkbox id="imap_requireTLS" label="Require STARTTLS" checked=values.imap_requireTLS error=errors.imap_requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a server on a trusted network that has no TLS at all."}}</div>
 
-            {{> ui/checkbox id="imap_disableIMAP4rev2" label="Disable IMAP4rev2" checked=values.imap_disableIMAP4rev2 error=errors.imap_disableIMAP4rev2 tooltip="Do not use the IMAP4rev2 protocol revision even if the server supports it. Enable this option if the server advertises IMAP4rev2 but fails when EmailEngine uses it."}}
+            <div>{{> ui/checkbox id="imap_tls_ignoreCertErrors" label="Allow invalid certificates" checked=values.imap_tls_ignoreCertErrors error=errors.imap_tls_ignoreCertErrors tooltip="Accept self-signed or otherwise invalid TLS certificates when connecting to the IMAP server of this account. The Allow Insecure Email Certificates option on the Security configuration page applies the same override to all accounts."}}</div>
+
+            <div>{{> ui/checkbox id="imap_disableIMAP4rev2" label="Disable IMAP4rev2" checked=values.imap_disableIMAP4rev2 error=errors.imap_disableIMAP4rev2 tooltip="Do not use the IMAP4rev2 protocol revision even if the server supports it. Enable this option if the server advertises IMAP4rev2 but fails when EmailEngine uses it."}}</div>
+            </div>
 
             {{/unless}}
 
@@ -59,19 +68,33 @@
             derived from SPECIAL_USE_PATH_TYPES in lib/consts.js). EmailEngine detects these folders
             from the server's own flags; an override is for a server that flags none, or flags the
             wrong one. Written out five times before, which is how four of them came to be missing. --}}
+            <section class="space-y-4 border-t border-base-content/10 pt-5 first:border-t-0 first:pt-0">
+            <div>
+                <h3 class="font-semibold">Special folders</h3>
+                <p class="text-sm text-base-content/70">Leave a folder empty to use the one EmailEngine detects for this account.</p>
+            </div>
+            <div class="grid gap-4 md:grid-cols-2">
             {{#each specialUsePathFields}}
             {{> ui/form-field id=this.inputId label=(concat this.label " folder") value=(lookup ../values this.inputId)
             error=(lookup ../errors this.inputId) lpignore=true placeholder=(concat "Folder path like \"" this.label "\"")
-            list="available-paths-list" hint=(concat this.description " Leave blank to use the folder EmailEngine detects for this account.")}}
+            list="available-paths-list" hint=this.description}}
             {{/each}}
+            </div>
+            </section>
+
+            <section class="space-y-4 border-t border-base-content/10 pt-5 first:border-t-0 first:pt-0">
+            <h3 class="font-semibold">Sync</h3>
+            <div class="grid gap-4 md:grid-cols-2">
 
             {{> ui/form-field id="imap_resyncDelay" type="number" label="Resync interval (seconds)" value=values.imap_resyncDelay error=errors.imap_resyncDelay lpignore=true hint="Time between full mailbox syncs. Leave blank to keep the current interval."}}
 
             {{> ui/form-field id="imap_maxIdleTime" type="number" label="IDLE restart interval (seconds)" value=values.imap_maxIdleTime error=errors.imap_maxIdleTime lpignore=true hint="Restart IDLE this often to keep a connection alive that the server or a firewall drops when idle, without a BYE. Between 10 and 1800. Leave blank for the default."}}
+            </div>
+            </section>
 
             {{/unless}}
 
-            {{> ui/checkbox id="imap_disabled" label="Disable IMAP" checked=values.imap_disabled error=errors.imap_disabled tooltip="Stop syncing this mailbox while keeping the account available for sending email."}}
+<div class="border-t border-base-content/10 pt-5 first:border-t-0 first:pt-0">            {{> ui/checkbox id="imap_disabled" label="Disable IMAP" checked=values.imap_disabled error=errors.imap_disabled tooltip="Stop syncing this mailbox while keeping the account available for sending email."}}</div>
 
         </div>
     </div>
@@ -89,18 +112,25 @@
 
         <div class="card-body space-y-4">
 
+            <div class="grid gap-4 md:grid-cols-2">
             {{> ui/form-field id="smtp_auth_user" label="Username" value=values.smtp_auth_user error=errors.smtp_auth_user lpignore=true required=true}}
 
             {{> ui/form-field id="smtp_auth_pass" type="password" label="Password" value=values.smtp_auth_pass error=errors.smtp_auth_pass lpignore=true placeholder=(when hasSMTPPass "Password saved") hint="Leave blank to keep the current SMTP password."}}
+            </div>
 
+            <div class="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
             {{> ui/form-field id="smtp_host" label="Hostname" value=values.smtp_host error=errors.smtp_host lpignore=true required=true}}
             {{> ui/form-field id="smtp_port" type="number" label="Port" value=values.smtp_port error=errors.smtp_port lpignore=true required=true}}
+            </div>
 
-            {{> ui/checkbox id="smtp_secure" label="Use direct TLS" checked=values.smtp_secure error=errors.smtp_secure tooltip="Usually enabled for port 465. When disabled, EmailEngine upgrades the connection with STARTTLS."}}
+            <div class="flex flex-wrap gap-x-8 gap-y-2">
 
-            {{> ui/checkbox id="smtp_requireTLS" label="Require STARTTLS" checked=values.smtp_requireTLS error=errors.smtp_requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a server on a trusted network that has no TLS at all."}}
+            <div>{{> ui/checkbox id="smtp_secure" label="Use direct TLS" checked=values.smtp_secure error=errors.smtp_secure tooltip="Usually enabled for port 465. When disabled, EmailEngine upgrades the connection with STARTTLS."}}</div>
 
-            {{> ui/checkbox id="smtp_tls_ignoreCertErrors" label="Allow invalid certificates" checked=values.smtp_tls_ignoreCertErrors error=errors.smtp_tls_ignoreCertErrors tooltip="Accept self-signed or otherwise invalid TLS certificates when connecting to the SMTP server of this account. The Allow Insecure Email Certificates option on the Security configuration page applies the same override to all accounts."}}
+            <div>{{> ui/checkbox id="smtp_requireTLS" label="Require STARTTLS" checked=values.smtp_requireTLS error=errors.smtp_requireTLS tooltip="When direct TLS is off, fail the connection instead of continuing in cleartext if the server does not offer STARTTLS or the upgrade fails. Disable only for a server on a trusted network that has no TLS at all."}}</div>
+
+            <div>{{> ui/checkbox id="smtp_tls_ignoreCertErrors" label="Allow invalid certificates" checked=values.smtp_tls_ignoreCertErrors error=errors.smtp_tls_ignoreCertErrors tooltip="Accept self-signed or otherwise invalid TLS certificates when connecting to the SMTP server of this account. The Allow Insecure Email Certificates option on the Security configuration page applies the same override to all accounts."}}</div>
+            </div>
 
         </div>
     </div>

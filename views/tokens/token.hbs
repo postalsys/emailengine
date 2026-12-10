@@ -148,18 +148,16 @@
         </table>
     </div>
     {{> ui/pagination showPaging=log.showPaging prevPage=log.prevPage nextPage=log.nextPage pageLinks=log.pageLinks}}
-    {{else}}
+    {{else if auditLogEnabled}}
+    {{!-- With the audit log off and nothing recorded, the banner above is the whole story: an empty
+          state under it only said the same thing again --}}
     <div class="card-body pt-0">
-        {{#if auditLogEnabled}}
         {{#> ui/empty-state icon="icon-[tabler--activity]" title="No recorded requests yet"}}
         Requests this token makes from now on are listed here, newest first.
         {{/ui/empty-state}}
-        {{else}}
-        {{#> ui/empty-state icon="icon-[tabler--activity]" title="No activity recorded"}}
-        Nothing is recorded for this token while the audit log is off.
-        {{/ui/empty-state}}
-        {{/if}}
     </div>
+    {{else}}
+    <div class="pb-2"></div>
     {{/if}}
 </div>
 

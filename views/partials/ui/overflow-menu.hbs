@@ -23,16 +23,17 @@
       deleteLabel - text for the standard Delete item (optional; omit to supply your
                     own items via the block only)
       deleteModal - overlay the Delete item opens (default "#deleteModal")
+      toggleId    - id of the kebab toggle, for a page script or test that opens it (optional)
 --}}
 <div class="dropdown relative inline-flex [--strategy:fixed] [--placement:bottom-end]">
-    <button type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu"
+    <button type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm"{{#if toggleId}} id="{{toggleId}}"{{/if}} aria-haspopup="menu"
         aria-expanded="false" aria-label="{{#if label}}{{label}}{{else}}More actions{{/if}}">
         <span class="icon-[tabler--dots-vertical] size-4.5"></span>
     </button>
-    <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-40" role="menu" aria-orientation="vertical">
+    <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-40" role="menu" aria-orientation="vertical"{{#if toggleId}} aria-labelledby="{{toggleId}}"{{/if}}>
         {{#if @partial-block}}
         {{!-- extra <li> items; own hash params neutralized against fallthrough into nested ui/* calls --}}
-        {{> @partial-block label="" deleteLabel="" deleteModal=""}}
+        {{> @partial-block label="" deleteLabel="" deleteModal="" toggleId=""}}
         {{/if}}
         {{#if deleteLabel}}
         <li><button type="button" class="dropdown-item text-error" id="delete-btn"
