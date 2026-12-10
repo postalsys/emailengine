@@ -20,7 +20,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 
 -   **One REST API for every provider.** IMAP/SMTP, the Gmail API, and Microsoft Graph are all exposed through the same endpoints, so your integration does not change when a user switches provider.
 -   **Real-time webhooks.** Get notified about new, deleted, and updated messages, sent mail, delivery errors, bounces, and account state changes. Optional [custom routes](https://learn.emailengine.app/docs/webhooks/webhook-routing) filter and reshape payloads per destination.
--   **Sending.** Queued delivery with retries, stored [templates](https://learn.emailengine.app/docs/sending/templates), sending gateways, open and click tracking, unsubscribe handling, a blocklist, and bounce classification.
+-   **Sending.** Queued delivery with retries, stored [templates](https://learn.emailengine.app/docs/sending/templates), sending gateways, open and click tracking, unsubscribe handling, [suppression lists](https://learn.emailengine.app/docs/sending/deliverability/suppression-lists), and bounce classification.
 -   **Account onboarding.** A [hosted authentication form](https://learn.emailengine.app/docs/accounts/hosted-authentication) handles OAuth2 (Google, Microsoft) and IMAP credentials so you never touch the user's password.
 -   **Calendars, contacts and tasks.** The same accounts' calendars, address books and task lists through one API: Microsoft Graph, Google Calendar, Contacts and Tasks, and CalDAV/CardDAV for IMAP accounts. See [Calendars, Contacts and Tasks](#calendars-contacts-and-tasks).
 -   **Bulk export.** Export an account's mail to compressed NDJSON, optionally encrypted.
@@ -28,7 +28,8 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   **AI agents.** A built-in [MCP endpoint](#ai-agents-and-mcp) gives agents scoped access to mail and instance management, off by default.
 -   **Admin interface.** Server-rendered dashboard with light and dark themes, an embedded API reference, queue inspection, and logs.
 -   **Admin authentication.** Password, passkeys (WebAuthn), TOTP two-factor, and SSO through Okta or any OpenID Connect provider (Keycloak, Authentik, Entra ID, Google).
--   **Operations.** Prometheus metrics, structured logging, and a 7-language admin UI.
+-   **Operations.** Prometheus metrics, health and readiness probes, a queue browser, and structured logging.
+-   **Localized public pages.** The hosted authentication form, sign-in, error and unsubscribe pages, and API validation messages in 14 languages.
 
 ## Quickstart
 
@@ -42,7 +43,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 
 ## Requirements
 
--   **Node.js** - version 20 or newer (only when running from source; the prebuilt binaries and the Docker image bundle their own runtime)
+-   **Node.js** - 22.19 or newer (only when running from source or from npm; the prebuilt binaries and the Docker image bundle their own runtime)
 -   **Redis** - any version
 
 > [!IMPORTANT]
@@ -152,7 +153,7 @@ Run `emailengine help` for the full list, or `emailengine help <command>` for a 
 | -------------------------- | ---------------------------------------------------- |
 | `emailengine`              | Start the EmailEngine server                         |
 | `emailengine version`      | Show the version number                              |
-| `emailengine license`      | Show the EmailEngine version and license terms       |
+| `emailengine license`      | Show the license terms, or import and export a key   |
 | `emailengine password`     | Set or reset the admin password                      |
 | `emailengine tokens`       | Issue, export, and import API access tokens          |
 | `emailengine encrypt`      | Manage field-level encryption for stored credentials |
