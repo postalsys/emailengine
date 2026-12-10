@@ -1,0 +1,30 @@
+{{!-- The grouped event checkboxes of the Webhooks settings page and the webhook route form: the
+      categories and short labels come from lib/webhook-event-groups.js, hovering a label shows
+      the event's API name and meaning.
+      Params:
+        groups      - the groupEvents() result (required)
+        idPrefix    - input id prefix; ids are <idPrefix><event name> (required)
+        inputName   - one shared input name posting the event name as the value (the route form);
+                      without it each input is named after its id (the settings page)
+        inputClass  - class on every input, for the page script (required)
+        inboxOption - true to offer the "Inbox only" sub-option under New email (the settings page)
+        elId        - id of the grid (optional)
+        class       - extra classes on the grid (optional) --}}
+<div {{#if elId}}id="{{elId}}" {{/if}}class="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3{{#if class}} {{class}}{{/if}}">
+    {{#each groups}}
+    <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
+        {{#each events}}
+        {{> ui/checkbox id=(concat ../../idPrefix name) name=(when ../../inputName ../../inputName (concat ../../idPrefix name)) checkboxValue=(when ../../inputName name "")
+        label=label labelTitle=title class=../../inputClass checked=checked hint="" error="" tooltip=""}}
+        {{#if ../../inboxOption}}{{#equals name "messageNew"}}
+        <div class="ps-6">
+            {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly" label="Inbox only"
+            labelTitle="inboxNewOnly: send new-message notifications only for the Inbox"
+            checked=@root.values.inboxNewOnly error=@root.errors.inboxNewOnly hint="" tooltip=""}}
+        </div>
+        {{/equals}}{{/if}}
+        {{/each}}
+    </div>
+    {{/each}}
+</div>

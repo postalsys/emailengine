@@ -20,20 +20,9 @@ class="mb-1"}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
     <input type="hidden" id="fn-content-element" name="contentFnJson" value="{{values.contentFnJson}}">
 
-    {{!-- The switch on its own, as on the Webhooks page: the privacy consequence is spelled
-          out next to it rather than behind a tooltip, since turning it on is what sends mail
-          content to a third party --}}
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="generateEmailSummary" label="Process new emails with AI"
-            checked=values.generateEmailSummary error=errors.generateEmailSummary
-            hint="The content of every email picked below is sent to the AI provider. Check the provider's data handling terms before you turn this on."}}
-
-            <div class="text-end">
-                {{> ui/setting-ref name="generateEmailSummary" class="whitespace-nowrap"}}
-            </div>
-        </div>
-    </div>
+    {{!-- The privacy consequence is spelled out next to the switch rather than behind a
+          tooltip, since turning it on is what sends mail content to a third party --}}
+    {{> ui/toggle-card id="generateEmailSummary" label="Process new emails with AI" checked=values.generateEmailSummary error=errors.generateEmailSummary hint="The content of every email picked below is sent to the AI provider. Check the provider's data handling terms before you turn this on." setting="generateEmailSummary"}}
 
     {{!-- Endpoint and key first: the model list below is fetched with both --}}
     <div class="card bg-base-100 shadow-md mb-6" id="openai_settings">

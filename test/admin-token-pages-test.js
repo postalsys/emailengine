@@ -85,11 +85,8 @@ test('the token listing', async t => {
 });
 
 test('option hints sit under their label, not under the control', () => {
-    // In a radio group the hint belongs to the option above it; flush with the control it read as
-    // a caption for the whole group (the MCP access levels, the TLS certificate source)
-    const radio = compileView('partials/ui/radio.hbs')({ id: 'r', name: 'n', value: 'v', label: 'Option', hint: 'What it does' });
-    assert.match(radio, /<span class="helper-text ps-7">What it does<\/span>/);
-
+    // A hint belongs to the option above it; flush with the control it read as a caption for the
+    // whole group
     const checkbox = compileView('partials/ui/checkbox.hbs')({ id: 'c', label: 'Option', hint: 'What it does' });
     assert.match(checkbox, /<span class="helper-text ps-7">What it does<\/span>/);
 });

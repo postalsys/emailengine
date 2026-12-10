@@ -120,8 +120,8 @@
 
             {{!-- The logs controls and Delete share the overflow menu: as a dropdown of its own, Logs
                   pushed the toolbar past one row at desktop width and left the kebab alone on a
-                  second line. The toggle keeps the id the logs controls were opened by --}}
-            {{#> ui/overflow-menu label="More account actions" deleteLabel="Delete account" toggleId="logs-info"}}
+                  second line --}}
+            {{#> ui/overflow-menu label="More account actions" deleteLabel="Delete account"}}
             {{!-- Downloading or clearing an empty log is a no-op dressed as work, so both entries below
                   render inert. This line says why: an inert entry is out of hit testing, so it cannot
                   carry a tooltip of its own --}}

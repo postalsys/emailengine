@@ -115,7 +115,7 @@ Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
 
     {{#if app.serviceClientEmail}}
     <dt>Service account email</dt>
-    <dd class="font-mono wrap-anywhere"><small>{{app.serviceClientEmail}}</small></dd>
+    <dd class="font-mono"><small>{{app.serviceClientEmail}}</small></dd>
     {{/if}}
 
     {{#if app.serviceClient}}
@@ -138,7 +138,7 @@ Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
     {{else}}
 
     <dt>{{#if providerData.microsoft}}Application (client) ID{{else}}Client ID{{/if}}</dt>
-    <dd class="font-mono wrap-anywhere"><small>{{app.clientId}}</small></dd>
+    <dd class="font-mono"><small>{{app.clientId}}</small></dd>
 
     <dt>Client secret</dt>
     <dd>{{#if app.clientSecret}}Stored, not shown{{else}}<span class="text-error">Not set</span>{{/if}}</dd>
@@ -155,7 +155,7 @@ Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
 
     {{#if authority.tenant}}
     <dt>Directory (tenant) ID</dt>
-    <dd class="font-mono wrap-anywhere"><small>{{authority.tenant}}</small></dd>
+    <dd class="font-mono"><small>{{authority.tenant}}</small></dd>
     {{/if}}
 
     {{!-- a Gmail API app shows its project under Change notifications, where the form asks for it --}}

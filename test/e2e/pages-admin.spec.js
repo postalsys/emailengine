@@ -2276,14 +2276,14 @@ test.describe('admin shell', () => {
         expect(syncRes.ok()).toBeTruthy();
         await expect(toast('Account sync requested')).toBeVisible();
 
-        // logs controls are consolidated into the toolbar "Logs" dropdown (#logs-info):
+        // the logs controls live in the toolbar's overflow menu ("More account actions"):
         // enable logging, flush, then restore. Tie each action to its POST response
         // rather than the auto-dismissing toast, and retry the open-then-click since the
         // dropdown can close on its own between opening and the item click (animations).
         const clickLogsItem = async (id, pathRe) => {
             await expect(async () => {
                 if (!(await page.locator(id).isVisible())) {
-                    await page.locator('#logs-info').click();
+                    await page.getByRole('button', { name: 'More account actions' }).click();
                     await expect(page.locator(id)).toBeVisible({ timeout: 2000 });
                 }
                 const [res] = await Promise.all([

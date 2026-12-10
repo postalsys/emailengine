@@ -10,19 +10,21 @@
                     <prefix><section key>, which is what static/js/ui.js reads back)
       idPrefix    - per-page prefix for the input ids; ids are <idPrefix>_<level> (required)
       selected    - the selected level (required)
+      noHints     - true to leave out the line describing the selected level (the consent prompt,
+                    which shows a grant alert for it instead)
       includeNone - true to offer the section's decline option first (the consent prompt and the
                     generator; the token form declines a section by leaving its scope unticked,
                     except a section sharing its scope with another, calendars and contacts)
 --}}
-{{#> ui/segmented label=section.label}}
+{{#> ui/segmented label=section.label noHints=noHints}}
 {{#*inline "segmentHints"}}
 {{#if includeNone}}<p>{{section.none.label}}. {{section.none.hint}}</p>{{/if}}
 {{#each section.levels}}<p>{{hint}}</p>{{/each}}
 {{/inline}}
 {{#if includeNone}}
-{{> ui/segment id=(concat idPrefix "_none") name=name value="none" label="None" selected=selected}}
+{{> ui/choice-tab id=(concat idPrefix "_none") name=name value="none" label="None" selected=selected}}
 {{/if}}
 {{#each section.levels}}
-{{> ui/segment id=(concat ../idPrefix "_" value) name=../name value=value label=label selected=../selected}}
+{{> ui/choice-tab id=(concat ../idPrefix "_" value) name=../name value=value label=label selected=../selected}}
 {{/each}}
 {{/ui/segmented}}

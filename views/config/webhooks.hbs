@@ -33,18 +33,7 @@ class="mb-1"}}
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{!-- The switch on its own, as on the AI processing page --}}
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="webhooks_enabled" name="webhooksEnabled" label="Send webhooks"
-            checked=values.webhooksEnabled error=errors.webhooksEnabled
-            hint="Post email events to the default webhook URL below, to account webhook URLs and to webhook routes. While this is off, no webhook is sent."}}
-
-            <div class="text-end">
-                {{> ui/setting-ref name="webhooksEnabled" class="whitespace-nowrap"}}
-            </div>
-        </div>
-    </div>
+    {{> ui/toggle-card id="webhooks_enabled" name="webhooksEnabled" label="Send webhooks" checked=values.webhooksEnabled error=errors.webhooksEnabled hint="Post email events to the default webhook URL below, to account webhook URLs and to webhook routes. While this is off, no webhook is sent." setting="webhooksEnabled"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header flex flex-wrap items-center justify-between gap-3">
@@ -85,24 +74,7 @@ class="mb-1"}}
 
             {{!-- Short names, in the same categories as the webhook route form's picker; hovering a
                   name shows the event's API name and what it means --}}
-            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-                {{#each eventGroups}}
-                <div class="space-y-2">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
-                    {{#each events}}
-                    {{> ui/checkbox id=(concat "notify_" name) name=(concat "notify_" name) label=label
-                    labelTitle=title class="event-type" checked=checked error=error hint="" tooltip=""}}
-                    {{#if isMessageNew}}
-                    <div class="ps-6">
-                        {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly" label="Inbox only"
-                        labelTitle="inboxNewOnly: send new-message notifications only for the Inbox"
-                        checked=@root.values.inboxNewOnly error=@root.errors.inboxNewOnly hint="" tooltip=""}}
-                    </div>
-                    {{/if}}
-                    {{/each}}
-                </div>
-                {{/each}}
-            </div>
+            {{> webhook_event_picker groups=eventGroups idPrefix="notify_" inputClass="event-type" inboxOption=true}}
         </div>
     </div>
 

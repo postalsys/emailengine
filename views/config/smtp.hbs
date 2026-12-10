@@ -12,18 +12,7 @@
     {{!-- no id: the layout already renders the #crumb element the script reads --}}
     <input type="hidden" name="crumb" value="{{crumb}}" />
 
-    {{!-- The switch on its own, as on the Webhooks and AI pages --}}
-    <div class="card bg-base-100 shadow-md mb-6">
-        <div class="px-6 py-5 ee-toggle-row flex items-start justify-between gap-4">
-            {{> ui/checkbox id="smtpServerEnabled" name="smtpServerEnabled" label="Run the SMTP server"
-            checked=values.smtpServerEnabled error=errors.smtpServerEnabled
-            hint="Accept email submissions on the port below."}}
-
-            <div class="text-end">
-                {{> ui/setting-ref name="smtpServerEnabled" class="whitespace-nowrap"}}
-            </div>
-        </div>
-    </div>
+    {{> ui/toggle-card id="smtpServerEnabled" name="smtpServerEnabled" label="Run the SMTP server" checked=values.smtpServerEnabled error=errors.smtpServerEnabled hint="Accept email submissions on the port below." setting="smtpServerEnabled"}}
 
     <div class="card bg-base-100 shadow-md mb-6">
         <div class="card-header">

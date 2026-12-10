@@ -50,16 +50,7 @@
                 <legend class="label-text mb-2">Events</legend>
                 {{#if errors.filterEvents}}<p class="helper-text text-error mb-2">{{errors.filterEvents}}</p>{{/if}}
                 {{> ui/checkbox id="filterAll" label="All events" checked=values.filterAll hint="Includes event types added in later versions."}}
-                <div id="filter-event-list" class="mt-3 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3{{#if values.filterAll}} opacity-50{{/if}}">
-                    {{#each eventGroups}}
-                    <div class="space-y-2">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
-                        {{#each events}}
-                        {{> ui/checkbox id=(concat "filterEvent_" name) name="filterEvents" checkboxValue=name label=label labelTitle=title class="filter-event" checked=checked hint="" error="" tooltip=""}}
-                        {{/each}}
-                    </div>
-                    {{/each}}
-                </div>
+                {{> webhook_event_picker groups=eventGroups idPrefix="filterEvent_" inputName="filterEvents" inputClass="filter-event" elId="filter-event-list" class=(when values.filterAll "mt-3 opacity-50" "mt-3")}}
             </fieldset>
 
             <div class="grid gap-4 md:grid-cols-2">

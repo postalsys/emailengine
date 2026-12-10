@@ -79,7 +79,7 @@
         {{#each mcpSections}}
         <fieldset class="space-y-2">
             <legend class="label-text mb-1">{{label}}</legend>
-            {{> mcp_access_levels section=this name=@key idPrefix=@key selected=(lookup ../selectedLevels @key) includeNone=true}}
+            {{> mcp_access_levels section=this name=@key idPrefix=@key selected=(lookup ../selectedLevels @key) includeNone=true noHints=true}}
         </fieldset>
 
         {{#each levels}}

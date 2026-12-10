@@ -28,7 +28,7 @@
                 {{#> ui/segmented label="Indexing method"}}
                 {{#*inline "segmentHints"}}{{#each imapIndexers}}<p>{{hint}}</p>{{/each}}{{/inline}}
                 {{#each imapIndexers}}
-                {{> ui/segment id=(concat "imapIndexer_" id) name="imapIndexer" value=id label=name checked=selected}}
+                {{> ui/choice-tab id=(concat "imapIndexer_" id) name="imapIndexer" value=id label=name checked=selected}}
                 {{/each}}
                 {{/ui/segmented}}
                 {{#if errors.imapIndexer}}<p class="helper-text text-error">{{errors.imapIndexer}}</p>{{/if}}

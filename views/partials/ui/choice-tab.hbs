@@ -8,6 +8,7 @@
       value      - submitted value (required)
       label      - tab text (required)
       checked    - true when selected
+      selected   - the group's selected value; checked when it equals value (alternative to checked)
       class      - extra classes on the input, e.g. a page script hook (optional)
       badgeLabel - short badge after the label, e.g. "Pub/Sub only" (optional)
       badgeId    - id of that badge, for a script that shows or hides it (optional)
@@ -17,7 +18,7 @@
 --}}
 <label class="tab relative gap-2 whitespace-nowrap has-checked:tab-active has-focus-visible:outline-2 has-focus-visible:outline-primary has-focus-visible:-outline-offset-2" for="{{id}}">
     <input type="radio" class="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0{{#if class}} {{class}}{{/if}}" id="{{id}}" name="{{name}}"
-        value="{{value}}" {{#if checked}}checked {{/if}}/>
+        value="{{value}}" {{#if checked}}checked {{else}}{{#equals selected value}}checked {{/equals}}{{/if}}/>
     {{label}}
     {{#if badgeLabel}}{{> ui/badge label=badgeLabel variant="neutral" soft=true class=(concat "badge-sm" (when badgeHidden " hidden" "")) elId=badgeId icon="" title="" dataName="" dataValue=""}}{{/if}}
 </label>

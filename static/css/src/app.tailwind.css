@@ -265,15 +265,11 @@
     color: var(--color-primary);
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.08);
 }
-.tabs-segment .tab:has(> input:focus-visible) {
-    outline: 2px solid var(--color-primary);
-    outline-offset: -2px;
-}
 
 /* ui/segmented: a radio group drawn as a segmented control, with one line under it describing
  * the selected option. Every option's description is rendered, in option order, and the one
- * matching the checked input is shown, so the control works without a script (the MCP consent
- * prompt runs none for it) and a page that checks an input from code needs nothing to sync. */
+ * matching the checked input is shown, so the control needs no script and a page that checks an
+ * input from code needs nothing to sync. */
 .ee-segmented-hints > * {
     display: none;
 }

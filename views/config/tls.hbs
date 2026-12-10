@@ -254,9 +254,9 @@ badgeVariant=pageLabel.type class="mb-1"}}
             <p>Serves the uploaded certificate. Hostnames it does not cover get the self-signed fallback.</p>
             <p>Serves a self-signed certificate. Clients must be set up to trust it, for example by pinning its fingerprint.</p>
             {{/inline}}
-            {{> ui/segment id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt" selected=values.tlsProvisioning}}
-            {{> ui/segment id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate" selected=values.tlsProvisioning}}
-            {{> ui/segment id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed" selected=values.tlsProvisioning}}
+            {{> ui/choice-tab id="tlsProvisioningAcme" name="tlsProvisioning" value="acme" label="Let's Encrypt" selected=values.tlsProvisioning}}
+            {{> ui/choice-tab id="tlsProvisioningManual" name="tlsProvisioning" value="manual" label="Uploaded certificate" selected=values.tlsProvisioning}}
+            {{> ui/choice-tab id="tlsProvisioningSelfSigned" name="tlsProvisioning" value="self-signed" label="Self-signed" selected=values.tlsProvisioning}}
             {{/ui/segmented}}
         </div>
         <div class="card-footer border-base-content/10 border-t px-6 py-4">
