@@ -135,5 +135,5 @@ test('the app password page carries the submission and offers a skip', () => {
     });
     assert.match(html, /name="imap_host" value="imap\.example\.com"/);
     assert.match(html, /name="dav_skip" value="true"/);
-    assert.match(html, /did not accept that app password/);
+    assert.match(html, /That app password was not accepted either/);
 });

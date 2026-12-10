@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-09 17:28+0000\n"
+"POT-Creation-Date: 2026-12-10 16:27+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -91,14 +91,14 @@ msgstr ""
 msgid "Unexpected server response"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:221
-#: lib/ui-routes/account-routes.js:736
-#: lib/ui-routes/account-routes.js:883
-#: lib/ui-routes/account-routes.js:896
-#: lib/ui-routes/account-routes.js:944
-#: lib/ui-routes/account-routes.js:1074
-#: lib/ui-routes/account-routes.js:1182
-#: lib/ui-routes/account-routes.js:1240
+#: lib/ui-routes/account-routes.js:222
+#: lib/ui-routes/account-routes.js:712
+#: lib/ui-routes/account-routes.js:859
+#: lib/ui-routes/account-routes.js:872
+#: lib/ui-routes/account-routes.js:920
+#: lib/ui-routes/account-routes.js:1050
+#: lib/ui-routes/account-routes.js:1158
+#: lib/ui-routes/account-routes.js:1216
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:354
 #: lib/ui-routes/route-helpers.js:377
@@ -106,18 +106,18 @@ msgstr ""
 msgid "Email Account Setup"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:368
+#: lib/ui-routes/account-routes.js:344
 msgid "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:761
-#: lib/ui-routes/account-routes.js:795
+#: lib/ui-routes/account-routes.js:737
+#: lib/ui-routes/account-routes.js:771
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:931
-#: lib/ui-routes/account-routes.js:1223
+#: lib/ui-routes/account-routes.js:907
+#: lib/ui-routes/account-routes.js:1199
 msgid "Couldn't set up your account. Try again."
 msgstr ""
 
@@ -250,30 +250,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: views/accounts/register/dav-password.hbs:20
-msgid "Calendars and contacts need an app password"
+msgid "Try an app password for calendars and contacts"
 msgstr ""
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your mail server accepted the password, but the calendar server did not. "
-"Many providers ask for an app password for calendars and contacts. Create "
-"one in your account's security settings and enter it here."
+"Your password was not accepted for calendars and contacts. Your provider "
+"may require an app password. Create one in your account's security settings "
+"and enter it here."
 msgstr ""
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:108
-#: views/accounts/register/imap-server.hbs:215
+#: views/accounts/register/imap-server.hbs:114
+#: views/accounts/register/imap-server.hbs:221
 msgid "App password"
 msgstr ""
 
 #: views/accounts/register/dav-password.hbs:28
-msgid ""
-"The calendar server did not accept that app password either. Check it and "
-"try again."
+msgid "That app password was not accepted either. Check it and try again."
 msgstr ""
 
 #: views/accounts/register/dav-password.hbs:35
-#: views/accounts/register/imap.hbs:58
+#: views/accounts/register/imap.hbs:64
 #: views/accounts/register/validating.hbs:74
 msgid "Continue"
 msgstr ""
@@ -282,151 +280,159 @@ msgstr ""
 msgid "Skip calendars and contacts"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:23
+#: views/accounts/register/imap-server.hbs:9
+msgid "Check your mail server settings"
+msgstr ""
+
+#: views/accounts/register/imap-server.hbs:29
 msgid ""
 "Server settings could not be detected automatically for %s. Enter them "
 "below."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:35
+#: views/accounts/register/imap-server.hbs:41
 msgid ""
 "This appears to be a Microsoft mailbox. Microsoft no longer accepts "
 "passwords for IMAP, so the connection test is likely to fail."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:37
+#: views/accounts/register/imap-server.hbs:43
 msgid "Ask the service that sent you this link to enable Microsoft sign-in."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:49
+#: views/accounts/register/imap-server.hbs:55
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:57
+#: views/accounts/register/imap-server.hbs:63
 msgid "IMAP"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:60
-#: views/accounts/register/imap-server.hbs:167
+#: views/accounts/register/imap-server.hbs:66
+#: views/accounts/register/imap-server.hbs:173
 msgid "Username"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:74
-#: views/accounts/register/imap-server.hbs:181
-#: views/accounts/register/imap.hbs:46
+#: views/accounts/register/imap-server.hbs:80
+#: views/accounts/register/imap-server.hbs:187
+#: views/accounts/register/imap.hbs:52
 msgid "Password"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:86
-#: views/accounts/register/imap-server.hbs:193
+#: views/accounts/register/imap-server.hbs:92
+#: views/accounts/register/imap-server.hbs:199
 msgid "Important"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:97
-#: views/accounts/register/imap-server.hbs:204
+#: views/accounts/register/imap-server.hbs:103
+#: views/accounts/register/imap-server.hbs:210
 msgid "Instructions"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:99
-#: views/accounts/register/imap-server.hbs:206
+#: views/accounts/register/imap-server.hbs:105
+#: views/accounts/register/imap-server.hbs:212
 msgid "%s accounts require an app password for %s."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:122
-#: views/accounts/register/imap-server.hbs:229
+#: views/accounts/register/imap-server.hbs:128
+#: views/accounts/register/imap-server.hbs:235
 msgid "Hostname"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:132
-#: views/accounts/register/imap-server.hbs:239
+#: views/accounts/register/imap-server.hbs:138
+#: views/accounts/register/imap-server.hbs:245
 msgid "Port"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:147
+#: views/accounts/register/imap-server.hbs:153
 msgid "TLS for IMAP"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:148
+#: views/accounts/register/imap-server.hbs:154
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:155
-#: views/accounts/register/imap-server.hbs:262
+#: views/accounts/register/imap-server.hbs:161
+#: views/accounts/register/imap-server.hbs:268
 msgid "Use TLS"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:164
+#: views/accounts/register/imap-server.hbs:170
 msgid "SMTP"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:254
+#: views/accounts/register/imap-server.hbs:260
 msgid "TLS for SMTP"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:255
+#: views/accounts/register/imap-server.hbs:261
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:275
+#: views/accounts/register/imap-server.hbs:281
 msgid "Verify connection"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:287
 msgid "Save and continue"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:286
+#: views/accounts/register/imap-server.hbs:292
 msgid "Show or hide options"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:290
+#: views/accounts/register/imap-server.hbs:296
 msgid "Skip verification"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:303
+#: views/accounts/register/imap-server.hbs:309
 msgid "Connection test failed"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:304
-#: views/accounts/register/imap-server.hbs:313
+#: views/accounts/register/imap-server.hbs:310
+#: views/accounts/register/imap-server.hbs:319
 #: views/partials/public_alerts.hbs:11
 #: views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr ""
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:315
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr ""
 
-#: views/accounts/register/imap.hbs:16
-msgid "Your name"
+#: views/accounts/register/imap.hbs:8
+msgid "Enter your email account details"
 msgstr ""
 
 #: views/accounts/register/imap.hbs:22
-msgid "Enter your full name"
+msgid "Your name"
 msgstr ""
 
 #: views/accounts/register/imap.hbs:28
+msgid "Enter your full name"
+msgstr ""
+
+#: views/accounts/register/imap.hbs:34
 #: views/unsubscribe.hbs:71
 msgid "Email address"
 msgstr ""
 
-#: views/accounts/register/imap.hbs:38
+#: views/accounts/register/imap.hbs:44
 msgid "This setup link is restricted to this email address"
 msgstr ""
 
-#: views/accounts/register/imap.hbs:40
+#: views/accounts/register/imap.hbs:46
 msgid "Enter your email address"
 msgstr ""
 
-#: views/accounts/register/imap.hbs:52
+#: views/accounts/register/imap.hbs:58
 msgid "Enter your account password"
 msgstr ""
 
@@ -524,7 +530,7 @@ msgid_plural "%d accounts not connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: views/config/tls.hbs:416
+#: views/config/tls.hbs:417
 msgid "%d certificate"
 msgid_plural "%d certificates"
 msgstr[0] ""

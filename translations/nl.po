@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-11-24 12:12+0000\n"
+"POT-Creation-Date: 2026-12-10 16:19+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,51 +12,55 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: lib/autodetect-imap-settings.js:172
+#: lib/autodetect-imap-settings.js:174
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
 "account using Microsoft sign-in."
 msgstr ""
 "Microsoft accepteert geen wachtwoorden meer voor IMAP-verbindingen met "
-"Outlook.com, Hotmail.com of Microsoft 365. Dit geldt ook voor app-"
-"wachtwoorden. Log in met Microsoft om je account te koppelen."
+"Outlook.com, Hotmail.com of Microsoft 365. Dit geldt ook voor "
+"app-wachtwoorden. Log in met Microsoft om je account te koppelen."
 
-#: lib/tools.js:1789 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/core-routes.js:857 workers/api.js:1716
+msgid "Requested page not found"
+msgstr "Opgevraagde pagina niet gevonden"
+
+#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Ongeldige invoer"
 
-#: lib/tools.js:2772
+#: lib/tools.js:2747
 msgid "Signature validation failed"
 msgstr "Controle van de handtekening mislukt"
 
-#: lib/tools.js:2795 lib/tools.js:2801 lib/tools.js:2806
-#: lib/ui-routes/account-setup.js:80
+#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "De link om je account in te stellen is ongeldig of verlopen"
 
 #: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
-#: lib/ui-routes/admin-entities-routes.js:1984
+#: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr "De hostnaam van de server is niet gevonden"
 
 #: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
-#: lib/ui-routes/admin-entities-routes.js:1987
+#: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr "Gebruikersnaam of wachtwoord is onjuist"
 
 #: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
 #: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
-#: lib/ui-routes/admin-entities-routes.js:2004
+#: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr "Het duurde te lang om verbinding te maken"
 
 #: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
 #: lib/ui-routes/account-page.js:199
-#: lib/ui-routes/admin-entities-routes.js:2007
+#: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr "Kan geen verbinding maken met de server"
 
@@ -65,61 +69,64 @@ msgstr "Kan geen verbinding maken met de server"
 #: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
 #: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
 #: lib/ui-routes/account-page.js:209
-#: lib/ui-routes/admin-entities-routes.js:1996
-#: lib/ui-routes/admin-entities-routes.js:2000
+#: lib/ui-routes/admin-entities-routes.js:1245
+#: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr "TLS-protocolfout"
 
 #: lib/ui-routes/account-page.js:195
-#: lib/ui-routes/admin-entities-routes.js:1990
+#: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr "Er zijn geen inloggegevens opgegeven"
 
 #: lib/ui-routes/account-page.js:196
-#: lib/ui-routes/admin-entities-routes.js:1993
+#: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr "OAuth2-authenticatie mislukt"
 
 #: lib/ui-routes/account-page.js:200
-#: lib/ui-routes/admin-entities-routes.js:2010
+#: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr "Onverwachte serverreactie"
 
-#: lib/ui-routes/account-routes.js:227 lib/ui-routes/account-routes.js:789
-#: lib/ui-routes/account-routes.js:936 lib/ui-routes/account-routes.js:949
-#: lib/ui-routes/account-routes.js:997 lib/ui-routes/account-routes.js:1127
-#: lib/ui-routes/account-routes.js:1280 lib/ui-routes/provider-signin.js:160
-#: lib/ui-routes/route-helpers.js:350 lib/ui-routes/route-helpers.js:373
-#: workers/api.js:1861
+#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
+#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
+#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
+#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
 msgid "Email Account Setup"
 msgstr "E-mailaccount instellen"
 
-#: lib/ui-routes/account-routes.js:374
+#: lib/ui-routes/account-routes.js:344
 msgid "Too many attempts for this setup link. Request a new setup link to continue."
-msgstr "Er zijn te veel pogingen gedaan met deze instellink. Vraag een nieuwe link aan om door te gaan."
+msgstr ""
+"Er zijn te veel pogingen gedaan met deze instellink. Vraag een nieuwe link "
+"aan om door te gaan."
 
-#: lib/ui-routes/account-routes.js:814 lib/ui-routes/account-routes.js:848
+#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "Ongeldig verzoek. Controleer je invoer en probeer het opnieuw."
 
-#: lib/ui-routes/account-routes.js:984 lib/ui-routes/account-routes.js:1263
+#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
 msgid "Couldn't set up your account. Try again."
 msgstr "Het instellen van je account is mislukt. Probeer het opnieuw."
 
-#: lib/ui-routes/account-setup.js:68
+#: lib/ui-routes/account-setup.js:70
 msgid "A temporary error occurred. Try again."
 msgstr "Er is een tijdelijke fout opgetreden. Probeer het opnieuw."
 
-#: lib/ui-routes/admin-config-routes.js:196
+#: lib/ui-routes/ai-config-routes.js:52
 msgid "Invalid API key for OpenAI"
 msgstr "Ongeldige API-sleutel voor OpenAI"
 
-#: lib/ui-routes/oauth-config-routes.js:266
+#: lib/ui-routes/oauth-config-routes.js:233
 msgid "Unknown"
 msgstr "Onbekend"
 
-#: lib/ui-routes/oauth-config-routes.js:273 views/config/license.hbs:28
+#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
 msgid "%d day"
@@ -127,35 +134,44 @@ msgid_plural "%d days"
 msgstr[0] "%d dag"
 msgstr[1] "%d dagen"
 
-#: lib/ui-routes/oauth-config-routes.js:275
+#: lib/ui-routes/oauth-config-routes.js:242
 msgid "Indefinite"
 msgstr "Voor onbepaalde tijd"
 
-#: lib/ui-routes/route-helpers.js:69
+#: lib/ui-routes/route-helpers.js:73
 msgid "The server unexpectedly closed the connection."
 msgstr "De server sloot onverwacht de verbinding."
 
-#: lib/ui-routes/route-helpers.js:71
-msgid "The server unexpectedly closed the connection. This usually happens when attempting to connect to a TLS port without TLS enabled."
-msgstr "De server sloot onverwacht de verbinding. Dit gebeurt meestal als je verbinding maakt met een TLS-poort terwijl TLS niet is ingeschakeld."
-
-#: lib/ui-routes/route-helpers.js:126
+#: lib/ui-routes/route-helpers.js:75
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the port "
-"may be incorrect."
+"The server unexpectedly closed the connection. This usually happens when "
+"attempting to connect to a TLS port without TLS enabled."
+msgstr ""
+"De server sloot onverwacht de verbinding. Dit gebeurt meestal als je "
+"verbinding maakt met een TLS-poort terwijl TLS niet is ingeschakeld."
+
+#: lib/ui-routes/route-helpers.js:130
+msgid ""
+"Connection timed out. A firewall may be blocking the connection, or the "
+"port may be incorrect."
 msgstr ""
 "Er is een time-out opgetreden bij het verbinden. Mogelijk blokkeert een "
 "firewall de verbinding of is de poort onjuist."
 
-#: lib/ui-routes/route-helpers.js:133
-msgid "The server refused the connection. This typically occurs if the server is not running, is overloaded, or you are connecting to the wrong host or port."
-msgstr "De server weigerde de verbinding. Dit gebeurt meestal als de server niet draait, overbelast is, of als je verbinding maakt met de verkeerde host of poort."
+#: lib/ui-routes/route-helpers.js:137
+msgid ""
+"The server refused the connection. This typically occurs if the server is "
+"not running, is overloaded, or you are connecting to the wrong host or port."
+msgstr ""
+"De server weigerde de verbinding. Dit gebeurt meestal als de server niet "
+"draait, overbelast is, of als je verbinding maakt met de verkeerde host of "
+"poort."
 
-#: lib/ui-routes/route-helpers.js:187
+#: lib/ui-routes/route-helpers.js:191
 msgid "Delegated"
 msgstr "Gedelegeerd"
 
-#: lib/ui-routes/route-helpers.js:188
+#: lib/ui-routes/route-helpers.js:192
 msgid "Using credentials from \"%s\""
 msgstr "Gebruikt de inloggegevens van account \"%s\""
 
@@ -179,7 +195,9 @@ msgstr "Verkeerd e-mailaccount"
 msgid ""
 "This setup link is for a specific email account. You signed in with a "
 "different account."
-msgstr "Deze instellink is bedoeld voor één specifiek e-mailaccount. Je hebt ingelogd met een ander account."
+msgstr ""
+"Deze instellink is bedoeld voor één specifiek e-mailaccount. Je hebt "
+"ingelogd met een ander account."
 
 #: views/account-identity-error.hbs:18
 msgid "Expected account"
@@ -190,8 +208,13 @@ msgid "Account used"
 msgstr "Gebruikt account"
 
 #: views/account-identity-error.hbs:27
-msgid "Try again and use the expected account. If you believe this is a mistake, contact the service that sent you this link."
-msgstr "Probeer het opnieuw met het vereiste account. Als je denkt dat dit een vergissing is, neem dan contact op met de dienst die je deze link heeft gestuurd."
+msgid ""
+"Try again and use the expected account. If you believe this is a mistake, "
+"contact the service that sent you this link."
+msgstr ""
+"Probeer het opnieuw met het vereiste account. Als je denkt dat dit een "
+"vergissing is, neem dan contact op met de dienst die je deze link heeft "
+"gestuurd."
 
 #: views/account-identity-error.hbs:32 views/account-workspace-error.hbs:28
 #: views/oauth-scope-error.hbs:28
@@ -206,20 +229,80 @@ msgstr "Werk- of schoolaccount vereist"
 msgid ""
 "This setup requires a Google Workspace account. You signed in with a "
 "personal Google account."
-msgstr "Je hebt een Google Workspace-account nodig om verder te gaan. Je hebt ingelogd met een persoonlijk Google-account."
+msgstr ""
+"Je hebt een Google Workspace-account nodig om verder te gaan. Je hebt "
+"ingelogd met een persoonlijk Google-account."
 
 #: views/account-workspace-error.hbs:23
-msgid "Try again and sign in with your work or school account. If you believe this is a mistake, contact the service that sent you this link."
+msgid ""
+"Try again and sign in with your work or school account. If you believe this "
+"is a mistake, contact the service that sent you this link."
 msgstr ""
 "Probeer het opnieuw met je werk- of schoolaccount. Als je denkt dat dit een "
 "vergissing is, neem dan contact op met de dienst die je deze link heeft "
 "gestuurd."
 
-#: views/accounts/register/imap-server.hbs:23
-msgid "Server settings could not be detected automatically for %s. Enter them below."
-msgstr "De serverinstellingen voor %s konden niet automatisch worden gevonden. Vul ze hieronder in."
+#: views/accounts/contacts.hbs:59
+msgid "%d contact"
+msgid_plural "%d contacts"
+msgstr[0] ""
+msgstr[1] ""
 
-#: views/accounts/register/imap-server.hbs:35
+#: views/accounts/index.hbs:10
+msgid "%d account is not connected"
+msgid_plural "%d accounts are not connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/register/dav-password.hbs:20
+msgid "Try an app password for calendars and contacts"
+msgstr "Probeer een app-wachtwoord voor agenda's en contacten"
+
+#: views/accounts/register/dav-password.hbs:21
+msgid ""
+"Your password was not accepted for calendars and contacts. Your "
+"provider may require an app password. Create one in your account's "
+"security settings and enter it here."
+msgstr ""
+"Je wachtwoord is niet geaccepteerd voor agenda's en contacten. Je "
+"provider vereist mogelijk een app-wachtwoord. Maak er een aan in de "
+"beveiligingsinstellingen van je account en vul het hier in."
+
+#: views/accounts/register/dav-password.hbs:25
+#: views/accounts/register/imap-server.hbs:114
+#: views/accounts/register/imap-server.hbs:221
+msgid "App password"
+msgstr "App-wachtwoord"
+
+#: views/accounts/register/dav-password.hbs:28
+msgid "That app password was not accepted either. Check it and try again."
+msgstr ""
+"Ook dit app-wachtwoord is niet geaccepteerd. Controleer het en probeer "
+"het opnieuw."
+
+#: views/accounts/register/dav-password.hbs:35
+#: views/accounts/register/imap.hbs:64
+#: views/accounts/register/validating.hbs:74
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: views/accounts/register/dav-password.hbs:37
+msgid "Skip calendars and contacts"
+msgstr "Agenda's en contacten overslaan"
+
+#: views/accounts/register/imap-server.hbs:9
+msgid "Check your mail server settings"
+msgstr "Controleer de instellingen van je e-mailserver"
+
+#: views/accounts/register/imap-server.hbs:29
+msgid ""
+"Server settings could not be detected automatically for %s. Enter them "
+"below."
+msgstr ""
+"De serverinstellingen voor %s konden niet automatisch worden gevonden. Vul "
+"ze hieronder in."
+
+#: views/accounts/register/imap-server.hbs:41
 msgid ""
 "This appears to be a Microsoft mailbox. Microsoft no longer accepts "
 "passwords for IMAP, so the connection test is likely to fail."
@@ -228,66 +311,65 @@ msgstr ""
 "wachtwoord via IMAP niet meer toe. De verbindingstest zal daarom "
 "waarschijnlijk mislukken."
 
-#: views/accounts/register/imap-server.hbs:37
+#: views/accounts/register/imap-server.hbs:43
 msgid "Ask the service that sent you this link to enable Microsoft sign-in."
 msgstr ""
 "Vraag de dienst die je deze link heeft gestuurd om inloggen met Microsoft "
 "mogelijk te maken."
 
-#: views/accounts/register/imap-server.hbs:49
-msgid "We couldn't sign in to your mail server with those settings. Check them and try again."
-msgstr "Met deze instellingen konden we niet inloggen op je e-mailserver. Controleer de instellingen en probeer het opnieuw."
+#: views/accounts/register/imap-server.hbs:55
+msgid ""
+"We couldn't sign in to your mail server with those settings. Check them and "
+"try again."
+msgstr ""
+"Met deze instellingen konden we niet inloggen op je e-mailserver. "
+"Controleer de instellingen en probeer het opnieuw."
 
-#: views/accounts/register/imap-server.hbs:56
+#: views/accounts/register/imap-server.hbs:63
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:59
-#: views/accounts/register/imap-server.hbs:166
+#: views/accounts/register/imap-server.hbs:66
+#: views/accounts/register/imap-server.hbs:173
 msgid "Username"
 msgstr "Gebruikersnaam"
 
-#: views/accounts/register/imap-server.hbs:73
-#: views/accounts/register/imap-server.hbs:180
-#: views/accounts/register/imap.hbs:46
+#: views/accounts/register/imap-server.hbs:80
+#: views/accounts/register/imap-server.hbs:187
+#: views/accounts/register/imap.hbs:52
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: views/accounts/register/imap-server.hbs:85
-#: views/accounts/register/imap-server.hbs:192
+#: views/accounts/register/imap-server.hbs:92
+#: views/accounts/register/imap-server.hbs:199
 msgid "Important"
 msgstr "Belangrijk"
 
-#: views/accounts/register/imap-server.hbs:96
-#: views/accounts/register/imap-server.hbs:203
+#: views/accounts/register/imap-server.hbs:103
+#: views/accounts/register/imap-server.hbs:210
 msgid "Instructions"
 msgstr "Instructies"
 
-#: views/accounts/register/imap-server.hbs:98
-#: views/accounts/register/imap-server.hbs:205
+#: views/accounts/register/imap-server.hbs:105
+#: views/accounts/register/imap-server.hbs:212
 msgid "%s accounts require an app password for %s."
 msgstr "Voor %s-accounts heb je een app-wachtwoord nodig om %s te gebruiken."
 
-#: views/accounts/register/imap-server.hbs:107
-#: views/accounts/register/imap-server.hbs:214
-msgid "App password"
-msgstr "App-wachtwoord"
-
-#: views/accounts/register/imap-server.hbs:121
-#: views/accounts/register/imap-server.hbs:228
+#: views/accounts/register/imap-server.hbs:128
+#: views/accounts/register/imap-server.hbs:235
 msgid "Hostname"
 msgstr "Hostnaam"
 
-#: views/accounts/register/imap-server.hbs:131
-#: views/accounts/register/imap-server.hbs:238
+#: views/accounts/register/imap-server.hbs:138
+#: views/accounts/register/imap-server.hbs:245
 msgid "Port"
 msgstr "Poort"
 
-#: views/accounts/register/imap-server.hbs:146
+#: views/accounts/register/imap-server.hbs:153
 msgid "TLS for IMAP"
 msgstr "TLS voor IMAP"
 
-#: views/accounts/register/imap-server.hbs:147
+#: views/accounts/register/imap-server.hbs:154
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -295,20 +377,20 @@ msgstr ""
 "Schakel deze optie in voor een directe TLS-verbinding, meestal via poort "
 "993. Anders gebruikt EmailEngine STARTTLS als de server dit ondersteunt."
 
-#: views/accounts/register/imap-server.hbs:154
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:161
+#: views/accounts/register/imap-server.hbs:268
 msgid "Use TLS"
 msgstr "Gebruik TLS"
 
-#: views/accounts/register/imap-server.hbs:163
+#: views/accounts/register/imap-server.hbs:170
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:253
+#: views/accounts/register/imap-server.hbs:260
 msgid "TLS for SMTP"
 msgstr "TLS voor SMTP"
 
-#: views/accounts/register/imap-server.hbs:254
+#: views/accounts/register/imap-server.hbs:261
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -316,65 +398,66 @@ msgstr ""
 "Schakel deze optie in voor een directe TLS-verbinding, meestal via poort "
 "465. Anders gebruikt EmailEngine STARTTLS als de server dit ondersteunt."
 
-#: views/accounts/register/imap-server.hbs:274
+#: views/accounts/register/imap-server.hbs:281
 msgid "Verify connection"
 msgstr "Verbinding controleren"
 
-#: views/accounts/register/imap-server.hbs:280
+#: views/accounts/register/imap-server.hbs:287
 msgid "Save and continue"
 msgstr "Opslaan en doorgaan"
 
-#: views/accounts/register/imap-server.hbs:285
+#: views/accounts/register/imap-server.hbs:292
 msgid "Show or hide options"
 msgstr "Opties tonen of verbergen"
 
-#: views/accounts/register/imap-server.hbs:289
+#: views/accounts/register/imap-server.hbs:296
 msgid "Skip verification"
 msgstr "Controle overslaan"
 
-#: views/accounts/register/imap-server.hbs:302
+#: views/accounts/register/imap-server.hbs:309
 msgid "Connection test failed"
 msgstr "Verbindingstest mislukt"
 
-#: views/accounts/register/imap-server.hbs:303
-#: views/accounts/register/imap-server.hbs:312
+#: views/accounts/register/imap-server.hbs:310
+#: views/accounts/register/imap-server.hbs:319
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Sluiten"
 
-#: views/accounts/register/imap-server.hbs:308
+#: views/accounts/register/imap-server.hbs:315
 msgid "We couldn't connect with these settings. Check the errors below."
-msgstr "We konden geen verbinding maken met deze instellingen. Bekijk de foutmeldingen hieronder."
+msgstr ""
+"We konden geen verbinding maken met deze instellingen. Bekijk de "
+"foutmeldingen hieronder."
 
-#: views/accounts/register/imap.hbs:16
+#: views/accounts/register/imap.hbs:8
+msgid "Enter your email account details"
+msgstr "Vul de gegevens van je e-mailaccount in"
+
+#: views/accounts/register/imap.hbs:22
 msgid "Your name"
 msgstr "Je naam"
 
-#: views/accounts/register/imap.hbs:22
+#: views/accounts/register/imap.hbs:28
 msgid "Enter your full name"
 msgstr "Vul je volledige naam in"
 
-#: views/accounts/register/imap.hbs:28 views/unsubscribe.hbs:71
+#: views/accounts/register/imap.hbs:34 views/unsubscribe.hbs:71
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: views/accounts/register/imap.hbs:38
+#: views/accounts/register/imap.hbs:44
 msgid "This setup link is restricted to this email address"
 msgstr "Je kunt deze instellink alleen voor dit e-mailadres gebruiken"
 
-#: views/accounts/register/imap.hbs:40
+#: views/accounts/register/imap.hbs:46
 msgid "Enter your email address"
 msgstr "Vul je e-mailadres in"
 
-#: views/accounts/register/imap.hbs:52
+#: views/accounts/register/imap.hbs:58
 msgid "Enter your account password"
 msgstr "Vul het wachtwoord van je account in"
-
-#: views/accounts/register/imap.hbs:58
-#: views/accounts/register/validating.hbs:74
-msgid "Continue"
-msgstr "Doorgaan"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -402,8 +485,7 @@ msgstr ""
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
-msgstr ""
-"Dit lijkt een Google-account te zijn. Log in met Google om het te koppelen."
+msgstr "Dit lijkt een Google-account te zijn. Log in met Google om het te koppelen."
 
 #: views/accounts/register/provider-signin.hbs:46
 msgid "Use IMAP with a password"
@@ -455,15 +537,35 @@ msgstr "Je bent er bijna"
 
 #: views/accounts/register/validating.hbs:70
 msgid "Continue to review your mail server settings."
-msgstr "Ga naar de volgende pagina om de instellingen van je e-mailserver te controleren."
+msgstr ""
+"Ga naar de volgende pagina om de instellingen van je e-mailserver te "
+"controleren."
 
-#: views/config/tls.hbs:416
+#: views/accounts/tasks.hbs:76
+msgid "%d completed task hidden"
+msgid_plural "%d completed tasks hidden"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/accounts/tasks.hbs:76
+msgid "%d task"
+msgid_plural "%d tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/config/license.hbs:149
+msgid "%d account not connected"
+msgid_plural "%d accounts not connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/config/tls.hbs:417
 msgid "%d certificate"
 msgid_plural "%d certificates"
 msgstr[0] "%d certificaat"
 msgstr[1] "%d certificaten"
 
-#: views/error.hbs:6 workers/api.js:2500
+#: views/error.hbs:6 workers/api.js:1717
 msgid "Something went wrong"
 msgstr "Er ging iets mis"
 
@@ -485,8 +587,8 @@ msgstr "Onvoldoende machtigingen"
 
 #: views/oauth-scope-error.hbs:10
 msgid ""
-"Some permissions were not granted during sign-in. This service needs all the "
-"requested permissions to work."
+"Some permissions were not granted during sign-in. This service needs all "
+"the requested permissions to work."
 msgstr ""
 "Bij het inloggen zijn enkele machtigingen niet verleend. Deze dienst heeft "
 "alle gevraagde machtigingen nodig om te werken."
@@ -496,8 +598,12 @@ msgid "The following permissions were not granted:"
 msgstr "De volgende machtigingen zijn niet verleend:"
 
 #: views/oauth-scope-error.hbs:23
-msgid "Please try again and make sure all permission checkboxes are selected on the Google consent screen."
-msgstr "Probeer het opnieuw en vink op het toestemmingsscherm van Google alle vakjes voor de gevraagde machtigingen aan."
+msgid ""
+"Please try again and make sure all permission checkboxes are selected on "
+"the Google consent screen."
+msgstr ""
+"Probeer het opnieuw en vink op het toestemmingsscherm van Google alle "
+"vakjes voor de gevraagde machtigingen aan."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -539,6 +645,12 @@ msgstr[1] "%d werkthreads"
 msgid "<a href=\"%s\">Continue</a>"
 msgstr "<a href=\"%s\">Doorgaan</a>"
 
+#: views/tokens/token.hbs:94
+msgid "%d recorded request"
+msgid_plural "%d recorded requests"
+msgstr[0] ""
+msgstr[1] ""
+
 #: views/unsubscribe.hbs:7 views/unsubscribe.hbs:60 views/unsubscribe.hbs:76
 msgid "Unsubscribe"
 msgstr "Uitschrijven"
@@ -557,7 +669,9 @@ msgstr "Opnieuw inschrijven"
 
 #: views/unsubscribe.hbs:24
 msgid "Subscribe again with <em>%s</em>?"
-msgstr "Weet je zeker dat je je opnieuw wilt inschrijven met het e-mailadres <em>%s</em>?"
+msgstr ""
+"Weet je zeker dat je je opnieuw wilt inschrijven met het e-mailadres "
+"<em>%s</em>?"
 
 #: views/unsubscribe.hbs:35
 msgid "Subscribe"
@@ -572,33 +686,55 @@ msgid "You have subscribed again with <em>%s</em>."
 msgstr "Je bent opnieuw ingeschreven met het e-mailadres <em>%s</em>."
 
 #: views/unsubscribe.hbs:83
-msgid "This link is not valid. Use the unsubscribe link from the email you received."
-msgstr "Deze link is ongeldig. Gebruik de afmeldlink uit de e-mail die je hebt ontvangen."
+msgid ""
+"This link is not valid. Use the unsubscribe link from the email you "
+"received."
+msgstr ""
+"Deze link is ongeldig. Gebruik de afmeldlink uit de e-mail die je hebt "
+"ontvangen."
 
-#: workers/api.js:1773
-msgid "The sign-in was cancelled or the requested access was not granted. Open the account setup link again to retry."
-msgstr "Het inloggen is geannuleerd of de gevraagde toegang is niet verleend. Open de instellink voor je account opnieuw om het nog eens te proberen."
+#: views/webhooks/index.hbs:18
+msgid "%d webhook route runs"
+msgid_plural "%d webhook routes run"
+msgstr[0] ""
+msgstr[1] ""
 
-#: workers/api.js:1782
+#: workers/api.js:1050
+msgid ""
+"The sign-in was cancelled or the requested access was not granted. Open the "
+"account setup link again to retry."
+msgstr ""
+"Het inloggen is geannuleerd of de gevraagde toegang is niet verleend. Open "
+"de instellink voor je account opnieuw om het nog eens te proberen."
+
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Het inloggen via de e-mailprovider is mislukt: %s"
 
-#: workers/api.js:1786
+#: workers/api.js:1063
 msgid "Sign-in with the email provider failed: no authorization code was received"
-msgstr "Het inloggen via de e-mailprovider is mislukt: er is geen autorisatiecode ontvangen"
+msgstr ""
+"Het inloggen via de e-mailprovider is mislukt: er is geen autorisatiecode "
+"ontvangen"
 
-#: workers/api.js:1790
+#: workers/api.js:1067
 msgid "Sign-in with the email provider failed: the request state is not valid"
-msgstr "Het inloggen via de e-mailprovider is mislukt: de status van het verzoek is ongeldig"
+msgstr ""
+"Het inloggen via de e-mailprovider is mislukt: de status van het verzoek is "
+"ongeldig"
 
-#: workers/api.js:1799
-msgid "The account setup session has expired or was already used. Open the account setup link again to retry."
-msgstr "De sessie voor het instellen van je account is verlopen of al gebruikt. Open de instellink opnieuw om het nog eens te proberen."
+#: workers/api.js:1076
+msgid ""
+"The account setup session has expired or was already used. Open the account "
+"setup link again to retry."
+msgstr ""
+"De sessie voor het instellen van je account is verlopen of al gebruikt. "
+"Open de instellink opnieuw om het nog eens te proberen."
 
-#: workers/api.js:1805
-msgid "Sign-in with the email provider failed: the stored setup session is not valid"
-msgstr "Het inloggen via de e-mailprovider is mislukt: de opgeslagen sessie voor het instellen van je account is ongeldig"
-
-#: workers/api.js:2499 workers/api.js:2622
-msgid "Requested page not found"
-msgstr "Opgevraagde pagina niet gevonden"
+#: workers/api.js:1082
+msgid ""
+"Sign-in with the email provider failed: the stored setup session is not "
+"valid"
+msgstr ""
+"Het inloggen via de e-mailprovider is mislukt: de opgeslagen sessie voor "
+"het instellen van je account is ongeldig"
