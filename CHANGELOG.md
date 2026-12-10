@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.95.0](https://github.com/postalsys/emailengine/compare/v2.94.0...v2.95.0) (2026-12-10)
+
+
+### Features
+
+* Finnish, Latvian and Lithuanian translations of the public pages ([24a9eb2](https://github.com/postalsys/emailengine/commit/24a9eb29eede0439d35c0e5c7b10c85ff8ede3b0))
+
+
+### Bug Fixes
+
+* explain unreadable calendars, keep today's events and the typed address ([bde2cd2](https://github.com/postalsys/emailengine/commit/bde2cd2b35a845837171eb3361ca0bdfcf20e187))
+* give the hosted form steps their own headings, and translate the app password step ([0cd46bd](https://github.com/postalsys/emailengine/commit/0cd46bdcd5a659ddb0e29b8f9eab7a8616f220c9))
+* keep the choice tab's name and value attributes together ([3c7b0f2](https://github.com/postalsys/emailengine/commit/3c7b0f25bdc40f5ec7433c40fd0611427d784bed))
+* keep the segment input's name and value together in the markup ([396feaa](https://github.com/postalsys/emailengine/commit/396feaa9559d79f14fdd4963bd4612e1c8b6b135))
+* lay out a tooltip's trigger as a flex box, so a sized marker inside keeps its size ([d6cfec6](https://github.com/postalsys/emailengine/commit/d6cfec68b04416ea365c2b2ca9b59a014a21aba6))
+* mark the chosen card with a check instead of a radio circle ([f8d93fa](https://github.com/postalsys/emailengine/commit/f8d93fa8e0de80d2aa00b630dee17f541d47577b))
+* name the overflow menu after its toggle for assistive technology ([327de19](https://github.com/postalsys/emailengine/commit/327de1973b92cf7b6e76aff3eddf6e6bef565461))
+* replace the radio lists on the MCP and TLS pages with segmented controls ([b64a649](https://github.com/postalsys/emailengine/commit/b64a649e77dc31d439de05d46fa45fa88dcdb8f1))
+* restructure the AI, MCP, TLS and Network settings pages ([126a1fb](https://github.com/postalsys/emailengine/commit/126a1fbacc2a2f401aaa791f933be7e51acffa5e))
+* say the risk of a security setting in words, and show env-only ones as status ([d9d7b67](https://github.com/postalsys/emailengine/commit/d9d7b67ad9bfe8f0855bb102b48198353efe641a))
+* share the toggle card, segmented choice and event picker markup ([4b5a5fd](https://github.com/postalsys/emailengine/commit/4b5a5fd1aa726af6a3b3913607a71a76ee3e0fd1))
+* show the worker health dots and keep the queue empty state short ([4830182](https://github.com/postalsys/emailengine/commit/4830182c52414fa4460ab0884adf8d9037dfa9ed))
+* tidy the account, gateway, template and email processing pages ([2f9a8f2](https://github.com/postalsys/emailengine/commit/2f9a8f261a4da1f178609af01525562f26f15b0c))
+* tidy the webhook, SMTP server and IMAP proxy settings pages ([a4fcad0](https://github.com/postalsys/emailengine/commit/a4fcad053f3e6c2382c3738f64cbd369a3e7f443))
+* update dependencies ([ecf3918](https://github.com/postalsys/emailengine/commit/ecf39184620a421895ff1e89830d4e20f8373678))
+* write the delivery test result in its summary badges ([b8cb707](https://github.com/postalsys/emailengine/commit/b8cb7070b418fc1d466b96bf09ad7527839d5f49))
+
 ## [2.94.0](https://github.com/postalsys/emailengine/compare/v2.93.0...v2.94.0) (2026-12-09)
 
 
