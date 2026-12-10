@@ -79,9 +79,8 @@
         Try another search, or <a href="{{clearHref}}" class="link link-animated">show every {{state.name}} entry</a>.
         {{/ui/empty-state}}
         {{else}}
-        {{#> ui/empty-state icon=queue.icon title=(concat "No " state.name " " queue.nounPlural)}}
-        {{state.description}}.
-        {{/ui/empty-state}}
+        {{!-- no body: the card header right above already carries the state's description --}}
+        {{> ui/empty-state icon=queue.icon title=(concat "No " state.name " " queue.nounPlural)}}
         {{/if}}
     </div>
     {{/if}}

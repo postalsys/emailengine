@@ -40,9 +40,10 @@
           running/expected count and the configured env var (shown once per pool) on
           the right. --}}
     <div class="card-header flex flex-wrap items-start justify-between gap-3">
-        <div class="flex items-start gap-2">
-            {{#> ui/tooltip text=healthLabel class="mt-1.5"}}
-            <span class="size-2.5 rounded-full bg-{{healthVariant}} shrink-0"></span>
+        <div class="flex min-w-0 flex-1 items-start gap-2">
+            {{!-- block: a size on an inline span does nothing, and the dot rendered as nothing --}}
+            {{#> ui/tooltip text=healthLabel class="mt-2 shrink-0"}}
+            <span class="block size-2.5 rounded-full bg-{{healthVariant}}"></span>
             {{/ui/tooltip}}
             <div>
                 <h6 class="card-title text-primary mb-0">{{description}}</h6>
@@ -53,7 +54,7 @@
         </div>
         {{!-- wraps: the count badge and a 26-character env var name together outrun a phone-width
               card, and the nowrap on the name is there so it never breaks mid-identifier --}}
-        <div class="flex flex-wrap items-center justify-end gap-3">
+        <div class="flex shrink-0 flex-wrap items-center justify-end gap-3">
             {{#if hasExpected}}
             {{#> ui/tooltip text="Worker threads running vs. the number configured to run"}}
             {{> ui/badge label=countLabel variant=countVariant}}
