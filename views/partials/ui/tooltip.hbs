@@ -19,7 +19,9 @@
 {{#if text}}
 <span class="tooltip [--placement:{{#if placement}}{{placement}}{{else}}top{{/if}}] inline-flex{{#if class}} {{class}}{{/if}}">
     {{!-- own hash params neutralized against fallthrough into the block --}}
-    <span class="tooltip-toggle cursor-default">{{> @partial-block text="" placement="" class="" multiline=""}}</span>
+    {{!-- inline-flex: as a plain inline span its children stayed inline, and a sized element that is
+          not an icon (a status dot) rendered with no size at all --}}
+    <span class="tooltip-toggle inline-flex items-center cursor-default">{{> @partial-block text="" placement="" class="" multiline=""}}</span>
     <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip">
         <span class="tooltip-body{{#if multiline}} whitespace-pre-line text-start{{/if}}">{{text}}</span>
     </span>

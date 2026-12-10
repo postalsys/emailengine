@@ -11,7 +11,7 @@ const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const exitWhenStandalone = require('./helpers/exit-standalone');
 const { captureRouteConfigs } = require('./helpers/capture-ui-routes');
-const { compileView } = require('./helpers/admin-templates');
+const { compileView, compileTemplate } = require('./helpers/admin-templates');
 const tokenPermissionView = require('../lib/token-permission-view');
 const { TOKEN_SCOPE_OPTIONS, ADMIN_TOKEN_SCOPES } = require('../lib/ui-routes/entity-list-filters');
 
@@ -141,4 +141,11 @@ test('a choice tab writes its name and value next to each other', () => {
     // name="<section>" value="<level>"; a line break between the two broke it twice
     const tab = compileView('partials/ui/choice-tab.hbs')({ id: 'manage_none', name: 'manage', value: 'none', label: 'None', selected: 'none' });
     assert.match(tab, /name="manage" value="none" checked/);
+});
+
+test('a tooltip lays out its trigger as a flex box, so a sized marker inside it keeps its size', () => {
+    // As a plain inline span the trigger left its children inline, and a sized element that is not an
+    // icon rendered with no size at all: the worker health dots were invisible
+    const html = compileTemplate('{{#> ui/tooltip text="Healthy"}}<span class="size-2.5 rounded-full"></span>{{/ui/tooltip}}')({});
+    assert.match(html, /class="tooltip-toggle inline-flex items-center[^"]*"><span class="size-2\.5/);
 });

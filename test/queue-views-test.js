@@ -290,7 +290,7 @@ test('queue entry page', async t => {
         const gone = page({ hasContent: false, canRetry: false, retryBlockedReason: 'Nothing to send' });
         assert.doesNotMatch(gone, /\/retry"/);
         // the button is inside the tooltip's trigger, disabled, and the tooltip carries the reason
-        assert.match(gone, /<span class="tooltip-toggle cursor-default">\s*<button type="button" disabled class="btn btn-primary btn-sm pointer-events-none">/);
+        assert.match(gone, /<span class="tooltip-toggle[^"]*">\s*<button type="button" disabled class="btn btn-primary btn-sm pointer-events-none">/);
         assert.match(gone, /<span class="tooltip-body">Nothing to send<\/span>/);
         // the actions sit in the page header, after Back to list, with the kebab last and the
         // details card after all of them
