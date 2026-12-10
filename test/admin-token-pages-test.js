@@ -125,3 +125,10 @@ test('the security page shows the state of the OAuth2 token API switch', () => {
     assert.deepEqual(badgeOf(render(true)), ['badge-error', 'enabled']);
     assert.deepEqual(badgeOf(render(false)), ['badge-success', 'disabled']);
 });
+
+test('a choice tab writes its name and value next to each other', () => {
+    // The MCP consent integration test (and any client reading the form as text) matches
+    // name="<section>" value="<level>"; a line break between the two broke it twice
+    const tab = compileView('partials/ui/choice-tab.hbs')({ id: 'manage_none', name: 'manage', value: 'none', label: 'None', selected: 'none' });
+    assert.match(tab, /name="manage" value="none" checked/);
+});
