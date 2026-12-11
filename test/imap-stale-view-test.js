@@ -12,7 +12,7 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { knownUidNext, planStaleViewProbe, evaluateStaleViewProbe, STALE_CONFIRMATIONS } = require('../lib/email-client/imap/stale-view');
+const { staleCheckInterval, knownUidNext, planStaleViewProbe, evaluateStaleViewProbe, STALE_CONFIRMATIONS } = require('../lib/email-client/imap/stale-view');
 
 const MINUTE = 60 * 1000;
 const INTERVAL = 60 * MINUTE;
@@ -158,5 +158,33 @@ test('evaluateStaleViewProbe', async t => {
     await t.test('without a known UIDNEXT the check has no state', () => {
         const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
         assert.deepEqual(evaluateStaleViewProbe(state, known(false), server(167), INTERVAL), { stale: false, ahead: false, state: null });
+    });
+});
+
+test('staleCheckInterval', async t => {
+    await t.test('without a configured value only the listed providers are checked', () => {
+        assert.equal(staleCheckInterval(null, 'imap.feishu.cn'), 5 * MINUTE);
+        assert.equal(staleCheckInterval(null, 'IMAP.FEISHU.CN'), 5 * MINUTE);
+        assert.equal(staleCheckInterval(undefined, 'imap.larksuite.com'), 5 * MINUTE);
+        assert.equal(staleCheckInterval(null, 'imap.gmail.com'), 0);
+        assert.equal(staleCheckInterval(null, ''), 0);
+        assert.equal(staleCheckInterval(null, undefined), 0);
+    });
+
+    await t.test('a host that only ends in the same letters is not the provider', () => {
+        assert.equal(staleCheckInterval(null, 'imap.notfeishu.cn'), 0);
+        assert.equal(staleCheckInterval(null, 'imap.feishu.cn.example.com'), 0);
+    });
+
+    await t.test('a configured value applies to every host', () => {
+        assert.equal(staleCheckInterval(INTERVAL, 'imap.gmail.com'), INTERVAL);
+        assert.equal(staleCheckInterval(INTERVAL, 'imap.feishu.cn'), INTERVAL);
+    });
+
+    await t.test('0 turns the check off everywhere, a value that is not a duration too', () => {
+        assert.equal(staleCheckInterval(0, 'imap.feishu.cn'), 0);
+        assert.equal(staleCheckInterval('soon', 'imap.feishu.cn'), 0);
+        assert.equal(staleCheckInterval(NaN, 'imap.feishu.cn'), 0);
+        assert.equal(staleCheckInterval(-1, 'imap.feishu.cn'), 0);
     });
 });

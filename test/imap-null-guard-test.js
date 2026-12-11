@@ -255,6 +255,8 @@ test('IMAP null guard tests', async t => {
             scheduleResync: IMAPClient.prototype.scheduleResync,
             resyncBackoff: new ReconnectBackoff({ baseDelay: 4000, maxDelay: 30000, factor: 2 }),
             resyncDelay: 60 * 1000,
+            // and by the stale view check of the main mailbox
+            runStaleViewCheck: async () => {},
             setStateVal: async () => {},
             getAccountKey: () => 'test:account',
             redis: mockRedis,
