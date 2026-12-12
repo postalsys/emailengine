@@ -8,8 +8,12 @@
 //   - send only (OUTLOOK_SENDONLY_*): Mail.Send alone
 //   - Graph mail without calendars, contacts or tasks (OUTLOOK_MAILONLY_*)
 //   - read-only calendars, contacts and tasks (OUTLOOK_PIMREAD_*)
-// Every scenario uses the same mailbox (OUTLOOK_ACCOUNT_EMAIL in tenant OUTLOOK_TENANT_ID), talks
-// to live Microsoft services and is skipped as a whole without its credentials.
+//   - the shared mailbox OUTLOOK_SHARED_EMAIL through the full-access account, over MS Graph and over
+//     IMAP and SMTP (the mailbox user has Full Access and Send As on it)
+// plus the application-permission app (OUTLOOK_SERVICE_*, client credentials) with calendars,
+// contacts and To Do, and the shared mailbox through it.
+// The delegated scenarios use the same mailbox (OUTLOOK_ACCOUNT_EMAIL in tenant OUTLOOK_TENANT_ID).
+// Every scenario talks to live Microsoft services and is skipped as a whole without its credentials.
 
 require('../../lib/load-env').loadEnvFile();
 
@@ -45,8 +49,37 @@ const createApp = (prefix, name, extra = {}) =>
         )
     );
 
-const register = (account, appId, prefix) =>
-    step.registerAccount(account, appId, process.env.OUTLOOK_ACCOUNT_EMAIL, process.env[`${prefix}_ACCOUNT_REFRESH`], testConfig.OUTLOOK_TIMEOUT);
+// A Microsoft refresh token lasts about 90 days and the stored ones are never renewed (EmailEngine
+// keeps the renewed tokens it receives in Redis), so an expired one has to be named as such rather
+// than left to surface as an account that never connects. The IMAP token is issued to the full
+// access app for the outlook.office.com resource.
+async function assertRefreshTokenValid(prefix) {
+    const clientPrefix = prefix === 'OUTLOOK_IMAP' ? 'OUTLOOK_FULL' : prefix;
+    const resource = prefix === 'OUTLOOK_IMAP' ? 'https://outlook.office.com' : 'https://graph.microsoft.com';
+    const response = await fetch(`https://login.microsoftonline.com/${process.env.OUTLOOK_TENANT_ID}/oauth2/v2.0/token`, {
+        method: 'POST',
+        body: new URLSearchParams({
+            client_id: process.env[`${clientPrefix}_CLIENT_ID`],
+            client_secret: process.env[`${clientPrefix}_CLIENT_SECRET`],
+            refresh_token: process.env[`${prefix}_ACCOUNT_REFRESH`],
+            grant_type: 'refresh_token',
+            scope: `${resource}/.default offline_access`
+        })
+    });
+    if (response.ok) {
+        return;
+    }
+    const body = await response.json().catch(() => ({}));
+    if (body.error === 'invalid_grant') {
+        assert.fail(`${prefix}_ACCOUNT_REFRESH was refused by Microsoft (invalid_grant), most likely expired: mint a new token for it`);
+    }
+    // anything else (an outage, throttling) is left for the registration itself to report
+}
+
+async function register(account, appId, prefix) {
+    await assertRefreshTokenValid(prefix);
+    return step.registerAccount(account, appId, process.env.OUTLOOK_ACCOUNT_EMAIL, process.env[`${prefix}_ACCOUNT_REFRESH`], testConfig.OUTLOOK_TIMEOUT);
+}
 
 // Sends a message to the account's own address and waits for the messageSent webhook
 async function sendToSelf(account, label) {
@@ -61,6 +94,36 @@ async function sendToSelf(account, label) {
     assert.ok(response.body.queueId);
     await waitForMessageSent(account, response.body.queueId, testConfig.OUTLOOK_TIMEOUT, `${label}: messageSent webhook timeout`);
 }
+
+// The main account a shared mailbox account borrows its token from
+async function registerShared(account, appId, mainAccount) {
+    const shared = process.env.OUTLOOK_SHARED_EMAIL;
+    const accountData = await step.registerOAuth2(
+        account,
+        shared,
+        { provider: appId, auth: { delegatedUser: shared, delegatedAccount: mainAccount } },
+        testConfig.OUTLOOK_TIMEOUT
+    );
+    assert.notStrictEqual(accountData.sendOnly, true);
+    return accountData;
+}
+
+const serviceSkip = skipUnlessEnv('OUTLOOK_SERVICE_CLIENT_ID', 'OUTLOOK_SERVICE_CLIENT_SECRET', 'OUTLOOK_SERVICE_TENANT_ID', 'OUTLOOK_SERVICE_ACCOUNT_EMAIL');
+
+const createServiceApp = (name, extra = {}) =>
+    step.createApp(
+        Object.assign(
+            {
+                name,
+                provider: 'outlookService',
+                baseScopes: 'api',
+                authority: process.env.OUTLOOK_SERVICE_TENANT_ID,
+                clientId: process.env.OUTLOOK_SERVICE_CLIENT_ID,
+                clientSecret: process.env.OUTLOOK_SERVICE_CLIENT_SECRET
+            },
+            extra
+        )
+    );
 
 const PIM_WRITE = { calendarAccess: 'write', contactsAccess: 'write', tasksAccess: 'write' };
 
@@ -154,5 +217,75 @@ test('Outlook delegated scenarios', async t => {
         await t.test('status reports read access for every feature', { timeout: 30000 }, () => step.expectAccess(account, 'read'));
         await t.test('collections are readable', { timeout: 60000 }, () => step.expectCollectionsReadable(account));
         await t.test('writes are refused as read-only', { timeout: 30000 }, () => step.expectWritesRefused(account));
+    });
+
+    const sharedSkip = skipFor('OUTLOOK_FULL') || skipUnlessEnv('OUTLOOK_SHARED_EMAIL');
+    await t.test('shared mailbox through a delegated MS Graph account', { skip: sharedSkip }, async t => {
+        const main = 'outlook-scenario-shared-main';
+        const account = 'outlook-scenario-shared';
+        let appId;
+        t.after(async () => {
+            await step.cleanup(account);
+            await step.cleanup(main, appId);
+        });
+
+        await t.test('register the main account and the shared mailbox', { timeout: 300000 }, async () => {
+            appId = await createApp('OUTLOOK_FULL', 'Outlook scenarios shared mailbox');
+            await register(main, appId, 'OUTLOOK_FULL');
+            await registerShared(account, appId, main);
+        });
+
+        await t.test('the shared mailbox is readable', { timeout: 60000 }, () => step.expectMailReadable(account));
+        await t.test('a message is sent from the shared mailbox', { timeout: 180000 }, () => sendToSelf(account, 'shared-graph'));
+    });
+
+    const sharedImapSkip = imapSkip || skipUnlessEnv('OUTLOOK_SHARED_EMAIL');
+    await t.test('shared mailbox over IMAP and SMTP through a delegated account', { skip: sharedImapSkip }, async t => {
+        const main = 'outlook-scenario-shared-imap-main';
+        const account = 'outlook-scenario-shared-imap';
+        let appId;
+        t.after(async () => {
+            await step.cleanup(account);
+            await step.cleanup(main, appId);
+        });
+
+        await t.test('register the main account and the shared mailbox', { timeout: 300000 }, async () => {
+            appId = await createApp('OUTLOOK_FULL', 'Outlook scenarios shared mailbox over IMAP', { baseScopes: 'imap' });
+            await register(main, appId, 'OUTLOOK_IMAP');
+            await registerShared(account, appId, main);
+        });
+
+        await t.test('the shared mailbox is readable over IMAP', { timeout: 120000 }, () => step.expectMailReadable(account));
+        await t.test('a message is sent from the shared mailbox over SMTP', { timeout: 180000 }, () => sendToSelf(account, 'shared-imap'));
+    });
+
+    await t.test('application access with calendar, contacts and tasks permissions', { skip: serviceSkip }, async t => {
+        const account = 'outlook-scenario-service';
+        let appId;
+        t.after(() => step.cleanup(account, appId));
+
+        await t.test('register the account', { timeout: 180000 }, async () => {
+            appId = await createServiceApp('Outlook scenarios application access', PIM_WRITE);
+            await step.registerAccount(account, appId, process.env.OUTLOOK_SERVICE_ACCOUNT_EMAIL, null, testConfig.OUTLOOK_TIMEOUT);
+        });
+
+        await t.test('status reports write access for every feature', { timeout: 30000 }, () => step.expectAccess(account, 'write'));
+        await t.test('calendar event lifecycle on the primary calendar', { timeout: 90000 }, () => step.eventLifecycle(account));
+        await t.test('contact lifecycle in the primary address book', { timeout: 90000 }, () => step.contactLifecycle(account));
+        await t.test('task lifecycle in the default task list', { timeout: 90000 }, () => step.taskLifecycle(account));
+    });
+
+    await t.test('shared mailbox through application access', { skip: serviceSkip || skipUnlessEnv('OUTLOOK_SHARED_EMAIL') }, async t => {
+        const account = 'outlook-scenario-service-shared';
+        let appId;
+        t.after(() => step.cleanup(account, appId));
+
+        await t.test('register the account', { timeout: 180000 }, async () => {
+            appId = await createServiceApp('Outlook scenarios application access to a shared mailbox');
+            await step.registerAccount(account, appId, process.env.OUTLOOK_SHARED_EMAIL, null, testConfig.OUTLOOK_TIMEOUT);
+        });
+
+        await t.test('the shared mailbox is readable', { timeout: 60000 }, () => step.expectMailReadable(account));
+        await t.test('a message is sent from the shared mailbox', { timeout: 180000 }, () => sendToSelf(account, 'shared-service'));
     });
 });

@@ -27,14 +27,20 @@ function steps(server) {
             return response.body.id;
         },
 
-        async registerAccount(account, appId, email, refreshToken, timeout) {
-            const response = await server
-                .post('/v1/account')
-                .send({ account, name: account, email, oauth2: { provider: appId, auth: { user: email }, refreshToken } })
-                .expect(200);
+        // Registers an account with the given oauth2 block and waits until it connects
+        async registerOAuth2(account, email, oauth2, timeout) {
+            const response = await server.post('/v1/account').send({ account, name: account, email, oauth2 }).expect(200);
             assert.strictEqual(response.body.state, 'new');
             await waitForAccountConnected(server, account, timeout);
             return (await server.get(`/v1/account/${account}`).expect(200)).body;
+        },
+
+        async registerAccount(account, appId, email, refreshToken, timeout) {
+            const oauth2 = { provider: appId, auth: { user: email } };
+            if (refreshToken) {
+                oauth2.refreshToken = refreshToken;
+            }
+            return this.registerOAuth2(account, email, oauth2, timeout);
         },
 
         async cleanup(account, ...appIds) {

@@ -455,6 +455,7 @@ jobs:
                   OUTLOOK_SERVICE_ACCOUNT_EMAIL: ${{ secrets.OUTLOOK_SERVICE_ACCOUNT_EMAIL }}
                   OUTLOOK_TENANT_ID: ${{ secrets.OUTLOOK_TENANT_ID }}
                   OUTLOOK_ACCOUNT_EMAIL: ${{ secrets.OUTLOOK_ACCOUNT_EMAIL }}
+                  OUTLOOK_SHARED_EMAIL: ${{ secrets.OUTLOOK_SHARED_EMAIL }}
                   OUTLOOK_FULL_CLIENT_ID: ${{ secrets.OUTLOOK_FULL_CLIENT_ID }}
                   OUTLOOK_FULL_CLIENT_SECRET: ${{ secrets.OUTLOOK_FULL_CLIENT_SECRET }}
                   OUTLOOK_FULL_ACCOUNT_REFRESH: ${{ secrets.OUTLOOK_FULL_ACCOUNT_REFRESH }}
