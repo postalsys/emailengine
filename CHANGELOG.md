@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.95.1](https://github.com/postalsys/emailengine/compare/v2.95.0...v2.95.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* check the main mailbox view of Feishu and Lark Mail accounts by default ([3ecbfe0](https://github.com/postalsys/emailengine/commit/3ecbfe0f8de45245ec6196a4c1b6bf6637703767))
+* connect the IMAP check of account verification from the configured local address ([62583ae](https://github.com/postalsys/emailengine/commit/62583ae0f0449876ca05d076471d2f20405e92ac))
+
 ## [2.95.0](https://github.com/postalsys/emailengine/compare/v2.94.0...v2.95.0) (2026-12-10)
 
 
