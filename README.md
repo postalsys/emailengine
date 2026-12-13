@@ -192,7 +192,7 @@ Client secrets of Microsoft Entra apps expire after 24 months at most, and when 
 oauth2_secret_expiry_timestamp_seconds - time() < 30 * 86400
 ```
 
-Where the date cannot be read (a multi-tenant app with no accounts from its home tenant yet, or a Conditional Access policy that blocks the request), the app's page says why and accepts the date from the Entra admin center by hand.
+Where the date cannot be read (a multi-tenant app with no work or school account from its home tenant yet, which includes an app whose accounts are all personal Microsoft accounts, or a Conditional Access policy that blocks the request), the app's page says why and accepts the date from the Entra admin center by hand.
 
 ## Log Analysis
 
