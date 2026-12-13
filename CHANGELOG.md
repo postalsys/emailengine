@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.96.0](https://github.com/postalsys/emailengine/compare/v2.95.0...v2.96.0) (2026-12-13)
+
+
+### Features
+
+* offer the Developer plan and the Starter tier to every instance without a license ([f139866](https://github.com/postalsys/emailengine/commit/f1398660f5c36b16f770ca4867fdeb2f06def431))
+* warn before the client secret of a Microsoft OAuth2 app expires ([4968fe8](https://github.com/postalsys/emailengine/commit/4968fe8e6d5d3d8ffdaf99246665edc2597d2bcd))
+
+
+### Bug Fixes
+
+* check the main mailbox view of Feishu and Lark Mail accounts by default ([3ecbfe0](https://github.com/postalsys/emailengine/commit/3ecbfe0f8de45245ec6196a4c1b6bf6637703767))
+* connect the IMAP check of account verification from the configured local address ([62583ae](https://github.com/postalsys/emailengine/commit/62583ae0f0449876ca05d076471d2f20405e92ac))
+* download a message another connection just stored on servers that report it late ([e629e58](https://github.com/postalsys/emailengine/commit/e629e5863fa9bb50daf83fadfbf8675f605dc9b5))
+* report token renewal failures of API accounts like IMAP ones and reconnect on a new refresh token alone ([5a782c4](https://github.com/postalsys/emailengine/commit/5a782c47ad5eba65c36cebb514f3d5a9dfc800f8))
+* say why a multi-tenant app whose accounts are all personal cannot find its home tenant ([e9cb7b7](https://github.com/postalsys/emailengine/commit/e9cb7b7be4b681255bd20a81b870aca6c6b2e630))
+* store an account's error before the error state that reports it ([9a96cd6](https://github.com/postalsys/emailengine/commit/9a96cd64d0cf56515dba85b40996e5e9c9793696))
+* update dependencies ([0dce94a](https://github.com/postalsys/emailengine/commit/0dce94ad34eee358a81ed8d19591bcb13937078e))
+
 ## [2.95.0](https://github.com/postalsys/emailengine/compare/v2.94.0...v2.95.0) (2026-12-10)
 
 
