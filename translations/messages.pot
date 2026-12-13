@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-13 10:20+0000\n"
+"POT-Creation-Date: 2026-12-13 18:16+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -91,14 +91,14 @@ msgstr ""
 msgid "Unexpected server response"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:222
-#: lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859
-#: lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920
-#: lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158
-#: lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:223
+#: lib/ui-routes/account-routes.js:713
+#: lib/ui-routes/account-routes.js:860
+#: lib/ui-routes/account-routes.js:873
+#: lib/ui-routes/account-routes.js:921
+#: lib/ui-routes/account-routes.js:1051
+#: lib/ui-routes/account-routes.js:1159
+#: lib/ui-routes/account-routes.js:1217
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:354
 #: lib/ui-routes/route-helpers.js:377
@@ -106,18 +106,18 @@ msgstr ""
 msgid "Email Account Setup"
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:344
+#: lib/ui-routes/account-routes.js:345
 msgid "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:737
-#: lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:738
+#: lib/ui-routes/account-routes.js:772
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr ""
 
-#: lib/ui-routes/account-routes.js:907
-#: lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:908
+#: lib/ui-routes/account-routes.js:1200
 msgid "Couldn't set up your account. Try again."
 msgstr ""
 
@@ -129,11 +129,11 @@ msgstr ""
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:236
 msgid "Unknown"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:240
+#: lib/ui-routes/oauth-config-routes.js:243
 #: views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10
@@ -144,7 +144,7 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:245
 msgid "Indefinite"
 msgstr ""
 
