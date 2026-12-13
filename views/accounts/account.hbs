@@ -232,6 +232,9 @@
                 {{#if account.oauth2.app.meta.authFlag}}
                 {{#> ui/tooltip text=account.oauth2.app.meta.authFlag.message}}<span
                     class="icon-[tabler--alert-triangle] text-error size-4 align-text-bottom"></span>{{/ui/tooltip}}
+                {{else if account.oauth2.secretAlert}}
+                {{#> ui/tooltip text=account.oauth2.secretAlert.message}}<span
+                    class="icon-[tabler--key] {{#if account.oauth2.secretAlert.danger}}text-error{{else}}text-warning{{/if}} size-4 align-text-bottom"></span>{{/ui/tooltip}}
                 {{/if}}
             </dd>
             {{else}}

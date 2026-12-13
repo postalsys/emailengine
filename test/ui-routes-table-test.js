@@ -160,6 +160,8 @@ const GOLDEN_ROUTES = [
     'POST /admin/config/network/delete',
     'POST /admin/config/network/reload',
     'POST /admin/config/oauth/app/{app}/add-account',
+    'POST /admin/config/oauth/app/{app}/secret-expiry',
+    'POST /admin/config/oauth/app/{app}/secret-expiry/check',
     'POST /admin/config/oauth/delete',
     'POST /admin/config/oauth/edit',
     'POST /admin/config/oauth/metadata-probe',

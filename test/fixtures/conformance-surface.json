@@ -497,6 +497,18 @@
         },
         {
             "method": "POST",
+            "path": "/admin/config/oauth/app/{app}/secret-expiry",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "POST",
+            "path": "/admin/config/oauth/app/{app}/secret-expiry/check",
+            "auth": "inherited",
+            "surface": "admin"
+        },
+        {
+            "method": "POST",
             "path": "/admin/config/oauth/delete",
             "auth": "inherited",
             "surface": "admin"
@@ -2426,6 +2438,11 @@
             "event": "messageUpdated",
             "name": "Flag change",
             "description": "Email flags are changed (flag change)"
+        },
+        {
+            "event": "oauthSecretExpiring",
+            "name": "Client secret expiring",
+            "description": "The client secret of a Microsoft OAuth2 app expires within 30 days, within 7 days, or has expired"
         },
         {
             "event": "pimSyncError",

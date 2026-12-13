@@ -137,7 +137,8 @@ const {
     LIST_SUBSCRIBE_NOTIFY,
     LAST_DOCUMENT_STORE_VERSION,
     AI_REQUEST_TIMEOUT,
-    AI_SETTING_KEYS
+    AI_SETTING_KEYS,
+    OAUTH_SECRET_EXPIRING_NOTIFY
 } = require('./lib/consts');
 
 // Import core modules
@@ -172,6 +173,7 @@ const { createListenerReadiness, LISTENER_TYPES } = require('./lib/listener-read
 const listenerReadiness = createListenerReadiness();
 const { duration } = require('./lib/duration-overrides');
 const { oauth2Apps } = require('./lib/oauth2-apps');
+const secretExpiryScheduler = require('./lib/oauth/secret-expiry-scheduler');
 const { backfillAuthFailureDisabled } = require('./lib/account/auth-failure-backfill');
 const { backfillExportIndex } = require('./lib/export');
 const { sweepBounceStore } = require('./lib/account/bounce-store-sweep');
@@ -4168,6 +4170,15 @@ startApplication()
 
         // Start worker health monitoring
         startHealthMonitoring();
+
+        // Client secret expiry of the Microsoft OAuth2 apps: checks, webhooks and the gauge
+        secretExpiryScheduler.start({
+            oauth2Apps,
+            webhooks: Webhooks,
+            settings,
+            gauge: metrics.oauth2SecretExpiry,
+            event: OAUTH_SECRET_EXPIRING_NOTIFY
+        });
 
         // Periodic queue cleanup (every 6 hours)
         const QUEUE_CLEANUP_INTERVAL = 6 * 60 * 60 * 1000;

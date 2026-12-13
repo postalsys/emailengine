@@ -127,6 +127,9 @@ const MODULE_BUDGETS = {
     'oauth-form-context.js': 48,
     // the app form's Access card, re-rendered as the form changes
     'oauth-scopes-preview.js': 15,
+    // a Microsoft app's client secret expiry on its page and in the apps list: the view context, the list
+    // badge, Check now, the manual date
+    'oauth-secret-expiry-routes.js': 66,
     'outlook-subscription-view.js': 15,
     // the Change notifications card of a Gmail API app: the Pub/Sub apps by project and health, who
     // uses each, the one-step Pub/Sub setup for a service account, and the list's refresh route

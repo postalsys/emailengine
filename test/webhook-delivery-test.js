@@ -172,6 +172,29 @@ test('webhook delivery: what is skipped', async t => {
         assert.strictEqual(state.requests.length, 1);
     });
 
+    await t.test('delivers an event about an OAuth2 app, which has no account, to the global target', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://account.example.com/hook' });
+        let lookups = 0;
+        const hmget = deps.redis.hmget;
+        deps.redis.hmget = async (...args) => {
+            lookups++;
+            return hmget(...args);
+        };
+        const job = makeJob({ name: 'oauthSecretExpiring', data: { account: null, data: { app: 'AAAB', level: 'warning' } } });
+        const result = await createWebhookProcessor(deps)(job);
+        assert.strictEqual(result.status, 'delivered');
+        assert.strictEqual(lookups, 0, 'no account record is looked up');
+        // never an account's own webhook URL
+        assert.match(state.requests[0].url, /global\.example\.com/);
+    });
+
+    await t.test('an ordinary event without an account record is still dropped', async () => {
+        const { deps, state } = makeDeps({ account: null });
+        const result = await createWebhookProcessor(deps)(makeJob({ name: 'messageNew', data: { account: null } }));
+        assert.strictEqual(result, undefined);
+        assert.strictEqual(state.requests.length, 0);
+    });
+
     await t.test('completes without sending when webhooks are disabled', async () => {
         const { deps, state } = makeDeps({ settings: { webhooksEnabled: false } });
         assert.strictEqual(await createWebhookProcessor(deps)(makeJob()), undefined);

@@ -290,7 +290,8 @@ loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
                 placeholder=(when hasClientSecret "Set, not shown. Leave empty to keep it." "")}}
                 {{#if providerData.microsoft}}
                 <span class="helper-text">The secret's <em>Value</em> from Certificates &amp; secrets, not its Secret
-                    ID.</span>
+                    ID. Entra secrets expire after 24 months at most; EmailEngine reads the date and warns 30 days
+                    ahead.</span>
                 {{/if}}
                 {{/ui/form-field}}
             </div>

@@ -161,6 +161,72 @@ test('OAuth2AppsHandler CRUD and encryption', async t => {
         }
     });
 
+    await t.test('client secret expiry: a manual date is stored as an ISO string, an empty one as null', async () => {
+        const id = await createApp({ provider: 'outlook', authority: 'common', clientSecretExpiresAt: new Date('2027-06-30') });
+        assert.strictEqual((await oauth2Apps.get(id)).clientSecretExpiresAt, '2027-06-30T00:00:00.000Z');
+        await oauth2Apps.update(id, { clientSecretExpiresAt: '' }, { partial: true });
+        assert.strictEqual((await oauth2Apps.get(id)).clientSecretExpiresAt, null);
+    });
+
+    // create() and a save with a new secret check the app in the background (checkAfterSave()):
+    // with authority common and no accounts that ends at once, as unavailable, with no request
+    const checkSettled = async id => {
+        for (let i = 0; i < 100; i++) {
+            const app = await oauth2Apps.get(id);
+            if (app.meta && app.meta.secretExpiry && app.meta.secretExpiry.checkedAt) {
+                return app.meta.secretExpiry;
+            }
+            await new Promise(resolve => setTimeout(resolve, 20));
+        }
+        assert.fail('the background check did not finish');
+    };
+
+    await t.test('client secret expiry: a new app is checked right away', async () => {
+        const id = await createApp({ provider: 'outlook', authority: 'common' });
+        const checked = await checkSettled(id);
+        assert.strictEqual(checked.status, 'unavailable');
+        assert.strictEqual(checked.reason, 'tenantUnknown');
+    });
+
+    await t.test('client secret expiry: kept on an unrelated save, forgotten with a new secret or registration', async () => {
+        const id = await createApp({ provider: 'outlook', authority: 'common', clientSecretExpiresAt: '2027-06-30' });
+        await checkSettled(id);
+        const checked = { status: 'ok', expiresAt: '2028-01-01T00:00:00.000Z', keyId: 'k' };
+
+        await oauth2Apps.setMeta(id, { secretExpiry: checked });
+        await oauth2Apps.update(id, { name: 'Renamed', clientSecret: 'super-secret-value' });
+        let app = await oauth2Apps.get(id);
+        assert.deepEqual(app.meta.secretExpiry, checked, 'the same secret sent again changes nothing');
+        assert.strictEqual(app.clientSecretExpiresAt, '2027-06-30T00:00:00.000Z');
+
+        await oauth2Apps.update(id, { clientSecret: 'a-new-secret' });
+        app = await oauth2Apps.get(id);
+        assert.notDeepStrictEqual(app.meta.secretExpiry, checked, 'the date read for the old secret is gone');
+        assert.strictEqual(app.clientSecretExpiresAt, null, 'a date entered for the old secret goes with it');
+        await checkSettled(id);
+
+        await oauth2Apps.update(id, { clientSecret: 'third-secret', clientSecretExpiresAt: '2027-08-01' });
+        assert.strictEqual((await oauth2Apps.get(id)).clientSecretExpiresAt, '2027-08-01T00:00:00.000Z', 'unless a new date comes with it');
+
+        await checkSettled(id);
+        await oauth2Apps.setMeta(id, { secretExpiry: checked });
+        await oauth2Apps.update(id, { authority: 'organizations' });
+        assert.notDeepStrictEqual((await oauth2Apps.get(id)).meta.secretExpiry, checked, 'another authority is another registration');
+        await checkSettled(id);
+    });
+
+    await t.test('listSecretExpiryApps lists the Microsoft apps with their meta', async () => {
+        const outlookId = await createApp({ provider: 'outlook', authority: 'common' });
+        await checkSettled(outlookId);
+        const gmailId = await createApp();
+        await oauth2Apps.setMeta(outlookId, { secretExpiry: { status: 'notListed' } });
+        const apps = await oauth2Apps.listSecretExpiryApps();
+        const listed = apps.find(app => app.id === outlookId);
+        assert.ok(listed);
+        assert.deepEqual(listed.meta.secretExpiry, { status: 'notListed' });
+        assert.ok(!apps.some(app => app.id === gmailId));
+    });
+
     await t.test('del removes the app and its index entry', async () => {
         const id = await createApp();
         // sanity: present before delete

@@ -77,6 +77,11 @@
                         {{else}}
                         {{> ui/badge label="Disabled" variant="warning" class="" icon="" soft=""}}
                         {{/if}}
+                        {{!-- under the status, not beside it: table cells do not wrap, and a second badge
+                              on the line pushed the table past the card --}}
+                        {{#if secretBadge}}{{#unless meta.authFlag}}
+                        <span class="inline-block md:mt-1 md:block">{{> ui/badge label=secretBadge.label variant=secretBadge.variant icon="icon-[tabler--key]" soft=true class="" title=secretBadge.title}}</span>
+                        {{/unless}}{{/if}}
                     </td>
 
                     <td class="ee-stack-actions relative text-end">

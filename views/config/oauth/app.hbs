@@ -57,6 +57,16 @@ Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
         </div>
         {{/if}}
 
+        {{!-- From 30 days before the client secret expires, unless the failure alert above says it already --}}
+        {{#unless app.meta.authFlag}}{{#if secretExpiry.notice}}
+        <div class="alert alert-soft {{#if secretExpiry.notice.warning}}alert-warning{{else}}alert-error{{/if}} mt-4 flex flex-wrap items-center justify-between gap-3"
+            id="secret-expiry-notice">
+            <p class="mb-0">{{secretExpiry.notice.message}} Create a new client secret under Certificates &amp; secrets in the
+                Microsoft Entra admin center and save it here with Edit app. The accounts keep working once it is saved.</p>
+            {{> ui/btn variant="primary" size="sm" href=(concat "/admin/config/oauth/edit/" app.id) icon="icon-[tabler--key]" label="Replace secret"}}
+        </div>
+        {{/if}}{{/unless}}
+
         {{#if app.meta.ttlWarning}}
         <div class="alert alert-soft alert-warning mt-4 block">{{app.meta.ttlWarning.message}}
             {{#if app.meta.ttlWarning.description}}
@@ -142,6 +152,10 @@ Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
 
     <dt>Client secret</dt>
     <dd>{{#if app.clientSecret}}Stored, not shown{{else}}<span class="text-error">Not set</span>{{/if}}</dd>
+
+    {{#if secretExpiry}}
+    {{> oauth_secret_expiry}}
+    {{/if}}
 
     {{#if app.cloudData}}
     <dt>Azure cloud environment</dt>

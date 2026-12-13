@@ -120,6 +120,16 @@
                 "status"
             ]
         },
+        "oauth2SecretExpiry": {
+            "name": "oauth2_secret_expiry_timestamp_seconds",
+            "type": "gauge",
+            "help": "When the client secret of a Microsoft OAuth2 app expires, as a Unix timestamp; source is graph (read from Microsoft Entra) or manual",
+            "labelNames": [
+                "app",
+                "provider",
+                "source"
+            ]
+        },
         "webhooks": {
             "name": "webhooks",
             "type": "counter",

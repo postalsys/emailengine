@@ -11444,6 +11444,109 @@
         "nullable": true,
         "maxLength": 512
       },
+      "SecretExpiryLevel": {
+        "type": "string",
+        "description": "ok, warning (30 days or fewer left), danger (7 days or fewer), expired; null when the date is not known",
+        "example": "ok",
+        "enum": [
+          "ok",
+          "warning",
+          "danger",
+          "expired"
+        ],
+        "nullable": true
+      },
+      "SecretExpirySource": {
+        "type": "string",
+        "description": "Where the date comes from: read from Microsoft Entra (graph) or entered by hand (manual)",
+        "example": "graph",
+        "enum": [
+          "graph",
+          "manual"
+        ],
+        "nullable": true
+      },
+      "SecretExpiryStatus": {
+        "type": "string",
+        "description": "Outcome of the last check against Microsoft Entra: ok, notListed (the app lists its secrets but not the one EmailEngine holds), unavailable (the check could not read them, see reason) or unchecked",
+        "example": "ok",
+        "enum": [
+          "ok",
+          "notListed",
+          "unavailable",
+          "unchecked"
+        ]
+      },
+      "SecretExpiryReason": {
+        "type": "string",
+        "description": "Why the last check could not read the date",
+        "example": "conditionalAccess",
+        "enum": [
+          "tenantUnknown",
+          "conditionalAccess",
+          "secretRejected",
+          "forbidden",
+          "network",
+          "failed"
+        ],
+        "nullable": true
+      },
+      "SecretExpiryMatch": {
+        "type": "string",
+        "description": "How the secret was told apart from the app's other secrets: by its hint, or as the earliest to expire when Entra listed no hints",
+        "example": "hint",
+        "enum": [
+          "hint",
+          "earliest"
+        ]
+      },
+      "OAuth2SecretExpiry": {
+        "type": "object",
+        "description": "Client secret expiry of a Microsoft OAuth2 app (outlook and outlookService providers only)",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the client secret expires, or null when that is not known",
+            "example": "2028-12-12T11:08:13.000Z",
+            "nullable": true
+          },
+          "daysLeft": {
+            "type": "integer",
+            "description": "Whole days left, rounded up; 0 once expired",
+            "example": 42,
+            "nullable": true
+          },
+          "level": {
+            "$ref": "#/components/schemas/SecretExpiryLevel"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SecretExpirySource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SecretExpiryStatus"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SecretExpiryReason"
+          },
+          "reasonMessage": {
+            "type": "string",
+            "description": "The reason as a sentence",
+            "example": "A Conditional Access policy blocked the token request EmailEngine makes to read the date.",
+            "nullable": true
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When Microsoft Entra was last asked",
+            "example": "2026-12-13T10:20:00.000Z",
+            "nullable": true
+          },
+          "matched": {
+            "$ref": "#/components/schemas/SecretExpiryMatch"
+          }
+        }
+      },
       "AppCalendarAccess": {
         "type": "string",
         "description": "Calendar access the application asks for: none, read (read-only scopes) or write",
@@ -11703,6 +11806,16 @@
             "description": "Whether the IAM policy for the Cloud Pub/Sub topic has been set up",
             "example": true
           },
+          "clientSecretExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The client secret expiry entered by hand (Microsoft apps), used only while EmailEngine cannot read the date itself",
+            "example": "2027-06-30T00:00:00.000Z",
+            "nullable": true
+          },
+          "secretExpiry": {
+            "$ref": "#/components/schemas/OAuth2SecretExpiry"
+          },
           "calendarAccess": {
             "$ref": "#/components/schemas/AppCalendarAccess"
           },
@@ -11893,6 +12006,13 @@
             "x-convert": {
               "trim": true
             }
+          },
+          "clientSecretExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the client secret expires, as the Microsoft Entra admin center shows it (Microsoft apps only). EmailEngine reads the date from Microsoft Entra itself where it can; this date is used only while it cannot. Replacing the client secret clears it. Send null to clear it",
+            "example": "2027-06-30",
+            "nullable": true
           },
           "baseScopes": {
             "$ref": "#/components/schemas/OAuth2BaseScopes"
@@ -12290,6 +12410,16 @@
             "description": "Whether the IAM policy for the Cloud Pub/Sub topic has been set up",
             "example": true
           },
+          "clientSecretExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The client secret expiry entered by hand (Microsoft apps), used only while EmailEngine cannot read the date itself",
+            "example": "2027-06-30T00:00:00.000Z",
+            "nullable": true
+          },
+          "secretExpiry": {
+            "$ref": "#/components/schemas/OAuth2SecretExpiry"
+          },
           "calendarAccess": {
             "$ref": "#/components/schemas/AppCalendarAccess"
           },
@@ -12448,6 +12578,13 @@
             "x-convert": {
               "trim": true
             }
+          },
+          "clientSecretExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the client secret expires, as the Microsoft Entra admin center shows it (Microsoft apps only). EmailEngine reads the date from Microsoft Entra itself where it can; this date is used only while it cannot. Replacing the client secret clears it. Send null to clear it",
+            "example": "2027-06-30",
+            "nullable": true
           },
           "pubSubApp": {
             "type": "string",

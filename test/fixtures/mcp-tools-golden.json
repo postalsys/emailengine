@@ -2184,6 +2184,17 @@
                     ],
                     "maxLength": 256
                 },
+                "clientSecretExpiresAt": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the client secret expires, as the Microsoft Entra admin center shows it (Microsoft apps only). EmailEngine reads the date from Microsoft Entra itself where it can; this date is used only while it cannot. Replacing the client secret clears it. Send null to clear it",
+                    "examples": [
+                        "2027-06-30"
+                    ]
+                },
                 "baseScopes": {
                     "type": "string",
                     "description": "Connection type (IMAP, API, or Pub/Sub)",
@@ -9552,6 +9563,17 @@
                         "example-client-secret"
                     ],
                     "maxLength": 256
+                },
+                "clientSecretExpiresAt": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the client secret expires, as the Microsoft Entra admin center shows it (Microsoft apps only). EmailEngine reads the date from Microsoft Entra itself where it can; this date is used only while it cannot. Replacing the client secret clears it. Send null to clear it",
+                    "examples": [
+                        "2027-06-30"
+                    ]
                 },
                 "pubSubApp": {
                     "type": "string",

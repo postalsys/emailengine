@@ -184,6 +184,16 @@ EmailEngine provides Prometheus metrics at the `/metrics` URL path. The endpoint
 $ curl -H "Authorization: Bearer $EE_TOKEN" http://127.0.0.1:3000/metrics
 ```
 
+### Microsoft client secrets
+
+Client secrets of Microsoft Entra apps expire after 24 months at most, and when one runs out every account on that OAuth2 app stops syncing. EmailEngine reads each Microsoft OAuth2 app's secret expiry from Microsoft Entra once a day (an app can read its own registration without extra permissions), shows it on the app's page, warns on every admin page from 30 days before the date, and sends the `oauthSecretExpiring` webhook at 30 days, at 7 days and on expiry. The date is also available as `secretExpiry` in `GET /v1/oauth2/{app}` and as the `oauth2_secret_expiry_timestamp_seconds` metric, for alerting in your own monitoring:
+
+```
+oauth2_secret_expiry_timestamp_seconds - time() < 30 * 86400
+```
+
+Where the date cannot be read (a multi-tenant app with no accounts from its home tenant yet, or a Conditional Access policy that blocks the request), the app's page says why and accepts the date from the Entra admin center by hand.
+
 ## Log Analysis
 
 For information on logging options, read the documentation [here](https://learn.emailengine.app/docs/advanced/logging).

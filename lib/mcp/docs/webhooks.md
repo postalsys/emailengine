@@ -41,6 +41,7 @@ Other events:
 - `trackOpen`, `trackClick`: a recipient opened a tracked message or clicked a tracked link.
 - `listUnsubscribe`, `listSubscribe`: a recipient left or rejoined a mail merge list.
 - `exportCompleted`, `exportFailed`: a bulk export finished or failed.
+- `oauthSecretExpiring`: the client secret of a Microsoft OAuth2 app expires within 30 days, within 7 days, or has expired; sent once per secret at each of the three. It is about the app, not an account: `account` is `null` and `data` carries `app`, `name`, `provider`, `expiresAt`, `daysLeft`, `level` (`warning`, `danger`, `expired`) and `source` (`graph` when read from Microsoft Entra, `manual` when entered by hand). It goes to the global webhook and to webhook routes, never to a webhook URL set on an account. `GET /v1/oauth2/{app}` reports the same date as `secretExpiry`.
 
 Calendar, contacts and tasks events (`taskNew`, `calendarEventUpdated` and the rest) are sent only for accounts that sync them; see `emailengine://docs/calendar`.
 
