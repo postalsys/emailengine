@@ -108,6 +108,19 @@ test('BaseClient.isSyncDisabled', async t => {
 });
 
 test('BaseClient.setErrorState', async t => {
+    await t.test('stores the error before the state that reports it', async () => {
+        const { ctx, accountKey } = makeCtx('errstate-order');
+        await seed(accountKey, { code: null });
+        let storedWhenStateWritten;
+        ctx.setStateVal = async () => {
+            storedWhenStateWritten = await redis.hget(accountKey, 'lastErrorState');
+        };
+        const data = { response: 'Command Argument Error. 12', serverResponseCode: 'BAD' };
+        await setErrorState(ctx, 'connectError', data);
+        assert.deepStrictEqual(JSON.parse(storedWhenStateWritten), data);
+        assert.strictEqual(ctx.state, 'connectError');
+    });
+
     await t.test('first occurrence initializes the error counter and does not disable IMAP', async () => {
         const { ctx, accountKey } = makeCtx('seterr-first');
         // The account hash must exist for hSetExists to take effect.
