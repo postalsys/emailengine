@@ -157,6 +157,33 @@ test('Account.update OAuth re-auth reconnect gate', async t => {
         assert.strictEqual(reconnects[0].account, 'acc1');
     });
 
+    await t.test('a new refresh token without an access token also requests a full reconnect', async () => {
+        // an operator running their own OAuth2 flow stores the refresh token alone; the API
+        // clients never retry a failed init on their own, so without the reconnect the account
+        // stayed in authenticationError until a manual Reconnect
+        let { ctx, calls } = createCtx({
+            account: 'acc-rt',
+            state: 'authenticationError',
+            oauth2: { accessToken: 'OLD', refreshToken: 'R0' }
+        });
+
+        await Account.prototype.update.call(ctx, { account: 'acc-rt', oauth2: { refreshToken: 'R1' } }, REAUTHORIZED);
+
+        assert.strictEqual(calls.filter(c => c.cmd === 'reconnect').length, 1);
+    });
+
+    await t.test('the same refresh token alone does not reconnect', async () => {
+        let { ctx, calls } = createCtx({
+            account: 'acc-rt-same',
+            state: 'authenticationError',
+            oauth2: { accessToken: 'OLD', refreshToken: 'R0' }
+        });
+
+        await Account.prototype.update.call(ctx, { account: 'acc-rt-same', oauth2: { refreshToken: 'R0' } }, REAUTHORIZED);
+
+        assert.strictEqual(calls.filter(c => c.cmd === 'reconnect').length, 0);
+    });
+
     await t.test('re-auth lifts the auth-failure disable so the reconnect it requests can land', async () => {
         // setErrorState() switches an account off after a run of authentication failures by
         // setting imap.disabled. A password account is re-enabled when the operator saves new IMAP
