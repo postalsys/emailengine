@@ -1,8 +1,8 @@
 'use strict';
 
-// The missing-license card asks whether postalsys.com offers this server the Developer plan once the
-// page is drawn, so a page never waits for the license server (lib/ui-routes/license-routes.js). The
-// offer stays hidden unless the answer carries one.
+// The missing-license card asks whether the Developer plan is on offer, and where, once the page is
+// drawn (lib/ui-routes/license-routes.js, lib/license-offers.js). The offer stays hidden unless the
+// answer carries one.
 (() => {
     const init = async () => {
         const holder = document.querySelector('[data-offers-url]');

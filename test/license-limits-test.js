@@ -44,7 +44,7 @@ const {
 } = require('../lib/license-subscription');
 const settings = require('../lib/settings');
 const { applyAccountCap, heldAccounts, heldRefusal } = require('../lib/account-cap');
-const { offersEligible, parseOffers, getOffers, CACHE_KEY } = require('../lib/license-offers');
+const { offersEligible, developerPlanUrl, getOffers } = require('../lib/license-offers');
 const { trialLicenseCheckIn } = require('../lib/license-validation');
 const { accountBucket } = require('../lib/license-beacon');
 const { scrubEvent, scrubText, appRelativePath } = require('../lib/sentry-scrub');
@@ -382,61 +382,34 @@ test('the usage report v2 account bucket is an ordinal 0..8', () => {
 
 // --- offers ---
 
-test('offers are asked for only without a license, on a trial or after it, and not with the beacon off', () => {
-    assert.equal(offersEligible({ details: false }, false), true);
-    assert.equal(offersEligible(undefined, false), true);
-    assert.equal(offersEligible({ details: { trial: true } }, false), true);
-    assert.equal(offersEligible({ details: { key: 'a' } }, false), false, 'a full license');
-    assert.equal(offersEligible({ details: { key: 'a', tier: 'developer' } }, false), false, 'a Developer license');
-    assert.equal(offersEligible({ details: false }, true), false, 'EENGINE_BEACON_DISABLED');
+test('plans are offered only without a license, on a trial or after it, whatever the beacon setting', () => {
+    assert.equal(offersEligible({ details: false }), true);
+    assert.equal(offersEligible(undefined), true);
+    assert.equal(offersEligible({ details: { trial: true } }), true);
+    assert.equal(offersEligible({ details: { key: 'a' } }), false, 'a full license');
+    assert.equal(offersEligible({ details: { key: 'a', tier: 'developer' } }), false, 'a Developer license');
 });
 
-test('an offer link must lead to the license server', () => {
-    const server = 'https://postalsys.com';
-    assert.deepEqual(parseOffers({ developer: true, starter: false, url: 'https://postalsys.com/developer?instance=abc' }, server), {
-        developer: true,
-        starter: false,
-        url: 'https://postalsys.com/developer?instance=abc'
+test('the Developer plan and the Starter tier are offered without asking the license server', async () => {
+    let asked = 0;
+    const server = await fakeLicenseServer(() => {
+        asked++;
+        return { status: 500, data: {} };
     });
-    assert.equal(parseOffers({ developer: true, url: 'https://evil.example.com/' }, server).developer, false);
-    assert.equal(parseOffers({ developer: true, url: 'javascript:alert(1)' }, server).developer, false);
-    assert.equal(parseOffers({ developer: 'yes', url: 'https://postalsys.com/developer' }, server).developer, false);
-    assert.equal(parseOffers(null, server).developer, false);
-});
-
-test('offers are cached for a day, and a failure for an hour', async () => {
-    await redis.del(CACHE_KEY);
-    // the answer has to name the fake server's own origin, known once it listens
-    let origin;
-    let server = await fakeLicenseServer(() => ({ status: 200, data: { developer: true, starter: false, url: `${origin}/developer?instance=srv-1` } }));
-    origin = server.url;
+    const previous = process.env.EENGINE_LICENSE_SERVER_URL;
+    process.env.EENGINE_LICENSE_SERVER_URL = server.url;
     try {
-        let offers = await getOffers({ redis, instance: 'srv-1', logger: quietLogger });
-        assert.equal(offers.developer, true);
-        assert.equal(offers.url, `${origin}/developer?instance=srv-1`);
-        assert.equal(server.requests.length, 1);
-        assert.equal(server.requests[0].url, '/licenses/offers');
-        assert.equal(server.requests[0].body.instance, 'srv-1');
-        assert.ok(server.requests[0].body.version);
-
-        await getOffers({ redis, instance: 'srv-1', logger: quietLogger });
-        assert.equal(server.requests.length, 1, 'the second ask is answered from the cache');
-        const ttl = await redis.ttl(CACHE_KEY);
-        assert.ok(ttl > 23 * 3600 && ttl <= 24 * 3600, `cached a day, ttl ${ttl}`);
+        const offers = await getOffers({ instance: 'srv 1' });
+        assert.deepEqual(offers, { developer: true, starter: true, url: `${server.url}/developer?instance=srv+1` });
+        assert.equal(developerPlanUrl(), `${server.url}/developer`);
+        assert.equal(asked, 0, 'nothing is asked');
     } finally {
+        if (previous === undefined) {
+            delete process.env.EENGINE_LICENSE_SERVER_URL;
+        } else {
+            process.env.EENGINE_LICENSE_SERVER_URL = previous;
+        }
         await server.close();
-    }
-
-    await redis.del(CACHE_KEY);
-    server = await fakeLicenseServer(() => ({ status: 500, data: {} }));
-    try {
-        const offers = await getOffers({ redis, instance: 'srv-1', logger: quietLogger });
-        assert.equal(offers.developer, false, 'nothing on offer when the server fails');
-        const ttl = await redis.ttl(CACHE_KEY);
-        assert.ok(ttl > 0 && ttl <= 3600, `a failure is cached an hour, ttl ${ttl}`);
-    } finally {
-        await server.close();
-        await redis.del(CACHE_KEY);
     }
 });
 
