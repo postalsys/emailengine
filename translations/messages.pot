@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-13 18:16+0000\n"
+"POT-Creation-Date: 2026-12-14 21:00+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -125,7 +125,7 @@ msgstr ""
 msgid "A temporary error occurred. Try again."
 msgstr ""
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
