@@ -95,3 +95,28 @@ test('IMAP response metrics only carry the known vocabulary as labels', async t 
         assert.deepEqual(imapResponseLabels(null), { response: 'other' });
     });
 });
+
+test('the IMAP ID command reports the same operating system from every instance', async t => {
+    const { createImapClient, IMAP_CLIENT_OS, IMAP_CLIENT_OS_VERSION } = require('../lib/create-imap-client');
+    const os = require('node:os');
+
+    await t.test('a fixed os and os-version, never the host platform or its kernel release', async () => {
+        const client = createImapClient({ host: 'imap.example.com', port: 993, secure: true, logger: false, clientInfo: { name: 'EmailEngine' } });
+        // what ImapFlow does right before it sends ID
+        await client.addOsVersion();
+        assert.equal(client.clientInfo.name, 'EmailEngine');
+        assert.equal(client.clientInfo.os, IMAP_CLIENT_OS);
+        assert.equal(client.clientInfo['os-version'], IMAP_CLIENT_OS_VERSION);
+        assert.notEqual(client.clientInfo['os-version'], os.release());
+    });
+
+    await t.test('also for a connection configured with no client info at all', () => {
+        const { clientInfo } = imapClientOptions({ host: 'h', port: 993, secure: true });
+        assert.deepEqual(clientInfo, { os: IMAP_CLIENT_OS, 'os-version': IMAP_CLIENT_OS_VERSION });
+    });
+
+    await t.test('a caller that sets the fields keeps its values', () => {
+        const { clientInfo } = imapClientOptions({ host: 'h', port: 993, secure: true, clientInfo: { os: false, 'os-version': '1' } });
+        assert.deepEqual(clientInfo, { os: false, 'os-version': '1' });
+    });
+});
