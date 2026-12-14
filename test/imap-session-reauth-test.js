@@ -213,7 +213,7 @@ test('getImapConfig() hands the session deadline to the connections it configure
             accountLogger: { enabled: false, log() {}, reload: async () => {} },
             redis: {}
         });
-        client.getLearnedIdleInterval = async () => null;
+        client.learnedIdleInterval = () => null;
         client.loadOAuth2AccountCredentials = async () => ({ oauth2User: 'u@example.com', accessToken: 'AT', oauth2App: { provider }, expires });
         return client;
     }

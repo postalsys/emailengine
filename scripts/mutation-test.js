@@ -31,8 +31,7 @@ const opt = (name, def) => {
 
 // The suites that cover each source file; a mutant runs only the ones for its file
 const TESTS_BY_FILE = {
-    'lib/email-client/imap/adaptive-idle.js': ['test/adaptive-idle-test.js', 'test/adaptive-idle-store-test.js', 'test/adaptive-idle-simulation-test.js'],
-    'lib/email-client/imap/adaptive-idle-store.js': ['test/adaptive-idle-store-test.js', 'test/adaptive-idle-simulation-test.js'],
+    'lib/email-client/imap/adaptive-idle.js': ['test/adaptive-idle-test.js', 'test/adaptive-idle-simulation-test.js'],
     'lib/email-client/imap/idle-settings.js': ['test/imap-idle-settings-test.js', 'test/adaptive-idle-test.js', 'test/adaptive-idle-simulation-test.js'],
     'lib/utils/tracking-settings.js': ['test/tracking-settings-test.js', 'test/queue-message-entry-test.js'],
     'lib/lock-run.js': ['test/lock-run-test.js'],

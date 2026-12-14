@@ -1,15 +1,16 @@
 'use strict';
 
-// The learned IDLE interval end to end, as accounts on one host meet it: the real IMAPClient
-// cache (getLearnedIdleInterval) and close recording (recordIdleClose), the store and
-// applyIdleSettings(), driven by simulated servers on a fake clock. What is simulated here is only
-// the server and the timing of connections: when a session ends for the restart interval it ran,
-// and how long the reconnect backoff waits.
+// The learned IDLE interval end to end, as the accounts of one host meet it: the real IMAPClient
+// state (learnedIdleInterval) and close recording (recordIdleClose) and applyIdleSettings(), driven
+// by simulated servers on a fake clock. What is simulated here is only the server and the timing of
+// connections: when a session ends for the restart interval it ran, and how long the reconnect
+// backoff waits.
 //
 // Generated: one to four accounts connecting at random offsets, against a server that cuts a
 // session after a random quiet time, or one that ends every session at a random age whatever the
-// client does. A two-account host is what the first version of the cap rule got wrong: a session
-// opened before the interval was learned ended at the learning age and was read as a session cap.
+// client does. Every account learns on its own: the interval was shared per host at first, and a
+// host with tens of thousands of accounts then learned a short interval from unrelated drops and
+// could never relax it (the last tests here).
 
 const test = require('node:test');
 const assert = require('node:assert').strict;
@@ -21,7 +22,7 @@ const { IMAPClient } = require('../lib/email-client/imap-client');
 const { ReconnectBackoff } = require('../lib/email-client/reconnect-backoff');
 const { STABLE_CONNECTION_TIME } = require('../lib/consts');
 const { applyIdleSettings } = require('../lib/email-client/imap/idle-settings');
-const { LEARNED_KEY } = require('../lib/email-client/imap/adaptive-idle-store');
+const { STABLE_SESSION, RELAX_AFTER } = require('../lib/email-client/imap/adaptive-idle');
 const { createMockLogger } = require('./helpers/mock-logger');
 const { forAll, gen } = require('./helpers/property');
 
@@ -36,23 +37,6 @@ const autoIdleDelayFor = config => new ImapFlow({ host: '127.0.0.1', port: 1, au
 // The close backoff a short-lived primary connection reconnects through, as IMAPClient builds it,
 // without the jitter
 const closeBackoff = () => new ReconnectBackoff({ baseDelay: 2000, maxDelay: 30000, jitter: 0 });
-
-function fakeRedis() {
-    const hash = new Map();
-    return {
-        hash,
-        async hget(key, field) {
-            assert.strictEqual(key, LEARNED_KEY);
-            return hash.get(field) ?? null;
-        },
-        async hset(key, field, value) {
-            hash.set(field, value);
-        },
-        async hdel(key, field) {
-            hash.delete(field);
-        }
-    };
-}
 
 // When a session that ran `maxIdleTime` ends: `{ endsAt, lastWrite }` relative to connecting, or
 // endsAt Infinity for one the server keeps
@@ -80,14 +64,13 @@ async function simulate(t, { server, offsets, horizon, blips = [] }) {
         t.mock.timers.setTime(at);
     };
     try {
-        const redis = fakeRedis();
         const accounts = offsets.map((offset, i) => {
-            const client = Object.assign(Object.create(IMAPClient.prototype), { redis, account: `a${i}`, logger: createMockLogger() });
+            const client = Object.assign(Object.create(IMAPClient.prototype), { account: `a${i}`, logger: createMockLogger() });
             return { client, backoff: closeBackoff(), connectAt: clock + offset, session: null };
         });
         const connect = async account => {
             const config = { host: HOST };
-            applyIdleSettings(config, {}, await account.client.getLearnedIdleInterval(HOST));
+            applyIdleSettings(config, {}, account.client.learnedIdleInterval(HOST));
             const autoIdleDelay = autoIdleDelayFor(config);
             const end = sessionEnd(server, config.maxIdleTime, autoIdleDelay);
             account.session = {
@@ -122,7 +105,7 @@ async function simulate(t, { server, offsets, horizon, blips = [] }) {
                 continue;
             }
             const { session } = next.account;
-            await next.account.client.recordIdleClose({
+            next.account.client.recordIdleClose({
                 options: { host: HOST },
                 connectedAt: session.connectedAt,
                 lastClientWrite: session.lastWrite,
@@ -135,8 +118,10 @@ async function simulate(t, { server, offsets, horizon, blips = [] }) {
             const age = clock - session.connectedAt;
             next.account.connectAt = clock + (age >= STABLE_CONNECTION_TIME ? 0 : next.account.backoff.nextDelay());
         }
-        const stored = redis.hash.get(HOST);
-        return { state: stored ? JSON.parse(stored) : null, accounts, now: clock };
+        for (const account of accounts) {
+            account.state = account.client.idleLearning ? account.client.idleLearning.state : null;
+        }
+        return { accounts, now: clock };
     } finally {
         t.mock.timers.reset();
     }
@@ -144,53 +129,147 @@ async function simulate(t, { server, offsets, horizon, blips = [] }) {
 
 const offsets = gen.array(gen.integer(0, 90 * SECOND), 1, 4);
 
-test('a host that cuts quiet sessions ends with an interval every account runs and survives', async t => {
+test('every account of a host that cuts quiet sessions ends with an interval it runs and survives', async t => {
     await forAll(
         gen.record({ quietLimit: gen.integer(20, 120), offsets }),
         async ({ quietLimit, offsets }) => {
             const server = { quietLimit: quietLimit * SECOND };
-            const { state, accounts } = await simulate(t, { server, offsets, horizon: 2 * 3600 * 1000 });
-            assert.ok(state && state.interval, 'an interval was learned');
-            assert.ok(!(state.cappedUntil > 0), 'never taken for a session cap');
-            assert.ok(state.interval < server.quietLimit);
-            for (const account of accounts) {
-                assert.ok(account.session && account.session.endsAt === Infinity, 'every account ends on a session the server keeps');
-                assert.strictEqual(account.session.ran, state.interval);
+            const { accounts } = await simulate(t, { server, offsets, horizon: 2 * 3600 * 1000 });
+            for (const { state, session } of accounts) {
+                assert.ok(state && state.interval, 'an interval was learned');
+                assert.ok(!(state.cappedUntil > 0), 'never taken for a session cap');
+                assert.ok(state.interval < server.quietLimit);
+                assert.ok(session && session.endsAt === Infinity, 'every account ends on a session the server keeps');
+                assert.strictEqual(session.ran, state.interval);
             }
         },
         { runs: 150 }
     );
 });
 
-test('network blips on a working interval never cap the host or lift the interval past its limit', async t => {
+test('network blips on a working interval never cap an account or lift its interval past the limit', async t => {
     const blip = gen.record({ after: gen.integer(31 * MINUTE, 6 * 3600 * 1000), phase: random => random() });
     await forAll(
         gen.record({ quietLimit: gen.integer(20, 120), offsets, blips: gen.array(blip, 1, 30) }),
         async ({ quietLimit, offsets, blips }) => {
             const server = { quietLimit: quietLimit * SECOND };
             // long enough for blipped sessions over 30 minutes to relax the interval too
-            const { state } = await simulate(t, { server, offsets, blips, horizon: 48 * 3600 * 1000 });
-            assert.ok(state && state.interval, 'an interval is still learned');
-            assert.ok(!(state.cappedUntil > 0), 'never taken for a session cap');
-            assert.ok(state.interval < server.quietLimit, `interval ${state.interval} below the limit ${server.quietLimit}`);
+            const { accounts } = await simulate(t, { server, offsets, blips, horizon: 48 * 3600 * 1000 });
+            for (const { state } of accounts) {
+                assert.ok(state && state.interval, 'an interval is still learned');
+                assert.ok(!(state.cappedUntil > 0), 'never taken for a session cap');
+                assert.ok(state.interval < server.quietLimit, `interval ${state.interval} below the limit ${server.quietLimit}`);
+            }
         },
         { runs: 100 }
     );
 });
 
-test('a host that caps session age is recognised and left alone', async t => {
+test('every account of a host that caps session age recognises it and is left alone', async t => {
     await forAll(
         gen.record({ sessionCap: gen.integer(3, 15), offsets }),
         async ({ sessionCap, offsets }) => {
             const server = { sessionCap: sessionCap * MINUTE };
-            const { state, accounts, now } = await simulate(t, { server, offsets, horizon: 12 * server.sessionCap });
-            assert.ok(state && state.cappedUntil > now, 'recognised as a session cap');
-            assert.strictEqual(state.interval, null);
-            for (const account of accounts) {
+            const { accounts, now } = await simulate(t, { server, offsets, horizon: 12 * server.sessionCap });
+            for (const { state, session } of accounts) {
+                assert.ok(state && state.cappedUntil > now, 'recognised as a session cap');
+                assert.strictEqual(state.interval, null);
                 // back on the default, and nothing learned during the cooldown
-                assert.ok(!account.session || !account.session.ran || account.session.connectedAt < now - 2 * server.sessionCap);
+                assert.ok(!session || !session.ran || session.connectedAt < now - 2 * server.sessionCap);
             }
         },
         { runs: 150 }
     );
+});
+
+// A healthy host with very many accounts: sessions are cut now and then by things that have
+// nothing to do with an idle timer, each account seeing one such drop at most every few hours.
+// Shared per host, any two of those drops that happened to agree taught every account of the host
+// a short interval (22.5 seconds on a host with some 60 000 accounts), and the next drop anywhere
+// reset the run of stable sessions that relaxing waits for.
+const client = account => Object.assign(Object.create(IMAPClient.prototype), { account, logger: createMockLogger() });
+const droppedIdle = (now, quiet = 30 * SECOND) => ({
+    options: { host: HOST },
+    connectedAt: now - quiet - 15 * SECOND,
+    lastClientWrite: now - quiet,
+    idlingAtClose: true,
+    maxIdleTime: false,
+    context: {}
+});
+
+test('unrelated drops across the accounts of a large host teach no account an interval', () => {
+    const start = 1.8e12;
+    const accounts = Array.from({ length: 2000 }, (entry, i) => client(`a${i}`));
+    // one drop per account, a minute apart, all after the same quiet time
+    accounts.forEach((account, i) => account.recordIdleClose(droppedIdle(start + i * MINUTE), start + i * MINUTE));
+    for (const account of accounts) {
+        assert.strictEqual(account.learnedIdleInterval(HOST), null);
+        assert.ok(!account.logger.entries.some(entry => /IDLE restart interval/.test(entry.msg)));
+    }
+});
+
+test('an account that learned an interval relaxes it on its own long sessions, whatever other accounts drop', () => {
+    const start = 1.8e12;
+    const learner = client('learner');
+    const other = client('other');
+    learner.recordIdleClose(droppedIdle(start), start);
+    learner.recordIdleClose(droppedIdle(start + MINUTE), start + MINUTE);
+    assert.strictEqual(learner.learnedIdleInterval(HOST), 18 * SECOND);
+    assert.strictEqual(learner.learnedIdleInterval('imap.other.example'), null, 'learned for that host only');
+    assert.strictEqual(other.learnedIdleInterval(HOST), null, 'and for that account only');
+    assert.ok(learner.logger.entries.some(entry => entry.level === 'warn' && entry.msg === 'Learned an IDLE restart interval for the account'));
+
+    for (let i = 1; i <= RELAX_AFTER; i++) {
+        const at = start + i * (STABLE_SESSION + MINUTE);
+        // another account of the host drops between every two of the learner's long sessions
+        other.recordIdleClose(droppedIdle(at - SECOND), at - SECOND);
+        learner.recordIdleClose({ options: { host: HOST }, connectedAt: at - STABLE_SESSION, lastClientWrite: at, maxIdleTime: 18 * SECOND, context: {} }, at);
+    }
+    assert.strictEqual(learner.learnedIdleInterval(HOST), 27 * SECOND);
+    assert.ok(learner.logger.entries.some(entry => entry.level === 'info' && entry.msg === 'Relaxed the learned IDLE restart interval of the account'));
+});
+
+test('recordIdleClose() measures from when the connection closed, keeps nothing for a close that says nothing', () => {
+    const account = client('a');
+    const closedAt = 1.8e12;
+    // lastClientWrite 30 s before the close: two of them teach 18 s, whatever the handler awaited
+    account.recordIdleClose(droppedIdle(closedAt), closedAt);
+    assert.ok(account.idleLearning, 'a pending drop is kept');
+    account.recordIdleClose(droppedIdle(closedAt + MINUTE), closedAt + MINUTE);
+    assert.strictEqual(account.learnedIdleInterval(HOST.toUpperCase()), 18 * SECOND);
+
+    const quiet = client('b');
+    quiet.recordIdleClose({ options: { host: HOST }, connectedAt: null, context: {} }, closedAt);
+    quiet.recordIdleClose({ options: { host: HOST }, connectedAt: closedAt - 3600 * SECOND, lastClientWrite: closedAt, context: {} }, closedAt);
+    quiet.recordIdleClose({ connectedAt: closedAt - 45 * SECOND, lastClientWrite: closedAt - 30 * SECOND, idlingAtClose: true, context: {} }, closedAt);
+    assert.strictEqual(quiet.idleLearning ?? null, null);
+
+    // a pending drop that a long session ends leaves nothing behind
+    const cleared = client('c');
+    cleared.recordIdleClose(droppedIdle(closedAt), closedAt);
+    cleared.recordIdleClose({ options: { host: HOST }, connectedAt: closedAt - 3600 * SECOND, lastClientWrite: closedAt, context: {} }, closedAt + MINUTE);
+    assert.strictEqual(cleared.idleLearning, null);
+});
+
+test('what an account learned on one host is dropped when it moves to another', () => {
+    const account = client('a');
+    const at = 1.8e12;
+    account.recordIdleClose(droppedIdle(at), at);
+    account.recordIdleClose(droppedIdle(at + MINUTE), at + MINUTE);
+    assert.strictEqual(account.learnedIdleInterval(HOST), 18 * SECOND);
+    account.recordIdleClose(Object.assign(droppedIdle(at + 2 * MINUTE), { options: { host: 'imap.other.example' } }), at + 2 * MINUTE);
+    assert.strictEqual(account.learnedIdleInterval(HOST), null);
+    assert.strictEqual(account.idleLearning.host, 'imap.other.example');
+});
+
+test('IMAPClient.close() marks the connection as closed on purpose, so nothing is learned from it', () => {
+    // Regression: a pause, a worker shutdown, a move to another worker or a requested reconnect
+    // closed the primary connection without marking it, and the close handler took it for a
+    // server drop (an idling session an operator paused was enough to cap a host for a day)
+    const primary = Object.assign(droppedIdle(Date.now()), { close() {} });
+    const closing = Object.assign(client('a'), { imapClient: primary, commandClient: null, closeSubconnections() {} });
+    closing.close();
+    assert.strictEqual(primary.context.disabled, true);
+    closing.recordIdleClose(primary);
+    assert.strictEqual(closing.idleLearning ?? null, null, 'no observation');
 });

@@ -30,6 +30,10 @@ test('applyIdleSettings()', async t => {
     await t.test('the provider workarounds are kept', () => {
         assert.equal(applied({ host: 'imap.mail.yahoo.com' }).maxIdleTime, 3 * 60 * 1000);
         assert.equal(applied({ host: 'imap.rambler.ru' }).maxIdleTime, 55 * 1000);
+        // TransIP cuts a session 30 seconds after the last write
+        assert.equal(applied({ host: 'imap.transip.email' }).maxIdleTime, 18 * 1000);
+        assert.equal(applied({ host: 'transip.email' }).maxIdleTime, 18 * 1000);
+        assert.equal(applied({ host: 'imap.nottransip.email' }).maxIdleTime, undefined);
         assert.deepEqual(applied({ host: 'imap.163.com' }), { host: 'imap.163.com', maxIdleTime: 55 * 1000, missingIdleCommand: 'STATUS' });
     });
 

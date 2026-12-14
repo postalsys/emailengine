@@ -3381,6 +3381,7 @@ async function collectConnectionMetrics() {
 
     // Subscription state counters
     let subscriptionResults = { valid: 0, expired: 0, unset: 0, failed: 0, pending: 0 };
+    let learnedIdle = 0;
 
     // Collect from each IMAP worker
     if (workers.has('imap')) {
@@ -3402,6 +3403,8 @@ async function collectConnectionMetrics() {
                     }
                     metricsResult[status] += Number(connectionStats[status]) || 0;
                 });
+
+                learnedIdle += Number(workerStats?.learnedIdle) || 0;
 
                 // Handle subscription states (MS Graph)
                 if (workerStats?.subscriptions) {
@@ -3425,6 +3428,8 @@ async function collectConnectionMetrics() {
         publishedConnectionStates.add(status);
         metrics.imapConnections.set({ status }, metricsResult[status]);
     });
+
+    metrics.imapLearnedIdle.set(learnedIdle);
 
     // Update Prometheus metrics for MS Graph subscriptions
     Object.keys(subscriptionResults).forEach(status => {
@@ -3682,6 +3687,15 @@ const runStartupMigrations = async () => {
         await sweepBounceStore();
     } catch (err) {
         logger.error({ msg: 'Failed to sweep the retired bounce store', err });
+    }
+
+    // The IDLE intervals 2.86 to 2.96 learned per server host and shared between its accounts. Each
+    // account learns its own in memory now (lib/email-client/imap/adaptive-idle.js), and nothing
+    // reads this hash any more
+    try {
+        await redis.del(`${REDIS_PREFIX}idle:learned`);
+    } catch (err) {
+        logger.error({ msg: 'Failed to delete the retired learned IDLE intervals', err });
     }
 };
 

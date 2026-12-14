@@ -28,6 +28,7 @@ test('IMAP worker assignment bookkeeping', async t => {
 
         const counts = await call({ cmd: 'countConnections' });
         assert.equal(counts.response.connections.unassigned, undefined, 'no connection-less entry is left counted as an account');
+        assert.equal(counts.response.learnedIdle, 0, 'and the learned IDLE interval count rides along for the gauge');
     });
 
     await t.test('an unassign that lands while the assign is being set up cancels it (WORK-3)', async () => {

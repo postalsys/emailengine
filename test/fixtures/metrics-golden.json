@@ -54,6 +54,12 @@
                 "status"
             ]
         },
+        "imapLearnedIdle": {
+            "name": "imap_learned_idle_accounts",
+            "type": "gauge",
+            "help": "IMAP accounts that restart IDLE on an interval learned from their own dropped idle sessions",
+            "labelNames": []
+        },
         "imapResponses": {
             "name": "imap_responses",
             "type": "counter",

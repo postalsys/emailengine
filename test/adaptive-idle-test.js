@@ -270,7 +270,7 @@ test('observationFor()', async t => {
 test('applyIdleSettings() with a learned interval', async t => {
     const { applyIdleSettings } = require('../lib/email-client/imap/idle-settings');
     await t.test('applies a learned interval', () => {
-        const config = { host: 'imap.transip.email' };
+        const config = { host: 'imap.example.nl' };
         applyIdleSettings(config, {}, 18 * SECOND);
         assert.strictEqual(config.maxIdleTime, 18 * SECOND);
     });
