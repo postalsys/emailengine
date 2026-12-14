@@ -1244,6 +1244,138 @@ const uiPickerDetails = (note, id) => {
 };
 
 /**
+ * The suggestion list under a picker's search box, shared by the single and the multiple picker:
+ * the rows, the highlight that hover and the arrow keys move together, and the loads, where a
+ * newer one always wins over an older one that lands later.
+ *
+ * @param {Element} box - the search input
+ * @param {Element} results - the listbox element
+ * @param {Object} adapter - the picker adapter (title, details, load, cancel, failed)
+ * @param {Object} hooks
+ * @param {Function} hooks.onPick - called with the entry of a row that is chosen
+ * @param {Function} [hooks.prepare] - (rows, query) => rows, to adjust the rows before they show
+ * @param {Boolean} [hooks.highlightFirst] - highlight the first row whenever something is typed
+ * @returns {{load: Function, close: Function, move: Function, active: Function, leave: Function}}
+ */
+const uiPickerList = (box, results, adapter, hooks) => {
+    // The rendered option nodes and the entries behind them, in order, so moving the highlight
+    // touches two nodes rather than re-querying the list and rewriting every row
+    let options = [];
+    let entries = [];
+    let current = -1;
+    // The load whose answer is still wanted; an older one that lands later is dropped
+    let generation = 0;
+
+    const close = () => {
+        results.classList.add('hidden');
+        results.replaceChildren();
+        box.setAttribute('aria-expanded', 'false');
+        box.removeAttribute('aria-activedescendant');
+        options = [];
+        entries = [];
+        current = -1;
+    };
+
+    // Wraps at both ends, so ArrowUp from nothing selected lands on the last row
+    const highlight = index => {
+        if (options[current]) {
+            options[current].classList.remove('is-active');
+            options[current].setAttribute('aria-selected', 'false');
+        }
+
+        current = options.length ? (index + options.length) % options.length : -1;
+
+        if (current < 0) {
+            box.removeAttribute('aria-activedescendant');
+            return;
+        }
+
+        const option = options[current];
+        option.classList.add('is-active');
+        option.setAttribute('aria-selected', 'true');
+        box.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({ block: 'nearest' });
+    };
+
+    const render = rows => {
+        close();
+        const query = box.value.trim();
+        rows = hooks.prepare ? hooks.prepare(rows, query) : rows;
+
+        for (const row of rows) {
+            if (!row.entry) {
+                results.append(uiPickerLine('ee-account-picker-note', row.note));
+                continue;
+            }
+
+            const index = options.length;
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.id = box.id + '-option-' + index;
+            option.className = 'ee-account-picker-option';
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            if (row.label) {
+                option.append(uiPickerLine('truncate', row.label));
+            } else {
+                option.append(adapter.title(row.entry, 'truncate'), adapter.details(row.entry));
+            }
+
+            // mousedown rather than click: the box loses focus first otherwise, and the blur
+            // handler closes the list out from under the click that was choosing from it
+            option.addEventListener('mousedown', event => {
+                event.preventDefault();
+                hooks.onPick(row.entry);
+            });
+            option.addEventListener('mouseenter', () => highlight(index));
+
+            options.push(option);
+            entries.push(row.entry);
+            results.append(option);
+        }
+
+        if (!results.children.length) {
+            return;
+        }
+        results.classList.remove('hidden');
+        box.setAttribute('aria-expanded', 'true');
+        if (hooks.highlightFirst && query && options.length) {
+            highlight(0);
+        }
+    };
+
+    const load = trigger => {
+        const mine = ++generation;
+        Promise.resolve(adapter.load(box.value.trim(), trigger))
+            .then(rows => {
+                if (mine === generation && document.activeElement === box) {
+                    render(rows);
+                }
+            })
+            .catch(() => {
+                if (mine === generation) {
+                    render([{ note: adapter.failed }]);
+                }
+            });
+    };
+
+    return {
+        load,
+        close,
+        move: delta => highlight(current + delta),
+        active: () => (current >= 0 ? entries[current] : null),
+        // Leaving the search: nothing in flight is wanted any more
+        leave: () => {
+            generation++;
+            if (adapter.cancel) {
+                adapter.cancel();
+            }
+            close();
+        }
+    };
+};
+
+/**
  * Wires one picker. The adapter says what an entry is and where entries come from:
  *   value(entry)              the id the hidden input carries
  *   title(entry, nameClass)   the title line element
@@ -1251,7 +1383,8 @@ const uiPickerDetails = (note, id) => {
  *   load(query, trigger)      a promise of rows for a query: [{ note }] for a heading or a remark,
  *                             [{ entry }] for a choice; trigger is 'input' or 'focus'
  *   cancel()                  called when the search is left, to stop a request in flight (optional)
- *   resolve(value)            the entry for a stored value, when the adapter can tell (optional)
+ *   resolve(value)            the entry for a stored value, when the adapter can tell (optional);
+ *                             an entry it cannot vouch for carries `unknown: <reason>`
  *   cardAction                'clear': the card's button empties the value; 'change': it reopens
  *                             the search with the value kept until a new choice is made
  *   cardLabel, cardIcon       the button's accessible label and icon class
@@ -1271,30 +1404,8 @@ window.uiPicker = (root, adapter) => {
         return;
     }
 
-    // The rendered option nodes and the entries behind them, in order, so moving the highlight
-    // touches two nodes rather than re-querying the list and rewriting every row
-    let options = [];
-    let entries = [];
-    let active = -1;
     // The entry the card shows, so leaving the search without a choice puts it back
     let current = null;
-    // The load whose answer is still wanted; an older one that lands later is dropped
-    let generation = 0;
-
-    const open = () => {
-        results.classList.remove('hidden');
-        box.setAttribute('aria-expanded', 'true');
-    };
-
-    const close = () => {
-        results.classList.add('hidden');
-        results.replaceChildren();
-        box.setAttribute('aria-expanded', 'false');
-        box.removeAttribute('aria-activedescendant');
-        options = [];
-        entries = [];
-        active = -1;
-    };
 
     // Paints whichever of the two faces the control currently has. Called for every change of the
     // selection, so the card and the search box can never both be showing.
@@ -1329,12 +1440,14 @@ window.uiPicker = (root, adapter) => {
     // The one writer of the hidden input. The events are what the rest of the page listens to, and
     // a programmatic value assignment fires neither on its own.
     const select = selected => {
-        close();
+        list.close();
         input.value = selected ? adapter.value(selected) : '';
         paint(selected);
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
     };
+
+    const list = uiPickerList(box, results, adapter, { onPick: select });
 
     // Back to empty: the hidden input, the card and the search box all have to agree, so this is
     // one path rather than a clear button that happens to do the same three things.
@@ -1353,96 +1466,20 @@ window.uiPicker = (root, adapter) => {
         box.focus();
     };
 
-    // Wraps at both ends, so ArrowUp from nothing selected lands on the last row
-    const highlight = index => {
-        if (options[active]) {
-            options[active].classList.remove('is-active');
-            options[active].setAttribute('aria-selected', 'false');
-        }
-
-        active = options.length ? (index + options.length) % options.length : -1;
-
-        if (active < 0) {
-            box.removeAttribute('aria-activedescendant');
-            return;
-        }
-
-        const option = options[active];
-        option.classList.add('is-active');
-        option.setAttribute('aria-selected', 'true');
-        box.setAttribute('aria-activedescendant', option.id);
-        option.scrollIntoView({ block: 'nearest' });
-    };
-
-    const render = rows => {
-        results.replaceChildren();
-        options = [];
-        entries = [];
-        active = -1;
-
-        for (const row of rows) {
-            if (!row.entry) {
-                results.append(uiPickerLine('ee-account-picker-note', row.note));
-                continue;
-            }
-
-            const index = options.length;
-            const option = document.createElement('button');
-            option.type = 'button';
-            option.id = box.id + '-option-' + index;
-            option.className = 'ee-account-picker-option';
-            option.setAttribute('role', 'option');
-            option.setAttribute('aria-selected', 'false');
-            option.append(adapter.title(row.entry, 'truncate'), adapter.details(row.entry));
-
-            // mousedown rather than click: the box loses focus first otherwise, and the blur
-            // handler closes the list out from under the click that was choosing from it
-            option.addEventListener('mousedown', event => {
-                event.preventDefault();
-                select(row.entry);
-            });
-            option.addEventListener('mouseenter', () => highlight(index));
-
-            options.push(option);
-            entries.push(row.entry);
-            results.append(option);
-        }
-
-        open();
-    };
-
-    const load = trigger => {
-        const mine = ++generation;
-        Promise.resolve(adapter.load(box.value.trim(), trigger))
-            .then(rows => {
-                if (mine === generation) {
-                    render(rows);
-                }
-            })
-            .catch(() => {
-                if (mine === generation) {
-                    render([{ note: adapter.failed }]);
-                }
-            });
-    };
-
-    box.addEventListener('input', () => load('input'));
-    box.addEventListener('focus', () => load('focus'));
+    box.addEventListener('input', () => list.load('input'));
+    box.addEventListener('focus', () => list.load('focus'));
 
     box.addEventListener('keydown', event => {
         switch (event.key) {
             case 'ArrowDown':
-                event.preventDefault();
-                highlight(active + 1);
-                break;
             case 'ArrowUp':
                 event.preventDefault();
-                highlight(active - 1);
+                list.move(event.key === 'ArrowDown' ? 1 : -1);
                 break;
             case 'Enter':
-                if (active >= 0 && entries[active]) {
+                if (list.active()) {
                     event.preventDefault();
-                    select(entries[active]);
+                    select(list.active());
                 }
                 break;
             case 'Escape':
@@ -1451,14 +1488,9 @@ window.uiPicker = (root, adapter) => {
         }
     });
 
-    // Leaving the search without a choice: nothing in flight is wanted any more, and the card
-    // comes back for a value that still stands
+    // Leaving the search without a choice: the card comes back for a value that still stands
     box.addEventListener('blur', () => {
-        generation++;
-        if (adapter.cancel) {
-            adapter.cancel();
-        }
-        close();
+        list.leave();
         paint(current);
     });
 
@@ -1538,7 +1570,14 @@ const uiAccountPickerAdapter = () => {
         cardLabel: 'Clear the selected account',
         cardIcon: 'icon-[tabler--x]',
         failed: 'The account list could not be loaded.',
-        resolve: value => (value ? { account: value, name: '', email: '', state: { type: 'error', name: 'No such account' } } : null),
+        resolve: value => (value ? { account: value, name: '', email: '', state: { type: 'error', name: 'No such account' }, unknown: 'No such account' } : null),
+        // a multiple picker takes a typed id too: an account a route or filter names may not exist yet
+        chip: entry => {
+            const name = entry.name || entry.email;
+            return name ? { text: name, detail: entry.account } : { text: entry.account, mono: true };
+        },
+        typedLabel: text => 'Use the account id "' + text + '"',
+        fromText: text => ({ account: text, name: '', email: '', state: null }),
         load: (query, trigger) => {
             window.clearTimeout(timer);
             if (cached && cached.query === query) {
@@ -1673,7 +1712,209 @@ const uiModelPickerAdapter = root => {
     };
 };
 
-const uiPickerAdapters = { account: uiAccountPickerAdapter, model: uiModelPickerAdapter };
+/**
+ * Wires a picker that holds any number of choices (ui/picker multiple=true). The hidden input
+ * carries the chosen ids one per line, which is what the textarea it replaces posted, so the
+ * server reads it unchanged. Each choice is a chip inside the field, removed with its own button
+ * or with Backspace in the empty search box. Suggestions leave out what is already chosen.
+ *
+ * An adapter with fromText(text) also takes a typed value nobody suggested: the last row offers
+ * to use it, Enter takes it when nothing else is highlighted, and text still in the box when the
+ * form is submitted is taken too, so a value typed and never confirmed is not silently dropped.
+ *
+ * @param {Element} root - the [data-picker] element
+ * @param {Object} adapter - as for uiPicker(), plus chip(entry) => {text, detail, mono}, and the
+ *     optional fromText(text) => entry and typedLabel(text) => the label of the typed row
+ */
+window.uiMultiPicker = (root, adapter) => {
+    const input = document.getElementById(root.dataset.input);
+    const field = root.querySelector('[data-picker-tokens]');
+    const results = root.querySelector('[data-picker-results]');
+    const box = field && field.querySelector('input[type="text"]');
+
+    if (!input || !field || !results || !box) {
+        return;
+    }
+
+    let chosen = [];
+    const placeholder = box.placeholder;
+
+    const values = () => chosen.map(entry => adapter.value(entry));
+
+    const chipElement = (entry, index) => {
+        const view = adapter.chip(entry);
+        const chip = document.createElement('span');
+        chip.className = 'ee-token' + (entry.unknown ? ' is-unknown' : '');
+        chip.title = [view.text, view.detail, entry.unknown].filter(Boolean).join(' - ');
+
+        const text = document.createElement('span');
+        text.className = 'truncate' + (view.mono ? ' font-mono' : '');
+        text.textContent = view.text;
+        chip.append(text);
+
+        if (view.detail) {
+            const detail = document.createElement('span');
+            detail.className = 'truncate font-mono text-xs text-base-content/60';
+            detail.textContent = view.detail;
+            chip.append(detail);
+        }
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + view.text);
+        const icon = document.createElement('span');
+        icon.className = 'icon-[tabler--x] size-3.5';
+        remove.append(icon);
+        remove.addEventListener('click', event => {
+            event.stopPropagation();
+            chosen.splice(index, 1);
+            write();
+            box.focus();
+        });
+        chip.append(remove);
+        return chip;
+    };
+
+    const paint = () => {
+        for (const chip of field.querySelectorAll('.ee-token')) {
+            chip.remove();
+        }
+        chosen.forEach((entry, index) => field.insertBefore(chipElement(entry, index), box));
+        box.placeholder = chosen.length ? '' : placeholder;
+    };
+
+    const write = () => {
+        input.value = values().join('\n');
+        paint();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const add = entry => {
+        // the list was for the text just taken: a stale row must not be what the next Enter picks
+        list.close();
+        box.value = '';
+        if (entry && !values().includes(adapter.value(entry))) {
+            chosen.push(entry);
+            write();
+        }
+        list.load('focus');
+    };
+
+    const takeTyped = () => {
+        const text = box.value.trim();
+        if (text && adapter.fromText) {
+            add(adapter.fromText(text));
+        }
+    };
+
+    const list = uiPickerList(box, results, adapter, {
+        onPick: add,
+        highlightFirst: true,
+        prepare: (rows, query) => {
+            const taken = new Set(values());
+            const listed = rows.filter(row => !row.entry || !taken.has(adapter.value(row.entry)));
+            // the typed value itself, unless it is a suggestion already or chosen. Last, so the
+            // best suggestion is what Enter takes, and the only row when nothing matches
+            if (query && adapter.fromText && !taken.has(query) && !listed.some(row => row.entry && adapter.value(row.entry) === query)) {
+                listed.push({ entry: adapter.fromText(query), label: adapter.typedLabel ? adapter.typedLabel(query) : 'Use "' + query + '"' });
+            }
+            return listed;
+        }
+    });
+
+    field.addEventListener('mousedown', event => {
+        if (event.target === field) {
+            event.preventDefault();
+            box.focus();
+        }
+    });
+    box.addEventListener('input', () => list.load('input'));
+    box.addEventListener('focus', () => list.load('focus'));
+    box.addEventListener('keydown', event => {
+        switch (event.key) {
+            case 'ArrowDown':
+            case 'ArrowUp':
+                event.preventDefault();
+                list.move(event.key === 'ArrowDown' ? 1 : -1);
+                break;
+            case 'Enter':
+                // never submits the form: Enter here means "take this"
+                event.preventDefault();
+                if (list.active()) {
+                    add(list.active());
+                } else {
+                    takeTyped();
+                }
+                break;
+            case 'Backspace':
+                if (!box.value && chosen.length) {
+                    chosen.pop();
+                    write();
+                }
+                break;
+            case 'Escape':
+                box.blur();
+                break;
+        }
+    });
+    // Text left in the box counts on save, the way a line typed into the textarea this replaces
+    // did; leaving the box keeps it there rather than guessing that a half-typed search was meant
+    box.addEventListener('blur', () => list.leave());
+
+    const form = root.closest('form');
+    if (form) {
+        form.addEventListener('submit', takeTyped, true);
+    }
+
+    let initial = [];
+    try {
+        initial = JSON.parse(root.dataset.selected || '[]');
+    } catch (err) {
+        initial = [];
+    }
+    const known = new Map((Array.isArray(initial) ? initial : []).map(entry => [adapter.value(entry), entry]));
+    chosen = [...new Set(input.value.split(/\r?\n/).map(value => value.trim()))]
+        .filter(Boolean)
+        .map(value => known.get(value) || (adapter.resolve && adapter.resolve(value)) || (adapter.fromText && adapter.fromText(value)))
+        .filter(Boolean);
+    paint();
+};
+
+// Folders, for a filter's folder list: the special-use folders by name, which match whatever a
+// mailbox calls them (and Gmail messages by label), and any path typed in full
+const UI_SPECIAL_FOLDERS = [
+    ['\\Inbox', 'Inbox'],
+    ['\\Sent', 'Sent'],
+    ['\\Drafts', 'Drafts'],
+    ['\\Junk', 'Junk'],
+    ['\\Trash', 'Trash'],
+    ['\\Archive', 'Archive'],
+    ['\\All', 'All mail'],
+    ['\\Flagged', 'Flagged']
+].map(([path, name]) => ({ path, name, special: true }));
+
+const uiFolderPickerAdapter = () => {
+    const byPath = new Map(UI_SPECIAL_FOLDERS.map(entry => [entry.path.toLowerCase(), entry]));
+    return {
+        value: entry => entry.path,
+        title: (entry, nameClass) => uiPickerTitleLine(entry.name, null, nameClass),
+        details: entry => uiPickerDetails('', entry.path),
+        chip: entry => (entry.special ? { text: entry.name, detail: entry.path } : { text: entry.path, mono: true }),
+        typedLabel: text => 'Use the folder path "' + text + '"',
+        fromText: text => byPath.get(text.toLowerCase()) || { path: text, name: text, special: false },
+        failed: 'The folder list could not be loaded.',
+        load: query => {
+            const needle = query.toLowerCase();
+            const rows = UI_SPECIAL_FOLDERS.filter(entry => !needle || entry.name.toLowerCase().includes(needle) || entry.path.toLowerCase().includes(needle)).map(
+                entry => ({ entry })
+            );
+            return rows.length ? [{ note: 'By role, whatever each mailbox calls the folder' }].concat(rows) : rows;
+        }
+    };
+};
+
+const uiPickerAdapters = { account: uiAccountPickerAdapter, model: uiModelPickerAdapter, folder: uiFolderPickerAdapter };
 
 /**
  * Clears a picker, given its hidden input.
@@ -1712,7 +1953,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const adapter = uiPickerAdapters[root.dataset.picker];
         if (adapter) {
             root.uiPickerAdapter = adapter(root);
-            window.uiPicker(root, root.uiPickerAdapter);
+            if (root.dataset.multiple === 'true') {
+                window.uiMultiPicker(root, root.uiPickerAdapter);
+            } else {
+                window.uiPicker(root, root.uiPickerAdapter);
+            }
         }
     }
 });
@@ -1789,6 +2034,144 @@ document.addEventListener('DOMContentLoaded', () => {
             if (after.some((value, i) => value !== before[i]) && form) {
                 form.requestSubmit();
             }
+        });
+    }
+});
+
+// The webhook event picker (views/partials/webhook_event_picker.hbs): categories that open and
+// close, a checkbox per category that chooses all of its events (indeterminate for a partial
+// choice), a count per category and in total, a search box that narrows the list as it is typed,
+// and an "All events" box elsewhere on the page that replaces the list with a note while checked.
+// The event checkboxes are the form's own inputs and are never renamed or disabled here, so what
+// the page posts is exactly what it posted before this existed.
+document.addEventListener('DOMContentLoaded', () => {
+    for (const picker of document.querySelectorAll('[data-event-picker]')) {
+        const groups = Array.from(picker.querySelectorAll('[data-event-group]')).map(group => ({
+            group,
+            toggle: group.querySelector('[data-event-group-toggle]'),
+            expand: group.querySelector('[data-event-group-expand]'),
+            list: group.querySelector('[data-event-group-list]'),
+            count: group.querySelector('[data-event-group-count]'),
+            // the event's own box, marked with its name, not a sub-option nested under it (Inbox only)
+            options: Array.from(group.querySelectorAll('[data-event-option]')).map(option => ({
+                option,
+                input: option.querySelector('input[data-value]'),
+                terms: (option.dataset.eventTerms || '').toLowerCase()
+            }))
+        }));
+        const search = picker.querySelector('[data-event-picker-search]');
+        const summary = picker.querySelector('[data-event-picker-summary]');
+        const empty = picker.querySelector('[data-event-picker-empty]');
+        const body = picker.querySelector('[data-event-picker-body]');
+        const allNote = picker.querySelector('[data-event-picker-all-note]');
+        const allBox = picker.dataset.all ? document.getElementById(picker.dataset.all) : null;
+
+        const setOpen = (entry, open) => {
+            entry.list.hidden = !open;
+            entry.expand.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        const refreshCounts = () => {
+            let total = 0;
+            for (const entry of groups) {
+                const chosen = entry.options.filter(item => item.input && item.input.checked).length;
+                total += chosen;
+                entry.count.textContent = `${chosen} of ${entry.options.length}`;
+                entry.count.toggleAttribute('data-chosen', chosen > 0);
+                entry.toggle.checked = chosen > 0 && chosen === entry.options.length;
+                entry.toggle.indeterminate = chosen > 0 && chosen < entry.options.length;
+            }
+            if (summary) {
+                summary.textContent = total ? `${total} ${total === 1 ? 'event' : 'events'} selected` : 'No events selected';
+            }
+        };
+
+        // While a search is typed, every category with a match is open and shows only its matches;
+        // clearing the search puts back the open state the reader left
+        let remembered = null;
+        const applySearch = () => {
+            const query = search ? search.value.trim().toLowerCase() : '';
+            if (!query) {
+                for (const entry of groups) {
+                    entry.group.hidden = false;
+                    entry.options.forEach(item => (item.option.hidden = false));
+                    if (remembered) {
+                        setOpen(entry, remembered.get(entry));
+                    }
+                }
+                remembered = null;
+                if (empty) {
+                    empty.classList.add('hidden');
+                }
+                return;
+            }
+            if (!remembered) {
+                remembered = new Map(groups.map(entry => [entry, !entry.list.hidden]));
+            }
+            let any = false;
+            for (const entry of groups) {
+                let matches = 0;
+                for (const item of entry.options) {
+                    const hit = item.terms.includes(query);
+                    item.option.hidden = !hit;
+                    matches += hit ? 1 : 0;
+                }
+                entry.group.hidden = !matches;
+                setOpen(entry, matches > 0);
+                any = any || matches > 0;
+            }
+            if (empty) {
+                empty.classList.toggle('hidden', any);
+            }
+        };
+
+        const applyAll = () => {
+            const all = !!(allBox && allBox.checked);
+            body.classList.toggle('hidden', all);
+            allNote.classList.toggle('hidden', !all);
+        };
+
+        for (const entry of groups) {
+            entry.expand.addEventListener('click', () => setOpen(entry, entry.list.hidden));
+            entry.toggle.addEventListener('change', () => {
+                const on = entry.toggle.checked;
+                // a search narrows what the category box chooses to what is showing
+                for (const item of entry.options) {
+                    if (item.input && !item.option.hidden) {
+                        item.input.checked = on;
+                    }
+                }
+                setOpen(entry, true);
+                refreshCounts();
+            });
+        }
+
+        picker.addEventListener('change', e => {
+            if (!e.target.matches('[data-event-group-toggle]')) {
+                refreshCounts();
+            }
+        });
+
+        if (search) {
+            search.addEventListener('input', applySearch);
+            // Enter in the search box must not submit the form it sits in
+            search.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        if (allBox) {
+            allBox.addEventListener('change', applyAll);
+            applyAll();
+        }
+
+        refreshCounts();
+        // Back/forward restores checkbox state after this ran
+        window.addEventListener('pageshow', () => {
+            refreshCounts();
+            applyAll();
         });
     }
 });

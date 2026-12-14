@@ -77,12 +77,16 @@ const MODULE_BUDGETS = {
     // page's event picker model out of this module
     'admin-config-routes.js': 226,
     // the AI page (settings form, filter test, prompt test, model refresh), moved out of
-    // admin-config-routes.js when the code-free filter of which emails go to the provider came in
-    'ai-config-routes.js': 115,
+    // admin-config-routes.js when the code-free filter of which emails go to the provider came in;
+    // 116 for the require of filter-account-selections.js (the filter's account picker)
+    'ai-config-routes.js': 116,
     // the AI page's code-free filter section: account and folder lists and condition rows, parsed
     // into the stored openAiPreProcessingFilter and read back into form values, on the helpers of
     // webhook-route-filter-form.js
     'ai-filter-form.js': 14,
+    // the accounts a code-free filter names, resolved for the multiple account picker of the
+    // webhook route form and the AI page
+    'filter-account-selections.js': 8,
     // 505: the list pages' paging and filters live in list-filters.js and entity-list-filters.js;
     // 437: the access token pages moved to token-routes.js; 313: the webhook route pages moved to
     // webhook-route-pages.js
@@ -160,8 +164,9 @@ const MODULE_BUDGETS = {
     // admin-entities-routes.js; 147: the event filter as the form's default, provenance on the
     // detail page, the target column on the list; 167: the filter test endpoint and the
     // deprecation markers of script routes on the list and the detail page; 165: the require of
-    // webhook-event-groups.js for the categorized event picker
-    'webhook-route-pages.js': 165,
+    // webhook-event-groups.js for the categorized event picker; 166: the require of
+    // filter-account-selections.js for the filter's account picker
+    'webhook-route-pages.js': 166,
     // the detail page's description of a route, the scripts or filter choice, and the target host
     // list of the Webhooks configuration page; 35: the filter section moved to
     // webhook-route-filter-form.js

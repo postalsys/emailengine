@@ -1,6 +1,16 @@
 {{!-- The grouped event checkboxes of the Webhooks settings page and the webhook route form: the
       categories and short labels come from lib/webhook-event-groups.js, hovering a label shows
       the event's API name and meaning.
+
+      Fifty-odd checkboxes laid out flat took a whole screen, so each category is one row that
+      opens: a checkbox choosing the whole category, its name, how many of its events are chosen,
+      and the events themselves underneath. A category opens when it holds a choice (and the first
+      one on an empty form), the search box opens every category with a match and hides the rest,
+      and the row checkbox goes indeterminate for a partial choice. Each event box carries its
+      name as data-value, which is how the script tells it from a sub-option nested under it. static/js/ui.js wires every
+      [data-event-picker]; the category checkboxes carry no name, so they never post anything.
+      When the element named by allId (the "All events" box) is checked, the list is replaced by a
+      note: the individual choices are kept, only hidden.
       Params:
         groups      - the groupEvents() result (required)
         idPrefix    - input id prefix; ids are <idPrefix><event name> (required)
@@ -8,23 +18,52 @@
                       without it each input is named after its id (the settings page)
         inputClass  - class on every input, for the page script (required)
         inboxOption - true to offer the "Inbox only" sub-option under New email (the settings page)
-        elId        - id of the grid (optional)
-        class       - extra classes on the grid (optional) --}}
-<div {{#if elId}}id="{{elId}}" {{/if}}class="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3{{#if class}} {{class}}{{/if}}">
-    {{#each groups}}
-    <div class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">{{label}}</p>
-        {{#each events}}
-        {{> ui/checkbox id=(concat ../../idPrefix name) name=(when ../../inputName ../../inputName (concat ../../idPrefix name)) checkboxValue=(when ../../inputName name "")
-        label=label labelTitle=title class=../../inputClass checked=checked hint="" error="" tooltip=""}}
-        {{#if ../../inboxOption}}{{#equals name "messageNew"}}
-        <div class="ps-6">
-            {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly" label="Inbox only"
-            labelTitle="inboxNewOnly: send new-message notifications only for the Inbox"
-            checked=@root.values.inboxNewOnly error=@root.errors.inboxNewOnly hint="" tooltip=""}}
+        allId       - id of the "All events" checkbox that replaces the list when checked (optional)
+        elId        - id of the picker (optional)
+        class       - extra classes on the picker (optional) --}}
+<div {{#if elId}}id="{{elId}}" {{/if}}class="space-y-3{{#if class}} {{class}}{{/if}}" data-event-picker{{#if allId}} data-all="{{allId}}"{{/if}}>
+    <p class="text-sm text-base-content/70 hidden" data-event-picker-all-note>Every event is sent, including event types added in later versions.</p>
+
+    <div class="space-y-3" data-event-picker-body>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="input input-sm w-full max-w-xs">
+                <span class="icon-[tabler--search] text-base-content/60 my-auto me-2 size-4 shrink-0" aria-hidden="true"></span>
+                <input type="search" class="grow" aria-label="Find an event" placeholder="Find an event" autocomplete="off" data-event-picker-search>
+            </div>
+            <p class="text-sm text-base-content/70" aria-live="polite" data-event-picker-summary></p>
         </div>
-        {{/equals}}{{/if}}
-        {{/each}}
+        <p class="text-sm text-base-content/70 hidden" data-event-picker-empty>No event matches that.</p>
+
+        {{!-- two columns of categories from lg up; a category never breaks across them --}}
+        <div class="lg:columns-2 lg:gap-x-3">
+            {{#each groups}}
+            <div class="mb-2 break-inside-avoid rounded-box border border-base-content/10" data-event-group>
+                <div class="flex items-center gap-3 px-3 py-1.5">
+                    <input type="checkbox" class="checkbox checkbox-sm" aria-label="All {{label}} events" data-event-group-toggle>
+                    <button type="button" class="group flex grow items-center gap-3 text-start min-h-8" aria-expanded="{{#if open}}true{{else}}false{{/if}}"
+                        aria-controls="{{../idPrefix}}group-{{@index}}" data-event-group-expand>
+                        <span class="font-medium grow">{{label}}</span>
+                        <span class="text-xs whitespace-nowrap text-base-content/60 data-[chosen]:text-primary data-[chosen]:font-medium" {{#if checkedCount}}data-chosen {{/if}}data-event-group-count>{{checkedCount}} of {{events.length}}</span>
+                        <span class="icon-[tabler--chevron-down] size-4 text-base-content/60 transition-transform group-aria-expanded:rotate-180" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div id="{{../idPrefix}}group-{{@index}}" class="grid gap-x-6 gap-y-2 px-3 pb-3 ps-10 sm:grid-cols-2"{{#unless open}} hidden{{/unless}} data-event-group-list>
+                    {{#each events}}
+                    <div data-event-option data-event-terms="{{label}} {{name}}">
+                        {{> ui/checkbox id=(concat ../../idPrefix name) name=(when ../../inputName ../../inputName (concat ../../idPrefix name)) checkboxValue=(when ../../inputName name "")
+                        label=label labelTitle=title class=../../inputClass dataValue=name checked=checked hint="" error="" tooltip=""}}
+                        {{#if ../../inboxOption}}{{#equals name "messageNew"}}
+                        <div class="ps-6 mt-2">
+                            {{> ui/checkbox id="inboxNewOnly" name="inboxNewOnly" label="Inbox only"
+                            labelTitle="inboxNewOnly: send new-message notifications only for the Inbox"
+                            checked=@root.values.inboxNewOnly error=@root.errors.inboxNewOnly hint="" tooltip="" class=""}}
+                        </div>
+                        {{/equals}}{{/if}}
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+            {{/each}}
+        </div>
     </div>
-    {{/each}}
 </div>

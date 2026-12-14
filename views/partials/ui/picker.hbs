@@ -8,7 +8,7 @@
     whenever the choice changes, exactly as typing into a text field would.
 
     Params:
-      kind        - "account" or "model" (required)
+      kind        - "account", "model" or "folder" (required; folder only with multiple)
       id          - hidden input id, also the default posted name and what page scripts read (required)
       name        - posted field name (defaults to id)
       label       - field label (optional)
@@ -18,11 +18,28 @@
       selected    - the entry for `value`, when the server resolved it (optional)
       models      - the list for the model kind: {id, name, description, recommended} entries
       placeholder - search box placeholder (required; the wrappers supply the default of their kind)
+      multiple    - true to choose any number of entries: they show as chips inside the field, the
+                    hidden input carries their ids one per line (what a textarea of ids posted),
+                    `selected` is then a list, and a kind that allows it (account, folder) also
+                    takes a typed value nobody suggested
+      wide        - true to drop the max-w-2xl cap (two pickers side by side)
 --}}
-<div class="w-full max-w-2xl">
+<div class="w-full{{#unless wide}} max-w-2xl{{/unless}}">
     {{#if label}}
     <label class="label-text" for="{{id}}-search">{{label}}</label>
     {{/if}}
+    {{#if multiple}}
+    <div data-picker="{{kind}}" data-multiple="true" data-input="{{id}}" {{#if selected}}data-selected="{{json selected}}" {{/if}}>
+        <input type="hidden" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" value="{{value}}">
+        <div class="ee-account-picker-search" data-picker-search>
+            <div class="ee-token-field{{#if error}} is-invalid{{/if}}" data-picker-tokens>
+                <input type="text" id="{{id}}-search" role="combobox" aria-expanded="false" aria-autocomplete="list"
+                    aria-controls="{{id}}-results" autocomplete="off" data-lpignore="true" spellcheck="false" placeholder="{{placeholder}}">
+            </div>
+            <div class="ee-account-picker-results hidden" id="{{id}}-results" role="listbox" data-picker-results></div>
+        </div>
+    </div>
+    {{else}}
     <div data-picker="{{kind}}" data-input="{{id}}" {{#if models}}data-models="{{json models}}" {{/if}}{{#if selected}}data-selected="{{json selected}}" {{/if}}>
         <input type="hidden" id="{{id}}" name="{{#if name}}{{name}}{{else}}{{id}}{{/if}}" {{#if value}}value="{{value}}" {{/if}}>
 
@@ -38,6 +55,7 @@
             <div class="ee-account-picker-results hidden" id="{{id}}-results" role="listbox" data-picker-results></div>
         </div>
     </div>
+    {{/if}}
     {{#if error}}
     <span class="helper-text text-error">{{error}}</span>
     {{/if}}

@@ -119,6 +119,7 @@ test('POST /admin/config/ai/test-filter', async t => {
 
 test('the page offers the deprecated script only while one is stored', async t => {
     const template = compileView('config/ai.hbs');
+    const filterContext = aiFilterViewContext({});
     const render = extra =>
         template(
             Object.assign(
@@ -132,7 +133,7 @@ test('the page offers the deprecated script only while one is stored', async t =
                     scriptRemovalLabel: 'July 1, 2027',
                     filterModeFilter: true
                 },
-                aiFilterViewContext({}),
+                filterContext,
                 extra
             )
         );
@@ -148,6 +149,20 @@ test('the page offers the deprecated script only while one is stored', async t =
         assert.match(html, /<div role="group" aria-label="Condition" class="condition-row /);
         // the prompt editor needs ACE, which the script editor's partial loads when it is shown
         assert.match(html, /\/static\/js\/ace\/ace\.js/);
+    });
+
+    await t.test('accounts are a multiple picker, and the folder list only shows while one is stored', () => {
+        const html = render({});
+        assert.match(html, /data-picker="account" data-multiple="true" data-input="filterAccounts"/);
+        assert.match(html, /<input type="hidden" id="filterAccounts" name="filterAccounts" value="">/);
+        // only Inbox emails are ever sent, so an empty folder list is not offered at all
+        assert.doesNotMatch(html, /id="filterPaths"/);
+
+        const values = Object.assign({ contentFnJson: '""', openAiPrompt: '' }, aiFilterFormValues({ paths: ['\\Inbox'] }));
+        const stored = render(Object.assign(aiFilterViewContext(values), { values }));
+        assert.match(stored, /data-picker="folder" data-multiple="true" data-input="filterPaths"/);
+        assert.match(stored, /<input type="hidden" id="filterPaths" name="filterPaths" value="\\Inbox">/);
+        assert.match(stored, /a folder other than the Inbox means none are/);
     });
 
     await t.test('with a script the page offers both and says what saving conditions does', () => {

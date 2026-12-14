@@ -865,13 +865,23 @@ test.describe('admin shell', () => {
         await page.goto('/admin/webhooks');
         await expect(page.locator('h1', { hasText: 'Webhook Routes' })).toBeVisible();
 
-        // create through the ACE-backed editor form, the advanced option of the form
+        // a new route is only offered the event filter: scripts are deprecated
         await page.goto('/admin/webhooks/new');
-        await page.fill('#inputName', 'E2E Smoke Route');
-        await page.fill('#inputTargetUrl', 'https://example.com/e2e-webhook');
         await expect(page.locator('#route-mode-filter')).toBeVisible();
-        await expect(page.locator('#route-mode-scripts')).toBeHidden();
-        await page.locator('#routeModeScripts').check();
+        await expect(page.locator('#routeModeScripts')).toHaveCount(0);
+
+        // a route that already runs scripts keeps the ACE-backed editors on its edit form
+        const token = await createApiToken(page, 'e2e smoke route token');
+        const api = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
+        const created = await api.post('/v1/webhookRoutes', {
+            data: { name: 'E2E Smoke Route', targetUrl: 'https://example.com/e2e-webhook', enabled: false, content: { fn: 'return false;' } }
+        });
+        expect(created.status()).toBe(200);
+        const { id: smokeId } = await created.json();
+        await api.dispose();
+
+        await page.goto(`/admin/webhooks/webhook/${smokeId}/edit`);
+        await expect(page.locator('#routeModeScripts')).toBeChecked();
         await expect(page.locator('#route-mode-scripts')).toBeVisible();
         await expect(page.locator('#editor-fn .ace_content')).toBeAttached();
 
@@ -919,7 +929,7 @@ test.describe('admin shell', () => {
         expect(bubble.enclosesList).toBe(true);
         await page.mouse.move(0, 0);
 
-        await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
+        await page.locator('button[type="submit"]', { hasText: 'Save changes' }).click();
         await page.waitForURL(/\/admin\/webhooks\/webhook\//);
 
         // detail page: read-only ACE previews, FlyonUI tabs switch fn/map panes
@@ -1127,7 +1137,8 @@ test.describe('admin shell', () => {
         await expect(page.locator('#route-mode-filter')).toBeVisible();
 
         // a condition row, tested against an example email by the server without saving it
-        await page.fill('#filterPaths', '\\Inbox');
+        // only Inbox emails are ever sent, so the AI filter offers accounts and no folder list
+        await expect(page.locator('#filterPaths')).toHaveCount(0);
         await page.locator('input[name="conditionField"]').first().fill('data.from.address');
         await page.locator('select[name="conditionOp"]').first().selectOption('endsWith');
         await page.locator('textarea[name="conditionValues"]').first().fill('@nowhere.invalid');
@@ -1138,17 +1149,23 @@ test.describe('admin shell', () => {
         await page.locator('#filter-test-run').click();
         await expect(page.locator('#filter-test-verdict')).toHaveText('Sent. This email goes to the AI provider.');
 
+        // the example email belongs to no real account, so the account is picked after the test
+        await page.fill('#filterAccounts-search', 'e2e-ethereal');
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#filterAccounts')).toHaveValue('e2e-ethereal');
+
         // saving keeps the filter, and it reads back into the form
         await page.locator('#settings-form button[type="submit"]').click();
-        await expect(page.locator('#filterPaths')).toHaveValue('\\Inbox');
+        await expect(page.locator('#filterAccounts')).toHaveValue('e2e-ethereal');
+        await expect(page.locator('.ee-token', { hasText: 'e2e-ethereal' })).toBeVisible();
         await expect(page.locator('input[name="conditionField"]').first()).toHaveValue('data.from.address');
         await expect(page.locator('select[name="conditionOp"]').first()).toHaveValue('exists');
 
         // clear it again so later specs start from no filter
-        await page.fill('#filterPaths', '');
+        await page.locator('.ee-token', { hasText: 'e2e-ethereal' }).getByRole('button').click();
         await page.locator('.condition-remove').first().click();
         await page.locator('#settings-form button[type="submit"]').click();
-        await expect(page.locator('#filterPaths')).toHaveValue('');
+        await expect(page.locator('#filterAccounts')).toHaveValue('');
 
         // the model picker: the card shows the default, the search finds a model by any part of
         // its name, ranks the best answer first (terms are matched one by one, so "gpt 6" reaches
@@ -1986,13 +2003,15 @@ test.describe('admin shell', () => {
         const errors = trackConsoleErrors(page);
         await ensureAdminSession(page);
 
-        await page.goto('/admin/webhooks/new');
-        await page.fill('#inputName', 'E2E Edit Route');
-        await page.fill('#inputTargetUrl', 'https://example.com/e2e-edit-webhook');
-        await page.locator('#routeModeScripts').check();
-        await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
-        await page.waitForURL(/\/admin\/webhooks\/webhook\//);
-        const detailUrl = new URL(page.url()).pathname;
+        // a route with scripts, which only the API creates now
+        const token = await createApiToken(page, 'e2e edit route token');
+        const api = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
+        const created = await api.post('/v1/webhookRoutes', {
+            data: { name: 'E2E Edit Route', targetUrl: 'https://example.com/e2e-edit-webhook', enabled: false, content: { fn: 'return true;' } }
+        });
+        expect(created.status()).toBe(200);
+        const detailUrl = `/admin/webhooks/webhook/${(await created.json()).id}`;
+        await api.dispose();
 
         await page.goto(`${detailUrl}/edit`);
         await expect(page.locator('#inputName')).toHaveValue('E2E Edit Route');
@@ -2015,14 +2034,17 @@ test.describe('admin shell', () => {
         await page.goto('/admin/webhooks/new');
         await page.fill('#inputName', 'E2E Filter Route');
         await page.fill('#inputTargetUrl', 'https://example.com/e2e-filter-webhook');
-        await expect(page.locator('#routeModeFilter')).toBeChecked();
+        // a new route is only offered the event filter, so there is no choice to make
+        await expect(page.locator('#routeModeFilter')).toHaveCount(0);
+        await expect(page.locator('input[type="hidden"][name="routeMode"]')).toHaveValue('filter');
 
         // submitting with no event selected keeps the form, with the error on the events
         await page.locator('button[type="submit"]', { hasText: 'Create webhook route' }).click();
         await expect(page.locator('#route-mode-filter .text-error')).toBeVisible();
 
         await page.locator('#filterEvent_messageNew').check();
-        await page.fill('#filterPaths', 'INBOX');
+        // text left in the folder picker is taken on save, as a line typed into a textarea was
+        await page.fill('#filterPaths-search', 'INBOX');
         // the field list sits behind the "what to send" choice
         await page.check('#outputFields');
         await page.fill('#filterFields', 'account\ndata.subject');
@@ -2039,7 +2061,7 @@ test.describe('admin shell', () => {
         // the edit form opens on the filter, prefilled
         const detailUrl = new URL(page.url()).pathname;
         await page.goto(`${detailUrl}/edit`);
-        await expect(page.locator('#routeModeFilter')).toBeChecked();
+        await expect(page.locator('#routeModeFilter')).toHaveCount(0);
         await expect(page.locator('#filterEvent_messageNew')).toBeChecked();
         await expect(page.locator('#filterPaths')).toHaveValue('INBOX');
         await expect(page.locator('#outputFields')).toBeChecked();

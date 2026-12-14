@@ -25,9 +25,9 @@
                     value renders as an id the picker could not resolve, which is what a deleted
                     account looks like)
       placeholder - search box placeholder (optional)
+      multiple    - true to pick any number of accounts (see ui/picker); `value` is then the ids
+                    one per line and `selected` a list of entries
+      wide        - true to drop the width cap (optional)
 --}}
-{{#if placeholder}}
-{{> ui/picker kind="account" id=id name=name label=label hint=hint error=error value=value selected=selected placeholder=placeholder}}
-{{else}}
-{{> ui/picker kind="account" id=id name=name label=label hint=hint error=error value=value selected=selected placeholder="Search by name, address or account id"}}
-{{/if}}
+{{> ui/picker kind="account" id=id name=name label=label hint=hint error=error value=value selected=selected multiple=multiple wide=wide
+placeholder=(when placeholder placeholder "Search by name, address or account id")}}

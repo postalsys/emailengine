@@ -4,10 +4,13 @@
     The add button clones the <template> copy, whose ids carry __INDEX__ for the script to fill.
     Params: index, field, op, ops (from conditionRows()), values, caseMatch, valueless
 --}}
-{{!-- One line from sm up: field, test, values, and the remove button pinned to the last
-     column (col-start) so it stays put when a valueless test hides the values column. Letter
-     case belongs to the values it compares, so it sits under them and hides with them. --}}
-<div role="group" aria-label="Condition" class="condition-row grid grid-cols-1 items-start gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)_auto]">
+{{!-- One line from md up: field, test, values, letter case and the remove button pinned to the
+     last column (col-start) so it stays put when a valueless test hides the values. The values box
+     is one line high and grows with each line typed (field-sizing), so a row with one value is
+     no taller than its inputs. Letter case belongs to the values it compares and hides with them
+     (data-valueless, styled in app.tailwind.css): from md up both keep their columns while
+     hidden, so the rows of a list stay aligned. --}}
+<div role="group" aria-label="Condition" {{#if valueless}}data-valueless {{/if}}class="condition-row grid grid-cols-1 items-start gap-x-3 gap-y-2 rounded-box border border-base-content/10 p-3 md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)_auto_auto]">
     <div>
         <label class="label-text text-xs" for="conditionField_{{index}}">Field</label>
         <input type="text" class="input font-mono w-full" id="conditionField_{{index}}" name="conditionField" value="{{field}}"
@@ -21,23 +24,21 @@
             {{/each}}
         </select>
     </div>
-    <div class="condition-values space-y-2{{#if valueless}} hidden{{/if}}">
-        <div>
-            <label class="label-text text-xs" for="conditionValues_{{index}}">Values <span class="text-base-content/60">(one per line, any of them matches)</span></label>
-            <textarea class="textarea font-mono w-full" id="conditionValues_{{index}}" name="conditionValues" rows="2" spellcheck="false">{{values}}</textarea>
-        </div>
-        <label class="flex items-center gap-2 text-sm condition-case{{#if valueless}} invisible{{/if}}">
-            <span class="text-base-content/70">Letter case</span>
-            <select class="select select-sm w-auto" name="conditionCase" aria-label="Letter case">
-                <option value="ignore"{{#unless caseMatch}} selected{{/unless}}>Ignore</option>
-                <option value="match"{{#if caseMatch}} selected{{/if}}>Must match</option>
-            </select>
-        </label>
+    <div class="condition-values">
+        <label class="label-text text-xs" for="conditionValues_{{index}}">Values <span class="text-base-content/60">(one per line, any of them matches)</span></label>
+        <textarea class="textarea font-mono w-full min-h-10 max-h-40 [field-sizing:content] py-2" id="conditionValues_{{index}}" name="conditionValues" rows="1" spellcheck="false">{{values}}</textarea>
     </div>
-    <div class="flex justify-end sm:col-start-4 sm:pt-5">
-        <button type="button" class="btn btn-text btn-sm condition-remove" aria-label="Remove condition" title="Remove condition">
+    <div class="condition-case">
+        <label class="label-text text-xs" for="conditionCase_{{index}}">Letter case</label>
+        <select class="select w-full md:w-auto" id="conditionCase_{{index}}" name="conditionCase">
+            <option value="ignore"{{#unless caseMatch}} selected{{/unless}}>Ignore</option>
+            <option value="match"{{#if caseMatch}} selected{{/if}}>Must match</option>
+        </select>
+    </div>
+    <div class="flex justify-end md:col-start-5 md:pt-5">
+        <button type="button" class="btn btn-text btn-sm md:btn-square condition-remove" aria-label="Remove condition" title="Remove condition">
             <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
-            <span class="sm:hidden">Remove condition</span>
+            <span class="md:hidden">Remove condition</span>
         </button>
     </div>
 </div>

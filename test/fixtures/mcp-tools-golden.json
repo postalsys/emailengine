@@ -2862,10 +2862,10 @@
                         },
                         "template": {
                             "type": "object",
-                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, and a quoted default may come last. A string that is only a placeholder keeps the value as it is (an object, a list, a number); inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
+                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, a quoted default may follow them, and truncate:N at the very end shortens the value to N characters, ending it with an ellipsis. A string that is only a placeholder keeps the value as it is (an object, a list, a number) unless it is truncated; inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
                             "examples": [
                                 {
-                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"}}"
+                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"|truncate:200}}"
                                 }
                             ]
                         }
@@ -10896,10 +10896,10 @@
                         },
                         "template": {
                             "type": "object",
-                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, and a quoted default may come last. A string that is only a placeholder keeps the value as it is (an object, a list, a number); inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
+                            "description": "The JSON body to deliver instead of the payload. Strings may hold {{field.path}} placeholders: several paths separated by | fall back in turn, a quoted default may follow them, and truncate:N at the very end shortens the value to N characters, ending it with an ellipsis. A string that is only a placeholder keeps the value as it is (an object, a list, a number) unless it is truncated; inside text, addresses read as \"Name <address>\" and lists are joined with commas. Use this or fields, not both",
                             "examples": [
                                 {
-                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"}}"
+                                    "text": "New email from {{data.from.name|data.from.address}}: {{data.subject|\"(no subject)\"|truncate:200}}"
                                 }
                             ]
                         }

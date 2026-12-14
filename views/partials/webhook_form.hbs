@@ -29,121 +29,161 @@
 
 {{/ui/card}}
 
-{{#> ui/card title="Which events to send" bodyClass="space-y-4"}}
-
-        {{#if webhook.account}}
-        {{#> ui/alert-banner variant="info" icon="icon-[tabler--user-check]" class="mb-0"}}
-        <p>This route is bound to the account <a href="/admin/accounts/{{urlpart webhook.account}}" class="link link-animated font-mono">{{webhook.account}}</a>: it only sends that account's events, whatever the filter says.</p>
-        {{/ui/alert-banner}}
-        {{/if}}
-
+{{#if scriptsOffered}}
+{{#> ui/card title="How this route picks events" bodyClass="space-y-3"}}
         {{#> ui/choice-tabs label="How this route picks events" elId="route-mode-tabs"}}
         {{> ui/choice-tab id="routeModeFilter" name="routeMode" value="filter" label="Event filter" checked=routeModeFilter class="route-mode-radio"}}
         {{> ui/choice-tab id="routeModeScripts" name="routeMode" value="scripts" label="Scripts (deprecated)" checked=routeModeScripts class="route-mode-radio"}}
         {{/ui/choice-tabs}}
+        <p class="text-sm text-base-content/70">Saving with the event filter selected replaces this route's scripts.</p>
+{{/ui/card}}
+{{else}}
+{{!-- Scripts are deprecated: a route that has none is only ever offered the event filter --}}
+<input type="hidden" name="routeMode" value="filter">
+{{/if}}
 
-        {{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
-        <div id="route-mode-filter" class="route-mode-section space-y-4{{#if routeModeScripts}} hidden{{/if}}">
-            <p class="text-sm text-base-content/70">Pick the events to send. The optional lists narrow them further; leave a list empty to not filter on it.</p>
+{{!-- The code-free filter: plain data the server evaluates, nothing runs --}}
+<div id="route-mode-filter" class="route-mode-section{{#if routeModeScripts}} hidden{{/if}}">
 
-            <fieldset>
-                <legend class="label-text mb-2">Events</legend>
-                {{#if errors.filterEvents}}<p class="helper-text text-error mb-2">{{errors.filterEvents}}</p>{{/if}}
-                {{> ui/checkbox id="filterAll" label="All events" checked=values.filterAll hint="Includes event types added in later versions."}}
-                {{> webhook_event_picker groups=eventGroups idPrefix="filterEvent_" inputName="filterEvents" inputClass="filter-event" elId="filter-event-list" class=(when values.filterAll "mt-3 opacity-50" "mt-3")}}
+    <div class="card bg-base-100 shadow-md mb-6" id="route-events">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Events</h6>
+            <p class="text-sm text-base-content/70">Which events this route sends to its target URL.</p>
+        </div>
+        <div class="card-body">
+            <fieldset class="space-y-4">
+                <legend class="sr-only">Events</legend>
+                {{#if errors.filterEvents}}<p class="helper-text text-error">{{errors.filterEvents}}</p>{{/if}}
+                {{> ui/checkbox id="filterAll" label="All events" checked=values.filterAll hint=""}}
+                {{> webhook_event_picker groups=eventGroups idPrefix="filterEvent_" inputName="filterEvents" inputClass="filter-event" allId="filterAll"}}
             </fieldset>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-md mb-6" id="route-filters">
+        <div class="card-header">
+            <h6 class="card-title text-primary">Filters</h6>
+            <p class="text-sm text-base-content/70">Optional. Send only the events that match every filter here; an empty field does not filter.</p>
+        </div>
+        <div class="card-body space-y-5">
+            {{#if webhook.account}}
+            {{#> ui/alert-banner variant="info" icon="icon-[tabler--user-check]" class="text-sm"}}
+            <p>This route is bound to the account <a href="/admin/accounts/{{urlpart webhook.account}}" class="link link-animated font-mono">{{webhook.account}}</a>: it only sends that account's events, whatever the filters say.</p>
+            {{/ui/alert-banner}}
+            {{/if}}
 
             <div class="grid gap-4 md:grid-cols-2">
             {{!-- a bound route's filter always names its own account, so there is nothing to pick --}}
             {{#unless webhook.account}}
-            {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Leave empty for every account."}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
-            {{/ui/form-field}}
+            {{> ui/account-picker id="filterAccounts" label="Accounts" multiple=true wide=true value=values.filterAccounts selected=selectedAccounts error=errors.filterAccounts placeholder="Every account" hint="Search by name, address or id, or type an id and press Enter."}}
             {{/unless}}
 
-            {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Leave empty for every folder. Events that are not about a folder are skipped when this is set."}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false" placeholder="INBOX">{{values.filterPaths}}</textarea>
-            {{/ui/form-field}}
+            {{> ui/picker kind="folder" id="filterPaths" label="Folders" multiple=true wide=true value=values.filterPaths error=errors.filterPaths placeholder="Every folder" hint="Pick a folder by role, such as Inbox, which matches whatever a mailbox calls it, or type a folder path. Events that are not about a folder are skipped when this is set."}}
             </div>
 
-            <fieldset id="filter-conditions">
-                <legend class="label-text mb-1">Conditions</legend>
-                <p class="text-sm text-base-content/70 mb-3">Send an event only when every condition holds. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does. Leave this empty to send every event the choices above select.</p>
-                {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
-                <div id="condition-rows" class="space-y-3">
-                    {{#each conditionRows}}
-                    {{> webhook_condition_row}}
-                    {{/each}}
-                </div>
-                <template id="condition-row-template">
-                    {{> webhook_condition_row index="__INDEX__" field="" values="" caseMatch=false valueless=false ops=conditionOpsBlank}}
-                </template>
-                <datalist id="condition-field-suggestions">
-                    {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
-                </datalist>
-                {{> ui/btn id="condition-add" variant="primary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
-            </fieldset>
-
-            {{!-- Each mode reveals its own fields, so the choice is a tab strip (ui/choice-tabs);
-                  static/js/webhook-route-form.js shows the section of the checked mode --}}
-            {{#> ui/choice-tabs label="What to send" heading="What to send"}}
-            {{> ui/choice-tab id="outputPayload" name="outputMode" value="payload" label="Whole event payload" checked=outputPayload class="output-mode-radio"}}
-            {{> ui/choice-tab id="outputFields" name="outputMode" value="fields" label="Selected fields" checked=outputFields class="output-mode-radio"}}
-            {{> ui/choice-tab id="outputTemplate" name="outputMode" value="template" label="Custom JSON body" checked=outputTemplate class="output-mode-radio"}}
-            {{/ui/choice-tabs}}
-
-            <p id="output-payload" class="output-mode-section text-sm text-base-content/70{{#unless outputPayload}} hidden{{/unless}}">The route receives the event exactly as the default webhook would.</p>
-
-            <div id="output-fields" class="output-mode-section{{#unless outputFields}} hidden{{/unless}}">
-            {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="One per line: a top-level name such as account, or a data path such as data.subject. The event name is always included."}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterFields}} is-invalid{{/if}}" id="filterFields" name="filterFields" rows="4" spellcheck="false" placeholder="account&#10;data.id&#10;data.subject&#10;data.from">{{values.filterFields}}</textarea>
-            {{/ui/form-field}}
+        <fieldset id="filter-conditions" class="space-y-3 border-t border-base-content/10 pt-5">
+            <div>
+                <legend class="font-semibold">Conditions</legend>
+                <p class="text-sm text-base-content/70">Send an event only when every condition holds. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does.</p>
             </div>
+            {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
+            <div id="condition-rows" class="space-y-3">
+                {{#each conditionRows}}
+                {{> webhook_condition_row}}
+                {{/each}}
+            </div>
+            <template id="condition-row-template">
+                {{> webhook_condition_row index="__INDEX__" field="" values="" caseMatch=false valueless=false ops=conditionOpsBlank}}
+            </template>
+            <datalist id="condition-field-suggestions">
+                {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
+            </datalist>
+            {{> ui/btn id="condition-add" variant="primary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" type="button"}}
+        </fieldset>
+        </div>
+    </div>
 
-            <div id="output-template" class="output-mode-section{{#unless outputTemplate}} hidden{{/unless}}">
-            {{#> ui/form-field id="filterTemplate" label="JSON body" error=errors.filterTemplate}}
-            <textarea class="textarea font-mono w-full{{#if errors.filterTemplate}} is-invalid{{/if}}" id="filterTemplate" name="filterTemplate" rows="10" spellcheck="false" placeholder="{&#10;  &quot;text&quot;: &quot;New email from \{{data.from}}: \{{data.subject}}&quot;&#10;}">{{values.filterTemplate}}</textarea>
-            {{/ui/form-field}}
-            <div class="mt-2 space-y-1 text-xs text-base-content/70">
-                <p>Write the body your destination expects. Inside any string, <code>\{{data.subject}}</code> is replaced with the field's value. List fallbacks with <code>|</code> and end with a quoted default: <code class="break-all">\{{data.from.name|data.from.address|"someone"}}</code>.</p>
-                <p>A string that is only a placeholder keeps the value's type, such as a list or a number. Inside text, an address reads as <code>Name &lt;address&gt;</code> and a list is joined with commas.</p>
-                <p>Start from an example:
-                    <a href="#" class="link link-animated template-example" data-example="slack">Slack</a>,
-                    <a href="#" class="link link-animated template-example" data-example="discord">Discord</a>,
-                    <a href="#" class="link link-animated template-example" data-example="teams">Microsoft Teams</a>,
-                    <a href="#" class="link link-animated template-example" data-example="flat">flat JSON</a>.</p>
-            </div>
-            </div>
+    <div class="card bg-base-100 shadow-md mb-6" id="route-payload">
+        <div class="card-header">
+            <h6 class="card-title text-primary">What to send</h6>
+            <p class="text-sm text-base-content/70">The body of each request: the event as it is, some of its fields, or a body of your own for a chat or automation service.</p>
+        </div>
+        <div class="card-body space-y-4">
+        {{!-- Each mode reveals its own fields, so the choice is a tab strip (ui/choice-tabs);
+              static/js/webhook-route-form.js shows the section of the checked mode --}}
+        {{#> ui/choice-tabs label="What to send"}}
+        {{> ui/choice-tab id="outputPayload" name="outputMode" value="payload" label="Whole event payload" checked=outputPayload class="output-mode-radio"}}
+        {{> ui/choice-tab id="outputFields" name="outputMode" value="fields" label="Selected fields" checked=outputFields class="output-mode-radio"}}
+        {{> ui/choice-tab id="outputTemplate" name="outputMode" value="template" label="Custom JSON body" checked=outputTemplate class="output-mode-radio"}}
+        {{/ui/choice-tabs}}
 
-            {{#> ui/details summary="Test the filter with a sample event" class="card border border-base-content/10" summaryClass="px-4 py-2" open=""}}
-            <div class="space-y-3">
-                <p class="text-sm text-base-content/70">Runs the filter above against an example event without sending anything. Edit the event to try your conditions.</p>
-                <div>
-                    <label class="label-text" for="filter-test-event">Example event</label>
-                    <select class="select w-full max-w-sm" id="filter-test-event">
-                        {{#each examplePayloadOptions}}
-                        <option value="{{key}}">{{name}}</option>
-                        {{/each}}
-                    </select>
-                </div>
-                <div>
-                    <label class="label-text" for="filter-test-payload">Event payload</label>
-                    <textarea class="textarea font-mono w-full" id="filter-test-payload" rows="10" spellcheck="false"></textarea>
-                </div>
-                {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
-                <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
-                    <p id="filter-test-verdict" class="font-semibold"></p>
-                    <pre id="filter-test-body" class="hidden overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
-                </div>
-            </div>
-            {{/ui/details}}
+        <p id="output-payload" class="output-mode-section text-sm text-base-content/70{{#unless outputPayload}} hidden{{/unless}}">The route receives the event exactly as the default webhook would.</p>
+
+        <div id="output-fields" class="output-mode-section{{#unless outputFields}} hidden{{/unless}}">
+        {{#> ui/form-field id="filterFields" label="Payload fields" error=errors.filterFields hint="One per line: a top-level name such as account, or a data path such as data.subject. The event name is always included."}}
+        <textarea class="textarea font-mono w-full{{#if errors.filterFields}} is-invalid{{/if}}" id="filterFields" name="filterFields" rows="4" spellcheck="false" placeholder="account&#10;data.id&#10;data.subject&#10;data.from">{{values.filterFields}}</textarea>
+        {{/ui/form-field}}
         </div>
 
-        {{!-- Scripts: operator code, run with full server privileges --}}
-        <div id="route-mode-scripts" class="route-mode-section space-y-4{{#unless routeModeScripts}} hidden{{/unless}}">
+        <div id="output-template" class="output-mode-section grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]{{#unless outputTemplate}} hidden{{/unless}}">
+            <div>
+            {{#> ui/form-field id="filterTemplate" label="JSON body" error=errors.filterTemplate wide=true}}
+            <textarea class="textarea font-mono text-sm w-full{{#if errors.filterTemplate}} is-invalid{{/if}}" id="filterTemplate" name="filterTemplate" rows="14" spellcheck="false" placeholder="{&#10;  &quot;text&quot;: &quot;New email from \{{data.from}}: \{{data.subject}}&quot;&#10;}">{{values.filterTemplate}}</textarea>
+            {{/ui/form-field}}
+            </div>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <p class="font-medium mb-2">Start from an example</p>
+                    <div class="flex flex-wrap gap-2">
+                        {{> ui/btn variant="primary" style="soft" size="sm" label="Slack" class="template-example" dataName="example" dataValue="slack" type="button"}}
+                        {{> ui/btn variant="primary" style="soft" size="sm" label="Discord" class="template-example" dataName="example" dataValue="discord" type="button"}}
+                        {{> ui/btn variant="primary" style="soft" size="sm" label="Microsoft Teams" class="template-example" dataName="example" dataValue="teams" type="button"}}
+                        {{> ui/btn variant="primary" style="soft" size="sm" label="Flat JSON" class="template-example" dataName="example" dataValue="flat" type="button"}}
+                    </div>
+                </div>
+                <div class="space-y-2 text-base-content/70">
+                    <p class="font-medium text-base-content">Placeholders</p>
+                    <p><code>\{{data.subject}}</code> is replaced with the field's value. A string that is only a placeholder keeps the value's type, such as a list or a number; inside text, an address reads as <code>Name &lt;address&gt;</code> and a list is joined with commas.</p>
+                    <p>List fallbacks with <code>|</code> and end with a quoted default: <code class="break-all">\{{data.from.name|data.from.address|"someone"}}</code></p>
+                    <p>Add <code>|truncate:256</code> last to cut a value to that many characters, ending it with an ellipsis. Chat services refuse a message whose title or text is over their limit, and a subject or a message body can be any length.</p>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    {{#> ui/details summary="Test the filter with a sample event" class="card bg-base-100 shadow-md mb-6" summaryClass="px-6 py-4" open=""}}
+    <div class="space-y-3">
+        <p class="text-sm text-base-content/70">Runs the filter above against an example event without sending anything. Edit the event to try your conditions.</p>
+        <div>
+            <label class="label-text" for="filter-test-event">Example event</label>
+            <select class="select w-full max-w-sm" id="filter-test-event">
+                {{#each examplePayloadOptions}}
+                <option value="{{key}}">{{name}}</option>
+                {{/each}}
+            </select>
+        </div>
+        <div>
+            <label class="label-text" for="filter-test-payload">Event payload</label>
+            <textarea class="textarea font-mono w-full" id="filter-test-payload" rows="10" spellcheck="false"></textarea>
+        </div>
+        <input type="hidden" id="filter-test-examples" value="{{examplePayloadsJson}}">
+        {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
+        <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
+            <p id="filter-test-verdict" class="font-semibold"></p>
+            <pre id="filter-test-body" class="hidden overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
+        </div>
+    </div>
+    {{/ui/details}}
+</div>
+
+{{!-- Scripts: operator code, run with full server privileges. Only for a route that has them --}}
+{{#if scriptsOffered}}
+<div id="route-mode-scripts" class="route-mode-section{{#unless routeModeScripts}} hidden{{/unless}}">
+{{#> ui/card bodyClass="space-y-4"}}
         {{#> ui/alert-banner variant="warning" icon="icon-[tabler--alert-triangle]" class="mb-0"}}
-        <p><strong>Scripts are deprecated and stop running after {{scriptRemovalLabel}}.</strong> Use the event filter instead: its conditions replace the filter function, and selected fields or a custom JSON body replace the map function. <a href="{{scriptConversionUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">How to convert a route</a>.</p>
-        <p class="mt-2">Scripts run inside EmailEngine with full server privileges. Access tokens other than unrestricted API tokens cannot create or change routes that use scripts.</p>
+        <p><strong>Scripts are deprecated and stop running after {{scriptRemovalLabel}}.</strong> In the event filter, conditions replace the filter function, and selected fields or a custom JSON body replace the map function. <a href="{{scriptConversionUrl}}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">How to convert a route</a>.</p>
+        <p class="mt-2">Scripts run inside EmailEngine with full server privileges, so only unrestricted API tokens can create or change routes that use them.</p>
         {{/ui/alert-banner}}
 
         <div>
@@ -199,9 +239,9 @@
                 </div>
             </div>
         </div>
-        </div>
-
 {{/ui/card}}
+</div>
+{{/if}}
 
 <script data-cfasync="false" src="/static/js/webhook-route-form.js"></script>
 

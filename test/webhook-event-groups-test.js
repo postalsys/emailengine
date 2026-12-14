@@ -15,6 +15,26 @@ test('groupEvents() puts every webhook event in exactly one category', () => {
     assert.ok(!groups.some(group => group.label === 'Other'), 'every known event has a named category');
 });
 
+test('groupEvents() counts the choices and opens the categories holding one, or the first', () => {
+    const fresh = groupEvents([{ name: 'messageNew' }, { name: 'exportFailed' }]);
+    assert.deepEqual(
+        fresh.map(group => [group.label, group.checkedCount, group.open]),
+        [
+            ['Messages', 0, true],
+            ['Exports', 0, false]
+        ]
+    );
+
+    const chosen = groupEvents([{ name: 'messageNew' }, { name: 'exportFailed', checked: true }, { name: 'exportCompleted', checked: true }]);
+    assert.deepEqual(
+        chosen.map(group => [group.label, group.checkedCount, group.open]),
+        [
+            ['Messages', 0, false],
+            ['Exports', 2, true]
+        ]
+    );
+});
+
 test('groupEvents() keeps the category order, drops empty ones and collects unknown events last', () => {
     const groups = groupEvents([{ name: 'exportFailed' }, { name: 'somethingNew' }, { name: 'messageDeleted' }, { name: 'messageNew' }]);
 

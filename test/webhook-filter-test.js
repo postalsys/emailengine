@@ -11,6 +11,7 @@ const {
     compileFilter,
     compileCondition,
     templateProblem,
+    truncateText,
     hasScripts,
     FIELD_PATH,
     CONDITION_OPS
@@ -399,6 +400,57 @@ test('webhook route filter', async t => {
             nested: [{ deep: { value: 'acc1' } }, 3, true, null],
             literal: 'no placeholders'
         });
+    });
+
+    await t.test('template: truncate shortens the value to its limit, ellipsis included', () => {
+        const payload = messageNew();
+        payload.data.subject = 'Quarterly report for the whole team';
+        payload.data.to = [{ address: 'a@example.com' }, { name: 'Bo', address: 'b@example.com' }];
+        const { project } = compileFilter({
+            events: ['*'],
+            template: {
+                whole: '{{data.subject|truncate:10}}',
+                inline: 'Re: {{data.subject|truncate:8}}!',
+                fits: '{{data.subject|truncate:35}}',
+                fallback: '{{data.nothing|"a very long default"|truncate:6}}',
+                missing: '{{data.nothing|truncate:5}}',
+                address: '{{data.from|truncate:100}}',
+                list: '{{data.to|truncate:20}}',
+                spaced: '{{ data.subject | truncate : 9 }}',
+                one: '{{data.subject|truncate:1}}'
+            }
+        });
+        assert.deepEqual(project(payload), {
+            whole: 'Quarterly\u2026',
+            inline: 'Re: Quarter\u2026!',
+            fits: 'Quarterly report for the whole team',
+            fallback: 'a ver\u2026',
+            missing: '',
+            address: 'Ana <ana@example.com>',
+            list: 'a@example.com, Bo <\u2026',
+            spaced: 'Quarterl\u2026',
+            one: '\u2026'
+        });
+    });
+
+    await t.test('truncateText never splits a surrogate pair and counts UTF-16 units', () => {
+        assert.equal(truncateText('abc', 3), 'abc');
+        assert.equal(truncateText('ab\u{1F600}cd', 4), 'ab\u2026');
+        assert.equal(truncateText('ab\u{1F600}cd', 5), 'ab\u{1F600}\u2026');
+        assert.ok(truncateText('x'.repeat(5000), 4096).length <= 4096);
+    });
+
+    await t.test('schema: truncate comes last and takes a length within bounds', () => {
+        const problem = template => templateProblem({ a: template });
+        assert.equal(problem('{{data.subject|truncate:256}}'), null);
+        assert.equal(problem('{{data.subject|"none"|truncate:256}}'), null);
+        assert.match(problem('{{data.subject|truncate:0}}'), /truncate takes a length/);
+        assert.match(problem('{{data.subject|truncate:100001}}'), /truncate takes a length/);
+        assert.match(problem('{{data.subject|truncate:5|"none"}}'), /truncate goes last/);
+        assert.match(problem('{{data.subject|truncate}}'), /truncate goes last/);
+        assert.match(problem('{{data.subject|truncate:-1}}'), /truncate goes last/);
+        // a lone truncate shortens nothing
+        assert.match(problem('{{truncate:5}}'), /truncate goes last/);
     });
 
     await t.test('template: the rendered body shares nothing with the payload and reaches no prototype', () => {

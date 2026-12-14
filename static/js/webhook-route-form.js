@@ -18,9 +18,18 @@
                 { type: 'context', elements: [{ type: 'mrkdwn', text: 'Account {{account}}' }] }
             ]
         },
+        // Discord limits every embed field and rejects an oversized one, so each value is truncated;
+        // allowed_mentions keeps an "@everyone" in a subject from pinging the channel
         discord: {
-            content: 'New email from {{data.from.name|data.from.address}}',
-            embeds: [{ title: '{{data.subject|"(no subject)"}}', description: '{{data.text.plain|""}}' }]
+            embeds: [
+                {
+                    author: { name: '{{data.from.name|data.from.address|"Unknown sender"|truncate:256}}' },
+                    title: '{{data.subject|"(no subject)"|truncate:256}}',
+                    description: '{{data.text.plain|"(no preview)"|truncate:2000}}',
+                    footer: { text: '{{account|truncate:200}}' }
+                }
+            ],
+            allowed_mentions: { parse: [] }
         },
         teams: {
             text: '**{{data.subject|"(no subject)"}}** from {{data.from}}'
@@ -52,8 +61,8 @@
             const select = row.querySelector('.condition-op');
             // the server marks the tests that take no values (VALUELESS_OPS)
             const valueless = !!select.selectedOptions[0] && select.selectedOptions[0].dataset.valueless === 'true';
-            row.querySelector('.condition-values').classList.toggle('hidden', valueless);
-            row.querySelector('.condition-case').classList.toggle('invisible', valueless);
+            // app.tailwind.css hides the values and the letter case of a valueless row
+            row.toggleAttribute('data-valueless', valueless);
         };
 
         // every row is a group named by its position, so a screen reader tells "Field" of condition 2 from that of
@@ -158,14 +167,6 @@
         });
         switchSections('output-mode-radio', 'output-mode-section', 'output-', 'payload');
 
-        // "All events" makes the individual boxes moot; dim them rather than disable, so the
-        // selection is kept if the box is unticked again
-        const filterAll = document.getElementById('filterAll');
-        const eventList = document.getElementById('filter-event-list');
-        if (filterAll && eventList) {
-            filterAll.addEventListener('change', () => eventList.classList.toggle('opacity-50', filterAll.checked));
-        }
-
         // Template examples
         const templateField = document.getElementById('filterTemplate');
         for (const link of document.querySelectorAll('.template-example')) {
@@ -187,7 +188,7 @@
         const eventSelect = document.getElementById('filter-test-event');
         const payloadField = document.getElementById('filter-test-payload');
         const runButton = document.getElementById('filter-test-run');
-        const examplesInput = document.getElementById('examplePayloadsJson');
+        const examplesInput = document.getElementById('filter-test-examples');
         let examples = [];
         try {
             examples = JSON.parse((examplesInput && examplesInput.value) || '[]');

@@ -69,12 +69,11 @@ class="mb-1"}}
             </div>
 
             {{> ui/checkbox id="notifyAll" name="notifyAll" label="All events" class="or-else-all"
-            dataTarget="event-type" checked=values.notifyAll error=errors.notifyAll
-            hint="Includes event types added in later versions."}}
+            dataTarget="event-type" checked=values.notifyAll error=errors.notifyAll hint=""}}
 
             {{!-- Short names, in the same categories as the webhook route form's picker; hovering a
                   name shows the event's API name and what it means --}}
-            {{> webhook_event_picker groups=eventGroups idPrefix="notify_" inputClass="event-type" inboxOption=true}}
+            {{> webhook_event_picker groups=eventGroups idPrefix="notify_" inputClass="event-type" inboxOption=true allId="notifyAll"}}
         </div>
     </div>
 

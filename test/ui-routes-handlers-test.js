@@ -554,11 +554,38 @@ test('webhook route forms', async t => {
             const ctx = h.answers.views[0].context;
             assert.equal(ctx.values.routeMode, mode);
             assert.equal(ctx.routeModeScripts, mode === 'scripts');
+            // the deprecated mode is offered only to a route that still has scripts
+            assert.equal(ctx.scriptsOffered, mode === 'scripts');
             if (mode === 'filter') {
                 assert.equal(ctx.values.filterPaths, 'INBOX');
                 assert.equal(ctx.eventGroups.flatMap(group => group.events).find(option => option.name === 'messageNew').checked, true);
             }
         }
+    });
+
+    await t.test('a new route is only offered the event filter, with the compact pickers', async () => {
+        const h = makeToolkit();
+        await route('GET', '/admin/webhooks/new').handler(makeRequest({}), h);
+        const { template, context } = h.answers.views[0];
+        assert.equal(context.scriptsOffered, false);
+        assert.deepEqual(context.selectedAccounts, []);
+
+        const { compileView } = require('./helpers/admin-templates');
+        const html = compileView(`${template}.hbs`)(Object.assign({ crumb: 'c', cspNonce: 'n' }, context));
+        assert.match(html, /<input type="hidden" name="routeMode" value="filter">/);
+        assert.doesNotMatch(html, /id="routeModeScripts"/);
+        assert.doesNotMatch(html, /id="editor-fn"/);
+        // the filter test reads its example events from its own input, not the script editor's
+        assert.match(html, /<input type="hidden" id="filter-test-examples" value="/);
+        // events: one category row each, the first open on an empty form, the rest closed
+        assert.match(html, /data-event-picker data-all="filterAll"/);
+        assert.match(html, /aria-label="All Messages events"/);
+        assert.match(html, /<div id="filterEvent_group-0" class="[^"]*" data-event-group-list>/);
+        assert.match(html, /<div id="filterEvent_group-1" class="[^"]*" hidden data-event-group-list>/);
+        assert.match(html, /id="filterEvent_messageNew" name="filterEvents" value="messageNew"/);
+        // accounts and folders are multiple pickers posting one id or path per line
+        assert.match(html, /data-picker="account" data-multiple="true" data-input="filterAccounts"/);
+        assert.match(html, /data-picker="folder" data-multiple="true" data-input="filterPaths"/);
     });
 
     await t.test('a form posted without the headers field validates to an empty header list', () => {

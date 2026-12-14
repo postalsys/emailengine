@@ -77,7 +77,7 @@ class="mb-1"}}
         <div class="card-body space-y-4">
 
         <p class="text-sm text-base-content/70">Only new Inbox emails that have text are ever sent. Narrow them down
-            here, or leave everything empty to send all of them.</p>
+            to some accounts or to emails that match conditions, or leave everything empty to send all of them.</p>
 
         {{#if hasFilterScript}}
         {{#> ui/choice-tabs label="How emails are picked" elId="filter-mode-tabs"}}
@@ -98,23 +98,25 @@ class="mb-1"}}
             {{/ui/alert-banner}}
             {{/if}}
 
-            <div class="grid gap-4 md:grid-cols-2">
-                {{#> ui/form-field id="filterAccounts" label="Accounts" error=errors.filterAccounts hint="One account ID per line. Empty means every account."}}
-                <textarea class="textarea font-mono w-full{{#if errors.filterAccounts}} is-invalid{{/if}}" id="filterAccounts" name="filterAccounts" rows="2" spellcheck="false">{{values.filterAccounts}}</textarea>
-                {{/ui/form-field}}
+            <div class="grid gap-4{{#if showFolders}} md:grid-cols-2{{/if}}">
+                {{> ui/account-picker id="filterAccounts" label="Accounts" multiple=true wide=showFolders value=values.filterAccounts selected=selectedAccounts error=errors.filterAccounts placeholder="Every account" hint="Search by name, address or id, or type an id and press Enter."}}
 
-                {{#> ui/form-field id="filterPaths" label="Folders" error=errors.filterPaths hint="One folder path per line, or a special-use flag such as \Inbox, which also matches Gmail messages by label. Empty means every folder."}}
-                <textarea class="textarea font-mono w-full{{#if errors.filterPaths}} is-invalid{{/if}}" id="filterPaths" name="filterPaths" rows="2" spellcheck="false">{{values.filterPaths}}</textarea>
-                {{/ui/form-field}}
+                {{#if showFolders}}
+                {{!-- Only Inbox emails are ever sent, so a folder list narrows nothing useful; it is
+                      shown only while a stored filter has one, and emptying it removes the field --}}
+                {{> ui/picker kind="folder" id="filterPaths" label="Folders" multiple=true wide=true value=values.filterPaths error=errors.filterPaths placeholder="Every folder" hint="Only Inbox emails are ever sent, so a folder other than the Inbox means none are. Remove the folders to send from every account's Inbox."}}
+                {{/if}}
             </div>
 
-            <fieldset id="filter-conditions">
-                <legend class="label-text mb-1">Conditions</legend>
-                <p class="text-sm text-base-content/70 mb-3">An email is sent only when every condition holds. Fields
-                    are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or
-                    <code>data.from.address</code>; a list field such as <code>data.to.address</code> matches when
-                    any entry does.</p>
-                {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
+            <fieldset id="filter-conditions" class="space-y-3 border-t border-base-content/10 pt-5">
+                <div>
+                    <legend class="font-semibold">Conditions</legend>
+                    <p class="text-sm text-base-content/70">An email is sent only when every condition holds. Fields
+                        are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or
+                        <code>data.from.address</code>; a list field such as <code>data.to.address</code> matches when
+                        any entry does.</p>
+                </div>
+                {{#if errors.filterConditions}}<p class="helper-text text-error" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
                 <div id="condition-rows" class="space-y-3">
                     {{#each conditionRows}}
                     {{> webhook_condition_row}}
@@ -126,7 +128,7 @@ class="mb-1"}}
                 <datalist id="condition-field-suggestions">
                     {{#each conditionFieldSuggestions}}<option value="{{this}}"></option>{{/each}}
                 </datalist>
-                {{> ui/btn id="condition-add" variant="primary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" class="mt-3" type="button"}}
+                {{> ui/btn id="condition-add" variant="primary" style="soft" size="sm" icon="icon-[tabler--plus]" label="Add condition" type="button"}}
             </fieldset>
 
             {{#> ui/details summary="Test the filter with a sample email" class="card border border-base-content/10" summaryClass="px-4 py-2" open=""}}
@@ -144,6 +146,7 @@ class="mb-1"}}
                     <label class="label-text" for="filter-test-payload">Email data</label>
                     <textarea class="textarea font-mono w-full" id="filter-test-payload" rows="10" spellcheck="false"></textarea>
                 </div>
+                <input type="hidden" id="filter-test-examples" value="{{examplePayloadsJson}}">
                 {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
                 <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
                     <p id="filter-test-verdict" class="font-semibold"></p>
@@ -392,7 +395,6 @@ defaultTestPayload='{"account":"test","path":"INBOX","subject":"test email"}'}}
 {{else}}
 {{!-- the prompt editor below needs ACE, which filter_editor_js loads when the script editor is shown --}}
 {{> ace_assets}}
-<input type="hidden" id="examplePayloadsJson" value="{{examplePayloadsJson}}">
 {{/if}}
 <script data-cfasync="false" src="/static/js/webhook-route-form.js"></script>
 
