@@ -262,6 +262,26 @@ test('what an account learned on one host is dropped when it moves to another', 
     assert.strictEqual(account.idleLearning.host, 'imap.other.example');
 });
 
+test('an account on a host that caps sessions whatever the client does (Vimexx) learns nothing', () => {
+    const at = 1.8e12;
+    for (const host of ['mail.zxcs.nl', 'MAIL.ZXCS.NL', 'web0123.zxcs.nl', 'zxcs.nl']) {
+        const account = client('a');
+        // sessions that end at the same age over and over, as theirs do
+        for (let i = 0; i < 4; i++) {
+            account.recordIdleClose(Object.assign(droppedIdle(at + i * 6 * MINUTE, 120 * SECOND), { options: { host } }), at + i * 6 * MINUTE);
+        }
+        assert.strictEqual(account.idleLearning, undefined, host);
+        assert.strictEqual(account.learnedIdleInterval(host), null);
+        assert.deepStrictEqual(account.logger.entries, []);
+    }
+    // the same drops on a host that merely ends in the name do teach
+    const other = client('b');
+    for (let i = 0; i < 2; i++) {
+        other.recordIdleClose(Object.assign(droppedIdle(at + i * 6 * MINUTE, 120 * SECOND), { options: { host: 'mail.notzxcs.nl' } }), at + i * 6 * MINUTE);
+    }
+    assert.strictEqual(other.learnedIdleInterval('mail.notzxcs.nl'), 72 * SECOND);
+});
+
 test('IMAPClient.close() marks the connection as closed on purpose, so nothing is learned from it', () => {
     // Regression: a pause, a worker shutdown, a move to another worker or a requested reconnect
     // closed the primary connection without marking it, and the close handler took it for a
