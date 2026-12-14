@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.96.1](https://github.com/postalsys/emailengine/compare/v2.96.0...v2.96.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* accounts on zxcs.nl (Vimexx) do not learn an IDLE restart interval ([1f830fc](https://github.com/postalsys/emailengine/commit/1f830fc78364c67e3c76e8a0e8a1e2458595a707))
+* bump node from `116b800` to `0b01959` ([d7392b4](https://github.com/postalsys/emailengine/commit/d7392b4b5d2ad64c93365da690edb4fcb0a85241))
+* compact webhook route and AI filter forms, truncation in route templates ([4bb30a8](https://github.com/postalsys/emailengine/commit/4bb30a83ead69c534ec10dcf8ccc9588d256b0e2))
+* learn the IDLE restart interval per account instead of sharing it per server host ([7cae8bb](https://github.com/postalsys/emailengine/commit/7cae8bb53400e055689769ab4fc86fcd325c9bc4))
+* report the same operating system in the IMAP ID command from every instance ([de71b07](https://github.com/postalsys/emailengine/commit/de71b07d871765fc72107d3a9af0ef47ee6ebcc2))
+* update dependencies ([26635cd](https://github.com/postalsys/emailengine/commit/26635cdb5fd49f71ef2f502b67ccc695b92fe3ad))
+
 ## [2.96.0](https://github.com/postalsys/emailengine/compare/v2.95.0...v2.96.0) (2026-12-13)
 
 
