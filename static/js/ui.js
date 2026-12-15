@@ -1283,7 +1283,8 @@ const uiPickerList = (box, results, adapter, hooks) => {
             options[current].setAttribute('aria-selected', 'false');
         }
 
-        current = options.length ? (index + options.length) % options.length : -1;
+        // null: no row at all
+        current = options.length && index !== null ? (index + options.length) % options.length : -1;
 
         if (current < 0) {
             box.removeAttribute('aria-activedescendant');
@@ -1346,6 +1347,11 @@ const uiPickerList = (box, results, adapter, hooks) => {
 
     const load = trigger => {
         const mine = ++generation;
+        if (trigger === 'input') {
+            // the rows still showing answer the previous text: until the new ones arrive Enter
+            // takes what was typed, not a row the search has already moved past
+            highlight(null);
+        }
         Promise.resolve(adapter.load(box.value.trim(), trigger))
             .then(rows => {
                 if (mine === generation && document.activeElement === box) {
