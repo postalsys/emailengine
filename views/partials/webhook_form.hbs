@@ -81,9 +81,9 @@
             {{> ui/picker kind="folder" id="filterPaths" label="Folders" multiple=true wide=true value=values.filterPaths error=errors.filterPaths placeholder="Every folder" hint="Pick a folder by role, such as Inbox, which matches whatever a mailbox calls it, or type a folder path. Events that are not about a folder are skipped when this is set."}}
             </div>
 
-        <fieldset id="filter-conditions" class="space-y-3 border-t border-base-content/10 pt-5">
+        <fieldset id="filter-conditions" aria-labelledby="filter-conditions-legend" class="space-y-3 border-t border-base-content/10 pt-5">
             <div>
-                <legend class="font-semibold">Conditions</legend>
+                <legend class="font-semibold" id="filter-conditions-legend">Conditions</legend>
                 <p class="text-sm text-base-content/70">Send an event only when every condition holds. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does.</p>
             </div>
             {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}

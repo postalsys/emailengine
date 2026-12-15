@@ -108,9 +108,9 @@ class="mb-1"}}
                 {{/if}}
             </div>
 
-            <fieldset id="filter-conditions" class="space-y-3 border-t border-base-content/10 pt-5">
+            <fieldset id="filter-conditions" aria-labelledby="filter-conditions-legend" class="space-y-3 border-t border-base-content/10 pt-5">
                 <div>
-                    <legend class="font-semibold">Conditions</legend>
+                    <legend class="font-semibold" id="filter-conditions-legend">Conditions</legend>
                     <p class="text-sm text-base-content/70">An email is sent only when every condition holds. Fields
                         are named as in the <code>messageNew</code> webhook, such as <code>data.subject</code> or
                         <code>data.from.address</code>; a list field such as <code>data.to.address</code> matches when
