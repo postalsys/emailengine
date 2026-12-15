@@ -154,7 +154,7 @@
 
     {{#> ui/details summary="Test the filter with a sample event" class="card bg-base-100 shadow-md mb-6" summaryClass="px-6 py-4" open=""}}
     <div class="space-y-3">
-        <p class="text-sm text-base-content/70">Runs the filter above against an example event without sending anything. Edit the event to try your conditions.</p>
+        <p class="text-sm text-base-content/70">Runs the filter above against an example event. Edit the event to try your conditions. Nothing is sent until you choose to post the result to the target URL.</p>
         <div>
             <label class="label-text" for="filter-test-event">Example event</label>
             <select class="select w-full max-w-sm" id="filter-test-event">
@@ -171,7 +171,12 @@
         {{> ui/btn id="filter-test-run" variant="primary" style="soft" size="sm" icon="icon-[tabler--player-play]" label="Run test" type="button"}}
         <div id="filter-test-result" class="hidden space-y-2" aria-live="polite">
             <p id="filter-test-verdict" class="font-semibold"></p>
-            <pre id="filter-test-body" class="hidden overflow-x-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
+            <pre id="filter-test-body" class="hidden max-h-96 overflow-auto rounded-box bg-base-200 p-3 text-xs font-mono"></pre>
+            {{!-- one real delivery of the body above, to the target URL and headers as the form shows them --}}
+            <div id="filter-test-send" class="hidden flex flex-wrap items-center gap-x-3 gap-y-2">
+                {{> ui/btn id="filter-test-send-btn" variant="primary" style="soft" size="sm" icon="icon-[tabler--cloud-upload]" label="Send this body to the target URL" type="button"}}
+                <span id="filter-test-send-result" class="text-sm" role="status"></span>
+            </div>
         </div>
     </div>
     {{/ui/details}}

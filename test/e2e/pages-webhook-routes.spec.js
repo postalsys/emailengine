@@ -79,9 +79,22 @@ test.describe('webhook route filter form', () => {
         payload.data.subject = 'urgent: disk';
         await page.fill('#filter-test-payload', JSON.stringify(payload));
         await page.click('#filter-test-run');
-        await expect(page.locator('#filter-test-verdict')).toHaveText('Sent. The receiver gets this body:');
+        await expect(page.locator('#filter-test-verdict')).toHaveText('The route sends this event. The receiver gets this body:');
         const body = JSON.parse(await page.locator('#filter-test-body').textContent());
         expect(body).toMatchObject({ event: 'messageNew', from: 'alerts@ops.example.com', subject: 'urgent: disk' });
+
+        // a tested body can be posted to the target, which needs a target URL first
+        const targetUrl = await page.inputValue('#inputTargetUrl');
+        await page.fill('#inputTargetUrl', '');
+        await page.click('#filter-test-send-btn');
+        await expect(page.locator('#filter-test-send-result')).toHaveText('Enter the target URL first.');
+        await page.fill('#inputTargetUrl', targetUrl);
+        // and a new verdict withdraws the offer made for the previous body
+        payload.data.subject = 'calm';
+        await page.fill('#filter-test-payload', JSON.stringify(payload));
+        await page.click('#filter-test-run');
+        await expect(page.locator('#filter-test-verdict')).toContainText('condition 2 does not hold');
+        await expect(page.locator('#filter-test-send')).toBeHidden();
 
         await page.click('button[type="submit"]:has-text("Create webhook route")');
         await expect(page.locator('.card-title')).toContainText(name);

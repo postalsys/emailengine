@@ -17253,6 +17253,33 @@
           }
         }
       },
+      "TestWebhookEvent": {
+        "type": "string",
+        "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+        "example": "messageNew",
+        "default": "test",
+        "enum": [
+          "test",
+          "messageNew",
+          "messageUpdated",
+          "messageDeleted",
+          "messageSent",
+          "messageBounce",
+          "trackOpen",
+          "trackClick",
+          "authenticationSuccess",
+          "messageComplaint"
+        ]
+      },
+      "TestWebhookRouteRequest": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/TestWebhookEvent"
+          }
+        }
+      },
       "TestWebhookRouteTarget": {
         "type": "string",
         "description": "Which configured target was tested",
@@ -17268,6 +17295,11 @@
             "type": "boolean",
             "description": "Did the receiver accept the test event with a 2xx response",
             "example": true
+          },
+          "event": {
+            "type": "string",
+            "description": "The event that was sent",
+            "example": "test"
           },
           "target": {
             "$ref": "#/components/schemas/TestWebhookRouteTarget"
@@ -17303,6 +17335,9 @@
             "description": "Custom webhook route to test. Omit to test the global webhook target",
             "example": "AAABgS-UcAYAAAABAA",
             "maxLength": 256
+          },
+          "event": {
+            "$ref": "#/components/schemas/TestWebhookEvent"
           }
         }
       },
@@ -17322,6 +17357,11 @@
             "type": "boolean",
             "description": "Did the receiver accept the test event with a 2xx response",
             "example": true
+          },
+          "event": {
+            "type": "string",
+            "description": "The event that was sent",
+            "example": "test"
           },
           "target": {
             "$ref": "#/components/schemas/TestWebhookTarget"
@@ -38833,7 +38873,7 @@
       "post": {
         "summary": "Test webhook route",
         "operationId": "postV1WebhookroutesWebhookrouteWebhookrouteTest",
-        "description": "Posts a `test` event to the route's target with its custom headers, signed like a real delivery, and reports whether the receiver accepted it.",
+        "description": "Posts a `test` event to the route's target with its custom headers, signed like a real delivery, and reports whether the receiver accepted it. Set `event` to send a sample of a real event instead: it carries `test: true` and a placeholder account, and goes through the route's own output (template, field selection or map script) whether or not its filter would match.",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -38863,6 +38903,15 @@
         "tags": [
           "Webhooks"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestWebhookRouteRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Returns the result of the test delivery. A failed delivery is reported in the result, not as an error status.",
@@ -39312,7 +39361,7 @@
       "post": {
         "summary": "Send a test webhook",
         "operationId": "postV1WebhooksTest",
-        "description": "Posts a `test` event to the global webhook target, or with `webhookRoute` set to the target of that custom route, with the custom headers configured for it and signed like a real delivery, and reports whether the receiver accepted it. The target is never taken from the request.",
+        "description": "Posts a `test` event to the global webhook target, or with `webhookRoute` set to the target of that custom route, with the custom headers configured for it and signed like a real delivery, and reports whether the receiver accepted it. The target is never taken from the request. Set `event` to send a sample of a real event instead, to check that the receiver handles it: the sample carries `test: true` and a placeholder account, and a route sends it through its own output (template, field selection or map script) whether or not its filter would match.",
         "parameters": [
           {
             "name": "x-ee-timeout",

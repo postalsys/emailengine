@@ -40,8 +40,20 @@ class="mb-1"}}
             <h6 class="card-title text-primary">Default webhook</h6>
             {{!-- keeps the webhooks-status hook: the or-else-all rule on the
                   URL input disables this button while the URL is empty --}}
-            {{> ui/btn label="Send test webhook" variant="primary" style="soft" size="sm"
-            icon="icon-[tabler--cloud-upload]" id="test-payload-btn" class="webhooks-status"}}
+            <div class="flex flex-wrap items-center gap-2">
+                {{!-- what the test posts: the plain probe, or a sample of a real event --}}
+                <label class="text-sm text-base-content/70" for="test-event">Test with</label>
+                <select class="select select-sm w-auto webhooks-status" id="test-event">
+                    <option value="test">a connection test</option>
+                    <optgroup label="a sample event, marked as a test">
+                        {{#each sampleEvents}}
+                        <option value="{{this}}">{{this}}</option>
+                        {{/each}}
+                    </optgroup>
+                </select>
+                {{> ui/btn label="Send test webhook" variant="primary" style="soft" size="sm"
+                icon="icon-[tabler--cloud-upload]" id="test-payload-btn" class="webhooks-status"}}
+            </div>
         </div>
 
         <div class="card-body space-y-4">
@@ -282,25 +294,24 @@ class="mb-1"}}
 <script data-cfasync="false" nonce="{{cspNonce}}">
     document.addEventListener('DOMContentLoaded', () => {
 
-        const sendTestPayload = async () => {
-            const webhooks = document.getElementById('settingsWebhooks').value.trim();
-            const customHeaders = document.getElementById('customHeaders').value.trim();
+        const testEvent = document.getElementById('test-event');
 
-            const data = await uiPostJson('/admin/config/webhooks/test', {
-                webhooks,
-                customHeaders
+        // The URL and headers as the form shows them, saved or not
+        const sendTestPayload = () =>
+            uiPostJson('/admin/config/webhooks/test', {
+                webhooks: document.getElementById('settingsWebhooks').value.trim(),
+                customHeaders: document.getElementById('customHeaders').value.trim(),
+                event: testEvent.value
             });
-
-            return data;
-        }
 
         const testPayloadBtn = document.getElementById('test-payload-btn');
         testPayloadBtn.addEventListener('click', e => {
             e.preventDefault()
+            const sent = testEvent.value === 'test' ? 'Test webhook' : `Sample ${testEvent.value} event`;
             // The delivery waits for the configured URL to answer; a second click would send a
             // second payload.
             uiBusyAction(testPayloadBtn, () =>
-                sendTestPayload().then(data => uiToastResult(data, 'Test payload sent', 'Failed to send payload'))
+                sendTestPayload().then(data => uiToastResult(data, `${sent} delivered`, `${sent} was not delivered`))
             );
         });
 

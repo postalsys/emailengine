@@ -7414,7 +7414,7 @@
     {
         "name": "test_webhook_route",
         "title": "Test webhook route",
-        "description": "Post a signed test event to a webhook route's target and report whether the receiver answered 2xx.",
+        "description": "Post a signed test event, or with `event` a sample of a real event shaped by the route's output, to a webhook route's target and report whether the receiver answered 2xx.",
         "inputSchema": {
             "type": "object",
             "properties": {

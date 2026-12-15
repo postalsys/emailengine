@@ -27,6 +27,7 @@ const { webhooks: Webhooks } = require('../lib/webhooks');
 const { templates } = require('../lib/templates');
 const gatewayRoutes = require('../lib/api-routes/gateway-routes');
 const webhookRouteRoutes = require('../lib/api-routes/webhook-route-routes');
+const webhookRouteWriteRoutes = require('../lib/api-routes/webhook-route-write-routes');
 const blocklistRoutes = require('../lib/api-routes/blocklist-routes');
 const templateRoutes = require('../lib/api-routes/template-routes');
 const accountRoutes = require('../lib/api-routes/account-routes');
@@ -58,6 +59,7 @@ test('admin parity routes', async t => {
             const args = buildMockArgs(routeServer);
             await gatewayRoutes(args);
             await webhookRouteRoutes(args);
+            await webhookRouteWriteRoutes(args);
             await blocklistRoutes(args);
             await templateRoutes(args);
             await accountRoutes(args);
@@ -157,6 +159,51 @@ test('admin parity routes', async t => {
 
         const unknown = await server.inject({ method: 'POST', url: '/v1/webhooks/test', payload: { webhookRoute: 'no-such-route' } });
         assert.equal(unknown.statusCode, 404);
+
+        // a sample of a real event instead of the probe: marked as a test, a placeholder account
+        const sample = await server.inject({ method: 'POST', url: '/v1/webhooks/test', payload: { event: 'messageNew' } });
+        assert.equal(sample.result.success, true);
+        assert.equal(sample.result.event, 'messageNew');
+        const sampleCapture = receiver.getCaptured();
+        const sampleBody = JSON.parse(sampleCapture.body.toString());
+        assert.equal(sampleCapture.path, '/global');
+        assert.equal(sampleBody.event, 'messageNew');
+        assert.equal(sampleBody.test, true);
+        assert.ok(sampleBody.data.subject);
+        assert.equal(
+            sampleCapture.headers['x-ee-wh-signature'],
+            crypto
+                .createHmac('sha256', await getServiceSecret())
+                .update(sampleCapture.body)
+                .digest('base64url'),
+            'a sample is signed like a real delivery'
+        );
+        assert.equal(global.result.event, 'test', 'the probe is the default');
+
+        // a route sends the sample through its own output, whatever its filter selects
+        const templated = await Webhooks.create(
+            { name: 'parity template route', enabled: true, targetUrl: `${receiver.baseUrl}/templated` },
+            { filter: { events: ['messageDeleted'], template: { text: 'New: {{data.subject}}' } } }
+        );
+        created.webhooks.push(templated.id);
+        for (const request of [
+            { method: 'POST', url: '/v1/webhooks/test', payload: { webhookRoute: templated.id, event: 'messageNew' } },
+            { method: 'POST', url: `/v1/webhookRoutes/webhookRoute/${templated.id}/test`, payload: { event: 'messageNew' } }
+        ]) {
+            const res = await server.inject(request);
+            assert.equal(res.result.success, true, request.url);
+            assert.equal(res.result.event, 'messageNew');
+            const capture = receiver.getCaptured();
+            assert.equal(capture.path, '/templated');
+            assert.deepEqual(JSON.parse(capture.body.toString()), { text: `New: ${sampleBody.data.subject}` });
+        }
+        // and the probe as it is, the route test's default
+        const probed = await server.inject({ method: 'POST', url: `/v1/webhookRoutes/webhookRoute/${templated.id}/test` });
+        assert.equal(probed.result.event, 'test');
+        assert.equal(JSON.parse(receiver.getCaptured().body.toString()).event, 'test');
+
+        const noSample = await server.inject({ method: 'POST', url: '/v1/webhooks/test', payload: { event: 'accountDeleted' } });
+        assert.equal(noSample.statusCode, 400);
 
         const failing = await startCapturingServer(res => {
             res.writeHead(503);

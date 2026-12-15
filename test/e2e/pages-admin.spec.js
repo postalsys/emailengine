@@ -1005,9 +1005,13 @@ test.describe('admin shell', () => {
         await page.fill('#settingsWebhooks', '');
         await page.locator('#settingsWebhooks').dispatchEvent('change');
         expect(await page.evaluate(() => document.getElementById('test-payload-btn').disabled)).toBe(true);
+        expect(await page.evaluate(() => document.getElementById('test-event').disabled)).toBe(true);
         await page.fill('#settingsWebhooks', 'https://example.com/e2e-hook');
         await page.locator('#settingsWebhooks').dispatchEvent('change');
         expect(await page.evaluate(() => document.getElementById('test-payload-btn').disabled)).toBe(false);
+        // the test can send the plain probe or a sample of a real event
+        expect(await page.evaluate(() => document.getElementById('test-event').disabled)).toBe(false);
+        expect(await page.locator('#test-event option').allTextContents()).toEqual(expect.arrayContaining(['a connection test', 'messageNew']));
 
         expect(errors, errors.join('\n')).toHaveLength(0);
     });

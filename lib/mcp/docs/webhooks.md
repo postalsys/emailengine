@@ -155,4 +155,4 @@ function verifyWebhook(rawBody, signatureHeader, serviceSecret) {
 
 Custom headers: a custom route sends only its own headers. The global headers go only to the global target. An account's headers go with its deliveries to whichever default target (account or global) receives them.
 
-`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route; `test_webhook_route` does the same for one route.
+`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route; `test_webhook_route` does the same for one route. Both send a signed `test` event by default. With `event` set (`messageNew` and the other events a sample exists for) they send a sample of that event instead, marked `test: true` and naming a placeholder account, and a route sends it through its own output whether or not its filter would match: the way to check that a receiver handles the payload it will get.

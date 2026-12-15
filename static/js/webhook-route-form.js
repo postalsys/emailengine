@@ -227,10 +227,29 @@
         const verdict = document.getElementById('filter-test-verdict');
         const bodyBox = document.getElementById('filter-test-body');
 
+        // Posting a tested body to the target URL. Only the route form has it: the AI page runs
+        // the same filter test and has nowhere to send
+        const sendBox = document.getElementById('filter-test-send');
+        const sendButton = document.getElementById('filter-test-send-btn');
+        const sendResult = document.getElementById('filter-test-send-result');
+        let testedBody = null;
+
+        const showSendResult = (text, tone) => {
+            sendResult.classList.remove('text-success', 'text-error', 'text-base-content/70');
+            sendResult.classList.add(tone);
+            sendResult.textContent = text;
+        };
+
         const showResult = data => {
             resultBox.classList.remove('hidden');
             verdict.classList.remove('text-success', 'text-error', 'text-base-content/70');
             bodyBox.classList.add('hidden');
+            if (sendBox) {
+                // a new verdict: whatever was sent before was another body
+                sendBox.classList.add('hidden');
+                showSendResult('', 'text-base-content/70');
+                testedBody = null;
+            }
             if (data.error) {
                 verdict.textContent = data.error;
                 verdict.classList.add('text-error');
@@ -246,8 +265,41 @@
             if (Object.hasOwn(data, 'body')) {
                 bodyBox.textContent = JSON.stringify(data.body, null, 2);
                 bodyBox.classList.remove('hidden');
+                if (sendBox && form.dataset.sendTestUrl) {
+                    testedBody = JSON.stringify(data.body);
+                    sendBox.classList.remove('hidden');
+                }
             }
         };
+
+        if (sendButton) {
+            sendButton.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.getElementById('inputTargetUrl');
+                const webhooks = target ? target.value.trim() : '';
+                if (!webhooks) {
+                    showSendResult('Enter the target URL first.', 'text-error');
+                    target.focus();
+                    return;
+                }
+                const headers = document.getElementById('customHeaders');
+                showSendResult('', 'text-base-content/70');
+                // waits for the target to answer; a second click would deliver the body twice
+                window.uiBusyAction(sendButton, () =>
+                    window
+                        .uiPostJson(form.dataset.sendTestUrl, { webhooks, customHeaders: headers ? headers.value.trim() : '', payload: testedBody })
+                        .then(data => {
+                            if (data.success) {
+                                showSendResult(`Delivered, the target answered in ${data.duration} ms.`, 'text-success');
+                                return;
+                            }
+                            const status = data.statusCode ? `HTTP ${data.statusCode}: ` : '';
+                            showSendResult(`Not delivered. ${status}${data.error || 'The request failed'}`, 'text-error');
+                        })
+                        .catch(err => showSendResult(`Not delivered. ${err.message}`, 'text-error'))
+                );
+            });
+        }
 
         if (runButton) {
             runButton.addEventListener('click', e => {
