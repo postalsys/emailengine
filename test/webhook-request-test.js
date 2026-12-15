@@ -10,7 +10,7 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { sendWebhookRequest, isUnrecoverableWebhookError, MAX_DRAIN_BYTES } = require('../lib/webhook-request');
+const { sendWebhookRequest, parseRetryAfter, isUnrecoverableWebhookError, MAX_DRAIN_BYTES } = require('../lib/webhook-request');
 
 // The delivery timeout is an unref'd AbortSignal.timeout timer. On Node 20 the event loop can
 // drain before it fires, which the test runner reports as a pending promise; a real worker always
@@ -61,6 +61,38 @@ test('sendWebhookRequest drains the body and throws with statusCode on a non-2xx
     );
 
     assert.strictEqual(wasDrained(), true, 'failure path must also drain the response body');
+});
+
+test('parseRetryAfter reads seconds and HTTP dates, and nothing else', () => {
+    const now = Date.parse('2026-12-15T10:00:00Z');
+    assert.strictEqual(parseRetryAfter('120', now), 120000);
+    assert.strictEqual(parseRetryAfter(' 5 ', now), 5000);
+    assert.strictEqual(parseRetryAfter('0', now), 0);
+    assert.strictEqual(parseRetryAfter('Tue, 15 Dec 2026 10:01:30 GMT', now), 90000);
+    // a time that has passed, and everything that is neither form
+    for (const value of ['Tue, 15 Dec 2026 09:59:00 GMT', '', null, undefined, '-5', '1.5', '1e3', '0x10', 'soon', '5, 10', '99999999999']) {
+        assert.strictEqual(parseRetryAfter(value, now), 0, String(value));
+    }
+});
+
+test('sendWebhookRequest carries Retry-After on a 429 or 503 only', async () => {
+    const answer = (status, header) => async () => fakeResponse({ ok: false, status, headers: new Headers(header ? { 'retry-after': header } : {}) }).res;
+    const failure = fetch => sendWebhookRequest(fetch, 'http://webhook.test/hook', { method: 'post' }).then(assert.fail, err => err);
+
+    assert.strictEqual((await failure(answer(429, '30'))).retryAfter, 30000);
+    assert.strictEqual((await failure(answer(503, '7'))).retryAfter, 7000);
+    for (const [status, header] of [
+        [429, null],
+        [429, 'whenever'],
+        [500, '30'],
+        [404, '30']
+    ]) {
+        const err = await failure(answer(status, header));
+        assert.strictEqual(err.statusCode, status);
+        assert.ok(!('retryAfter' in err), `${status} ${header}`);
+    }
+    // a response object without headers, as older fakes of fetch return
+    assert.ok(!('retryAfter' in (await failure(async () => fakeResponse({ ok: false, status: 429 }).res))));
 });
 
 // Wall-clock timeout: the notify worker runs with concurrency 1 by default, so a

@@ -112,7 +112,7 @@ function makeDeps(opts) {
             if (opts.fetchError) {
                 throw opts.fetchError;
             }
-            return new Response('ok', { status: opts.status || 200 });
+            return new Response('ok', { status: opts.status || 200, headers: opts.responseHeaders });
         },
         timeout: 30000
     };
@@ -423,6 +423,27 @@ test('webhook delivery: recording the outcome', async t => {
             assert.deepStrictEqual(state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 1000]);
         });
     }
+
+    // The receiver asks for the wait itself; the attempt still fails and counts
+    for (const status of [429, 503]) {
+        await t.test(`a ${status} with Retry-After penalises the target origin for that long`, async () => {
+            const { deps, state } = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
+            await assert.rejects(createWebhookProcessor(deps)(makeJob()), err => err.statusCode === status && err.retryAfter === 45000);
+            assert.deepStrictEqual(state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 45000]);
+        });
+    }
+
+    await t.test('Retry-After is capped, and ignored on an answer that is not a 429 or 503', async () => {
+        const long = makeDeps({ status: 429, responseHeaders: { 'Retry-After': '86400' } });
+        await assert.rejects(createWebhookProcessor(long.deps)(makeJob()));
+        assert.deepStrictEqual(long.state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 5 * 60 * 1000]);
+
+        for (const status of [500, 400, 404]) {
+            const other = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
+            await assert.rejects(createWebhookProcessor(other.deps)(makeJob()), err => err.retryAfter === undefined);
+            assert.strictEqual(other.state.sets.length, 0, String(status));
+        }
+    });
 
     await t.test('a quick answer is not penalised', async () => {
         const { deps, state } = makeDeps({ status: 500 });

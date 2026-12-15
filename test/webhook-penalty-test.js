@@ -63,3 +63,20 @@ test('penaltyFor() penalises an attempt that held the worker for half the timeou
     assert.equal(penaltyFor(null, timeout, 200), 0, 'a quick success is not penalised');
     assert.equal(penaltyFor(null, 0, 60 * 1000), 0, 'without a timeout there is nothing to measure against');
 });
+
+// A 429 or 503 with Retry-After: lib/webhook-request.js puts the wait on the error
+test('penaltyFor() gives a receiver the wait it asked for with Retry-After, up to the cap', () => {
+    const timeout = 30 * 1000;
+    const asked = ms => Object.assign(new Error('HTTP 429'), { statusCode: 429, retryAfter: ms });
+    assert.equal(penaltyFor(asked(20 * 1000), timeout, 50), 20 * 1000);
+    assert.equal(penaltyFor(asked(1), timeout, 50), 1);
+    // an hour is not the receiver's to ask for: other deliveries share the origin
+    assert.equal(penaltyFor(asked(3600 * 1000), timeout, 50), MAX_PENALTY_MS);
+    // nonsense asks for nothing
+    for (const value of [0, -5, NaN, 'soon', null, undefined]) {
+        assert.equal(penaltyFor(asked(value), timeout, 50), 0, String(value));
+    }
+    // the longer of the two when the attempt was slow as well
+    assert.equal(penaltyFor(asked(10 * 1000), timeout, 20 * 1000), 60 * 1000);
+    assert.equal(penaltyFor(asked(120 * 1000), timeout, 20 * 1000), 120 * 1000);
+});
