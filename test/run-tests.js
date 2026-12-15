@@ -73,6 +73,11 @@ const TIERS = {
         // server is suspended, and a later file that needs a connected mailbox waits for one that
         // never connects
         runLast: ['ui-routes-smoke-test.js'],
+        // The file, in name order, the server is started afresh before. An API server without a
+        // license answers every API request with a 403 from its first precheck on, ten minutes after
+        // boot (TLS_RENEW_CHECK_INTERVAL), and the tier takes about that long: the files that came
+        // last failed whenever the live providers were slow. This halves the time on one server
+        restartBefore: 'mcp-test.js',
         // Presence of this field is what makes the tier boot a server
         serverEnv: {
             // Short Gmail fallback-poll interval so gmail-polling-test can exercise the poller
@@ -123,13 +128,25 @@ function findTestFiles(dir) {
     return files;
 }
 
-// The runs a tier is made of: every file but the `runLast` ones, then those. Separate `node --test`
-// runs rather than one reordered list, because the runner sorts the files it is given
+// The runs a tier is made of: the files before `restartBefore`, the rest, then the `runLast` ones.
+// Separate `node --test` runs rather than one reordered list, because the runner sorts the files it
+// is given. `freshServer` marks the run the server is started again for
 function testFileGroups(tier) {
     let runLast = tier.runLast || [];
     let isLast = file => runLast.includes(path.basename(file));
     let files = findTestFiles(tier.dir);
-    return [files.filter(file => !isLast(file)), files.filter(isLast)].filter(group => group.length);
+    let main = files.filter(file => !isLast(file));
+
+    let restartAt = tier.restartBefore ? main.findIndex(file => path.basename(file) === tier.restartBefore) : main.length;
+    if (restartAt < 0) {
+        throw new Error(`${tier.restartBefore} was not found in ${tier.dir}`);
+    }
+
+    return [
+        { files: main.slice(0, restartAt), freshServer: false },
+        { files: main.slice(restartAt), freshServer: true },
+        { files: files.filter(isLast), freshServer: false }
+    ].filter(group => group.files.length);
 }
 
 let server = null;
@@ -173,6 +190,21 @@ function assertPortFree(port) {
 
 let serverLogPath = null;
 
+// Stops the server between two runs and waits for it to be gone, so the next one gets the port. Asked
+// first, so it closes its mailbox connections, and killed when it does not answer in time
+async function shutDownServer() {
+    if (!server) {
+        return;
+    }
+    let proc = server;
+    let exited = once(proc, 'exit');
+    // also what keeps the event loop alive here, the child is unref'd
+    let killTimer = setTimeout(() => proc.kill('SIGKILL'), 15 * 1000);
+    proc.kill('SIGTERM');
+    await exited;
+    clearTimeout(killTimer);
+}
+
 function startServer(env, { serverLog } = {}) {
     let stdio = ['ignore', 'inherit', 'inherit'];
     if (serverLog) {
@@ -190,16 +222,21 @@ function startServer(env, { serverLog } = {}) {
         // The child holds its own copy
         fs.closeSync(stdio[1]);
     }
-    server.on('exit', () => {
-        server = null;
+    let proc = server;
+    proc.on('exit', () => {
+        if (server === proc) {
+            server = null;
+        }
     });
     // Do not hold the event loop open - stopServer() owns the teardown
     server.unref();
+}
 
-    process.on('exit', stopServer);
-    // A signal with no listener at all terminates the process without firing the exit hook
-    process.on('SIGINT', () => process.exit(130));
-    process.on('SIGTERM', () => process.exit(143));
+async function bootServer(tier) {
+    startServer(typeof tier.serverEnv === 'function' ? tier.serverEnv() : tier.serverEnv, tier);
+    // Handing over the process makes a server that dies during boot fail the run at once,
+    // instead of after the full readiness timeout
+    await waitForServer({ child: server });
 }
 
 async function main() {
@@ -221,10 +258,12 @@ async function main() {
     await flushRedis();
 
     if (tier.serverEnv) {
-        startServer(typeof tier.serverEnv === 'function' ? tier.serverEnv() : tier.serverEnv, tier);
-        // Handing over the process makes a server that dies during boot fail the run at once,
-        // instead of after the full readiness timeout
-        await waitForServer({ child: server });
+        process.on('exit', stopServer);
+        // A signal with no listener at all terminates the process without firing the exit hook
+        process.on('SIGINT', () => process.exit(130));
+        process.on('SIGTERM', () => process.exit(143));
+
+        await bootServer(tier);
     }
 
     // --test-force-exit: requiring the lib/db chain opens a Redis client and a BullMQ connection that
@@ -254,7 +293,13 @@ async function main() {
     let runArgs = [`--test-timeout=${testTimeout}`, ...reporterArgs, ...tier.args];
 
     // Every group runs, so a failure in the first still lets the last report
-    for (let files of groups) {
+    for (let { files, freshServer } of groups) {
+        if (freshServer && tier.serverEnv) {
+            await shutDownServer();
+            await assertPortFree(config.api.port);
+            await bootServer(tier);
+        }
+
         let runner = spawn(process.execPath, ['--test', '--test-force-exit', ...EXIT_SAFE_V8_FLAGS, ...DRAIN_RESULTS_FLAGS, ...runArgs, ...files], {
             cwd: PROJECT_ROOT,
             stdio: 'inherit',

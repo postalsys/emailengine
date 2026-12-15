@@ -60,12 +60,29 @@ test('the integration tier runs the UI smoke test after every file that needs a 
     // Its license page view suspends the unlicensed test server's workers (see TIERS.integration.runLast).
     // A run of its own: node --test sorts the files it is given, so moving it to the end of one list
     // would change nothing
-    const groups = testFileGroups(TIERS.integration).map(group => group.map(file => file.split('/').pop()));
-    assert.equal(groups.length, 2);
-    assert.deepEqual(groups[1], ['ui-routes-smoke-test.js']);
-    assert.ok(groups[0].includes('webhook-route-conditions-test.js'));
-    assert.ok(!groups[0].includes('ui-routes-smoke-test.js'));
+    const groups = testFileGroups(TIERS.integration).map(group => group.files.map(file => file.split('/').pop()));
+    assert.equal(groups.length, 3);
+    assert.deepEqual(groups[2], ['ui-routes-smoke-test.js']);
+    assert.ok(groups[1].includes('webhook-route-conditions-test.js'));
+    assert.ok(!groups.slice(0, 2).flat().includes('ui-routes-smoke-test.js'));
 
     // a tier without the list is one run
     assert.equal(testFileGroups(TIERS.unit).length, 1);
+});
+
+test('the integration tier starts its server afresh midway, and runs every file once', () => {
+    // An unlicensed server refuses API requests ten minutes after boot (see restartBefore)
+    const groups = testFileGroups(TIERS.integration);
+    assert.deepEqual(
+        groups.map(group => group.freshServer),
+        [false, true, false]
+    );
+    assert.ok(groups[1].files[0].endsWith(TIERS.integration.restartBefore));
+
+    const files = groups.flatMap(group => group.files);
+    assert.equal(new Set(files).size, files.length);
+    assert.deepEqual([...files].sort(), testFileGroups({ dir: TIERS.integration.dir })[0].files.slice().sort());
+
+    // a renamed file must not quietly put the whole tier back on one server
+    assert.throws(() => testFileGroups({ dir: TIERS.integration.dir, restartBefore: 'no-such-test.js' }), /was not found/);
 });
