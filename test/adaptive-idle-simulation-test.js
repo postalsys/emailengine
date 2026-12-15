@@ -260,6 +260,17 @@ test('what an account learned on one host is dropped when it moves to another', 
     account.recordIdleClose(Object.assign(droppedIdle(at + 2 * MINUTE), { options: { host: 'imap.other.example' } }), at + 2 * MINUTE);
     assert.strictEqual(account.learnedIdleInterval(HOST), null);
     assert.strictEqual(account.idleLearning.host, 'imap.other.example');
+
+    // a close on the new host that teaches nothing still drops it, so the account is no longer counted as learned
+    for (const host of ['imap.other.example', 'mail.zxcs.nl']) {
+        const moved = client('b');
+        moved.recordIdleClose(droppedIdle(at), at);
+        moved.recordIdleClose(droppedIdle(at + MINUTE), at + MINUTE);
+        assert.strictEqual(moved.learnedIdleInterval(HOST), 18 * SECOND);
+        const closedAt = at + 2 * 3600 * SECOND;
+        moved.recordIdleClose({ options: { host }, connectedAt: closedAt - 3600 * SECOND, lastClientWrite: closedAt, context: {} }, closedAt);
+        assert.strictEqual(moved.idleLearning, null, host);
+    }
 });
 
 test('an account on a host that caps sessions whatever the client does (Vimexx) learns nothing', () => {
