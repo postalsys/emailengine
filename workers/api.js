@@ -45,7 +45,7 @@ initSentry('api');
 const Hapi = require('@hapi/hapi');
 const Boom = require('@hapi/boom');
 const Cookie = require('@hapi/cookie');
-const Crumb = require('@hapi/crumb');
+const { registerCsrfProtection } = require('../lib/csrf');
 const Joi = require('joi');
 const requestLogger = require('../lib/hapi-request-logger');
 const Inert = require('@hapi/inert');
@@ -112,15 +112,7 @@ const {
 
 const registerApiRoutes = require('../lib/api-routes');
 const { registerCoreRoutes, registerLateCoreRoutes } = require('../lib/core-routes');
-const {
-    securityHeadersExt,
-    attachSecurityContext,
-    isAdminPath,
-    isMachineRoute,
-    acceptsSession,
-    isSecureOrigin,
-    CSP_MODES
-} = require('../lib/security-headers');
+const { securityHeadersExt, attachSecurityContext, isAdminPath, isSecureOrigin, CSP_MODES } = require('../lib/security-headers');
 const { deprecationExt } = require('../lib/deprecations');
 const { errorCodeExt } = require('../lib/api-error-codes');
 const { apiCallDuration } = require('../lib/request-timing');
@@ -1638,32 +1630,6 @@ async function handleOAuthCallback(request, h) {
     });
 
     return renderRedirect(request, h, httpRedirectUrl);
-}
-
-async function registerCsrfProtection(server, secureCookie) {
-    // Web UI routes
-
-    await server.register({
-        plugin: Crumb,
-
-        options: {
-            cookieOptions: {
-                isSecure: secureCookie
-            },
-
-            skip: (request /*, h*/) => {
-                let tags = (request.route && request.route.settings && request.route.settings.tags) || [];
-
-                // A machine client holds no crumb, but a route that also takes the session cookie is
-                // reachable from a browser and keeps the check whatever its tags say
-                if (isMachineRoute(tags) && !acceptsSession(request.route.settings.auth)) {
-                    return true;
-                }
-
-                return false;
-            }
-        }
-    });
 }
 
 function registerViews(server) {
