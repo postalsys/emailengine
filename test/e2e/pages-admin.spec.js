@@ -1011,7 +1011,7 @@ test.describe('admin shell', () => {
         expect(await page.evaluate(() => document.getElementById('test-payload-btn').disabled)).toBe(false);
         // the test can send the plain probe or a sample of a real event
         expect(await page.evaluate(() => document.getElementById('test-event').disabled)).toBe(false);
-        expect(await page.locator('#test-event option').allTextContents()).toEqual(expect.arrayContaining(['a connection test', 'messageNew']));
+        expect(await page.locator('#test-event option').allTextContents()).toEqual(expect.arrayContaining(['a connection test', 'messageNew - New email']));
 
         expect(errors, errors.join('\n')).toHaveLength(0);
     });

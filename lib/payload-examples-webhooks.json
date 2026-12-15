@@ -1,11 +1,10 @@
 [
     {
         "key": "messageNew",
-        "name": "messageNew - message received",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "testaccount",
-            "date": "2022-10-17T06:42:25.056Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "path": "INBOX",
             "specialUse": "\\Inbox",
             "event": "messageNew",
@@ -13,250 +12,1104 @@
                 "id": "AAAADAAABy4",
                 "uid": 1838,
                 "path": "INBOX",
-                "date": "2022-10-17T06:42:07.000Z",
+                "date": "2026-12-15T10:24:07.000Z",
                 "flags": [],
                 "unseen": true,
-                "size": 549725,
-                "subject": "See on proovikiri 🤡",
+                "size": 85214,
+                "subject": "Delivery date for order #10482",
                 "from": {
-                    "name": "Andris Reinman",
-                    "address": "andris.reinman@gmail.com"
+                    "name": "John Smith",
+                    "address": "john.smith@example.net"
                 },
                 "replyTo": [
                     {
-                        "name": "Andris Reinman",
-                        "address": "andris.reinman@gmail.com"
+                        "name": "John Smith",
+                        "address": "john.smith@example.net"
                     }
                 ],
                 "sender": {
-                    "name": "Andris Reinman",
-                    "address": "andris.reinman@gmail.com"
+                    "name": "John Smith",
+                    "address": "john.smith@example.net"
                 },
                 "to": [
                     {
-                        "name": "andris",
-                        "address": "andris@example.com"
+                        "name": "Jane Doe",
+                        "address": "jane.doe@example.com"
+                    }
+                ],
+                "cc": [
+                    {
+                        "name": "Sales",
+                        "address": "sales@example.com"
                     }
                 ],
                 "attachments": [
                     {
                         "id": "AAAADAAABy4y",
-                        "contentType": "image/png",
-                        "encodedSize": 546048,
-                        "filename": "Screenshot 2022-10-16 at 13.11.32.png",
+                        "contentType": "application/pdf",
+                        "encodedSize": 82940,
+                        "filename": "quote-10482.pdf",
                         "embedded": false,
-                        "inline": false,
-                        "contentId": "<f_l9cesh3j0>"
+                        "inline": false
                     }
                 ],
-                "messageId": "<CAPacwgyZ1iZOe=wbQS0mMsZzvuC3rJg4gv3rfLucHTP09HMkzQ@mail.gmail.com>",
+                "messageId": "<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>",
                 "headers": {
-                    "return-path": ["<andris.reinman@gmail.com>"],
-                    "delivered-to": ["andris@example.com"],
-                    "received": [
-                        "from mail-oi1-f172.google.com (mail-oi1-f172.google.com [209.85.167.172]) (using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits)) (No client certificate requested) by uvn-67-33.tll01.zonevs.eu (Postfix) with ESMTPS id EAA038220E for <andris@example.com>; Mon, 17 Oct 2022 09:42:21 +0300 (EEST)",
-                        "by mail-oi1-f172.google.com with SMTP id p127so10478619oih.9 for <andris@example.com>; Sun, 16 Oct 2022 23:42:21 -0700 (PDT)"
-                    ],
-                    "authentication-results": [
-                        "uvn-67-33.tll01.zonevs.eu; dkim=pass reason=\"2048-bit key; insecure key\" header.d=gmail.com header.i=@gmail.com header.b=b2ulrUw6; dkim-adsp=pass; dkim-atps=neutral"
-                    ],
-                    "dkim-signature": [
-                        "v=1; a=rsa-sha256; c=relaxed/relaxed; d=gmail.com; s=20210112; h=to:subject:message-id:date:from:mime-version:from:to:cc:subject :date:message-id:reply-to; bh=R48heWmmUE1QeHul/M3PSSvrO0cJVJYsPWYTsQ17vCQ=; b=b2ulrUw60eZ9eYxhl4B0Xu+mxwtvrHm0BFhJFtbzRqfkl/5KgVbTql60N+4HLKFHhL S5kJ0CUpgCA05nIeL3yYfPM2ro3C6jTSUj5zr7c3Jq/M0UUH86FUDHos+jfdrSWeQaT+ vD0Og+MMbvNouNPp59RX0kVF4l3xwqlXhUDWON+mAlZjn0bq7PKpg+JJLOtFCU/msnEr Z0Ac8YnUzQWw05j0NmUXsSGKlyUQRnWEuyGBdi85z2mqU7SZ9A1DDMU2a9kjSxwEsaaU UWZ3KefikuaEzxxyqNAEtx1F3lkBYSQh73y5B9gaoIls/NHpr31k0u/Yxs4cV9fMNvuN +67A=="
-                    ],
-                    "x-google-dkim-signature": [
-                        "v=1; a=rsa-sha256; c=relaxed/relaxed; d=1e100.net; s=20210112; h=to:subject:message-id:date:from:mime-version:x-gm-message-state :from:to:cc:subject:date:message-id:reply-to; bh=R48heWmmUE1QeHul/M3PSSvrO0cJVJYsPWYTsQ17vCQ=; b=jqi+o1yZ50Wj9vrWbrMP0ObdogQyjeNB+rNdO2qFlxDvL4dG+GDF/aOVbp3rvHCYb2 HlU2EkhHvb+V5+JrzOYGrjuW6RLwSgB/9Qv2lcmGSLR3j9Tc5W2YMnH94WQhay2P1cSp DY0hS2Jw0VwNRoahDEKoCZ+Zcc61kUv05+3B6spKWccZ9jq9wpwSmxDQrfZyKaoVfV+6 Jj1GUipj/MNm/avudYHSQswxB/hRNU6dmLk3hhO71rDB6NlxKGTshaoKl92h5oCQmydA 1VCxQE7xgmis/KVQ9UwbTAEFgR49l7rP2zSPiDaGvvKOQ5RSQQHC5WoneuTUzSBGgI/q jjZg=="
-                    ],
-                    "x-gm-message-state": ["ACrzQf17KI+R6gA33tErF8KYciRGVxJ64H+IqBSvG1M1L7sX9ca0Xvo1 pUYLNhoB/RvT0npiYaKKj7L3Iqy6irfdFl6eqbA5dS9qdSQ="],
-                    "x-google-smtp-source": ["AMsMyM6yUaKF5rRDfLG/ZO66xWfqSDV8eMjK9lgOFtsvELX56882YT2017iHocdd7OeRZ3OZP13w8yU0Uy7nOT6306s="],
-                    "x-received": [
-                        "by 2002:aca:de41:0:b0:355:2605:fed1 with SMTP id v62-20020acade41000000b003552605fed1mr4715242oig.47.1665988938752; Sun, 16 Oct 2022 23:42:18 -0700 (PDT)"
-                    ],
+                    "return-path": ["<john.smith@example.net>"],
+                    "delivered-to": ["jane.doe@example.com"],
                     "mime-version": ["1.0"],
-                    "from": ["Andris Reinman <andris.reinman@gmail.com>"],
-                    "date": ["Mon, 17 Oct 2022 09:42:07 +0300"],
-                    "message-id": ["<CAPacwgyZ1iZOe=wbQS0mMsZzvuC3rJg4gv3rfLucHTP09HMkzQ@mail.gmail.com>"],
-                    "subject": ["=?UTF-8?Q?See_on_proovikiri_=F0=9F=A4=A1?="],
-                    "to": ["andris <andris@example.com>"],
-                    "content-type": ["multipart/mixed; boundary=\"000000000000e5054305eb354628\""]
+                    "from": ["John Smith <john.smith@example.net>"],
+                    "to": ["Jane Doe <jane.doe@example.com>"],
+                    "cc": ["Sales <sales@example.com>"],
+                    "subject": ["Delivery date for order #10482"],
+                    "message-id": ["<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>"],
+                    "content-type": ["multipart/mixed; boundary=\"sample-boundary\""]
                 },
                 "text": {
                     "id": "AAAADAAABy6TkaMxLjGRozEuMpA",
                     "encodedSize": {
-                        "plain": 34,
-                        "html": 66
-                    }
+                        "plain": 108,
+                        "html": 128
+                    },
+                    "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn\n",
+                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n"
                 },
                 "seemsLikeNew": true,
+                "messageSpecialUse": "\\Inbox"
+            }
+        }
+    },
+    {
+        "key": "messageNew-gmail",
+        "name": "messageNew - Gmail API account",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "\\All",
+            "specialUse": "\\All",
+            "event": "messageNew",
+            "data": {
+                "id": "1942f0c6a7b3d851",
+                "emailId": "1942f0c6a7b3d851",
+                "threadId": "1942f0c6a7b3d851",
+                "date": "2026-12-15T10:24:07.000Z",
+                "flags": [],
+                "labels": ["\\Important", "\\Inbox"],
                 "category": "primary",
+                "unseen": true,
+                "size": 4187,
+                "subject": "Delivery date for order #10482",
+                "from": {
+                    "name": "John Smith",
+                    "address": "john.smith@example.net"
+                },
+                "to": [
+                    {
+                        "name": "Jane Doe",
+                        "address": "jane.doe@example.com"
+                    }
+                ],
+                "messageId": "<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>",
+                "text": {
+                    "id": "krAxOTQyZjBjNmE3YjNkODUxk5GhMJGhMZA",
+                    "encodedSize": {
+                        "plain": 78,
+                        "html": 98
+                    },
+                    "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482?\n\nThanks,\nJohn\n",
+                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482?</p><p>Thanks,<br>John</p>\n",
+                    "hasMore": false
+                },
+                "preview": "Hi Jane, Could you confirm the delivery date for order #10482? Thanks, John",
+                "messageSpecialUse": "\\Inbox",
+                "seemsLikeNew": true
+            }
+        }
+    },
+    {
+        "key": "messageNew-ai",
+        "name": "messageNew - With an AI summary",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "INBOX",
+            "specialUse": "\\Inbox",
+            "event": "messageNew",
+            "data": {
+                "id": "AAAADAAABy4",
+                "uid": 1838,
+                "path": "INBOX",
+                "date": "2026-12-15T10:24:07.000Z",
+                "flags": [],
+                "unseen": true,
+                "size": 85214,
+                "subject": "Delivery date for order #10482",
+                "from": {
+                    "name": "John Smith",
+                    "address": "john.smith@example.net"
+                },
+                "replyTo": [
+                    {
+                        "name": "John Smith",
+                        "address": "john.smith@example.net"
+                    }
+                ],
+                "sender": {
+                    "name": "John Smith",
+                    "address": "john.smith@example.net"
+                },
+                "to": [
+                    {
+                        "name": "Jane Doe",
+                        "address": "jane.doe@example.com"
+                    }
+                ],
+                "cc": [
+                    {
+                        "name": "Sales",
+                        "address": "sales@example.com"
+                    }
+                ],
+                "attachments": [
+                    {
+                        "id": "AAAADAAABy4y",
+                        "contentType": "application/pdf",
+                        "encodedSize": 82940,
+                        "filename": "quote-10482.pdf",
+                        "embedded": false,
+                        "inline": false
+                    }
+                ],
+                "messageId": "<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>",
+                "headers": {
+                    "return-path": ["<john.smith@example.net>"],
+                    "delivered-to": ["jane.doe@example.com"],
+                    "mime-version": ["1.0"],
+                    "from": ["John Smith <john.smith@example.net>"],
+                    "to": ["Jane Doe <jane.doe@example.com>"],
+                    "cc": ["Sales <sales@example.com>"],
+                    "subject": ["Delivery date for order #10482"],
+                    "message-id": ["<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>"],
+                    "content-type": ["multipart/mixed; boundary=\"sample-boundary\""]
+                },
+                "text": {
+                    "id": "AAAADAAABy6TkaMxLjGRozEuMpA",
+                    "encodedSize": {
+                        "plain": 108,
+                        "html": 128
+                    },
+                    "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn\n",
+                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n"
+                },
+                "seemsLikeNew": true,
                 "messageSpecialUse": "\\Inbox",
                 "summary": {
-                    "sentiment": "positive",
-                    "summary": "Request to contribute 2 to 5 euros for flowers for choir teachers and concertmaster, with excess funds used for a bouquet for the class teacher at end of the year.",
+                    "sentiment": "neutral",
+                    "summary": "John asks Jane to confirm the delivery date for order #10482 and attaches the signed quote.",
                     "shouldReply": true,
                     "riskAssessment": {
                         "risk": 1
                     },
                     "events": [
                         {
-                            "description": "Flower bouquets for choir teachers and concertmaster",
-                            "type": "event",
-                            "startTime": "2023-05-22"
+                            "description": "Delivery of order #10482",
+                            "type": "delivery",
+                            "startTime": "2026-12-21"
                         }
                     ],
                     "actions": [
                         {
-                            "description": "Contribute 2 to 5 euros for flower bouquets",
-                            "dueDate": "2023-05-22"
+                            "description": "Confirm the delivery date",
+                            "dueDate": "2026-12-17"
                         }
                     ]
-                },
-                "threadId": "617dd693-d78b-48df-bc20-6330a5b1fa85"
+                }
+            }
+        }
+    },
+    {
+        "key": "messageDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "INBOX",
+            "specialUse": "\\Inbox",
+            "event": "messageDeleted",
+            "data": {
+                "id": "AAAADAAABy4",
+                "uid": 1838
             }
         }
     },
     {
         "key": "messageUpdated",
-        "name": "messageUpdated - marked as Seen",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "testaccount",
-            "date": "2022-10-17T06:43:46.195Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "path": "INBOX",
             "specialUse": "\\Inbox",
             "event": "messageUpdated",
-            "data": { "id": "AAAADAAABy4", "uid": 1838, "changes": { "flags": { "added": ["\\Seen"], "value": ["\\Seen"] } } }
+            "data": {
+                "id": "AAAADAAABy4",
+                "uid": 1838,
+                "changes": {
+                    "flags": {
+                        "added": ["\\Seen"],
+                        "value": ["\\Seen"]
+                    }
+                }
+            }
         }
     },
     {
-        "key": "messageDeleted",
-        "name": "messageDeleted - message was deleted",
+        "key": "messageMissing",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "testaccount",
-            "date": "2022-10-17T06:44:14.660Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "path": "INBOX",
             "specialUse": "\\Inbox",
-            "event": "messageDeleted",
-            "data": { "id": "AAAADAAABy4", "uid": 1838 }
+            "event": "messageMissing",
+            "data": {
+                "id": "AAAADAAABy4",
+                "uid": 1838,
+                "missingRetries": 3,
+                "missingDelay": 5590
+            }
+        }
+    },
+    {
+        "key": "mailboxNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "Orders/2026",
+            "event": "mailboxNew",
+            "data": {
+                "path": "Orders/2026",
+                "name": "2026",
+                "specialUse": false,
+                "uidValidity": "1797330256"
+            }
+        }
+    },
+    {
+        "key": "mailboxDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "Orders/2026",
+            "event": "mailboxDeleted",
+            "data": {
+                "path": "Orders/2026",
+                "name": "2026",
+                "specialUse": false
+            }
+        }
+    },
+    {
+        "key": "mailboxReset",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "path": "INBOX",
+            "specialUse": "\\Inbox",
+            "event": "mailboxReset",
+            "data": {
+                "path": "INBOX",
+                "name": "INBOX",
+                "specialUse": "\\Inbox",
+                "uidValidity": "1797330256",
+                "reason": "uidValidityChange",
+                "prevUidValidity": "1734258256"
+            }
         }
     },
     {
         "key": "messageSent",
-        "name": "messageSent - message was relayed to SMTP server",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "testaccount",
-            "date": "2022-10-17T06:46:26.954Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "event": "messageSent",
             "data": {
                 "messageId": "<305eabf4-9538-2747-acec-dc32cb651a0e@example.com>",
                 "response": "250 2.0.0 Ok: queued as 9441D8220E",
-                "queueId": "183e4b18f0ffe977476",
-                "envelope": { "from": "andris@example.com", "to": ["missing@ethereal.email"] }
+                "queueId": "19b2104c1c5a7e3f0d2",
+                "envelope": {
+                    "from": "jane.doe@example.com",
+                    "to": ["john.smith@example.net"]
+                }
+            }
+        }
+    },
+    {
+        "key": "messageDeliveryError",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "messageDeliveryError",
+            "data": {
+                "queueId": "19b2104c1c5a7e3f0d2",
+                "envelope": {
+                    "from": "jane.doe@example.com",
+                    "to": ["john.smith@example.net"]
+                },
+                "messageId": "<305eabf4-9538-2747-acec-dc32cb651a0e@example.com>",
+                "error": "Can't send mail - all recipients were rejected: 450 4.2.0 Greylisted, try again later",
+                "errorCode": "EENVELOPE",
+                "smtpResponse": "450 4.2.0 Greylisted, try again later",
+                "smtpResponseCode": 450,
+                "smtpCommand": "RCPT TO",
+                "job": {
+                    "id": "42",
+                    "attemptsMade": 1,
+                    "attempts": 10,
+                    "nextAttempt": "2026-12-15T10:24:28.412Z"
+                }
+            }
+        }
+    },
+    {
+        "key": "messageFailed",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "messageFailed",
+            "data": {
+                "messageId": "<305eabf4-9538-2747-acec-dc32cb651a0e@example.com>",
+                "queueId": "19b2104c1c5a7e3f0d2",
+                "error": "Error: Invalid login: 535 5.7.8 Error: authentication failed"
             }
         }
     },
     {
         "key": "messageBounce",
-        "name": "messageBounce -  a bounce email was received",
         "content": {
-            "serviceUrl": "https://localdev.kreata.ee",
-            "account": "testaccount",
-            "date": "2022-10-17T06:46:29.436Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "event": "messageBounce",
             "data": {
-                "bounceMessage": "AAAAAQAABy8",
-                "recipient": "missing@ethereal.email",
+                "bounceMessage": "AAAADAAABy8",
+                "recipient": "john.smith@example.net",
                 "action": "failed",
-                "response": { "source": "smtp", "message": "550 No such user here", "status": "5.0.0" },
-                "mta": "mx.ethereal.email",
+                "response": {
+                    "source": "smtp",
+                    "message": "550 5.1.1 The email account that you tried to reach does not exist",
+                    "status": "5.1.1",
+                    "category": "user_unknown",
+                    "recommendedAction": "remove"
+                },
+                "mta": "mx.example.net",
                 "queueId": "9441D8220E",
                 "messageId": "<305eabf4-9538-2747-acec-dc32cb651a0e@example.com>",
                 "messageHeaders": {
-                    "return-path": ["<andris@example.com>"],
-                    "received": [
-                        "from emailengine.srv.dev (srv-01.srv.dev [141.94.68.31])\r\n\t(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))\r\n\t(No client certificate requested)\r\n\t(Authenticated sender: andris@example.com)\r\n\tby uvn-67-33.tll01.zonevs.eu (Postfix) with ESMTPSA id 9441D8220E\r\n\tfor <missing@ethereal.email>; Mon, 17 Oct 2022 09:46:26 +0300 (EEST)"
-                    ],
-                    "dkim-signature": [
-                        "v=1; a=rsa-sha256; c=relaxed/simple; d=example.com; s=default;\r\n\tt=1665989186; bh=MVuXW9A1pf6LI/KzsMmIVvjzG8yUij+Kh4uM8TR4g0s=;\r\n\th=From:To:Subject:Date;\r\n\tb=52NDCUhL0Q48mmBA7vLZkN4cGj6DpwexWXsGtS3mw4mRcU8siwSLpUu06suHgqB6o\r\n\t NdMexiz0Rc3sSuVRNDttCBGa1KA8yFgfW7P5Ynw1V/m4Pl05l9nIrIkHKalixYjw/7\r\n\t texO6zW36puvkaaQvZMtWqKKasVMZEj3Ax0lyjYw="
-                    ],
-                    "content-type": ["multipart/alternative;\r\n boundary=\"--_NmP-96ee253fdf704e6a-Part_1\""],
-                    "from": ["Andris Ekiri <andris@example.com>"],
-                    "to": ["Missing Accoint <missing@ethereal.email>"],
-                    "subject": ["Test message"],
+                    "return-path": ["<jane.doe@example.com>"],
+                    "from": ["Jane Doe <jane.doe@example.com>"],
+                    "to": ["John Smith <john.smith@example.net>"],
+                    "subject": ["Re: Delivery date for order #10482"],
                     "message-id": ["<305eabf4-9538-2747-acec-dc32cb651a0e@example.com>"],
-                    "date": ["Mon, 17 Oct 2022 06:46:25 +0000"],
                     "mime-version": ["1.0"]
                 }
             }
         }
     },
     {
-        "key": "trackOpen",
-        "name": "trackOpen - tracking beacon was loaded",
+        "key": "messageComplaint",
         "content": {
-            "account": "testaccount",
-            "date": "2022-10-17T06:56:01.430Z",
-            "event": "trackOpen",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "messageComplaint",
             "data": {
-                "messageId": "<0ee381d9-581a-2a57-6038-15e64c76f108@example.com>",
-                "remoteAddress": "127.0.0.1",
-                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36"
+                "complaintMessage": "AAAADAAABzE",
+                "arf": {
+                    "source": "Hotmail",
+                    "feedbackType": "abuse",
+                    "abuseType": "complaint",
+                    "originalMailFrom": "newsletter@example.com",
+                    "originalRcptTo": ["john.smith@example.net"],
+                    "sourceIp": "203.0.113.25",
+                    "arrivalDate": "2026-12-15T10:23:51.000Z"
+                },
+                "headers": {
+                    "messageId": "<b3c9a6d0-41f2-4d7e-8a35-6f1e0c2d9b77@example.com>",
+                    "from": "newsletter@example.com",
+                    "to": ["john.smith@example.net"],
+                    "subject": "Your weekly newsletter",
+                    "date": "2026-12-15T09:01:34.000Z"
+                }
             }
         }
     },
     {
-        "key": "trackClick",
-        "name": "trackClick - click tracking beacon was loaded",
+        "key": "accountAdded",
         "content": {
-            "account": "testaccount",
-            "date": "2022-10-17T06:56:27.882Z",
-            "event": "trackClick",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "accountAdded",
             "data": {
-                "messageId": "<0ee381d9-581a-2a57-6038-15e64c76f108@example.com>",
-                "url": "http://kreata.ee",
-                "remoteAddress": "127.0.0.1",
-                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36"
+                "account": "sample-account"
+            }
+        }
+    },
+    {
+        "key": "accountInitialized",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "accountInitialized",
+            "data": {
+                "initialized": true
+            }
+        }
+    },
+    {
+        "key": "accountDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "accountDeleted",
+            "data": {
+                "account": "sample-account"
+            }
+        }
+    },
+    {
+        "key": "authenticationError",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "authenticationError",
+            "data": {
+                "response": "Invalid credentials (Failure)",
+                "serverResponseCode": "AUTHENTICATIONFAILED"
             }
         }
     },
     {
         "key": "authenticationSuccess",
-        "name": "authenticationSuccess - IMAP session was established",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "163",
-            "date": "2022-10-17T06:49:22.157Z",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
             "event": "authenticationSuccess",
-            "data": { "user": "andris@example.com" }
+            "data": {
+                "user": "jane.doe@example.com"
+            }
         }
     },
     {
-        "key": "messageComplaint",
-        "name": "messageComplaint",
+        "key": "connectError",
         "content": {
-            "serviceUrl": "https://emailengine.srv.dev",
-            "account": "testaccount",
-            "date": "2022-10-17T07:06:11.697Z",
-            "event": "messageComplaint",
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "connectError",
             "data": {
-                "complaintMessage": "AAAAAQAABzE",
-                "arf": {
-                    "source": "Hotmail",
-                    "feedbackType": "abuse",
-                    "abuseType": "complaint",
-                    "originalMailFrom": "andris.reinman@gmail.com",
-                    "originalRcptTo": ["andris.reinman@hotmail.com"],
-                    "sourceIp": "127.0.0.1",
-                    "arrivalDate": "2022-10-17T07:06:35.021Z"
+                "response": "connect ECONNREFUSED 192.0.2.10:993",
+                "serverResponseCode": "ECONNREFUSED"
+            }
+        }
+    },
+    {
+        "key": "trackOpen",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "trackOpen",
+            "data": {
+                "messageId": "<b3c9a6d0-41f2-4d7e-8a35-6f1e0c2d9b77@example.com>",
+                "remoteAddress": "203.0.113.42",
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+            }
+        }
+    },
+    {
+        "key": "trackClick",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "trackClick",
+            "data": {
+                "messageId": "<b3c9a6d0-41f2-4d7e-8a35-6f1e0c2d9b77@example.com>",
+                "url": "https://example.com/offers/winter",
+                "remoteAddress": "203.0.113.42",
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+            }
+        }
+    },
+    {
+        "key": "listUnsubscribe",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "listUnsubscribe",
+            "data": {
+                "recipient": "john.smith@example.net",
+                "messageId": "<b3c9a6d0-41f2-4d7e-8a35-6f1e0c2d9b77@example.com>",
+                "listId": "weekly-newsletter",
+                "remoteAddress": "203.0.113.42",
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+            }
+        }
+    },
+    {
+        "key": "listSubscribe",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "listSubscribe",
+            "data": {
+                "recipient": "john.smith@example.net",
+                "messageId": "<b3c9a6d0-41f2-4d7e-8a35-6f1e0c2d9b77@example.com>",
+                "listId": "weekly-newsletter",
+                "remoteAddress": "203.0.113.42",
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+            }
+        }
+    },
+    {
+        "key": "exportCompleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "exportCompleted",
+            "data": {
+                "exportId": "exp_5f2c9a7be1d04386a2c7f0b9",
+                "folders": ["INBOX", "\\Sent"],
+                "startDate": "2026-11-15T00:00:00.000Z",
+                "endDate": "2026-12-15T00:00:00.000Z",
+                "messagesExported": 1495,
+                "messagesSkipped": 5,
+                "bytesWritten": 104857600,
+                "duration": 125000,
+                "expiresAt": "2026-12-16T10:22:13.412Z"
+            }
+        }
+    },
+    {
+        "key": "exportFailed",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "exportFailed",
+            "data": {
+                "exportId": "exp_5f2c9a7be1d04386a2c7f0b9",
+                "error": "Connection reset by peer",
+                "errorCode": "ECONNRESET",
+                "phase": "exporting",
+                "messagesExported": 842,
+                "messagesQueued": 1500
+            }
+        }
+    },
+    {
+        "key": "oauthSecretExpiring",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": null,
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "oauthSecretExpiring",
+            "data": {
+                "app": "AAABhaBPHscAAAAH",
+                "name": "Microsoft 365 production",
+                "provider": "outlook",
+                "expiresAt": "2027-01-14T09:00:00.000Z",
+                "daysLeft": 30,
+                "level": "warning",
+                "source": "graph"
+            }
+        }
+    },
+    {
+        "key": "calendarEventNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarEventNew",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar=",
+                "id": "AAMkAGI2SampleEvent=",
+                "uid": "040000008200E00074C5B7101A82E00800000000A1B2C3D4",
+                "type": "single",
+                "seriesId": null,
+                "recurrenceId": null,
+                "status": "confirmed",
+                "title": "Delivery planning for order #10482",
+                "description": "Agree on the delivery date and the contact on site.",
+                "location": "Room 4.12",
+                "start": {
+                    "dateTime": "2026-12-17T09:00:00.000Z",
+                    "timeZone": "Europe/Tallinn"
                 },
-                "headers": {
-                    "messageId": "<57f34982-43cc-6534-40f9-0f72f1c8a158@gmail.com>",
-                    "from": "andris.reinman@gmail.com",
-                    "to": ["andris.reinman@hotmail.com"],
-                    "subject": "Don't let your brand idea die!",
-                    "date": "2022-10-17T07:06:34.000Z"
+                "end": {
+                    "dateTime": "2026-12-17T09:30:00.000Z",
+                    "timeZone": "Europe/Tallinn"
+                },
+                "allDay": false,
+                "organizer": {
+                    "name": "Jane Doe",
+                    "address": "jane.doe@example.com"
+                },
+                "attendees": [
+                    {
+                        "name": "John Smith",
+                        "address": "john.smith@example.net",
+                        "role": "required",
+                        "status": "needs-action"
+                    }
+                ],
+                "self": {
+                    "organizer": true,
+                    "status": "accepted"
+                },
+                "busy": true,
+                "visibility": "default",
+                "reminders": [
+                    {
+                        "minutesBefore": 15
+                    }
+                ],
+                "conference": {
+                    "provider": "teamsForBusiness",
+                    "url": "https://teams.example.com/meet/sample"
+                },
+                "created": "2026-12-15T10:24:11Z",
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleEventV1",
+                "providerData": {
+                    "graph": {
+                        "showAs": "busy",
+                        "sensitivity": "normal",
+                        "categories": [],
+                        "webLink": "https://outlook.example.com/calendar/item/sample"
+                    }
                 }
+            }
+        }
+    },
+    {
+        "key": "calendarEventUpdated",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarEventUpdated",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar=",
+                "id": "AAMkAGI2SampleEvent=",
+                "uid": "040000008200E00074C5B7101A82E00800000000A1B2C3D4",
+                "type": "single",
+                "seriesId": null,
+                "recurrenceId": null,
+                "status": "confirmed",
+                "title": "Delivery planning for order #10482",
+                "description": "Agree on the delivery date and the contact on site.",
+                "location": "Room 4.12",
+                "start": {
+                    "dateTime": "2026-12-17T09:00:00.000Z",
+                    "timeZone": "Europe/Tallinn"
+                },
+                "end": {
+                    "dateTime": "2026-12-17T09:30:00.000Z",
+                    "timeZone": "Europe/Tallinn"
+                },
+                "allDay": false,
+                "organizer": {
+                    "name": "Jane Doe",
+                    "address": "jane.doe@example.com"
+                },
+                "attendees": [
+                    {
+                        "name": "John Smith",
+                        "address": "john.smith@example.net",
+                        "role": "required",
+                        "status": "accepted"
+                    }
+                ],
+                "self": {
+                    "organizer": true,
+                    "status": "accepted"
+                },
+                "busy": true,
+                "visibility": "default",
+                "reminders": [
+                    {
+                        "minutesBefore": 15
+                    }
+                ],
+                "conference": {
+                    "provider": "teamsForBusiness",
+                    "url": "https://teams.example.com/meet/sample"
+                },
+                "created": "2026-12-14T08:11:02Z",
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleEventV2",
+                "providerData": {
+                    "graph": {
+                        "showAs": "busy",
+                        "sensitivity": "normal",
+                        "categories": [],
+                        "webLink": "https://outlook.example.com/calendar/item/sample"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "key": "calendarEventDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarEventDeleted",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar=",
+                "id": "AAMkAGI2SampleEvent=",
+                "uid": "040000008200E00074C5B7101A82E00800000000A1B2C3D4",
+                "title": "Delivery planning for order #10482",
+                "start": {
+                    "dateTime": "2026-12-17T09:00:00.000Z",
+                    "timeZone": "Europe/Tallinn"
+                }
+            }
+        }
+    },
+    {
+        "key": "calendarNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarNew",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar=",
+                "name": "Deliveries"
+            }
+        }
+    },
+    {
+        "key": "calendarDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarDeleted",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar=",
+                "name": "Deliveries"
+            }
+        }
+    },
+    {
+        "key": "calendarReset",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "calendarReset",
+            "data": {
+                "calendar": "AAMkAGI2SampleCalendar="
+            }
+        }
+    },
+    {
+        "key": "contactNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "contactNew",
+            "data": {
+                "addressBook": "AAMkAGI2SampleContacts=",
+                "id": "AAMkAGI2SampleContact=",
+                "uid": "AAMkAGI2SampleContact=",
+                "name": {
+                    "given": "John",
+                    "family": "Smith",
+                    "full": "John Smith"
+                },
+                "emails": [
+                    {
+                        "address": "john.smith@example.net"
+                    }
+                ],
+                "phones": [
+                    {
+                        "type": "work",
+                        "number": "+1 555 010 0142"
+                    }
+                ],
+                "addresses": [
+                    {
+                        "type": "work",
+                        "street": "12 Harbour Street",
+                        "locality": "Springfield",
+                        "postalCode": "01101",
+                        "country": "United States"
+                    }
+                ],
+                "urls": [],
+                "groups": ["Customers"],
+                "created": "2026-12-15T10:24:11Z",
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleContactV1",
+                "organization": {
+                    "name": "Example Supplies",
+                    "title": "Purchasing manager"
+                }
+            }
+        }
+    },
+    {
+        "key": "contactUpdated",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "contactUpdated",
+            "data": {
+                "addressBook": "AAMkAGI2SampleContacts=",
+                "id": "AAMkAGI2SampleContact=",
+                "uid": "AAMkAGI2SampleContact=",
+                "name": {
+                    "given": "John",
+                    "family": "Smith",
+                    "full": "John Smith"
+                },
+                "emails": [
+                    {
+                        "address": "john.smith@example.net"
+                    }
+                ],
+                "phones": [
+                    {
+                        "type": "work",
+                        "number": "+1 555 010 0142"
+                    },
+                    {
+                        "type": "cell",
+                        "number": "+1 555 010 0177"
+                    }
+                ],
+                "addresses": [
+                    {
+                        "type": "work",
+                        "street": "12 Harbour Street",
+                        "locality": "Springfield",
+                        "postalCode": "01101",
+                        "country": "United States"
+                    }
+                ],
+                "urls": [],
+                "groups": ["Customers"],
+                "created": "2026-12-01T08:11:02Z",
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleContactV2",
+                "organization": {
+                    "name": "Example Supplies",
+                    "title": "Purchasing manager"
+                }
+            }
+        }
+    },
+    {
+        "key": "contactDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "contactDeleted",
+            "data": {
+                "id": "AAMkAGI2SampleContact=",
+                "addressBook": "AAMkAGI2SampleContacts=",
+                "name": "John Smith"
+            }
+        }
+    },
+    {
+        "key": "addressBookNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "addressBookNew",
+            "data": {
+                "addressBook": "AAMkAGI2SampleContacts=",
+                "name": "Customers"
+            }
+        }
+    },
+    {
+        "key": "addressBookDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "addressBookDeleted",
+            "data": {
+                "addressBook": "AAMkAGI2SampleContacts=",
+                "name": "Customers"
+            }
+        }
+    },
+    {
+        "key": "addressBookReset",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "addressBookReset",
+            "data": {
+                "addressBook": "AAMkAGI2SampleContacts="
+            }
+        }
+    },
+    {
+        "key": "taskNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskNew",
+            "data": {
+                "taskList": "AAMkAGI2SampleTasks=",
+                "id": "AAMkAGI2SampleTask=",
+                "title": "Confirm the delivery date for order #10482",
+                "notes": "John is waiting for an answer.",
+                "status": "needsAction",
+                "due": {
+                    "date": "2026-12-17"
+                },
+                "completed": null,
+                "priority": "high",
+                "parentId": null,
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleTaskV1"
+            }
+        }
+    },
+    {
+        "key": "taskUpdated",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskUpdated",
+            "data": {
+                "taskList": "AAMkAGI2SampleTasks=",
+                "id": "AAMkAGI2SampleTask=",
+                "title": "Confirm the delivery date for order #10482",
+                "notes": "John is waiting for an answer.",
+                "status": "completed",
+                "due": {
+                    "date": "2026-12-17"
+                },
+                "completed": "2026-12-15T10:24:11.000Z",
+                "priority": "high",
+                "parentId": null,
+                "updated": "2026-12-15T10:24:11Z",
+                "etag": "SampleTaskV2"
+            }
+        }
+    },
+    {
+        "key": "taskDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskDeleted",
+            "data": {
+                "id": "AAMkAGI2SampleTask=",
+                "taskList": "AAMkAGI2SampleTasks=",
+                "title": "Confirm the delivery date for order #10482"
+            }
+        }
+    },
+    {
+        "key": "taskListNew",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskListNew",
+            "data": {
+                "taskList": "AAMkAGI2SampleTasks=",
+                "name": "Orders"
+            }
+        }
+    },
+    {
+        "key": "taskListDeleted",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskListDeleted",
+            "data": {
+                "taskList": "AAMkAGI2SampleTasks=",
+                "name": "Orders"
+            }
+        }
+    },
+    {
+        "key": "taskListReset",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "taskListReset",
+            "data": {
+                "taskList": "AAMkAGI2SampleTasks="
+            }
+        }
+    },
+    {
+        "key": "accountScopesMissing",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "accountScopesMissing",
+            "data": {
+                "feature": "calendar"
+            }
+        }
+    },
+    {
+        "key": "pimSyncError",
+        "content": {
+            "serviceUrl": "https://emailengine.example.com",
+            "account": "sample-account",
+            "date": "2026-12-15T10:24:18.412Z",
+            "event": "pimSyncError",
+            "data": {
+                "feature": "contacts",
+                "code": "IndexLimitExceeded",
+                "error": "The contacts index of this account holds 50001 items, over the limit of 50000"
             }
         }
     }

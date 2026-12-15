@@ -158,8 +158,12 @@
         <div>
             <label class="label-text" for="filter-test-event">Example event</label>
             <select class="select w-full max-w-sm" id="filter-test-event">
-                {{#each examplePayloadOptions}}
-                <option value="{{key}}">{{name}}</option>
+                {{#each examplePayloadGroups}}
+                <optgroup label="{{label}}">
+                    {{#each options}}
+                    <option value="{{value}}">{{label}}</option>
+                    {{/each}}
+                </optgroup>
                 {{/each}}
             </select>
         </div>

@@ -6,7 +6,17 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { testEventBody, testEventPayload, routeTestBody, samplePayloads, testEventSchema, SAMPLE_EVENTS, TEST_EVENT_CHOICES } = require('../lib/webhook-test');
+const {
+    testEventBody,
+    testEventPayload,
+    routeTestBody,
+    samplePayloads,
+    sampleOptions,
+    testEventSchema,
+    SAMPLE_EVENTS,
+    TEST_EVENT_CHOICES
+} = require('../lib/webhook-test');
+const { eventSchema, contactSchema, taskSchema } = require('../lib/pim/schemas');
 const { compileFilter } = require('../lib/webhook-filter');
 const consts = require('../lib/consts');
 
@@ -32,7 +42,11 @@ test('the plain probe is the default and keeps its shape', () => {
 
 test('every sample is a real event of this build, sent as from this instance now, and marked as a test', () => {
     const known = new Set(consts.listWebhookEvents().map(entry => entry.name));
-    assert.ok(SAMPLE_EVENTS.includes('messageNew'));
+    assert.deepStrictEqual(
+        [...known].filter(name => !SAMPLE_EVENTS.includes(name)),
+        [],
+        'every event has a sample'
+    );
     assert.strictEqual(new Set(SAMPLE_EVENTS).size, SAMPLE_EVENTS.length, 'one sample per event, or the choice is ambiguous');
     assert.deepStrictEqual(TEST_EVENT_CHOICES, ['test'].concat(SAMPLE_EVENTS));
 
@@ -45,9 +59,7 @@ test('every sample is a real event of this build, sent as from this instance now
         assert.strictEqual(payload.test, true);
         assert.notStrictEqual(payload.account, 'a-real-account');
         assert.ok(Date.parse(payload.date) >= before - 1000, `${event} is dated now`);
-        if ('serviceUrl' in payload) {
-            assert.strictEqual(payload.serviceUrl, SERVICE_URL);
-        }
+        assert.strictEqual(payload.serviceUrl, SERVICE_URL);
     }
 
     // what a messageNew receiver reads
@@ -68,8 +80,8 @@ test('a sample is a copy: one test never changes the next, nor the examples the 
 });
 
 test('an event without a sample is refused, by the schema before anything is built', () => {
-    assert.throws(() => testEventPayload(SERVICE_URL, null, 'accountDeleted'), /No sample/);
-    assert.ok(testEventSchema.validate('accountDeleted').error);
+    assert.throws(() => testEventPayload(SERVICE_URL, null, 'noSuchEvent'), /No sample/);
+    assert.ok(testEventSchema.validate('noSuchEvent').error);
     assert.ok(testEventSchema.validate('constructor').error);
     assert.strictEqual(testEventSchema.validate(undefined).value, 'test');
     assert.strictEqual(testEventSchema.validate('messageNew').value, 'messageNew');
@@ -97,4 +109,62 @@ test('a route sends a sample through its own output, and the plain probe as it i
     // the probe is not an event the route's output was written for
     const probe = testEventPayload(SERVICE_URL, 'acc1');
     assert.deepStrictEqual(JSON.parse(await routeTestBody(handler, probe)), probe);
+});
+
+test('the dates of a sample move with it', () => {
+    const now = Date.parse('2031-03-04T05:06:07.089Z');
+    const sample = key => samplePayloads(SERVICE_URL, now).find(entry => entry.key === key).content;
+
+    const message = sample('messageNew');
+    assert.strictEqual(message.date, new Date(now).toISOString());
+    const age = now - Date.parse(message.data.date);
+    assert.ok(age > 0 && age < 60 * 1000, 'the message arrived moments before its event');
+
+    // a meeting stays in the future and on the minute
+    const meeting = sample('calendarEventNew').data;
+    assert.match(meeting.start.dateTime, /^2031-03-0[56]T09:00:00\.000Z$/);
+    assert.strictEqual(Date.parse(meeting.end.dateTime) - Date.parse(meeting.start.dateTime), 30 * 60 * 1000);
+    assert.match(meeting.created, /^2031-03-04T05:05:59Z$/, 'the precision is kept');
+    assert.match(sample('taskNew').data.due.date, /^2031-03-0[56]$/);
+    assert.ok(Date.parse(sample('messageDeliveryError').data.job.nextAttempt) > now);
+    assert.ok(Date.parse(sample('exportCompleted').data.expiresAt) > now);
+});
+
+test('the samples name nobody and nothing real', () => {
+    const text = JSON.stringify(samplePayloads(SERVICE_URL));
+    const hosts = [...text.matchAll(/(?:@|https?:\/\/)([a-z0-9.-]+\.[a-z]+)/gi)].map(match => match[1]);
+    assert.ok(hosts.length > 10);
+    assert.deepStrictEqual(
+        hosts.filter(host => !/(^|\.)example\.(com|net|org)$/.test(host)),
+        []
+    );
+    for (const [address] of text.matchAll(/\b\d{1,3}(?:\.\d{1,3}){3}\b(?! Safari)/g)) {
+        assert.match(address, /^(192\.0\.2|198\.51\.100|203\.0\.113)\.|^142\.0\.0\.0$/, address);
+    }
+});
+
+test('calendar, contact and task samples have the shape the API documents', () => {
+    const data = key => samplePayloads(SERVICE_URL).find(entry => entry.key === key).content.data;
+    for (const [schema, keys] of [
+        [eventSchema, ['calendarEventNew', 'calendarEventUpdated']],
+        [contactSchema, ['contactNew', 'contactUpdated']],
+        [taskSchema, ['taskNew', 'taskUpdated']]
+    ]) {
+        for (const key of keys) {
+            assert.ifError(schema.validate(data(key), { convert: false }).error);
+        }
+    }
+});
+
+test('the sample choices are grouped like the event pickers, variants only where a key can be used', () => {
+    const values = variants => sampleOptions(variants).flatMap(group => group.options.map(option => option.value));
+    assert.deepStrictEqual(values().sort(), [...SAMPLE_EVENTS].sort());
+    assert.deepStrictEqual(
+        values(true).sort(),
+        samplePayloads(SERVICE_URL)
+            .map(entry => entry.key)
+            .sort()
+    );
+    assert.strictEqual(values(true)[0], 'messageNew', 'the plain new email is what the form opens with');
+    assert.ok(!('summary' in testEventPayload(SERVICE_URL, null, 'messageNew').data));
 });

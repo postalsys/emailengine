@@ -43,13 +43,16 @@ class="mb-1"}}
             <div class="flex flex-wrap items-center gap-2">
                 {{!-- what the test posts: the plain probe, or a sample of a real event --}}
                 <label class="text-sm text-base-content/70" for="test-event">Test with</label>
-                <select class="select select-sm w-auto webhooks-status" id="test-event">
+                <select class="select select-sm w-64 max-w-full webhooks-status" id="test-event">
                     <option value="test">a connection test</option>
-                    <optgroup label="a sample event, marked as a test">
-                        {{#each sampleEvents}}
-                        <option value="{{this}}">{{this}}</option>
+                    {{!-- sample events, marked as a test in the body --}}
+                    {{#each sampleEventGroups}}
+                    <optgroup label="{{label}}">
+                        {{#each options}}
+                        <option value="{{value}}">{{label}}</option>
                         {{/each}}
                     </optgroup>
+                    {{/each}}
                 </select>
                 {{> ui/btn label="Send test webhook" variant="primary" style="soft" size="sm"
                 icon="icon-[tabler--cloud-upload]" id="test-payload-btn" class="webhooks-status"}}

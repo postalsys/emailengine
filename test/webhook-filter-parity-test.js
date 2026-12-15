@@ -19,7 +19,8 @@ registerRedisTeardown(redis);
 
 // The corpus: each example payload as shipped, then messageNew in the shapes routing cares about
 function corpus() {
-    const payloads = examples.map(entry => entry.content);
+    // an event about the instance carries no account, and the documented scripts read it as a string
+    const payloads = examples.map(entry => entry.content).filter(content => content.account);
     const base = examples.find(entry => entry.key === 'messageNew').content;
 
     const senders = ['boss@important-domain.com', 'Boss@Important-Domain.com', 'boss@important-domain.com.evil.test', 'friend@example.org'];

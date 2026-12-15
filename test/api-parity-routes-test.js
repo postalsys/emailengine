@@ -202,7 +202,7 @@ test('admin parity routes', async t => {
         assert.equal(probed.result.event, 'test');
         assert.equal(JSON.parse(receiver.getCaptured().body.toString()).event, 'test');
 
-        const noSample = await server.inject({ method: 'POST', url: '/v1/webhooks/test', payload: { event: 'accountDeleted' } });
+        const noSample = await server.inject({ method: 'POST', url: '/v1/webhooks/test', payload: { event: 'noSuchEvent' } });
         assert.equal(noSample.statusCode, 400);
 
         const failing = await startCapturingServer(res => {
