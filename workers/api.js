@@ -267,7 +267,7 @@ const CORS_CONFIG = !CORS_ORIGINS
           // unless they are allowed here (lib/mcp/protocol.js isAllowedOrigin admits the origin,
           // this admits the headers).
           additionalHeaders: ['X-EE-Timeout', 'MCP-Protocol-Version', 'Mcp-Method', 'Mcp-Name', 'Mcp-Session-Id'],
-          additionalExposedHeaders: ['Accept'],
+          additionalExposedHeaders: ['Accept', 'X-Request-Id'],
           preflightStatusCode: 204,
           maxAge:
               getDuration(readEnvValue('EENGINE_CORS_MAX_AGE') || (config.cors && config.cors.maxAge), {
@@ -1789,6 +1789,9 @@ function registerResponseExtensions(server) {
     // After preResponse on purpose: it replaces an error response with the rendered error page
     // or a JSON body, and the headers have to land on whatever is actually sent
     server.ext('onPreResponse', securityHeadersExt({ cspMode: CSP_MODE }));
+
+    // The id the request's log records carry, on every response, errors included
+    server.ext('onPreResponse', requestLogger.requestIdExt);
 
     // Deprecation, Sunset and Link on the routes that declare plugins.deprecation, also after
     // preResponse for the same reason

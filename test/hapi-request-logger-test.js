@@ -28,6 +28,7 @@ async function startServer(routes) {
 
     const server = Hapi.server({ port: 0, host: '127.0.0.1' });
     await server.register({ plugin: requestLogger, options: { logger: base.child({ component: 'api' }, { redact: REDACTED_LOG_KEYS }) } });
+    server.ext('onPreResponse', requestLogger.requestIdExt);
     server.route(routes);
     await server.start();
 
@@ -121,6 +122,25 @@ test('request logger', async t => {
         const serialized = JSON.stringify(records);
         assert.ok(!serialized.includes('secret-token'));
         assert.ok(!serialized.includes('secret-cookie'));
+    });
+
+    await t.test('returns the request id of the log records in X-Request-Id, on errors too', async () => {
+        const seen = new Set();
+        for (const [path, status] of [
+            ['/ok/77', 200],
+            ['/boom', 500],
+            ['/no-such-route', 404]
+        ]) {
+            const res = await fetch(`${url}${path}`);
+            assert.strictEqual(res.status, status);
+            const id = res.headers.get('x-request-id');
+            // an id of our own: hapi's carries the host name and the process id
+            assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, path);
+            const record = await waitFor(records, isResponse(path));
+            assert.strictEqual(record.req.id, id, path);
+            seen.add(id);
+        }
+        assert.strictEqual(seen.size, 3);
     });
 
     await t.test('logs each response with status, timing and the same request id', async () => {
