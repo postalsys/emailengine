@@ -117,7 +117,7 @@
         "@iconify-json/tabler": "1.2.52",
         "@iconify/tailwind4": "1.2.3",
         "@playwright/test": "1.63.0",
-        "@postalsys/ee-client": "2.0.1",
+        "@postalsys/ee-client": "2.1.0",
         "@simplewebauthn/browser": "14.2.0",
         "@tailwindcss/cli": "4.3.5",
         "ace-builds": "1.45.2",

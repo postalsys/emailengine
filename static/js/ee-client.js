@@ -119,7 +119,8 @@ const ICON_PATHS = {
     listOrdered:
         '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-    more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'
+    more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
 };
 
 // Escapes text for HTML element content and quoted attribute values
@@ -407,6 +408,17 @@ function textToEditorHtml(text) {
 // much larger than this anyway. Hosts that know their limit pass maxAttachmentSize.
 const DEFAULT_MAX_ATTACHMENT_SIZE = 25 * 1024 * 1024;
 
+// The renderings of a message body the viewer can switch between: the sanitized original, the same
+// with the quoted history, signature and disclaimer removed by EmailEngine (newContentOnly), and the
+// Markdown an integration or AI model would get (textType=markdown), shown as source
+const BODY_VIEWS = ['original', 'new', 'markdown'];
+const BODY_VIEW_LABELS = { original: 'Original', new: 'New content', markdown: 'Markdown' };
+const BODY_VIEW_TITLES = {
+    original: 'The message as it was sent',
+    new: 'Only what the sender wrote this time, without quoted history and signatures',
+    markdown: 'The message as Markdown, the way an integration or AI model receives it'
+};
+
 // What a compose form address has to look like before it is sent. Deliberately loose: the
 // server validates properly, this only catches a name typed without its address.
 const ADDRESS_PATTERN = /^[^\s@<>",;]+@[^\s@<>",;]+$/;
@@ -554,6 +566,18 @@ export class EmailEngineClient {
             this.darkMode = options.darkMode;
         }
         this.showDarkModeToggle = options.showDarkModeToggle !== false;
+
+        // Which body views the viewer offers (bodyViews) and which one it opens with. The reader's
+        // last choice is remembered and wins over defaultBodyView, the same as the page size
+        const offered = Array.isArray(options.bodyViews) ? options.bodyViews.filter(view => BODY_VIEWS.includes(view)) : BODY_VIEWS;
+        this.bodyViews = offered.length ? [...new Set(offered)] : ['original'];
+        const storedBodyView = typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('ee-client-body-view') : null;
+        this.bodyView = [storedBodyView, options.defaultBodyView, this.bodyViews[0]].find(view => this.bodyViews.includes(view));
+        // Set when the server answers a body view request with a 400: an EmailEngine older than the
+        // views. The switch is hidden from then on and every message opens as the original
+        this._bodyViewsUnsupported = false;
+        // Loaded body views, `${id}\n${view}` -> Promise, emptied when another message opens
+        this._bodyViewCache = new Map();
 
         // The nonce a Content-Security-Policy page hands the widget so the <style> element
         // createStyles() appends passes a style-src-elem directive without 'unsafe-inline'
@@ -744,6 +768,7 @@ export class EmailEngineClient {
     }
 
     async loadMessage(messageId) {
+        this._bodyViewCache.clear();
         this._setView('message');
         this._setPaneHtml('.ee-message-viewer', `${this._messageToolbar()}<div class="ee-loading">Loading message...</div>`);
 
@@ -1990,6 +2015,90 @@ export class EmailEngineClient {
                 overflow-wrap: anywhere;
             }
 
+            .ee-body-views {
+                display: inline-flex;
+                margin-bottom: 10px;
+                border: 1px solid #d0d4d9;
+                border-radius: 6px;
+                overflow: hidden;
+            }
+
+            .ee-body-view {
+                padding: 0 12px;
+                height: 28px;
+                border: 0;
+                border-inline-start: 1px solid #d0d4d9;
+                background: white;
+                color: #333;
+                font-family: inherit;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+
+            .ee-body-view:first-child {
+                border-inline-start: 0;
+            }
+
+            .ee-body-view:hover:not(.ee-active) {
+                background: #f0f0f0;
+            }
+
+            .ee-body-view.ee-active {
+                background: color-mix(in srgb, var(--_accent) 12%, white);
+                color: var(--_accent-hover);
+            }
+
+            .ee-body-view:focus-visible {
+                outline: 2px solid var(--_accent);
+                outline-offset: -2px;
+            }
+
+            .ee-body-view-note {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 12px;
+                font-size: 13px;
+                color: #666;
+            }
+
+            .ee-body-view-note[hidden] {
+                display: none;
+            }
+
+            .ee-body-view-error {
+                color: #c0392b;
+            }
+
+            .ee-body-view-retry {
+                height: 26px;
+                margin-inline-start: auto;
+            }
+
+            .ee-markdown-copy {
+                height: 26px;
+                /* stays at the right edge when a narrow viewer wraps it under the note */
+                margin-inline-start: auto;
+            }
+
+            .ee-markdown-source {
+                margin: 0;
+                padding: 14px 16px;
+                background: #f6f7f8;
+                border: 1px solid #e3e6e9;
+                border-radius: 8px;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 12.5px;
+                line-height: 1.55;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                color: #222;
+            }
+
             .ee-otp {
                 margin-bottom: 16px;
                 padding: 14px 16px;
@@ -3141,6 +3250,35 @@ export class EmailEngineClient {
                 color: #f0a5a5;
             }
 
+            .ee-dark-mode .ee-body-views,
+            .ee-dark-mode .ee-body-view {
+                border-color: #444;
+            }
+
+            .ee-dark-mode .ee-body-view {
+                background: #333;
+                color: #e0e0e0;
+            }
+
+            .ee-dark-mode .ee-body-view:hover:not(.ee-active) {
+                background: #444;
+            }
+
+            .ee-dark-mode .ee-body-view.ee-active {
+                background: color-mix(in srgb, var(--_accent) 30%, #1a1a1a);
+                color: var(--_accent-light);
+            }
+
+            .ee-dark-mode .ee-body-view-note {
+                color: #aaa;
+            }
+
+            .ee-dark-mode .ee-markdown-source {
+                background: #1f1f1f;
+                border-color: #3a3a3a;
+                color: #e0e0e0;
+            }
+
             .ee-dark-mode .ee-otp {
                 background: color-mix(in srgb, var(--_accent) 18%, #1a1a1a);
             }
@@ -3598,14 +3736,16 @@ export class EmailEngineClient {
                     </div>
                 </div>
                 ${this.renderOtpBox(msg.otp)}
+                ${this._bodyViewSwitch()}
+                <div class="ee-body-view-note" hidden></div>
                 <div class="ee-message-body"></div>
                 ${this._attachmentsHtml(listedAttachments(msg.attachments))}
             </div>
         `;
         viewer.innerHTML = html;
 
-        const bodyRoot = this._renderMessageBody(viewer.querySelector('.ee-message-body'), msg);
-        this._labelCollapsedThreads(bodyRoot);
+        this._bindBodyViewSwitch(viewer, msg);
+        this._showBodyView(viewer, msg);
 
         const sendDraftButton = viewer.querySelector('[data-action="send-draft"]');
         if (sendDraftButton) {
@@ -3774,6 +3914,186 @@ export class EmailEngineClient {
     // A message toolbar button. Static arguments only, never message data.
     _toolbarButton(action, iconName, label, title, extraClass = '') {
         return `<button type="button" class="ee-button ${extraClass}" data-action="${action}" aria-label="${label}" title="${title}">${icon(iconName)}<span class="ee-button-label">${label}</span></button>`;
+    }
+
+    // The view the viewer shows: the reader's choice, or the original where the server has no views
+    _activeBodyView() {
+        return this._bodyViewsUnsupported ? 'original' : this.bodyView;
+    }
+
+    // The segmented control above the body, when there is more than one view to switch between
+    _bodyViewSwitch() {
+        if (this._bodyViewsUnsupported || this.bodyViews.length < 2) {
+            return '';
+        }
+        const active = this._activeBodyView();
+        const buttons = this.bodyViews
+            .map(
+                view =>
+                    `<button type="button" class="ee-body-view${view === active ? ' ee-active' : ''}" data-body-view="${view}" aria-pressed="${view === active}" title="${this.escapeHtml(BODY_VIEW_TITLES[view])}">${BODY_VIEW_LABELS[view]}</button>`
+            )
+            .join('');
+        return `<div class="ee-body-views" role="group" aria-label="Message view">${buttons}</div>`;
+    }
+
+    _bindBodyViewSwitch(viewer, msg) {
+        for (const button of viewer.querySelectorAll('[data-body-view]')) {
+            button.addEventListener('click', () => {
+                const view = button.dataset.bodyView;
+                if (view === this.bodyView) {
+                    return;
+                }
+                this.bodyView = view;
+                if (typeof window !== 'undefined' && window.localStorage) {
+                    localStorage.setItem('ee-client-body-view', view);
+                }
+                for (const other of viewer.querySelectorAll('[data-body-view]')) {
+                    const pressed = other.dataset.bodyView === view;
+                    other.classList.toggle('ee-active', pressed);
+                    other.setAttribute('aria-pressed', String(pressed));
+                }
+                this._showBodyView(viewer, msg);
+            });
+        }
+    }
+
+    /**
+     * Fetches one body view of a message from EmailEngine: `new` is the sanitized HTML with the
+     * quoted history, signatures and disclaimers removed (and `removed` saying what went), `markdown`
+     * the Markdown rendering. Works in API-only mode too.
+     *
+     * @param {string} messageId
+     * @param {'new'|'markdown'} view
+     * @returns {Promise<Object>} the message's text object: `{ html, removed }` or `{ markdown }`
+     */
+    async loadMessageBodyView(messageId, view) {
+        if (view !== 'new' && view !== 'markdown') {
+            throw new TypeError('view must be "new" or "markdown"');
+        }
+        const params = new URLSearchParams(view === 'markdown' ? { textType: 'markdown' } : { webSafeHtml: true, newContentOnly: true });
+        const data = await this.apiRequest('GET', this._messagePath(messageId, `?${params}`));
+        return (data && data.text) || {};
+    }
+
+    // One view of the open message, fetched once per message and view. The promise is what is
+    // cached, so a viewer re-rendered while a view loads (marking it read, say) waits for the same
+    // request. Resolves to null when the server is an EmailEngine without the views: it refuses the
+    // parameters it does not know with a 400 naming them, which is what is checked, since a 400 for
+    // any other reason (a message id it can not read) says nothing about the server
+    _fetchBodyView(msg, view) {
+        const key = `${msg.id}\n${view}`;
+        if (!this._bodyViewCache.has(key)) {
+            const request = this.loadMessageBodyView(msg.id, view).catch(error => {
+                this._bodyViewCache.delete(key);
+                if (error && error.statusCode === 400 && /newContentOnly|textType/.test(JSON.stringify(error.details || error.message || ''))) {
+                    this._bodyViewsUnsupported = true;
+                    return null;
+                }
+                throw error;
+            });
+            this._bodyViewCache.set(key, request);
+        }
+        return this._bodyViewCache.get(key);
+    }
+
+    // Renders the active view of the open message into a fresh body element (a shadow root can not
+    // be attached twice), fetching it first when it has not been loaded yet
+    async _showBodyView(viewer, msg) {
+        const view = this._activeBodyView();
+        const note = viewer.querySelector('.ee-body-view-note');
+        const replaceBody = () => {
+            const host = document.createElement('div');
+            host.className = 'ee-message-body';
+            viewer.querySelector('.ee-message-body').replaceWith(host);
+            return host;
+        };
+        const setNote = html => {
+            note.hidden = !html;
+            note.innerHTML = html || '';
+        };
+        const stillShowing = () => this.currentMessage === msg && !this._destroyed && this._activeBodyView() === view;
+
+        setNote('');
+        if (view === 'original') {
+            this._labelCollapsedThreads(this._renderMessageBody(replaceBody(), msg));
+            return;
+        }
+
+        replaceBody().innerHTML = '<div class="ee-loading">Loading...</div>';
+        let body;
+        try {
+            body = await this._fetchBodyView(msg, view);
+        } catch (error) {
+            if (stillShowing()) {
+                this._reportError(error, 'loadMessageBodyView', 'Failed to load this view of the message');
+                setNote(
+                    `<span class="ee-body-view-error">This view could not be loaded: ${this.escapeHtml(this._errorMessage(error))}</span>` +
+                        '<button type="button" class="ee-button ee-body-view-retry">Retry</button>'
+                );
+                note.querySelector('.ee-body-view-retry').addEventListener('click', () => this._showBodyView(viewer, msg));
+                replaceBody();
+            }
+            return;
+        }
+
+        if (body === null) {
+            // An EmailEngine without the views: show the original and stop offering them
+            const switcher = viewer.querySelector('.ee-body-views');
+            if (switcher) {
+                switcher.remove();
+            }
+            if (this.currentMessage === msg && !this._destroyed) {
+                this._showBodyView(viewer, msg);
+            }
+            return;
+        }
+        // The reader may have moved on while the view loaded
+        if (!stillShowing()) {
+            return;
+        }
+
+        if (view === 'new') {
+            setNote(this.escapeHtml(this._removedNote(body.removed)));
+            this._renderMessageBody(replaceBody(), { ...msg, text: { ...msg.text, html: body.html, plain: body.plain } });
+            return;
+        }
+
+        setNote(
+            '<span>The message as Markdown, the way an integration or AI model receives it.</span>' +
+                `<button type="button" class="ee-button ee-markdown-copy">${icon('copy', 14)}<span>Copy</span></button>`
+        );
+        const pre = document.createElement('pre');
+        pre.className = 'ee-markdown-source';
+        // text only, never markup: this is the sender's content
+        pre.textContent = body.markdown || '';
+        replaceBody().appendChild(pre);
+
+        const copy = note.querySelector('.ee-markdown-copy');
+        copy.addEventListener('click', async () => {
+            const label = copy.querySelector('span');
+            label.textContent = (await this.copyText(body.markdown || '')) ? 'Copied' : 'Copy failed';
+            clearTimeout(this._markdownCopyTimer);
+            this._markdownCopyTimer = setTimeout(() => {
+                label.textContent = 'Copy';
+            }, 2000);
+        });
+    }
+
+    // What the new content view says about what EmailEngine removed, so a body that looks the same
+    // as the original is not mistaken for a view that did nothing
+    _removedNote(removed) {
+        const quotes = !!(removed && removed.quotes);
+        const signature = !!(removed && removed.signature);
+        if (quotes && signature) {
+            return 'Quoted history and signature hidden.';
+        }
+        if (quotes) {
+            return 'Quoted history hidden.';
+        }
+        if (signature) {
+            return 'Signature hidden.';
+        }
+        return 'Nothing to hide: no quoted history or signature was found in this message.';
     }
 
     // The message body goes into a shadow root on its container. Sanitised message HTML still
@@ -4941,6 +5261,7 @@ export class EmailEngineClient {
         }
 
         clearTimeout(this._toastTimer);
+        clearTimeout(this._markdownCopyTimer);
         clearTimeout(this._otpCopyTimer);
 
         // Remove the compose button's window scroll/resize listeners

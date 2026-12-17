@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-17 20:59+0000\n"
+"POT-Creation-Date: 2026-12-17 21:21+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -15,19 +15,19 @@ msgstr ""
 msgid "Requested page not found"
 msgstr ""
 
-#: lib/tools.js:1778
+#: lib/tools.js:1780
 #: lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr ""
 
-#: lib/tools.js:2757
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr ""
 
-#: lib/tools.js:2780
-#: lib/tools.js:2786
-#: lib/tools.js:2791
+#: lib/tools.js:2782
+#: lib/tools.js:2788
+#: lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr ""
