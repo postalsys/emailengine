@@ -2,6 +2,13 @@
 
 module.exports = {
     upgrade: true,
+    // node-html-parser moves only together with @postalsys/email-content, held on the exact version
+    // that package depends on. lib/body-trim.js parses a message body to find the elements inside
+    // the source ranges email-content's analyzer reported, and those ranges come from the
+    // analyzer's own node-html-parser parse, so the two must read HTML identically. Matching the
+    // version also keeps one copy in the tree. Bump it by hand to email-content's version whenever
+    // that changes (npm ls node-html-parser shows a second copy when they differ).
+    reject: ['node-html-parser'],
     // The Node.js floor is lib/node-version.js: server.js refuses to start below MIN_NODE (22.19.0, what
     // undici 8 needs) and engines.node declares the range the bundled jsdom does. Until 2026-11 the floor
     // was Node 20, held there by the DigitalOcean one-click images (they upgrade EmailEngine but not the

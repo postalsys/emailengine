@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-14 21:00+0000\n"
+"POT-Creation-Date: 2026-12-17 20:59+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 
 #: lib/core-routes.js:857
-#: workers/api.js:1716
+#: workers/api.js:1682
 msgid "Requested page not found"
 msgstr ""
 
@@ -102,7 +102,7 @@ msgstr ""
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:354
 #: lib/ui-routes/route-helpers.js:377
-#: workers/api.js:1138
+#: workers/api.js:1130
 msgid "Email Account Setup"
 msgstr ""
 
@@ -537,7 +537,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: views/error.hbs:6
-#: workers/api.js:1717
+#: workers/api.js:1683
 msgid "Something went wrong"
 msgstr ""
 
@@ -665,31 +665,31 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr ""
 
-#: workers/api.js:1063
+#: workers/api.js:1055
 msgid "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not "
 "valid"
