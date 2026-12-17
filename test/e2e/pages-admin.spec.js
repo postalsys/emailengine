@@ -992,8 +992,10 @@ test.describe('admin shell', () => {
         await expect(page.locator('h1', { hasText: 'Webhooks' })).toBeVisible();
         expect(await page.locator('.event-type').count()).toBeGreaterThan(10);
 
-        // the script-variables (env) ACE editor lives on this page now
-        await expect(page.locator('#editor-env .ace_content')).toBeAttached();
+        // scripts are deprecated silently: with no route or AI filter running one, the script
+        // variables card is not on the page at all
+        await expect(page.locator('#script_settings')).toHaveCount(0);
+        await expect(page.locator('#editor-env')).toHaveCount(0);
 
         // "All events" disables the individual event checkboxes
         await page.locator('#notifyAll').check();

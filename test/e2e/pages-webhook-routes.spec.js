@@ -42,6 +42,10 @@ test.describe('webhook route filter form', () => {
         await page.fill('#inputTargetUrl', 'https://hooks.example.com/e2e');
         await page.check('#filterEvent_messageNew');
 
+        // scripts are deprecated silently: a new route offers no Scripts tab and says nothing about them
+        await expect(page.locator('#routeModeScripts')).toHaveCount(0);
+        await expect(page.getByText(/deprecated/i)).toHaveCount(0);
+
         // a new route starts without conditions, and says every event passes
         await expect(page.locator('.condition-row')).toHaveCount(0);
         await expect(page.locator('#condition-empty')).toBeVisible();
@@ -220,6 +224,16 @@ test.describe('webhook route filter form', () => {
         await page.click('label[for="routeModeFilter"]');
         await expect(page.locator('#route-mode-filter')).toBeVisible();
         await expect(page.locator('#route-mode-scripts')).toBeHidden();
+
+        // a script in use brings back the script variables it reads, editor and all
+        await page.goto('/admin/config/webhooks');
+        await expect(page.locator('#script_settings')).toBeVisible();
+        await expect(page.locator('#editor-env .ace_content')).toBeAttached();
+
+        // a new route is never offered scripts, whatever other routes run
+        await page.goto('/admin/webhooks/new');
+        await expect(page.locator('#routeModeScripts')).toHaveCount(0);
+        await expect(page.locator('#route-mode-scripts')).toHaveCount(0);
         expect(errors).toHaveLength(0);
     });
 });

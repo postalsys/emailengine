@@ -243,7 +243,7 @@ class="mb-1"}}
 
             <p>Access tokens other than unrestricted API tokens - tokens with limited permissions, tokens bound to
                 one account, and every MCP token - can create <a href="/admin/webhooks" class="link link-animated">webhook
-                    routes</a> only to the hosts listed here, over https. They use the event filter, never scripts.</p>
+                    routes</a> only to the hosts listed here, over https.</p>
 
             <div>
                 {{> ui/setting-ref name="webhookRouteTargetHosts"}}
@@ -255,6 +255,8 @@ class="mb-1"}}
 
     {{/ui/card}}
 
+    {{!-- Scripts are deprecated: the variables they read only show while one is still in use --}}
+    {{#if scriptsInUse}}
     {{#> ui/card title="Webhook scripts" id="script_settings" bodyClass="space-y-4"}}
 
 
@@ -284,6 +286,7 @@ class="mb-1"}}
 
 
     {{/ui/card}}
+    {{/if}}
 
     <div class="mb-6">
         {{> ui/btn label="Save changes" type="submit" icon="icon-[tabler--settings]"}}
@@ -318,9 +321,15 @@ class="mb-1"}}
             );
         });
 
+        // the script variables editor is only on the page while a script uses it
+        const scriptEnvElement = document.getElementById('scriptEnvElement');
+        if (!scriptEnvElement) {
+            return;
+        }
+
         const editors = new Map();
 
-        const editorEnv = uiAceEditor("editor-env", "json", document.getElementById('scriptEnvElement').value, {
+        const editorEnv = uiAceEditor("editor-env", "json", scriptEnvElement.value, {
             enableBasicAutocompletion: true,
             enableSnippets: false,
             enableLiveAutocompletion: false,
@@ -329,7 +338,7 @@ class="mb-1"}}
         editors.set("editor-env", editorEnv);
 
         document.getElementById('settings-form').addEventListener('submit', () => {
-            document.getElementById('scriptEnvElement').value = editorEnv.getValue();
+            scriptEnvElement.value = editorEnv.getValue();
         });
 
         uiEditorFullscreen(editors);

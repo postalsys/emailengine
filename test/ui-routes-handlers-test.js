@@ -1383,6 +1383,45 @@ test('webhook settings form', async t => {
         assert.equal(cleared.written.webhooksRetryDelay, null);
     });
 
+    // The script variables are on the page only while a script uses them (scripts are deprecated
+    // silently), so a save without the field must keep them, and an emptied field still clears them
+    await t.test('the script variables are written only when the page sent them', async () => {
+        assert.equal('scriptEnv' in (await submit({ webhooksEnabled: 'true' })).written, false);
+        assert.equal((await submit({ webhooksEnabled: 'true', scriptEnv: '' })).written.scriptEnv, '');
+        assert.equal((await submit({ webhooksEnabled: 'true', scriptEnv: '{"token":"x"}' })).written.scriptEnv, '{"token":"x"}');
+    });
+
+    await t.test('the script variables card shows only while a route or the AI filter runs a script', async t => {
+        const getRoute = route('GET', '/admin/config/webhooks');
+        let routeIds = new Set();
+        let aiScript = null;
+        stub(t, webhooks, {
+            async getScriptRouteIds() {
+                return routeIds;
+            }
+        });
+        stub(t, settings, {
+            async get(key) {
+                return key === 'openAiPreProcessingFn' ? aiScript : null;
+            },
+            async getMulti(...keys) {
+                return Object.fromEntries(keys.map(key => [key, null]));
+            }
+        });
+        const render = async () => {
+            const h = makeToolkit();
+            await getRoute.handler(makeRequest({}), h);
+            return h.answers.views[0].context.scriptsInUse;
+        };
+
+        assert.equal(await render(), false);
+        routeIds = new Set(['route-1']);
+        assert.equal(await render(), true);
+        routeIds = new Set();
+        aiScript = 'return true;';
+        assert.equal(await render(), true);
+    });
+
     await t.test('out-of-range retry values are refused by the form schema', () => {
         for (const fields of [
             { webhooksDeliveryAttempts: '0' },
