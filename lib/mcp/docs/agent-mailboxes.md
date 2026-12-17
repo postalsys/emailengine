@@ -95,7 +95,7 @@ The runner starts the agent with the message id, and the agent reads it with its
 { "message": "AAAAAQAACnA" }
 ```
 
-That is `get_message` for a bound token (an unbound one also passes `"account"`). The body arrives as sanitized HTML in `text.html`. For the conversation, `get_thread` takes `{ "thread": "<data.threadId>" }`. Then the agent does its job: a reply saved with `create_draft` using `reference.message` and `reference.action: "reply"`, or, with a sending token, `send_message` with the same reference.
+That is `get_message` for a bound token (an unbound one also passes `"account"`). The body arrives as Markdown in `text.markdown`; pass `"newContentOnly": true` to get only what the sender wrote this time. For the conversation, `get_thread` takes `{ "thread": "<data.threadId>" }`. Then the agent does its job: a reply saved with `create_draft` using `reference.message` and `reference.action: "reply"`, or, with a sending token, `send_message` with the same reference.
 
 On IMAP a message id encodes the folder, so a message moved after the notice was sent answers 404. Search for it by `messageId` or `subject` then (`emailengine://docs/search`).
 

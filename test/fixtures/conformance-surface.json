@@ -2661,6 +2661,12 @@
             "key": "notifyHeaders"
         },
         {
+            "key": "notifyMarkdown"
+        },
+        {
+            "key": "notifyNewContentOnly"
+        },
+        {
             "key": "notifyText"
         },
         {

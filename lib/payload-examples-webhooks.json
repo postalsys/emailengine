@@ -72,7 +72,8 @@
                         "html": 128
                     },
                     "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn\n",
-                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n"
+                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n",
+                    "markdown": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn"
                 },
                 "seemsLikeNew": true,
                 "messageSpecialUse": "\\Inbox"

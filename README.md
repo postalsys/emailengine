@@ -23,6 +23,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   **Sending.** Queued delivery with retries, stored [templates](https://learn.emailengine.app/docs/sending/templates), sending gateways, open and click tracking, unsubscribe handling, [suppression lists](https://learn.emailengine.app/docs/sending/deliverability/suppression-lists), and bounce classification.
 -   **Account onboarding.** A [hosted authentication form](https://learn.emailengine.app/docs/accounts/hosted-authentication) handles OAuth2 (Google, Microsoft) and IMAP credentials so you never touch the user's password.
 -   **Calendars, contacts and tasks.** The same accounts' calendars, address books and task lists through one API: Microsoft Graph, Google Calendar, Contacts and Tasks, and CalDAV/CardDAV for IMAP accounts. See [Calendars, Contacts and Tasks](#calendars-contacts-and-tasks).
+-   **Message bodies ready to use.** Sanitized web-safe HTML for display, or Markdown for integrations and AI models (`textType=markdown`), and `newContentOnly` to drop quoted history, signatures and disclaimers so only what the sender wrote this time remains. The same renderings can ride along in `messageNew` webhooks. See [Message bodies](#message-bodies).
 -   **Bulk export.** Export an account's mail to compressed NDJSON, optionally encrypted.
 -   **Protocol servers for legacy apps.** A built-in SMTP submission server (MSA) and an IMAP proxy let existing clients reach OAuth2-only mailboxes without implementing OAuth2 themselves.
 -   **AI agents.** A built-in [MCP endpoint](#ai-agents-and-mcp) gives agents scoped access to mail and instance management, off by default.
@@ -74,6 +75,16 @@ EmailEngine reads and changes the calendars, contacts and tasks of the accounts 
 -   **AI agents.** MCP tokens get the calendar, contacts and tasks tools through their own consent section, read-only or with write access.
 
 An OAuth2 application asks for calendar, contacts and tasks access only when you choose it on the application's page, so existing applications keep their scopes. Microsoft 365 contact lists are not available, because Microsoft Graph has no API for them. Set `EENGINE_CALENDAR_CONTACTS_ENABLED=false` to leave the feature out entirely.
+
+## Message bodies
+
+`GET /v1/account/{account}/message/{message}` and `GET /v1/account/{account}/text/{text}` return the text parts as the server stores them, or one rendering of the body:
+
+-   **`webSafeHtml=true`** returns sanitized HTML that is safe to embed in your own pages. Quoted thread history is folded into a single `<details class="ee-collapsed-thread">` element.
+-   **`textType=markdown`** returns Markdown made from that sanitized HTML, for a program that reads the body: links, lists, tables and quotes are kept, text hidden by its own style and tracking images are left out, and inline images stay `cid:` references. Message text never turns into Markdown structure.
+-   **`newContentOnly=true`**, with either of the two, removes the quoted reply and forward history, and signatures and disclaimers when EmailEngine is confident it found one. The response's `removed` says what was taken out. Quoted history is found reliably and signatures less so; anything uncertain is kept.
+
+For webhooks, the **Webhooks** settings page (or the `notifyWebSafeHtml`, `notifyMarkdown` and `notifyNewContentOnly` settings) adds the same renderings to `messageNew` payloads. Over MCP, `get_message` and `get_message_text` return Markdown and take `newContentOnly`.
 
 ## AI Agents and MCP
 

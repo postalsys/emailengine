@@ -9,7 +9,7 @@
 //   grow past the string limit and crash the worker from inside the parser.
 // - Only a failed delivery is a bounce (CONTENT-4): a delayed or delivered DSN that lands in Junk
 //   reached the bounce path with its structured action and fired emailBounce.
-// - A web-safe conversion failure is rendered as escaped text by messageWebSafeHtml() itself
+// - A web-safe conversion failure is rendered as escaped text by the renderer itself
 //   (TEXTTOOLS-2), so the notification is neither lost nor delivered with unsanitized HTML.
 // - A message with no text part has no text object, which the LLM gate dereferenced (IMAP-11).
 // - Inline images end up embedded in the web-safe copy too (CONTENT-5), which is what webhooks
@@ -43,11 +43,6 @@ let bounceResult = null;
 const bounceDetectModule = require('../lib/bounce-detect');
 bounceDetectModule.bounceDetect = async () => bounceResult;
 
-let webSafeHtml = async messageData => messageData.text.html || '';
-const webSafeModule = require('../lib/web-safe-html');
-const realMessageWebSafeHtml = webSafeModule.messageWebSafeHtml;
-webSafeModule.messageWebSafeHtml = async messageData => webSafeHtml(messageData);
-
 let llmDecision = false;
 const { llmPreProcess } = require('../lib/llm-pre-process');
 llmPreProcess.run = async () => llmDecision;
@@ -65,7 +60,6 @@ const RAW_DSN = Buffer.from('Content-Type: text/plain\r\nSubject: DSN\r\n\r\nhel
 function reset() {
     parserCalls.length = 0;
     bounceResult = null;
-    webSafeHtml = async messageData => messageData.text.html || '';
     llmDecision = false;
     for (const key of Object.keys(settingsValues)) {
         delete settingsValues[key];
@@ -217,7 +211,7 @@ test('only a failed delivery is a bounce', async t => {
     });
 });
 
-// Hostile nesting makes the sanitizer throw. messageWebSafeHtml() renders such a message as escaped
+// Hostile nesting makes the sanitizer throw. The renderer (lib/web-safe-html.js) renders such a message as escaped
 // text itself (test/web-safe-html-test.js), so neither processNew() guards the call any more, and
 // what reaches the webhook is that fallback, never the unsanitized HTML
 test('a web-safe conversion failure does not drop messageNew', async t => {
@@ -235,7 +229,6 @@ test('a web-safe conversion failure does not drop messageNew', async t => {
 
     await t.test('BaseClient.processNew()', async () => {
         settingsValues.notifyWebSafeHtml = true;
-        webSafeHtml = realMessageWebSafeHtml;
         const { run, notifications } = createApiClient({ id: 'm1', messageSpecialUse: '\\Inbox', text: { html: hostile } });
 
         await run();
@@ -245,7 +238,6 @@ test('a web-safe conversion failure does not drop messageNew', async t => {
 
     await t.test('Mailbox.processNew()', async () => {
         settingsValues.notifyWebSafeHtml = true;
-        webSafeHtml = realMessageWebSafeHtml;
         const { run, notifications } = createMailbox({ text: { html: hostile } });
 
         await run();

@@ -383,20 +383,23 @@ test('MCP tool registry', async t => {
         // One canonical body shape is what an agent can reason about, so the tools that return a
         // message body neither ask which rendering to produce nor let the caller pick one
         for (const [name, pinned] of [
-            ['get_message', { webSafeHtml: true, embedAttachedImages: false }],
-            ['get_message_text', { webSafeHtml: true }]
+            ['get_message', { textType: 'markdown' }],
+            ['get_message_text', { textType: 'markdown' }]
         ]) {
             const tool = tools.find(entry => entry.name === name);
             for (const key of ['textType', 'webSafeHtml', 'preProcessHtml', 'embedAttachedImages', 'maxBytes']) {
                 assert.ok(!(key in tool.inputSchema.properties), `${name} must not expose ${key}`);
             }
 
-            // The rendering is pinned to one shape; the budget beside it is a number the golden
-            // fixture records and the test below relates to the result cap, so here it only has to
-            // be present
+            // The rendering is pinned to one shape; the fetch bound and the body budget beside it are
+            // numbers the golden fixture records and the test below relates to the result cap, so
+            // here they only have to be present
             const forced = byName.get(name).forcedValues;
             assert.deepEqual(Object.fromEntries(Object.entries(forced).filter(([key]) => key !== 'maxBytes')), pinned, name);
-            assert.equal(typeof forced.maxBytes, 'number', `${name} must pin a body budget`);
+            assert.equal(typeof forced.maxBytes, 'number', `${name} must pin a fetch bound`);
+            assert.equal(typeof byName.get(name).bodyCap, 'number', `${name} must pin a body budget`);
+            // whether the quoted history matters is the agent's call
+            assert.ok('newContentOnly' in tool.inputSchema.properties, `${name} must offer newContentOnly`);
         }
     });
 
@@ -404,13 +407,12 @@ test('MCP tool registry', async t => {
         // get_message caps the body it inlines and tells the model get_message_text returns more of
         // it, so a text budget at or below the message budget would make that pointer a dead end.
         //
-        // The margin is the other half. A budget merely BELOW the cap would not establish that a
-        // result fits: maxBytes counts characters per text part before the web-safe rendering, and
-        // that rendering reads both parts and can come out larger than either. Half the cap is
-        // what keeps a normal message clear of a truncation that hands the caller a JSON fragment
-        // it cannot parse.
-        const bodyBudget = byName.get('get_message').forcedValues.maxBytes;
-        const textBudget = byName.get('get_message_text').forcedValues.maxBytes;
+        // The margin is the other half. The budget counts bytes of the Markdown body alone, and the
+        // rest of a get_message result (addresses, headers, the attachment list) and the JSON
+        // escaping of the body come on top of it. Half the cap is what keeps a normal message clear
+        // of a truncation that hands the caller a JSON fragment it cannot parse.
+        const bodyBudget = byName.get('get_message').bodyCap;
+        const textBudget = byName.get('get_message_text').bodyCap;
 
         assert.ok(textBudget > bodyBudget, `get_message_text (${textBudget}) must return more than get_message (${bodyBudget})`);
         assert.ok(
@@ -456,13 +458,23 @@ test('MCP tool registry', async t => {
         }
     });
 
-    await t.test('the body tools tell the model where the quoted thread starts', () => {
-        // The collapse marker is the machine-readable "show more" boundary, and it is only useful
-        // to an agent that has been told the class name means that
+    await t.test('the body tools tell the model how quoted history shows and how to drop it', () => {
+        // The quoted history of a long thread is most of its tokens, and an agent only skips it
+        // once it has been told what it looks like and which argument removes it
         for (const name of ['get_message', 'get_message_text']) {
             const tool = tools.find(entry => entry.name === name);
-            assert.match(tool.description, /ee-collapsed-thread/, `${name} must name the collapse marker`);
+            assert.match(tool.description, /> quote blocks/, `${name} must say how quoted history shows`);
+            assert.match(tool.description, /newContentOnly/, `${name} must name newContentOnly`);
         }
+    });
+
+    await t.test('a Markdown body is cut at a line, never inside a code block, to the body budget', () => {
+        const { cutMarkdown } = require('../lib/mcp/tools');
+        assert.equal(cutMarkdown('one\ntwo\nthree', 9), 'one\ntwo');
+        // a code block the cut would leave open goes whole
+        assert.equal(cutMarkdown('intro\n\n```\ncode line one\ncode line two\n```\nafter', 30), 'intro');
+        // a multibyte character is never split
+        assert.equal(cutMarkdown('aaaa\n\u00e9\u00e9\u00e9', 7), 'aaaa');
     });
 
     await t.test('a bound credential is offered exactly the tools its binding can reach', () => {

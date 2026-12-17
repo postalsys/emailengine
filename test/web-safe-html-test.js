@@ -8,6 +8,9 @@ const assert = require('node:assert').strict;
 
 const {
     messageWebSafeHtml,
+    renderMessageBody,
+    renderNotifyBodies,
+    applyRenderedBody,
     webSafeTextResponse,
     applyWebSafeHtmlOptions,
     collapseThreadHistory,
@@ -458,6 +461,127 @@ test('webSafeHtml option expansion', async t => {
         // path - the second call has to be a no-op rather than a second policy
         const once = applyWebSafeHtmlOptions({ webSafeHtml: true, embedAttachedImages: false });
         assert.deepEqual(applyWebSafeHtmlOptions(Object.assign({}, once)), once);
+    });
+
+    await t.test('textType=markdown is the web-safe pipeline with a Markdown rendering at its end', () => {
+        const options = applyWebSafeHtmlOptions({ textType: 'markdown' });
+        assert.deepEqual(options, {
+            textType: '*',
+            bodyFormat: 'markdown',
+            webSafeHtml: true,
+            preProcessHtml: true,
+            embedAttachedImages: false
+        });
+        // and a second call on the backend leaves it as it is
+        assert.deepEqual(applyWebSafeHtmlOptions(Object.assign({}, options)), options);
+    });
+
+    await t.test('textType=markdown never inlines images, even when asked to', () => {
+        assert.equal(applyWebSafeHtmlOptions({ textType: 'markdown', embedAttachedImages: true }).embedAttachedImages, false);
+    });
+});
+
+test('renderMessageBody', async t => {
+    await t.test('converts the web-safe HTML to Markdown, quoted history as a quote', async () => {
+        const rendered = await renderMessageBody(gmailReply, { markdown: true });
+        assert.match(rendered.markdown, /^Yes, Monday works for me\./);
+        assert.match(rendered.markdown, /^> Can we meet on Monday/m);
+        assert.equal(rendered.removed, undefined);
+        assert.match(rendered.html, new RegExp(MARKER));
+
+        // a body rendered only for its Markdown is not folded: the history shows as a quote anyway
+        const markdownOnly = await renderMessageBody(gmailReply, { markdown: true, html: false });
+        assert.doesNotMatch(markdownOnly.html, new RegExp(MARKER));
+        assert.equal(markdownOnly.markdown, rendered.markdown);
+    });
+
+    await t.test('newContentOnly removes the quoted history and the signature and says so', async () => {
+        const rendered = await renderMessageBody(gmailReply, { markdown: true, newContentOnly: true });
+        assert.equal(rendered.markdown, 'Yes, Monday works for me. Let us start at 09:00 so the team has the whole day.');
+        assert.deepEqual(rendered.removed, { quotes: true, signature: true });
+        // the web-safe HTML is cut the same way, with no collapse marker left to fold
+        assert.doesNotMatch(rendered.html, /Can we meet/);
+        assert.doesNotMatch(rendered.html, new RegExp(MARKER));
+    });
+
+    await t.test('newContentOnly on a plain text reply', async () => {
+        const rendered = await renderMessageBody(plainTextReply, { markdown: true, newContentOnly: true });
+        assert.equal(rendered.markdown, 'Sounds good, let us do the cutover on Saturday morning.\n\nI will send the runbook tomorrow.');
+        assert.deepEqual(rendered.removed, { quotes: true, signature: false });
+    });
+
+    await t.test('newContentOnly with nothing to remove reports that', async () => {
+        const rendered = await renderMessageBody({ text: { html: '<p>Just a note.</p>' } }, { markdown: true, newContentOnly: true });
+        assert.equal(rendered.markdown, 'Just a note.');
+        assert.deepEqual(rendered.removed, { quotes: false, signature: false });
+    });
+
+    await t.test('Markdown keeps cid image references and leaves no data URI', async () => {
+        const rendered = await renderMessageBody({ text: { html: '<p>Logo <img src="cid:logo@x" alt="Logo"></p>' } }, { markdown: true });
+        assert.equal(rendered.markdown, 'Logo ![Logo](cid:logo@x)');
+    });
+
+    await t.test('a body over the limit still gets Markdown, from its escaped text', async () => {
+        const plain = '# not a heading\n' + 'x'.repeat(WEB_SAFE_HTML_MAX_INPUT);
+        const rendered = await renderMessageBody({ text: { plain } }, { markdown: true });
+        assert.match(rendered.markdown, /^\\# not a heading/);
+    });
+});
+
+test('applyRenderedBody', async t => {
+    await t.test('a Markdown request gets markdown in place of the parts', () => {
+        const text = { id: 'x', plain: 'p', html: '<p>h</p>' };
+        applyRenderedBody(text, { html: '<safe>', markdown: 'md', removed: { quotes: true, signature: false } });
+        assert.deepEqual(text, { id: 'x', markdown: 'md', removed: { quotes: true, signature: false } });
+    });
+
+    await t.test('a web-safe request gets the web-safe html, and removed only when asked for', () => {
+        const text = { id: 'x', plain: 'p', html: '<p>h</p>' };
+        applyRenderedBody(text, { html: '<safe>' });
+        assert.deepEqual(text, { id: 'x', plain: 'p', html: '<safe>', webSafe: true });
+    });
+});
+
+test('webSafeTextResponse with Markdown', async t => {
+    await t.test('returns markdown alone, with removed when newContentOnly was asked', async () => {
+        const response = await webSafeTextResponse(
+            { html: gmailReply.text.html, plain: gmailReply.text.plain, hasMore: false },
+            { bodyFormat: 'markdown', newContentOnly: true }
+        );
+        assert.deepEqual(Object.keys(response).sort(), ['hasMore', 'markdown', 'removed']);
+        assert.equal(response.removed.quotes, true);
+    });
+});
+
+test('renderNotifyBodies', async t => {
+    const message = () => structuredClone(gmailReply);
+
+    await t.test('renders nothing when neither rendering is asked for', async () => {
+        const data = message();
+        assert.equal(await renderNotifyBodies(data, { notifyNewContentOnly: true }), false);
+        assert.equal(data.text.markdown, undefined);
+        assert.equal(data.text.removed, undefined);
+    });
+
+    await t.test('adds the Markdown, and hands back the web-safe HTML only when that is asked for', async () => {
+        const data = message();
+        assert.equal(await renderNotifyBodies(data, { notifyMarkdown: true }), false);
+        assert.match(data.text.markdown, /^Yes, Monday/);
+        assert.equal(data.text._generatedHtml, undefined);
+
+        const both = message();
+        assert.equal(await renderNotifyBodies(both, { notifyMarkdown: true, notifyWebSafeHtml: true }), true);
+        assert.match(both.text._generatedHtml, new RegExp(MARKER));
+    });
+
+    await t.test('trims both renderings with notifyNewContentOnly and leaves the raw parts as they are', async () => {
+        const data = message();
+        await renderNotifyBodies(data, { notifyMarkdown: true, notifyWebSafeHtml: true, notifyNewContentOnly: true });
+        assert.doesNotMatch(data.text._generatedHtml, /Can we meet/);
+        assert.doesNotMatch(data.text.markdown, /Can we meet/);
+        assert.deepEqual(data.text.removed, { quotes: true, signature: true });
+        assert.equal(data.text.html, gmailReply.text.html);
+        assert.equal(data.text.plain, gmailReply.text.plain);
     });
 });
 

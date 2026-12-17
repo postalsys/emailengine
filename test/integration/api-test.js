@@ -411,6 +411,26 @@ test('API tests', async t => {
         assert.strictEqual(message.text.webSafe, true);
     });
 
+    await t.test('get message information, Markdown', async () => {
+        const response = await server.get(`/v1/account/${defaultAccountId}/message/${message2.id}?textType=markdown&newContentOnly=true`).expect(200);
+
+        let message = response.body;
+
+        assert.strictEqual(message.text.markdown, '**Hello world! 🙃**');
+        assert.deepStrictEqual(message.text.removed, { quotes: false, signature: false });
+        assert.strictEqual(message.text.html, undefined);
+        assert.strictEqual(message.text.plain, undefined);
+
+        // the text endpoint gives the same rendering
+        const text = await server.get(`/v1/account/${defaultAccountId}/text/${message.text.id}?textType=markdown`).expect(200);
+        assert.strictEqual(text.body.markdown, '**Hello world! 🙃**');
+    });
+
+    await t.test('newContentOnly is refused for the raw text parts', async () => {
+        const response = await server.get(`/v1/account/${defaultAccountId}/message/${message2.id}?textType=*&newContentOnly=true`).expect(400);
+        assert.match(JSON.stringify(response.body), /webSafeHtml=true or textType=markdown/);
+    });
+
     await t.test('download raw message', async () => {
         const response = await server.get(`/v1/account/${defaultAccountId}/message/${message2.id}/source`).expect(200);
 
@@ -831,6 +851,17 @@ test('API tests', async t => {
         assert.ok(gmailReceivedEmailId);
     });
 
+    await t.test('get the received Gmail message as Markdown', { skip: gmailSkip, timeout: 30000 }, async () => {
+        assert.ok(gmailReceivedEmailId, 'Need received email ID from previous test');
+
+        const response = await server.get(`/v1/account/${gmailAccountId1}/message/${gmailReceivedEmailId}?textType=markdown&newContentOnly=true`).expect(200);
+
+        assert.strictEqual(typeof response.body.text.markdown, 'string');
+        assert.ok(response.body.text.markdown.length > 0);
+        assert.ok(response.body.text.removed);
+        assert.strictEqual(response.body.text.html, undefined);
+    });
+
     await t.test('reply by reference by API', { skip: gmailSkip, timeout: 120000 }, async () => {
         let messageId = `<test-${Date.now()}@example.com>`;
 
@@ -1127,6 +1158,19 @@ test('API tests', async t => {
 
         assert.strictEqual(response.body.subject, 'Outlook Service test message');
         assert.ok(response.body.from);
+    });
+
+    await t.test('get Outlook Service message as Markdown', { skip: outlookSkip, timeout: 30000 }, async () => {
+        assert.ok(outlookReceivedEmailId, 'Need received email ID from previous test');
+
+        const response = await server
+            .get(`/v1/account/${outlookServiceAccountId}/message/${outlookReceivedEmailId}?textType=markdown&newContentOnly=true`)
+            .expect(200);
+
+        assert.strictEqual(typeof response.body.text.markdown, 'string');
+        assert.ok(response.body.text.markdown.length > 0);
+        assert.ok(response.body.text.removed);
+        assert.strictEqual(response.body.text.html, undefined);
     });
 
     await t.test('get Outlook Service message text', { skip: outlookSkip, timeout: 30000 }, async () => {

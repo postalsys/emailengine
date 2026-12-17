@@ -1015,6 +1015,37 @@ test.describe('admin shell', () => {
         expect(await page.evaluate(() => document.getElementById('test-event').disabled)).toBe(false);
         expect(await page.locator('#test-event option').allTextContents()).toEqual(expect.arrayContaining(['a connection test', 'messageNew - New email']));
 
+        // The body versions depend on the text being included, and "Keep only the new content"
+        // also on one of the versions being asked for
+        const disabled = id => page.locator(id).isDisabled();
+        await page.locator('#settingsNotifyText').uncheck();
+        expect(await disabled('#settingsNotifyMarkdown')).toBe(true);
+        expect(await disabled('#settingsNotifyNewContentOnly')).toBe(true);
+        await expect(page.locator('#webhook-body-options')).toHaveClass(/opacity-60/);
+
+        await page.locator('#settingsNotifyText').check();
+        await page.locator('#settingsNotifyWebSafeHtml').uncheck();
+        await page.locator('#settingsNotifyMarkdown').uncheck();
+        expect(await disabled('#settingsNotifyMarkdown')).toBe(false);
+        expect(await disabled('#settingsNotifyNewContentOnly')).toBe(true);
+        await expect(page.locator('#webhook-body-options')).not.toHaveClass(/opacity-60/);
+
+        // and the choice survives a save
+        await page.locator('#settingsNotifyMarkdown').check();
+        expect(await disabled('#settingsNotifyNewContentOnly')).toBe(false);
+        await page.locator('#settingsNotifyNewContentOnly').check();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.locator('.flash-alert', { hasText: 'Configuration updated' })).toBeVisible();
+        await page.goto('/admin/config/webhooks');
+        await expect(page.locator('#settingsNotifyMarkdown')).toBeChecked();
+        await expect(page.locator('#settingsNotifyNewContentOnly')).toBeChecked();
+
+        // restore the defaults for the specs that follow
+        await page.locator('#settingsNotifyNewContentOnly').uncheck();
+        await page.locator('#settingsNotifyMarkdown').uncheck();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.locator('.flash-alert', { hasText: 'Configuration updated' })).toBeVisible();
+
         expect(errors, errors.join('\n')).toHaveLength(0);
     });
 

@@ -5816,6 +5816,22 @@
           }
         }
       },
+      "RemovedContent": {
+        "type": "object",
+        "description": "What newContentOnly removed from the rendered body (set when newContentOnly was requested)",
+        "properties": {
+          "quotes": {
+            "type": "boolean",
+            "description": "Quoted reply or forward history was removed",
+            "example": true
+          },
+          "signature": {
+            "type": "boolean",
+            "description": "A signature or a disclaimer was removed",
+            "example": false
+          }
+        }
+      },
       "TextInfoDetails": {
         "type": "object",
         "properties": {
@@ -5846,6 +5862,14 @@
             "type": "boolean",
             "description": "Whether the HTML content has been processed into a web-safe version (set when webSafeHtml was requested). Web-safe HTML for a reply also carries the quoted thread in a single collapsed <details class=\"ee-collapsed-thread\"> element, so renderers can hide it behind one control. Its <summary> is deliberately empty - supply your own label.",
             "example": true
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Markdown rendering of the message body, made from the web-safe HTML (set when textType=markdown was requested, in place of plain and html)",
+            "example": "Hello from **myself**!"
+          },
+          "removed": {
+            "$ref": "#/components/schemas/RemovedContent"
           }
         }
       },
@@ -9603,6 +9627,14 @@
             "type": "boolean",
             "description": "Whether the HTML content has been processed into a web-safe version (set when webSafeHtml was requested)",
             "example": true
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Markdown rendering of the body, made from the web-safe HTML (set when textType=markdown was requested)",
+            "example": "Hello **world**"
+          },
+          "removed": {
+            "$ref": "#/components/schemas/RemovedContent"
           },
           "hasMore": {
             "type": "boolean",
@@ -13596,6 +13628,16 @@
             "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides this setting when set; null clears it",
             "nullable": true
           },
+          "notifyMarkdown": {
+            "type": "boolean",
+            "description": "Include a Markdown rendering of the message body (text.markdown) in messageNew webhooks, made from the web-safe HTML. Needs notifyText",
+            "nullable": true
+          },
+          "notifyNewContentOnly": {
+            "type": "boolean",
+            "description": "Remove quoted thread history, signatures and disclaimers from the web-safe HTML and the Markdown in messageNew webhooks, and report what was removed in text.removed. The raw text and HTML parts are not changed. Needs notifyText",
+            "nullable": true
+          },
           "notifyTextSize": {
             "type": "integer",
             "description": "Maximum size (in bytes) of text content to include in webhook payloads",
@@ -14543,6 +14585,14 @@
             "type": "boolean",
             "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides this setting when set; null clears it",
             "nullable": true
+          },
+          "notifyMarkdown": {
+            "type": "boolean",
+            "description": "Include a Markdown rendering of the message body (text.markdown) in messageNew webhooks, made from the web-safe HTML. Needs notifyText"
+          },
+          "notifyNewContentOnly": {
+            "type": "boolean",
+            "description": "Remove quoted thread history, signatures and disclaimers from the web-safe HTML and the Markdown in messageNew webhooks, and report what was removed in text.removed. The raw text and HTML parts are not changed. Needs notifyText"
           },
           "notifyTextSize": {
             "type": "integer",
@@ -25582,18 +25632,22 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Which text content to return, use * for all. By default text content is not returned.",
+              "description": "Which text content to return, use * for all. By default text content is not returned. Use markdown for one Markdown rendering of the body (text.markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
+              "x-meta": {
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+              },
               "enum": [
                 "html",
                 "plain",
-                "*"
+                "*",
+                "markdown"
               ],
               "x-convert": {
                 "case": "lower"
               }
             },
-            "description": "Which text content to return, use * for all. By default text content is not returned."
+            "description": "Which text content to return, use * for all. By default text content is not returned. Use markdown for one Markdown rendering of the body (text.markdown), made from the web-safe HTML, in place of the text parts"
           },
           {
             "name": "webSafeHtml",
@@ -25639,6 +25693,19 @@
               "default": false
             },
             "description": "If true, then marks unseen email as seen while returning the message"
+          },
+          {
+            "name": "newContentOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "If true, removes the quoted reply and forward history, signatures and disclaimers from the rendered body, and reports what was removed in removed. Applies to webSafeHtml and textType=markdown only; the raw text parts are never changed",
+              "x-meta": {
+                "usage": "Set this when you only care about what the sender wrote this time, for example to classify or summarise a reply without the whole thread under it. The quoted reply and forward history goes, and so do signatures and disclaimers when EmailEngine is confident it found one; `removed` says what was taken out.\n\nRemoval is a judgement made from the message itself: quoted history is found reliably, signatures less so, and a part that is not certain is kept rather than removed. It needs `webSafeHtml=true` or `textType=markdown`, because the text parts are always returned as the server stores them."
+              },
+              "default": false
+            },
+            "description": "If true, removes the quoted reply and forward history, signatures and disclaimers from the rendered body, and reports what was removed in removed. Applies to webSafeHtml and textType=markdown only; the raw text parts are never changed"
           }
         ],
         "tags": [
@@ -30628,7 +30695,7 @@
       "get": {
         "summary": "Retrieve message text",
         "operationId": "getV1AccountAccountTextText",
-        "description": "Returns the plain text and HTML content of a message by the text ID from the message details, decoded to UTF-8.",
+        "description": "Returns the plain text and HTML content of a message by the text ID from the message details, decoded to UTF-8, or one rendering of the body: sanitized HTML (webSafeHtml) or Markdown (textType=markdown).",
         "parameters": [
           {
             "name": "x-ee-timeout",
@@ -30686,19 +30753,23 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Which text content to return, use * for all. By default all contents are returned.",
+              "description": "Which text content to return, use * for all. By default all contents are returned. Use markdown for one Markdown rendering of the body (markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
+              "x-meta": {
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+              },
               "default": "*",
               "enum": [
                 "html",
                 "plain",
-                "*"
+                "*",
+                "markdown"
               ],
               "x-convert": {
                 "case": "lower"
               }
             },
-            "description": "Which text content to return, use * for all. By default all contents are returned."
+            "description": "Which text content to return, use * for all. By default all contents are returned. Use markdown for one Markdown rendering of the body (markdown), made from the web-safe HTML, in place of the text parts"
           },
           {
             "name": "webSafeHtml",
@@ -30712,6 +30783,19 @@
               "default": false
             },
             "description": "If true, then returns a single sanitized HTML rendering of the body instead of the raw text parts"
+          },
+          {
+            "name": "newContentOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "If true, removes the quoted reply and forward history, signatures and disclaimers from the rendered body, and reports what was removed in removed. Applies to webSafeHtml and textType=markdown only; the raw text parts are never changed",
+              "x-meta": {
+                "usage": "Set this when you only care about what the sender wrote this time, for example to classify or summarise a reply without the whole thread under it. The quoted reply and forward history goes, and so do signatures and disclaimers when EmailEngine is confident it found one; `removed` says what was taken out.\n\nRemoval is a judgement made from the message itself: quoted history is found reliably, signatures less so, and a part that is not certain is kept rather than removed. It needs `webSafeHtml=true` or `textType=markdown`, because the text parts are always returned as the server stores them."
+              },
+              "default": false
+            },
+            "description": "If true, removes the quoted reply and forward history, signatures and disclaimers from the rendered body, and reports what was removed in removed. Applies to webSafeHtml and textType=markdown only; the raw text parts are never changed"
           }
         ],
         "tags": [
@@ -35789,6 +35873,26 @@
               "default": false
             },
             "description": "Include the `disableThreadCollapse` setting in the response"
+          },
+          {
+            "name": "notifyMarkdown",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Include the `notifyMarkdown` setting in the response",
+              "default": false
+            },
+            "description": "Include the `notifyMarkdown` setting in the response"
+          },
+          {
+            "name": "notifyNewContentOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Include the `notifyNewContentOnly` setting in the response",
+              "default": false
+            },
+            "description": "Include the `notifyNewContentOnly` setting in the response"
           },
           {
             "name": "notifyTextSize",

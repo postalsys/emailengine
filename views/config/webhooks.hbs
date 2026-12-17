@@ -132,33 +132,66 @@ class="mb-1"}}
                 {{> ui/setting-ref name="notifyText"}}
                 {{> ui/checkbox id="settingsNotifyText" name="notifyText" label="Include email text and HTML"
                 class="or-else-all" dataTarget="text-list" dataReverse=true checked=values.notifyText
-                error=errors.notifyText}}
+                error=errors.notifyText hint="The text and HTML parts exactly as the message carries them."}}
             </div>
 
-            <div>
-                {{> ui/setting-ref name="notifyWebSafeHtml"}}
-                {{> ui/checkbox id="settingsNotifyWebSafeHtml" name="notifyWebSafeHtml"
-                label="Sanitize HTML for web display" class="text-list" checked=values.notifyWebSafeHtml
-                error=errors.notifyWebSafeHtml
-                hint="Remove unsafe HTML, convert plain text to HTML when needed, and collapse quoted thread history."}}
-            </div>
+            {{!-- Everything below depends on the text being included; app.js disables it otherwise --}}
+            <div class="ps-7 space-y-4" id="webhook-body-options">
+                <div>
+                    {{> ui/setting-ref name="notifyTextSize"}}
+                    {{#> ui/form-field id="settingsNotifyTextSize" label="Size limit" error=errors.notifyTextSize}}
+                    <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
+                        id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
+                        placeholder="1MB" />
+                    <span class="helper-text">Maximum size of each body. Longer content is cut and the payload says so with text.hasMore.</span>
+                    {{/ui/form-field}}
+                </div>
 
-            <div>
-                {{> ui/setting-ref name="disableThreadCollapse"}}
-                {{> ui/checkbox id="settingsDisableThreadCollapse" name="disableThreadCollapse"
-                label="Keep quoted thread history expanded" class="text-list" checked=values.disableThreadCollapse
-                error=errors.disableThreadCollapse
-                hint="Do not fold quoted replies into a collapsed block in web-safe HTML, here and in API responses that ask for it."}}
-            </div>
+                <div class="space-y-3">
+                    <div>
+                        <h4 class="text-sm font-semibold">Also deliver the body as</h4>
+                        <p class="text-sm text-base-content/70">Versions made from the original, added beside it.</p>
+                    </div>
 
-            <div>
-                {{> ui/setting-ref name="notifyTextSize"}}
-                {{#> ui/form-field id="settingsNotifyTextSize" label="Content size limit" error=errors.notifyTextSize}}
-                <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
-                    id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
-                    placeholder="1MB" />
-                <span class="helper-text">Maximum size of each text or HTML body. Content above this limit is truncated.</span>
-                {{/ui/form-field}}
+                    <div>
+                        {{> ui/setting-ref name="notifyWebSafeHtml"}}
+                        {{> ui/checkbox id="settingsNotifyWebSafeHtml" name="notifyWebSafeHtml"
+                        label="Sanitized HTML, for showing the message in a web page" class="text-list body-rendering" checked=values.notifyWebSafeHtml
+                        error=errors.notifyWebSafeHtml
+                        hint="Replaces the HTML with a version that is safe to embed. Plain text messages are converted to HTML."}}
+                    </div>
+
+                    <div>
+                        {{> ui/setting-ref name="notifyMarkdown"}}
+                        {{> ui/checkbox id="settingsNotifyMarkdown" name="notifyMarkdown"
+                        label="Markdown, for integrations and AI models" class="text-list body-rendering" checked=values.notifyMarkdown
+                        error=errors.notifyMarkdown
+                        hint="Adds text.markdown. Links, lists and tables are kept; hidden text and tracking images are left out."}}
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <h4 class="text-sm font-semibold">Quoted thread history</h4>
+                        <p class="text-sm text-base-content/70">How replies show the earlier messages they quote, in the versions above.</p>
+                    </div>
+
+                    <div>
+                        {{> ui/setting-ref name="notifyNewContentOnly"}}
+                        {{> ui/checkbox id="settingsNotifyNewContentOnly" name="notifyNewContentOnly"
+                        label="Keep only the new content" checked=values.notifyNewContentOnly
+                        error=errors.notifyNewContentOnly
+                        hint="Removes the quoted history, and signatures and disclaimers when they are recognized. text.removed says what was removed. Needs one of the versions above."}}
+                    </div>
+
+                    <div>
+                        {{> ui/setting-ref name="disableThreadCollapse"}}
+                        {{> ui/checkbox id="settingsDisableThreadCollapse" name="disableThreadCollapse"
+                        label="Show the history expanded in sanitized HTML" class="text-list" checked=values.disableThreadCollapse
+                        error=errors.disableThreadCollapse
+                        hint="By default it is folded into one collapsed block, here and in API responses that ask for sanitized HTML. Not used when only the new content is kept."}}
+                    </div>
+                </div>
             </div>
 
             <div>
@@ -180,9 +213,9 @@ class="mb-1"}}
                 dataReverse=true checked=values.notifyAttachments error=errors.notifyAttachments}}
             </div>
 
-            <div>
+            <div class="ps-7">
                 {{> ui/setting-ref name="notifyAttachmentSize"}}
-                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment size limit"
+                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Size limit"
                 error=errors.notifyAttachmentSize}}
                 <input type="text" class="input attachment-list{{#if errors.notifyAttachmentSize}} is-invalid{{/if}}"
                     id="settingsNotifyAttachmentSize" min="0" name="notifyAttachmentSize"
@@ -299,6 +332,24 @@ class="mb-1"}}
 
 <script data-cfasync="false" nonce="{{cspNonce}}">
     document.addEventListener('DOMContentLoaded', () => {
+
+        // "Keep only the new content" changes the versions made from the body, so it is offered
+        // only while the text is included and at least one version is asked for. Kept out of the
+        // text-list group app.js toggles, which knows one condition only
+        const newContentOnly = document.getElementById('settingsNotifyNewContentOnly');
+        const notifyText = document.getElementById('settingsNotifyText');
+        const renderings = Array.from(document.querySelectorAll('.body-rendering'));
+        // The nested options are dimmed as a whole while the text is left out, so the headings and
+        // notes inside the group read as unavailable along with the controls
+        const bodyOptions = document.getElementById('webhook-body-options');
+        const updateNewContentOnly = () => {
+            newContentOnly.disabled = !notifyText.checked || !renderings.some(box => box.checked);
+            bodyOptions.classList.toggle('opacity-60', !notifyText.checked);
+        };
+        for (const box of [notifyText, ...renderings]) {
+            box.addEventListener('change', updateNewContentOnly);
+        }
+        updateNewContentOnly();
 
         const testEvent = document.getElementById('test-event');
 

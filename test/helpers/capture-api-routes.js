@@ -89,7 +89,7 @@ function describeRoute(cfg, method) {
         // Shaped the way a live request.route is, so the described route can be handed straight to
         // routeGrant() - and to buildToolRegistry() in lib/mcp/tools.js, which reads the joi
         // validation schemas and the route description the same way it does off server.table()
-        settings: { plugins: options.plugins || {}, validate: options.validate || {}, description: options.description }
+        settings: { plugins: options.plugins || {}, validate: options.validate || {}, response: options.response || {}, description: options.description }
     };
 }
 

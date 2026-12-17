@@ -11,9 +11,8 @@ const assert = require('node:assert').strict;
 
 require('./helpers/mock-db').installDbMock();
 
-const webSafeModule = require('../lib/web-safe-html');
-webSafeModule.messageWebSafeHtml = async messageInfo => `<safe>${messageInfo.text.html || messageInfo.text.plain}</safe>`;
-
+// The real renderer runs (lib/web-safe-html.js): it needs no Redis beyond the mocked settings, and
+// its output is what the tests below look for
 const { Mailbox } = require('../lib/email-client/imap/mailbox');
 const { createMockLogger } = require('./helpers/mock-logger');
 
@@ -129,7 +128,7 @@ test('Mailbox.getMessage() text', async t => {
 
         const message = await get(ctx, { textType: '*', preProcessHtml: true });
 
-        assert.equal(message.text.html, '<safe><p>html</p></safe>');
+        assert.match(message.text.html, /^<div style="overflow: auto; contain: paint;">.*<p>html<\/p>/);
         assert.equal(message.text.webSafe, true);
     });
 
@@ -138,8 +137,19 @@ test('Mailbox.getMessage() text', async t => {
 
         const message = await get(ctx, { textType: 'plain', preProcessHtml: true });
 
-        assert.equal(message.text.html, '<safe>plain text</safe>');
+        assert.match(message.text.html, /^<div style="overflow: auto; contain: paint;">[\s\S]*plain text/);
         assert.equal(message.text.webSafe, true);
+    });
+
+    await t.test('textType=markdown renders Markdown in place of the parts', async () => {
+        const { ctx } = createContext();
+
+        const message = await get(ctx, { textType: '*', preProcessHtml: true, bodyFormat: 'markdown', newContentOnly: true });
+
+        assert.equal(message.text.markdown, 'html');
+        assert.deepEqual(message.text.removed, { quotes: false, signature: false });
+        assert.equal(message.text.html, undefined);
+        assert.equal(message.text.plain, undefined);
     });
 
     await t.test('without text preProcessHtml does nothing', async () => {
@@ -279,6 +289,7 @@ test('Mailbox.getMessage() inline images', async t => {
 
         const message = await get(ctx, { textType: 'html', embedAttachedImages: true, preProcessHtml: true });
 
-        assert.ok(message.text.html.startsWith('<safe><p><img src="data:image/png;base64,'));
+        // sanitized first, so the data URI the embedding writes is in the web-safe copy
+        assert.match(message.text.html, /^<div style="overflow: auto; contain: paint;">.*<img src="data:image\/png;base64,/);
     });
 });

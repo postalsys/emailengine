@@ -45,6 +45,24 @@ test('with text notifications off the web-safe copy goes too', async () => {
     assert.equal(payload.data.text.html, undefined);
 });
 
+test('notifyTextSize applies to the Markdown rendering too', async () => {
+    Object.assign(settingsValues, { notifyText: true, notifyTextSize: 100 });
+    const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, {
+        data: { text: { id: 't1', plain: 'hi', markdown: 'm'.repeat(500), removed: { quotes: true, signature: false } } }
+    });
+    assert.equal(payload.data.text.markdown.length, 100);
+    assert.equal(payload.data.text.hasMore, true);
+    assert.deepEqual(payload.data.text.removed, { quotes: true, signature: false });
+});
+
+test('with text notifications off the Markdown and the removed report go too', async () => {
+    Object.assign(settingsValues, { notifyText: false, notifyTextSize: 0 });
+    const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, {
+        data: { text: { id: 't1', plain: 'hi', markdown: 'md', removed: { quotes: true, signature: false } } }
+    });
+    assert.deepEqual(payload.data.text, { id: 't1' });
+});
+
 test('a calendar event in the payload is held to the attachment and text limits', async () => {
     Object.assign(settingsValues, { notifyText: true, notifyTextSize: 100, notifyAttachmentSize: 1000 });
     const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, {
