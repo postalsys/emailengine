@@ -42,6 +42,11 @@ test.describe('webhook route filter form', () => {
         await page.fill('#inputTargetUrl', 'https://hooks.example.com/e2e');
         await page.check('#filterEvent_messageNew');
 
+        // a new route starts without conditions, and says every event passes
+        await expect(page.locator('.condition-row')).toHaveCount(0);
+        await expect(page.locator('#condition-empty')).toBeVisible();
+        await page.click('#condition-add');
+        await expect(page.locator('#condition-empty')).toBeHidden();
         await page.fill('#conditionField_0', 'data.from.address');
         await page.selectOption('#conditionOp_0', 'endsWith');
         await page.fill('#conditionValues_0', '@ops.example.com');
@@ -172,6 +177,7 @@ test.describe('webhook route filter form', () => {
         await page.goto('/admin/webhooks/new');
         await page.fill('#inputName', `E2E broken ${RUN}`);
         await page.check('#filterEvent_messageNew');
+        await page.click('#condition-add');
         await page.fill('#conditionField_0', 'data subject');
         await page.fill('#conditionValues_0', 'x');
         await page.check('#outputTemplate');

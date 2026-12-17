@@ -117,7 +117,8 @@ class="mb-1"}}
                         any entry does.</p>
                 </div>
                 {{#if errors.filterConditions}}<p class="helper-text text-error" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
-                <div id="condition-rows" class="space-y-3">
+                <p id="condition-empty" class="text-sm text-base-content/60{{#if conditionRows.length}} hidden{{/if}}">No conditions: every email that passes the filters above is sent.</p>
+                <div id="condition-rows" class="space-y-3{{#unless conditionRows.length}} hidden{{/unless}}">
                     {{#each conditionRows}}
                     {{> webhook_condition_row}}
                     {{/each}}

@@ -165,10 +165,9 @@ test('webhook route form: conditions and output', async t => {
         assert.deepEqual(outputModeFlags(values), { outputPayload: false, outputFields: false, outputTemplate: true });
     });
 
-    await t.test('an empty form shows one blank row and sends the whole payload', () => {
-        const rows = conditionRows(filterFormValues(null));
-        assert.equal(rows.length, 1);
-        assert.equal(rows[0].field, '');
+    await t.test('an empty form shows no condition rows and sends the whole payload', () => {
+        // a blank row read as a condition to fill in; with none the form says every event passes
+        assert.deepEqual(conditionRows(filterFormValues(null)), []);
         assert.deepEqual(outputModeFlags(filterFormValues(null)), { outputPayload: true, outputFields: false, outputTemplate: false });
     });
 

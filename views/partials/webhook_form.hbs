@@ -87,7 +87,8 @@
                 <p class="text-sm text-base-content/70">Send an event only when every condition holds. A field that holds a list, such as <code>data.to.address</code>, matches when any entry does.</p>
             </div>
             {{#if errors.filterConditions}}<p class="helper-text text-error mb-2" id="filterConditions-error">{{errors.filterConditions}}</p>{{/if}}
-            <div id="condition-rows" class="space-y-3">
+            <p id="condition-empty" class="text-sm text-base-content/60{{#if conditionRows.length}} hidden{{/if}}">No conditions: every event that passes the filters above is sent.</p>
+            <div id="condition-rows" class="space-y-3{{#unless conditionRows.length}} hidden{{/unless}}">
                 {{#each conditionRows}}
                 {{> webhook_condition_row}}
                 {{/each}}

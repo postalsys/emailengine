@@ -66,9 +66,16 @@
         };
 
         // every row is a group named by its position, so a screen reader tells "Field" of condition 2 from that of
-        // condition 1; renumbered whenever a row comes or goes
+        // condition 1; renumbered whenever a row comes or goes. With no rows left the list hides and
+        // the "no conditions" line shows instead
+        const emptyNote = document.getElementById('condition-empty');
         const numberRows = () => {
-            rows.querySelectorAll('.condition-row').forEach((row, i) => row.setAttribute('aria-label', `Condition ${i + 1}`));
+            const all = rows.querySelectorAll('.condition-row');
+            all.forEach((row, i) => row.setAttribute('aria-label', `Condition ${i + 1}`));
+            rows.classList.toggle('hidden', !all.length);
+            if (emptyNote) {
+                emptyNote.classList.toggle('hidden', !!all.length);
+            }
         };
         numberRows();
 
@@ -94,28 +101,22 @@
             }
         });
 
+        const addButton = document.getElementById('condition-add');
         rows.addEventListener('click', e => {
             const button = e.target.closest('.condition-remove');
             if (!button) {
                 return;
             }
             e.preventDefault();
-            const row = button.closest('.condition-row');
-            if (rows.querySelectorAll('.condition-row').length > 1) {
-                row.remove();
-                numberRows();
-                return;
+            // no conditions is a valid filter (every event passes), so the last row goes too and
+            // focus moves to the add button rather than being lost with the row
+            button.closest('.condition-row').remove();
+            numberRows();
+            if (!rows.querySelector('.condition-row') && addButton) {
+                addButton.focus();
             }
-            // the last row is cleared rather than removed, so the section keeps showing how a
-            // condition reads
-            row.querySelector('input[name="conditionField"]').value = '';
-            row.querySelector('textarea[name="conditionValues"]').value = '';
-            row.querySelector('.condition-op').value = 'equals';
-            row.querySelector('select[name="conditionCase"]').value = 'ignore';
-            syncRow(row);
         });
 
-        const addButton = document.getElementById('condition-add');
         if (addButton) {
             addButton.addEventListener('click', e => {
                 e.preventDefault();

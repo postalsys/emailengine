@@ -1143,6 +1143,7 @@ test.describe('admin shell', () => {
         // a condition row, tested against an example email by the server without saving it
         // only Inbox emails are ever sent, so the AI filter offers accounts and no folder list
         await expect(page.locator('#filterPaths')).toHaveCount(0);
+        await page.locator('#condition-add').click();
         await page.locator('input[name="conditionField"]').first().fill('data.from.address');
         await page.locator('select[name="conditionOp"]').first().selectOption('endsWith');
         await page.locator('textarea[name="conditionValues"]').first().fill('@nowhere.invalid');
@@ -1168,8 +1169,10 @@ test.describe('admin shell', () => {
         // clear it again so later specs start from no filter
         await page.locator('.ee-token', { hasText: 'e2e-ethereal' }).getByRole('button').click();
         await page.locator('.condition-remove').first().click();
+        await expect(page.locator('#condition-empty')).toBeVisible();
         await page.locator('#settings-form button[type="submit"]').click();
         await expect(page.locator('#filterAccounts')).toHaveValue('');
+        await expect(page.locator('.condition-row')).toHaveCount(0);
 
         // the model picker: the card shows the default, the search finds a model by any part of
         // its name, ranks the best answer first (terms are matched one by one, so "gpt 6" reaches

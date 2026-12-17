@@ -144,7 +144,10 @@ test('the page offers the deprecated script only while one is stored', async t =
         assert.doesNotMatch(html, /Script \(deprecated\)/);
         assert.match(html, /<input type="hidden" name="filterMode" value="filter">/);
         assert.match(html, /data-filter-test-url="\/admin\/config\/ai\/test-filter"/);
-        assert.match(html, /id="condition-rows"/);
+        // no filter, no condition rows: the list is hidden and the page says every email passes
+        assert.match(html, /<div id="condition-rows" class="space-y-3 hidden">/);
+        assert.match(html, /<p id="condition-empty" class="text-sm text-base-content\/60">No conditions: every email/);
+        assert.doesNotMatch(html, /id="conditionField_0"/);
         // each condition row is a group, so its Field, Test and Values belong to a named condition
         assert.match(html, /<div role="group" aria-label="Condition" class="condition-row /);
         // the prompt editor needs ACE, which the script editor's partial loads when it is shown
