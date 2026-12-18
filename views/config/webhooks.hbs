@@ -139,7 +139,7 @@ class="mb-1"}}
             <div class="ps-7 space-y-4" id="webhook-body-options">
                 <div>
                     {{> ui/setting-ref name="notifyTextSize"}}
-                    {{#> ui/form-field id="settingsNotifyTextSize" label="Size limit" error=errors.notifyTextSize}}
+                    {{#> ui/form-field id="settingsNotifyTextSize" label="Text size limit" error=errors.notifyTextSize}}
                     <input type="text" class="input text-list{{#if errors.notifyTextSize}} is-invalid{{/if}}"
                         id="settingsNotifyTextSize" min="0" name="notifyTextSize" value="{{values.notifyTextSize}}"
                         placeholder="1MB" />
@@ -215,7 +215,7 @@ class="mb-1"}}
 
             <div class="ps-7">
                 {{> ui/setting-ref name="notifyAttachmentSize"}}
-                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Size limit"
+                {{#> ui/form-field id="settingsNotifyAttachmentSize" label="Attachment size limit"
                 error=errors.notifyAttachmentSize}}
                 <input type="text" class="input attachment-list{{#if errors.notifyAttachmentSize}} is-invalid{{/if}}"
                     id="settingsNotifyAttachmentSize" min="0" name="notifyAttachmentSize"
