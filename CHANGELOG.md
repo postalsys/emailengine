@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.97.0](https://github.com/postalsys/emailengine/compare/v2.96.1...v2.97.0) (2026-12-19)
+
+
+### Features
+
+* Markdown message bodies and newContentOnly ([a9403b4](https://github.com/postalsys/emailengine/commit/a9403b4be6edd0b1a58366f7ae9a9b85667fc0b8))
+* test a webhook target with a sample of a real event ([1f51436](https://github.com/postalsys/emailengine/commit/1f51436c51105eafbc41541fb5c0d1493169af65))
+
+
+### Bug Fixes
+
+* a filter starts without condition rows, and the last row can be removed ([54d126d](https://github.com/postalsys/emailengine/commit/54d126da5ec08a5e247f8f30b07022f71b0e8459))
+* a form no longer fails with 403 after the device-bound session refresh ([739ad74](https://github.com/postalsys/emailengine/commit/739ad7477cb9c7da5194f33bbd78d03457ea6937))
+* a webhook receiver can ask for a pause with Retry-After ([634d10e](https://github.com/postalsys/emailengine/commit/634d10e455904a3245dae196eb5a402a83ca658f))
+* an account moved to another IMAP host is no longer counted as having a learned IDLE interval ([7d49aad](https://github.com/postalsys/emailengine/commit/7d49aad4eb228cd3d9620f7b544c810dcd27250d))
+* Enter in the account and folder pickers takes the typed text while suggestions are loading ([5fe1a81](https://github.com/postalsys/emailengine/commit/5fe1a81e64c754de8db822009a698f6478e5fcae))
+* every response names its request in an X-Request-Id header ([aa1c34e](https://github.com/postalsys/emailengine/commit/aa1c34e6620fcf8eaae9aee35468b78cc4c29458))
+* sample webhook payloads for every event, with current fields and fictional data ([80787cd](https://github.com/postalsys/emailengine/commit/80787cdaf2a471e62e577f9a8c69570aaacd8420))
+* the Conditions group of the webhook route form and the AI page has its accessible name back ([8eae852](https://github.com/postalsys/emailengine/commit/8eae8522deb6ea90d7a1d0c53603147f4414c320))
+* the script variables of the webhook settings only show while a script uses them ([5c46a05](https://github.com/postalsys/emailengine/commit/5c46a0554c227fd48ef7fb5348d0cf14a64cf4f2))
+* the two size limits on the webhook settings page have names of their own ([e67c1a2](https://github.com/postalsys/emailengine/commit/e67c1a2889712aeb4ca90f85d623d0bf06d86e97))
+* update dependencies ([09a7bba](https://github.com/postalsys/emailengine/commit/09a7bbadbfdf9310e82b60e3cfbce1dd0a85b8f9))
+* update dependencies ([ca58cda](https://github.com/postalsys/emailengine/commit/ca58cda7751ce225b17e3740651102c0ac2a7d0c))
+* update dependencies ([411c748](https://github.com/postalsys/emailengine/commit/411c7481e31d12a8322e4f52858c8f2e04f0f1aa))
+
 ## [2.96.1](https://github.com/postalsys/emailengine/compare/v2.96.0...v2.96.1) (2026-12-14)
 
 
