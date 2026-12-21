@@ -299,5 +299,7 @@ test('a Google service account app lists no sign-in scopes, also before its clie
         assert.equal(row(permissions, 'signin'), undefined, JSON.stringify(app));
         assert.ok(!listed(permissions).includes('openid'), JSON.stringify(app));
     }
+    assert.equal(appPermissions({ provider: 'gmailService', baseScopes: 'imap' }).scopeNoun, 'scope', 'one scope is not "1 scopes"');
+    assert.equal(appPermissions({ provider: 'outlookService', baseScopes: 'api' }).scopeNoun, 'permissions');
     assert.deepEqual(row(appPermissions({ provider: 'gmail', baseScopes: 'imap' }), 'signin').scopes, ['openid', 'email', 'profile']);
 });
