@@ -289,3 +289,15 @@ test('a Mail.ru app cannot be stored without the scopes EmailEngine needs', asyn
         assert.equal((await oauth2Apps.get(app.id)).name, 'Renamed');
     });
 });
+
+test('a Google service account app lists no sign-in scopes, also before its client ID is stored', () => {
+    for (const app of [
+        { provider: 'gmailService', baseScopes: 'imap' },
+        { provider: 'gmailService', baseScopes: 'api', serviceClient: '1042261234' }
+    ]) {
+        const permissions = appPermissions(app);
+        assert.equal(row(permissions, 'signin'), undefined, JSON.stringify(app));
+        assert.ok(!listed(permissions).includes('openid'), JSON.stringify(app));
+    }
+    assert.deepEqual(row(appPermissions({ provider: 'gmail', baseScopes: 'imap' }), 'signin').scopes, ['openid', 'email', 'profile']);
+});
