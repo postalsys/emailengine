@@ -1548,7 +1548,10 @@ test.describe('admin shell', () => {
         await page.keyboard.press('Enter');
         await page.locator('button[type="submit"]', { hasText: 'Register app' }).click();
         await expect(page.locator('#oauth-access')).toContainText('"offline_access" cannot be left out');
+        // the chips are wired by static/js/oauth-access.js, so wait for the re-rendered page before removing one
+        await page.waitForLoadState('load');
         await page.locator('#oauth-access tr[data-permission="skip"] button[aria-label*="offline_access"]').click();
+        await expect(page.locator('#skipScopes')).toHaveValue('');
         await page.fill('#clientSecret', 'e2e-mailru-dummy-secret');
 
         await page.locator('button[type="submit"]', { hasText: 'Register app' }).click();
