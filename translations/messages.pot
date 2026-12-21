@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-17 21:21+0000\n"
+"POT-Creation-Date: 2026-12-21 06:55+0000\n"
 
 #: lib/autodetect-imap-settings.js:174
 msgid ""
@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 
 #: lib/core-routes.js:857
-#: workers/api.js:1682
+#: workers/api.js:1689
 msgid "Requested page not found"
 msgstr ""
 
@@ -102,7 +102,7 @@ msgstr ""
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:354
 #: lib/ui-routes/route-helpers.js:377
-#: workers/api.js:1130
+#: workers/api.js:1126
 msgid "Email Account Setup"
 msgstr ""
 
@@ -129,11 +129,11 @@ msgstr ""
 msgid "Invalid API key for OpenAI"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:236
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr ""
 
-#: lib/ui-routes/oauth-config-routes.js:243
+#: lib/ui-routes/oauth-config-routes.js:251
 #: views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10
@@ -144,7 +144,7 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/ui-routes/oauth-config-routes.js:245
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr ""
 
@@ -537,7 +537,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: views/error.hbs:6
-#: workers/api.js:1683
+#: workers/api.js:1690
 msgid "Something went wrong"
 msgstr ""
 
