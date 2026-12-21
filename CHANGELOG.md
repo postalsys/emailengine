@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.98.0](https://github.com/postalsys/emailengine/compare/v2.97.0...v2.98.0) (2026-12-21)
+
+
+### Features
+
+* Russian and Ukrainian translations for the public pages ([7d8b330](https://github.com/postalsys/emailengine/commit/7d8b330024d6b4e15c3461f2dbdfeb7be21a212d))
+
+
+### Bug Fixes
+
+* a new Google service account app no longer lists sign-in scopes to delegate ([3fda958](https://github.com/postalsys/emailengine/commit/3fda9588d4c6057a752f03822e72904ce4930850))
+* bump node from `0b01959` to `deb5d66` ([5f1e8f6](https://github.com/postalsys/emailengine/commit/5f1e8f610ca6554fe47ecff0b0732b8fff68d739))
+* bump node from `0b01959` to `deb5d66` ([29955d1](https://github.com/postalsys/emailengine/commit/29955d1676b4cdae11765d1528df832c509c9a40))
+* Mail.ru OAuth2 accounts keep working past the first hour ([1bce578](https://github.com/postalsys/emailengine/commit/1bce578e0b06f3eddad4e4b05f1854b2d0066690))
+* Mail.ru OAuth2 apps show their scopes in the Access card like the other providers ([7d9b75a](https://github.com/postalsys/emailengine/commit/7d9b75a0e523ce2a4e26d10795485b391b3f95c7))
+* the Access card says 1 scope, not 1 scopes ([6dcf659](https://github.com/postalsys/emailengine/commit/6dcf659dc5b6e518941f24682f5778b9c9ea9c49))
+* the Mail.ru e2e test waits for the re-rendered form before removing a scope ([e0aaf6e](https://github.com/postalsys/emailengine/commit/e0aaf6e7a1a9408631317eec50684eea8f63b7e6))
+* update dependencies ([0fdd45c](https://github.com/postalsys/emailengine/commit/0fdd45ca6a954346eb73d9bff1585f5f154232b1))
+* update dependencies ([2be4633](https://github.com/postalsys/emailengine/commit/2be46334e08c433d569580b6991d5966956d22c2))
+
 ## [2.97.0](https://github.com/postalsys/emailengine/compare/v2.96.1...v2.97.0) (2026-12-19)
 
 
