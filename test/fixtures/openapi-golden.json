@@ -13169,7 +13169,9 @@
           "tr",
           "fi",
           "lv",
-          "lt"
+          "lt",
+          "ru",
+          "uk"
         ],
         "nullable": true,
         "maxLength": 100
@@ -14281,7 +14283,9 @@
           "tr",
           "fi",
           "lv",
-          "lt"
+          "lt",
+          "ru",
+          "uk"
         ],
         "maxLength": 100
       },

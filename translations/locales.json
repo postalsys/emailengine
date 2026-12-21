@@ -81,5 +81,17 @@
         "name": "Lithuanian",
         "locale": "lt",
         "file": "lt.mo"
+    },
+
+    {
+        "name": "Russian",
+        "locale": "ru",
+        "file": "ru.mo"
+    },
+
+    {
+        "name": "Ukrainian",
+        "locale": "uk",
+        "file": "uk.mo"
     }
 ]
