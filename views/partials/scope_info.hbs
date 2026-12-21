@@ -14,13 +14,17 @@ granted in views/partials/oauth_access.hbs, built from what it actually requests
 {{/if}}{{/if}}
 
 {{#if activeMailRu}}
-<div>Your OAuth2 project <strong>must</strong> have the following scopes enabled:</div>
+<div><strong>Before users can connect</strong></div>
 <ul class="list-disc ps-6 my-2">
-    <li><code>userinfo</code>
-    <li><code>mail.imap</code>
+    <li>In the settings of your <a href="https://o2.mail.ru/app/" target="_blank" rel="noopener noreferrer"
+            referrerpolicy="no-referrer" class="link link-animated">Mail.ru application</a>, turn on
+        <strong>Access mailbox with IMAP, POP and SMTP</strong>. Mail.ru has no scope settings: without this one it
+        grants sign-in but no mailbox access, and EmailEngine refuses the account.</li>
+    <li>Every user has to allow mail access for applications in their own Mail.ru account settings, or the consent
+        screen cannot be confirmed. Turning it off later ends the access of every application.</li>
+    <li>Mail.ru takes a few minutes to apply a new or changed application. Until then it answers "bad client".</li>
 </ul>
 
-<div class="alert alert-soft alert-info block"><strong>Note:</strong> The required "mail.imap" scope might not be
-    available for your <a href="https://oauth.mail.ru/app/" target="_blank" rel="noopener noreferrer"
-        referrerpolicy="no-referrer" class="link link-animated">OAuth2 apps</a> by default.</div>
+<div>Read the <a href="https://learn.emailengine.app/docs/accounts/mail-ru" target="_blank" rel="noopener noreferrer"
+        referrerpolicy="no-referrer" class="link link-animated">Mail.ru setup guide</a>.</div>
 {{/if}}

@@ -1526,6 +1526,53 @@ test.describe('admin shell', () => {
         expect(errors, errors.join('\n')).toHaveLength(0);
     });
 
+    test('oauth apps: a Mail.ru app explains its setup and asks Mail.ru for a refresh token', async ({ page }) => {
+        const errors = trackConsoleErrors(page);
+        await ensureAdminSession(page);
+
+        await page.goto('/admin/config/oauth/new?provider=mailRu');
+        await page.fill('#name', 'E2E Mail.ru App');
+        await page.fill('#clientId', '0123456789abcdef0123456789abcdef');
+        await page.fill('#clientSecret', 'e2e-mailru-dummy-secret');
+        await page.locator('button[type="submit"]', { hasText: 'Register app' }).click();
+        await page.waitForURL(/\/admin\/config\/oauth\/app\//);
+
+        // Mail.ru has no scope settings: mailbox access is one application setting, plus a switch
+        // every user has to turn on in their own account
+        const setupHint = page.locator('.card', { hasText: 'Access mailbox with IMAP, POP and SMTP' }).first();
+        await expect(setupHint).toBeVisible();
+        await expect(setupHint).toContainText('in their own Mail.ru account settings');
+        await expect(setupHint.locator('a[href="https://learn.emailengine.app/docs/accounts/mail-ru"]')).toBeVisible();
+        await expect(setupHint.locator('a[href="https://o2.mail.ru/app/"]')).toBeVisible();
+
+        const appId = await page.locator('#appIdValue').inputValue();
+
+        // The consent URL asks for offline access with prompt=consent, the only combination that
+        // makes Mail.ru issue a refresh token (prompt_force=1 drops the scope)
+        const token = await createApiToken(page, 'e2e mail.ru authorize token');
+        const api = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
+        try {
+            const res = await api.post('/v1/account', {
+                data: { account: 'e2e-mailru-authorize', name: 'E2E Mail.ru', email: 'e2e@mail.ru', oauth2: { authorize: true, provider: appId } }
+            });
+            expect(res.status()).toBe(200);
+            const authorizeUrl = new URL((await res.json()).redirect);
+            expect(authorizeUrl.origin + authorizeUrl.pathname).toBe('https://oauth.mail.ru/login');
+            expect(authorizeUrl.searchParams.get('scope').split(' ')).toEqual(['userinfo', 'mail.imap', 'offline_access']);
+            expect(authorizeUrl.searchParams.get('prompt')).toBe('consent');
+            expect(authorizeUrl.searchParams.has('prompt_force')).toBe(false);
+            expect(authorizeUrl.searchParams.get('client_id')).toBe('0123456789abcdef0123456789abcdef');
+            expect(authorizeUrl.searchParams.get('state')).toMatch(/^account:add:/);
+        } finally {
+            await api.dispose();
+        }
+
+        await page.goto(`/admin/config/oauth/app/${appId}`);
+        await deleteViaModal(page, /\/admin\/config\/oauth(\?|$)/);
+
+        expect(errors, errors.join('\n')).toHaveLength(0);
+    });
+
     test('internals: thread table with restart and snapshot modals', async ({ page }) => {
         // Counts the worker threads, and without a license every worker but the API server is
         // suspended. happy-path.spec.js activates the trial in a full run.

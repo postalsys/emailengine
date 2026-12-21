@@ -56,7 +56,7 @@
         <ul id="bulkList" class="mb-3 max-h-48 list-disc overflow-y-auto ps-5 text-sm"></ul>
 
         <div id="bulkRevokeRow" class="mb-3" hidden>
-            {{> ui/checkbox id="bulkRevoke" noName=true label="Also revoke OAuth2 access at Google or Microsoft"
+            {{> ui/checkbox id="bulkRevoke" noName=true label="Also revoke OAuth2 access at the provider"
             hint="The provider forgets the grant, so nobody holding a copy of the token can use it. An account whose grant could not be revoked is still deleted and listed in the outcome."}}
         </div>
 

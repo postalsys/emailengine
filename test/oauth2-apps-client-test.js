@@ -240,6 +240,8 @@ test('OAuth2AppsHandler client helpers', async t => {
         assert.strictEqual(mailRu.clientSecret, 'secret');
         assert.strictEqual(mailRu.redirectUrl, 'https://example.test/oauth');
         assert.ok(Array.isArray(mailRu.scopes) && mailRu.scopes.length > 0);
+        // the scope that makes Mail.ru issue a refresh token
+        assert.ok(mailRu.scopes.includes('offline_access'));
         assert.strictEqual(typeof mailRu.setFlag, 'function');
     });
 

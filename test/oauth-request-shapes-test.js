@@ -3,8 +3,8 @@
 // What the request() method of each OAuth2 provider client (Gmail, Outlook, Mail.ru) sends, and the
 // errors and log entries it produces. The three carried their own copy of the same request code with
 // differences that matter: Gmail lowercases the method and Outlook uppercases it on the wire (Graph
-// refuses a lowercase PATCH), Outlook merges caller headers and parses the body itself, Mail.ru puts
-// the token in the query string and sets no status code on its errors. The error objects reach API
+// refuses a lowercase PATCH), Outlook merges caller headers and parses the body itself, Mail.ru sends
+// the token as a Bearer header and sets no status code on its errors. The error objects reach API
 // callers and the log entries reach operators, so their fields and key order are pinned here.
 
 const test = require('node:test');
@@ -439,13 +439,14 @@ test('Outlook request()', async t => {
 });
 
 test('Mail.ru request()', async t => {
-    await t.test('sends the token in the query string and the method as given', async () => {
+    await t.test('sends the token as a Bearer header and the method as given', async () => {
         const { mailRu, logs, flags } = createClients();
         const result = await mailRu.request('tok', `${baseUrl}/api?x=1`, 'post', { a: 1 });
         assert.deepStrictEqual(result, { ok: true });
         assert.strictEqual(received[0].method, 'POST');
-        assert.strictEqual(received[0].url, '/api?x=1&access_token=tok');
-        assert.strictEqual(received[0].headers.authorization, undefined);
+        // not in the query string, where proxies and server logs record it
+        assert.strictEqual(received[0].url, '/api?x=1');
+        assert.strictEqual(received[0].headers.authorization, 'Bearer tok');
         assert.strictEqual(received[0].headers['content-type'], 'application/json');
         assert.strictEqual(received[0].body, '{"a":1}');
         assert.deepStrictEqual(flags, [undefined]);

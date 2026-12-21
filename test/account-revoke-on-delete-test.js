@@ -7,6 +7,7 @@ const Redis = require('ioredis');
 const config = require('@zone-eu/wild-config');
 
 const { GmailOauth } = require('../lib/oauth/gmail');
+const { MailRuOauth } = require('../lib/oauth/mail-ru');
 const oauth2AppsModule = require('../lib/oauth2-apps');
 const { Account } = require('../lib/account');
 const { REDIS_PREFIX } = require('../lib/consts');
@@ -31,6 +32,7 @@ const TEST_REFRESH_TOKEN = '1//revoke-test-refresh-token';
 
 const TEST_GMAIL_APP = 'test-revoke-gmail-app';
 const TEST_GMAIL_SERVICE_APP = 'test-revoke-gmail-service-app';
+const TEST_MAILRU_APP = 'test-revoke-mailru-app';
 // Stands in for a provider with no revocation endpoint (Outlook): its client has no revokeToken
 const TEST_UNSUPPORTED_APP = 'test-revoke-unsupported-app';
 
@@ -58,6 +60,7 @@ test('OAuth2 revoke on account delete', async t => {
                 method: req.method,
                 url: req.url,
                 contentType: req.headers['content-type'],
+                authorization: req.headers.authorization,
                 body: Buffer.concat(chunks).toString()
             });
             res.writeHead(captureState.responseStatus, { 'Content-Type': 'application/json' });
@@ -84,6 +87,9 @@ test('OAuth2 revoke on account delete', async t => {
         }
         if (id === TEST_UNSUPPORTED_APP) {
             return { id, provider: 'outlook', enabled: true, name: 'Test Outlook App' };
+        }
+        if (id === TEST_MAILRU_APP) {
+            return { id, provider: 'mailRu', enabled: true, name: 'Test Mail.ru App' };
         }
         return originalGet(id);
     };
@@ -120,6 +126,18 @@ test('OAuth2 revoke on account delete', async t => {
 
         if (provider === TEST_UNSUPPORTED_APP) {
             return {};
+        }
+
+        if (provider === TEST_MAILRU_APP) {
+            const client = new MailRuOauth({
+                clientId: TEST_CLIENT_ID,
+                clientSecret: TEST_CLIENT_SECRET,
+                redirectUrl: 'http://127.0.0.1:7003/oauth',
+                setFlag: async () => {},
+                logger: opts && opts.logger
+            });
+            client.revokeUrl = captureRevokeUrl;
+            return client;
         }
 
         return originalGetClient(provider, opts);
@@ -350,6 +368,30 @@ test('OAuth2 revoke on account delete', async t => {
             const result = await account.delete({ revoke: true });
             assert.strictEqual(result.deleted, true);
             assert.deepStrictEqual(result.revocation, { attempted: false, revoked: false, reason: 'Unsupported' });
+        } finally {
+            await cleanupAccount(accountId);
+        }
+    });
+
+    await t.test('delete with revoke=true revokes a Mail.ru grant', async () => {
+        resetCapture();
+        // Mail.ru confirms a revocation with an empty body
+        captureState.responseBody = '';
+
+        const accountId = `revoke-it-${Date.now()}-mailru`;
+        const account = await seedAccount(accountId, {
+            name: 'Mail.ru',
+            email: TEST_ACCOUNT_EMAIL,
+            oauth2: { provider: TEST_MAILRU_APP, auth: { user: TEST_ACCOUNT_EMAIL }, refreshToken: TEST_REFRESH_TOKEN }
+        });
+
+        try {
+            const result = await account.delete({ revoke: true });
+            assert.strictEqual(result.deleted, true);
+            assert.deepStrictEqual(result.revocation, { attempted: true, revoked: true, status: 200 });
+            assert.strictEqual(captureState.requests.length, 1);
+            assert.strictEqual(captureState.requests[0].authorization, `Basic ${Buffer.from(`${TEST_CLIENT_ID}:${TEST_CLIENT_SECRET}`).toString('base64')}`);
+            assert.strictEqual(new URLSearchParams(captureState.requests[0].body).get('token'), TEST_REFRESH_TOKEN);
         } finally {
             await cleanupAccount(accountId);
         }

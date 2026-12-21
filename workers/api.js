@@ -133,7 +133,7 @@ const SUPPORTED_LOCALES = locales.map(locale => locale.locale);
 const FLAG_SORT_ORDER = ['\\Inbox', '\\Flagged', '\\Sent', '\\Drafts', '\\All', '\\Archive', '\\Junk', '\\Trash'];
 
 const { GMAIL_SCOPES, OPENID_SCOPES, workspaceDomainOf, verifiedEmailOf } = require('../lib/oauth/gmail');
-const { MAIL_RU_SCOPES } = require('../lib/oauth/mail-ru');
+const { MAIL_RU_SCOPES, grantProblem: mailRuGrantProblem } = require('../lib/oauth/mail-ru');
 
 const GMAIL_SCOPE_DESCRIPTIONS = {
     'https://mail.google.com/': 'Full email access (IMAP and SMTP)',
@@ -1113,12 +1113,8 @@ async function gmailMissingScopesView(flow, r, grantedScopes) {
             missing: missingScopes
         });
 
-        // Best-effort revocation of the partial token. revokeToken() never throws, it reports
-        oAuth2Client.revokeToken(r.refresh_token || r.access_token).then(revocation => {
-            if (!revocation.revoked) {
-                request.logger.warn({ msg: 'Failed to revoke partial OAuth2 token', revocation });
-            }
-        });
+        // Best-effort revocation of the partial token, not waited for
+        revokeUnusedGrant(oAuth2Client, request.logger, r.refresh_token || r.access_token, 'Failed to revoke partial OAuth2 token');
 
         const retryUrl = await startOAuthRetry(flow, accountData.email);
 
@@ -1375,23 +1371,43 @@ async function completeOutlookCallback(flow) {
     return { grantToken: r.refresh_token || r.access_token };
 }
 
+// Best effort, and the same duck-typing guard Account.findRevocableGrant() uses: GmailOauth and
+// MailRuOauth implement revokeToken, which reports a failure rather than throwing it, so the
+// returned promise never rejects and a caller may leave it unawaited
+async function revokeUnusedGrant(oAuth2Client, logger, grantToken, failureMessage) {
+    if (grantToken && typeof oAuth2Client.revokeToken === 'function') {
+        const revocation = await oAuth2Client.revokeToken(grantToken);
+        if (!revocation.revoked) {
+            logger.warn({ msg: failureMessage, revocation });
+        }
+    }
+}
+
 async function completeMailRuCallback(flow) {
     const { request, oAuth2Client, oauth2App, provider, accountData, providerIdentities } = flow;
 
+    // getToken() throws for an answer without an access token
     const r = await oAuth2Client.getToken(request.query.code);
-    if (!r || !r.access_token) {
-        let error = Boom.boomify(new Error(`Oauth failed: did not get token`), { statusCode: 400 });
-        throw error;
+
+    // Refused before anything is stored: such a grant would never sync, and the one setting that
+    // decides it is not shown to the user anywhere else. The revocation is not waited for, the
+    // answer does not depend on it
+    const problem = mailRuGrantProblem(r);
+    if (problem) {
+        request.logger.warn({ msg: 'Mail.ru grant cannot set up an account', scope: r.scope, refreshToken: !!r.refresh_token, problem });
+        revokeUnusedGrant(oAuth2Client, request.logger, r.refresh_token || r.access_token, 'Failed to revoke the unusable Mail.ru grant');
+        throw Boom.boomify(new Error(problem), { statusCode: 400 });
     }
 
     let profileRes;
     try {
-        profileRes = await oAuth2Client.request(r.access_token, 'https://oauth.mail.ru/userinfo');
+        profileRes = await oAuth2Client.request(r.access_token, oAuth2Client.userInfoUrl);
     } catch (err) {
         let response = err.oauthRequest && err.oauthRequest.response;
         if (response && response.error) {
-            let message = response.error.message;
-            let error = Boom.boomify(new Error(message), { statusCode: resolveOAuthErrorStatus(response.error, err) });
+            // Mail.ru reports an OAuth2 error string, with the details in error_description
+            let message = [response.error, response.error_description].filter(value => typeof value === 'string').join(' - ') || 'Mail.ru request failed';
+            let error = Boom.boomify(new Error(message), { statusCode: resolveOAuthErrorStatus(response, err) });
             throw error;
         }
         throw err;
@@ -1461,17 +1477,8 @@ async function exchangeOAuthCode(flow) {
 async function rejectOAuthIdentity(flow, { grantToken, workspaceDomain }, expectedEmail) {
     const { request, h, accountData, oauth2App, oAuth2Client, providerIdentities } = flow;
 
-    // The code was already exchanged, so a refused setup leaves us holding a grant we will never
-    // use. Best effort, and the same duck-typing guard Account.findRevocableGrant() uses: only
-    // GmailOauth implements revokeToken, which reports a failure rather than throwing it.
-    const revokeUnusedGrant = async failureMessage => {
-        if (grantToken && typeof oAuth2Client.revokeToken === 'function') {
-            const revocation = await oAuth2Client.revokeToken(grantToken);
-            if (!revocation.revoked) {
-                request.logger.warn({ msg: failureMessage, revocation });
-            }
-        }
-    };
+    // The code was already exchanged, so a refused setup leaves us holding a grant we will never use
+    const revokeGrant = failureMessage => revokeUnusedGrant(oAuth2Client, request.logger, grantToken, failureMessage);
 
     // "Accept only Google Workspace accounts" used to be advisory: generateAuthUrl() sets hd=*,
     // which filters the account chooser Google shows and nothing else, so a link assembled
@@ -1488,7 +1495,7 @@ async function rejectOAuthIdentity(flow, { grantToken, workspaceDomain }, expect
             provider: oauth2App.provider
         });
 
-        await revokeUnusedGrant('Failed to revoke the OAuth2 grant after a Workspace check');
+        await revokeGrant('Failed to revoke the OAuth2 grant after a Workspace check');
 
         // select_account for the same reason as the identity mismatch: they are signed in to the
         // account that just failed, and without it Google would hand back the same one
@@ -1507,7 +1514,7 @@ async function rejectOAuthIdentity(flow, { grantToken, workspaceDomain }, expect
             provider: oauth2App.provider
         });
 
-        await revokeUnusedGrant('Failed to revoke the OAuth2 grant after an identity mismatch');
+        await revokeGrant('Failed to revoke the OAuth2 grant after an identity mismatch');
 
         // Stop here with a way back rather than redirecting to the calling application: signing in
         // as the wrong account is a correctable mistake, and the hosted flow only ever redirects on
