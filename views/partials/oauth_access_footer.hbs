@@ -11,6 +11,10 @@ choices change, so it reads only `permissions` and `actionCreate`. --}}
         {{else if permissions.application}}
         Add them as <strong>application</strong> permissions (not delegated) under API permissions in the Microsoft
         Entra app registration, then grant admin consent.
+        {{else if permissions.mailRu}}
+        Mail.ru has no scope list to fill in: <em>Access mailbox with IMAP, POP and SMTP</em> in the settings of the
+        <a href="https://o2.mail.ru/app/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+            class="link link-animated">Mail.ru application</a> is what grants <code>mail.imap</code>.
         {{else if permissions.microsoft}}
         Add them as delegated permissions under API permissions in the Microsoft Entra app registration.
         {{else}}
@@ -21,10 +25,26 @@ choices change, so it reads only `permissions` and `actionCreate`. --}}
         of the Google Auth Platform for this OAuth client's project.
         {{/if}}
     </p>
+    {{!-- Mail.ru takes no scope list, so there is nowhere to paste one --}}
+    {{#unless permissions.mailRu}}
     <button type="button" class="btn btn-sm btn-outline btn-primary copy-btn shrink-0" data-copy-value="{{permissions.copyText}}">
         <span class="icon-[tabler--copy] size-4"></span>Copy all
     </button>
+    {{/unless}}
 </div>
+
+{{#if permissions.mailRu}}
+<div>
+    <p class="font-semibold">Before users can connect</p>
+    <ul class="list-disc ps-6 mt-1 space-y-1">
+        <li>Each user allows mail access for applications in their own Mail.ru account settings, or the consent screen
+            cannot be confirmed. Turning it off later ends the access of every application.</li>
+        <li>Users keep <em>offline access</em> selected on the consent screen. Without it Mail.ru issues no refresh
+            token, and EmailEngine refuses the account.</li>
+        <li>Mail.ru takes a few minutes to apply a new or changed application. Until then it answers "bad client".</li>
+    </ul>
+</div>
+{{/if}}
 
 {{#if permissions.googleApis.length}}
 <p>Also enable

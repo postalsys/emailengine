@@ -58,7 +58,7 @@ test('the OAuth2 app form layout', async t => {
         assert.deepEqual(cardTitles(render('outlookService', { baseScopes: 'api' })), ['Application', 'Access', 'Credentials', 'Change notifications']);
         assert.match(render('outlookService', { baseScopes: 'api' }), /<input type="hidden" name="baseScopes" value="api" \/>/);
         // Mail.ru has the one mode, so there is nothing to ask
-        assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Credentials', 'Sign-in']);
+        assert.deepEqual(cardTitles(render('mailRu')), ['Application', 'Access', 'Credentials', 'Sign-in']);
     });
 
     await t.test('how users sign in is its own card, which a service account does not have', () => {
@@ -185,16 +185,16 @@ test('the OAuth2 app form layout', async t => {
         assert.match(stored, /placeholder="Set, not shown/);
     });
 
-    await t.test('Mail.ru keeps its custom scope lists as one optional card', () => {
-        const closed = render('mailRu');
-        assert.doesNotMatch(openingTag(closed, 'setupScopes'), /\bopen\b/);
-        assert.ok(openingTag(closed, 'extraScopes') && openingTag(closed, 'skipScopesList'));
-        assert.match(openingTag(render('mailRu', { values: { skipScopes: 'userinfo' } }), 'setupScopes'), /\bopen\b/);
-        assert.equal(openingTag(render('gmail'), 'setupScopes'), null, 'every other provider has the Access card');
+    await t.test('Mail.ru edits its scope lists in the Access card like every other provider', () => {
+        const html = render('mailRu');
+        assert.equal(openingTag(html, 'setupScopes'), null);
+        assert.ok(openingTag(html, 'extraScopes') && openingTag(html, 'skipScopes'));
+        // the one application setting that grants mailbox access is named before the operator saves
+        assert.match(html, /Access mailbox with IMAP, POP and SMTP/);
     });
 
     await t.test('every provider links its setup guide with descriptive text', () => {
-        for (const provider of ['gmail', 'gmailService', 'outlook', 'outlookService']) {
+        for (const provider of ['gmail', 'gmailService', 'outlook', 'outlookService', 'mailRu']) {
             const providerData = oauth2ProviderData(provider);
             if (providerData.tutorialUrl) {
                 assert.match(render(provider), new RegExp(`Read the ${providerData.comment.replace(/[()]/g, '\\$&')} setup guide`), provider);

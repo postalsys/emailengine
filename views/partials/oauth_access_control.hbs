@@ -17,6 +17,7 @@ scope needs. The other rows say what they are. --}}
 {{else}}
 <span class="font-semibold">{{access}}</span>
 {{#if @root.permissions.application}}<span class="block text-xs text-base-content/60">Every mailbox of the tenant</span>{{/if}}
+{{#if @root.permissions.mailRu}}<span class="block text-xs text-base-content/60">Mail.ru has no finer levels</span>{{/if}}
 {{/if}}
 {{else}}
 <span class="text-base-content/60">{{access}}</span>

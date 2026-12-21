@@ -1531,19 +1531,37 @@ test.describe('admin shell', () => {
         await ensureAdminSession(page);
 
         await page.goto('/admin/config/oauth/new?provider=mailRu');
+        // the form names the one application setting that grants mailbox access, and lists the scopes
+        await expect(page.locator('.card', { hasText: 'Users sign in with their own Mail.ru account' }).first()).toContainText(
+            'Access mailbox with IMAP, POP and SMTP'
+        );
+        const formAccess = page.locator('#oauth-access');
+        await expect(formAccess.locator('tr[data-permission="mail"]')).toContainText('mail.imap');
+        await expect(formAccess.locator('tr[data-permission="signin"]')).toContainText('offline_access');
+
         await page.fill('#name', 'E2E Mail.ru App');
         await page.fill('#clientId', '0123456789abcdef0123456789abcdef');
         await page.fill('#clientSecret', 'e2e-mailru-dummy-secret');
+
+        // a required scope cannot be left out: every sign-in would be refused
+        await page.fill('#leaveOutScopeInput', 'offline_access');
+        await page.keyboard.press('Enter');
+        await page.locator('button[type="submit"]', { hasText: 'Register app' }).click();
+        await expect(page.locator('#oauth-access')).toContainText('"offline_access" cannot be left out');
+        await page.locator('#oauth-access tr[data-permission="skip"] button[aria-label*="offline_access"]').click();
+        await page.fill('#clientSecret', 'e2e-mailru-dummy-secret');
+
         await page.locator('button[type="submit"]', { hasText: 'Register app' }).click();
         await page.waitForURL(/\/admin\/config\/oauth\/app\//);
 
         // Mail.ru has no scope settings: mailbox access is one application setting, plus a switch
         // every user has to turn on in their own account
-        const setupHint = page.locator('.card', { hasText: 'Access mailbox with IMAP, POP and SMTP' }).first();
-        await expect(setupHint).toBeVisible();
-        await expect(setupHint).toContainText('in their own Mail.ru account settings');
-        await expect(setupHint.locator('a[href="https://learn.emailengine.app/docs/accounts/mail-ru"]')).toBeVisible();
-        await expect(setupHint.locator('a[href="https://o2.mail.ru/app/"]')).toBeVisible();
+        const access = page.locator('#oauth-access');
+        await expect(access).toContainText('Access mailbox with IMAP, POP and SMTP');
+        await expect(access).toContainText('in their own Mail.ru account settings');
+        await expect(access.locator('a[href="https://learn.emailengine.app/docs/accounts/mail-ru"]')).toBeVisible();
+        await expect(access.locator('a[href="https://o2.mail.ru/app/"]')).toBeVisible();
+        await expect(access.getByRole('button', { name: 'Copy all' })).toHaveCount(0);
 
         const appId = await page.locator('#appIdValue').inputValue();
 

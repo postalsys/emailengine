@@ -81,6 +81,12 @@ test('the app page lists every scope the sign-in asks for', async t => {
             googleProjectId: 'proj-12345',
             calendarAccess: 'read'
         },
+        'Mail.ru': {
+            provider: 'mailRu',
+            redirectUrl: 'https://ee.example.com/oauth',
+            extraScopes: ['other.scope'],
+            skipScopes: ['userinfo']
+        },
         'Gmail API': {
             provider: 'gmail',
             baseScopes: 'api',
@@ -206,7 +212,39 @@ test('custom and disabled scopes', async t => {
 
 test('apps without a scope table', () => {
     assert.equal(appPermissions({ provider: 'gmailService', baseScopes: 'pubsub' }), null);
-    assert.equal(appPermissions({ provider: 'mailRu' }), null);
+});
+
+test('a Mail.ru app lists its scopes like the other consent providers', async t => {
+    const permissions = appPermissions({ provider: 'mailRu' });
+
+    await t.test('mail, then sign-in with the refresh token scope, and no calendars, contacts or tasks', () => {
+        assert.deepEqual(
+            permissions.rows.map(entry => entry.id),
+            ['mail', 'signin', 'custom', 'skip']
+        );
+        assert.deepEqual(row(permissions, 'mail').scopes, ['mail.imap']);
+        assert.equal(row(permissions, 'mail').access, 'Full access');
+        assert.deepEqual(row(permissions, 'signin').scopes, ['userinfo', 'offline_access']);
+        assert.equal(permissions.scopeCount, 3);
+    });
+
+    await t.test('no OpenID scopes are added and no Google API is named', () => {
+        assert.ok(!listed(permissions).includes('openid'));
+        assert.deepEqual(permissions.googleApis, []);
+    });
+
+    await t.test('the card says what grants the mail scope instead of where to paste a list', () => {
+        assert.equal(permissions.mailRu, true);
+        assert.equal(permissions.consent, true);
+        assert.equal(permissions.microsoft, false);
+    });
+
+    await t.test('custom and left-out scopes', () => {
+        const custom = appPermissions({ provider: 'mailRu', extraScopes: ['other.scope'], skipScopes: ['userinfo'] });
+        assert.deepEqual(row(custom, 'custom').scopes, ['other.scope']);
+        assert.deepEqual(row(custom, 'skip').scopes, ['userinfo']);
+        assert.deepEqual(row(custom, 'signin').scopes, ['offline_access']);
+    });
 });
 
 test('the Access card summary', async t => {
@@ -233,5 +271,21 @@ test('the Access card summary', async t => {
     await t.test('the custom row is always there for an app that takes custom scopes', () => {
         assert.deepEqual(row(appPermissions({ provider: 'gmail', baseScopes: 'imap' }), 'custom').scopes, []);
         assert.equal(row(appPermissions({ provider: 'outlookService', baseScopes: 'api' }), 'custom'), undefined, 'client credentials take no scope list');
+    });
+});
+
+test('a Mail.ru app cannot be stored without the scopes EmailEngine needs', async t => {
+    await t.test('on create', async () => {
+        await assert.rejects(
+            storedApp({ provider: 'mailRu', redirectUrl: 'https://ee.example.com/oauth', skipScopes: ['mail.imap'] }),
+            err => err.code === 'RequiredScopeLeftOut' && err.statusCode === 400
+        );
+    });
+
+    await t.test('on update, and an update that leaves the lists alone is not checked', async () => {
+        const app = await storedApp({ provider: 'mailRu', redirectUrl: 'https://ee.example.com/oauth' });
+        await assert.rejects(oauth2Apps.update(app.id, { skipScopes: ['offline_access'] }), err => err.code === 'RequiredScopeLeftOut');
+        await oauth2Apps.update(app.id, { name: 'Renamed' });
+        assert.equal((await oauth2Apps.get(app.id)).name, 'Renamed');
     });
 });

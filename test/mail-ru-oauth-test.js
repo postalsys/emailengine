@@ -10,7 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 const http = require('node:http');
 
-const { MailRuOauth, MAIL_RU_SCOPES, grantProblem } = require('../lib/oauth/mail-ru');
+const { MailRuOauth, MAIL_RU_SCOPES, grantProblem, assertRequiredScopes } = require('../lib/oauth/mail-ru');
 const { isTransientCredentialError } = require('../lib/email-client/credential-errors');
 const exitWhenStandalone = require('./helpers/exit-standalone');
 
@@ -249,5 +249,27 @@ test('Mail.ru grant check', async t => {
 
     await t.test('a grant that names no scopes is checked for the refresh token only', () => {
         assert.strictEqual(grantProblem(Object.assign({}, TOKEN, { scope: undefined })), null);
+    });
+});
+
+test('Mail.ru required scopes', async t => {
+    await t.test('an app may leave out the sign-in scope', () => {
+        assert.doesNotThrow(() => assertRequiredScopes({ provider: 'mailRu', skipScopes: ['userinfo'] }));
+        assert.doesNotThrow(() => assertRequiredScopes({ provider: 'mailRu' }));
+    });
+
+    await t.test('an app that leaves out mail.imap or offline_access is refused with a 400', () => {
+        assert.throws(
+            () => assertRequiredScopes({ provider: 'mailRu', skipScopes: ['offline_access'] }),
+            err => err.statusCode === 400 && err.code === 'RequiredScopeLeftOut' && /^"offline_access" cannot be left out/.test(err.message)
+        );
+        assert.throws(
+            () => assertRequiredScopes({ provider: 'mailRu', skipScopes: ['mail.imap', 'offline_access'] }),
+            /"mail.imap" and "offline_access" cannot be left out: .* without them$/
+        );
+    });
+
+    await t.test('other providers are not checked', () => {
+        assert.doesNotThrow(() => assertRequiredScopes({ provider: 'outlook', skipScopes: ['offline_access'] }));
     });
 });

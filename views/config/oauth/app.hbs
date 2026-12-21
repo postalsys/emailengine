@@ -4,13 +4,7 @@
 
 {{!-- The page follows the app form's cards: what the app is and how it connects (the summary), what it
 requests (Access), what it signs in with (Credentials), what its connection needs besides (Change
-notifications, or a Cloud Pub/Sub app's topic and the apps it serves) and how users reach it (Sign-in).
-Mail.ru has no scope table, so the scopes it needs stay in this panel. --}}
-{{#if activeMailRu}}
-{{#> ui/stat-card variant="info" icon="icon-[tabler--info-circle]" class="mb-6"}}
-{{>scope_info}}
-{{/ui/stat-card}}
-{{/if}}
+notifications, or a Cloud Pub/Sub app's topic and the apps it serves) and how users reach it (Sign-in). --}}
 
 {{#> ui/card}}
 

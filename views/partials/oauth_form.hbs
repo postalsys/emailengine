@@ -30,7 +30,10 @@ where to grant them), how it signs in (Credentials), what the chosen connection 
         {{/if}}
         {{#if activeMailRu}}
         Users sign in with their own Mail.ru account, through the hosted authentication form or your own OAuth2
-        flow.
+        flow. Register a web application in the <a href="https://o2.mail.ru/app/" target="_blank"
+            rel="noopener noreferrer" referrerpolicy="no-referrer" class="link link-animated">Mail.ru OAuth
+            console</a>, turn on <em>Access mailbox with IMAP, POP and SMTP</em> in its settings and add the
+        redirect URL below to it.
         {{/if}}
     </p>
     {{#if providerData.serviceAccount}}
@@ -107,12 +110,11 @@ application access has the one mode (no card, a hidden field) and Mail.ru has no
 {{!-- What the app may do with each mailbox and the scopes that takes, right after the base scope that
 decides the mail scopes. A Cloud Pub/Sub app reaches no mailbox: the create form renders the card
 hidden while that base scope is chosen (checkScopesRadio() shows it again and disables its inputs
-while hidden), and a stored Pub/Sub app's form leaves it out. Mail.ru has no scope table and keeps
-the plain custom scope lists further down. --}}
-{{#unless activeMailRu}}{{#if (when baseScopesPubsub actionCreate "1")}}
+while hidden), and a stored Pub/Sub app's form leaves it out. --}}
+{{#if (when baseScopesPubsub actionCreate "1")}}
 {{> oauth_access editable=true}}
 <script data-cfasync="false" src="/static/js/oauth-access.js"></script>
-{{/if}}{{/unless}}
+{{/if}}
 
 {{!-- Hand-rolled rather than ui/card: the whole body is one {{#if}}/{{else}}, which is the shape that
 loses its content inside a partial block (see .claude/rules/admin-ui.md) --}}
@@ -464,32 +466,6 @@ OAuth2 flow too. A service account has no user sign-in, so it has no such card. 
 {{/ui/card}}
 {{/unless}}
 
-{{!-- Mail.ru has no Access card, so its scope lists stay plain text fields --}}
-{{#if activeMailRu}}
-{{#> ui/details summary="Custom scopes" summarySmall="Optional" id="setupScopes" class="card bg-base-100 shadow-md mb-6"
-bodyClass="space-y-4 wrap-anywhere"
-open=(when values.extraScopes true values.skipScopes)}}
-<p>Add scopes beyond the defaults, or drop default scopes your integration does not need.</p>
-<div class="grid gap-4 md:grid-cols-2">
-    <div>
-        {{#> ui/form-field id="extraScopes" label="Additional scopes" error=errors.extraScopes}}
-        <textarea class="textarea w-full font-mono{{#if errors.extraScopes}} is-invalid{{/if}}" id="extraScopes"
-            name="extraScopes" rows="5" spellcheck="false" data-enable-grammarly="false"
-            placeholder="One scope per line">{{values.extraScopes}}</textarea>
-        <span class="helper-text">Requested on top of the defaults.</span>
-        {{/ui/form-field}}
-    </div>
-    <div>
-        {{#> ui/form-field id="skipScopesList" label="Disabled scopes" error=errors.skipScopes}}
-        <textarea class="textarea w-full font-mono{{#if errors.skipScopes}} is-invalid{{/if}}" id="skipScopesList"
-            name="skipScopes" rows="5" spellcheck="false" data-enable-grammarly="false"
-            placeholder="One scope per line">{{values.skipScopes}}</textarea>
-        <span class="helper-text">Default scopes to leave out.</span>
-        {{/ui/form-field}}
-    </div>
-</div>
-{{/ui/details}}
-{{/if}}
 
 <script data-cfasync="false" nonce="{{cspNonce}}">
 
