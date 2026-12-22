@@ -33,6 +33,7 @@ Over MCP:
 | `SearchCursorExpired` | Graph `$search` cursor went stale | Run the search again |
 | `UnsupportedOperation` | Not possible on this backend (for example replacing the whole Gmail label set) | Use `add`/`delete` instead of `set` |
 | `MessageNotDraft` | `send_draft` on a message that is not a draft | Use `send_message`, or create a draft first |
+| `EENVELOPE` | An address of the request can not be used; the message names it, invisible characters written as `\u200b` | Fix the address |
 | `EOTP` | The `otp` value cannot be written as an OTP-Token header | Fix `otp.code` / `otp.origin` |
 | `InvalidMessageId`, `InvalidRecipients` | Graph rejected the id or the recipients | Re-read the id; check addresses |
 

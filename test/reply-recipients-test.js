@@ -42,6 +42,19 @@ test('reply recipients', async t => {
         assert.deepEqual(data.to, [{ name: 'Sender', address: 'sender@example.com' }]);
     });
 
+    await t.test('leaves out an address of the thread no message can be sent to, but not one of the request', () => {
+        const data = { reference: { action: 'reply-all' }, cc: [{ address: 'as\u200bked@example.com' }] };
+
+        applyReferenceRecipients(data, {
+            from: { address: 'sender@example.com' },
+            to: [{ address: 'undisclosed-recipients@' }, { address: 'peer@example.com' }]
+        });
+
+        assert.deepEqual(data.to, [{ address: 'sender@example.com' }, { address: 'peer@example.com' }]);
+        // getRawEmail() refuses this one, so the caller hears about it
+        assert.deepEqual(data.cc, [{ address: 'as\u200bked@example.com' }]);
+    });
+
     await t.test('ignores a Reply-To that carries no address', () => {
         const data = { reference: { action: 'reply' } };
 

@@ -205,6 +205,10 @@ async function init() {
                 callback(null, `Message queued for delivery as ${res.queueId} (${new Date(res.sendAt).toISOString()})`);
             })
             .catch(err => {
+                if (err.code === 'EENVELOPE' && !err.responseCode) {
+                    // an address that can not be used stays unusable, a temporary reply would have the client retry
+                    err.responseCode = 553;
+                }
                 metrics(logger, 'events', 'inc', {
                     event: 'smtpSubmitFail'
                 });

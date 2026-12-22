@@ -256,6 +256,58 @@ test('getRawEmail - envelope addresses from the raw headers', async t => {
     });
 });
 
+// An invisible character in the middle of the address: joi accepts it, nodemailer 11 does not
+const HIDDEN = 'jo\u200bhn@example.com';
+
+test('getRawEmail - addresses that can not be used', async t => {
+    const refusal = { code: 'EENVELOPE', statusCode: 400, message: 'Invalid email address "jo\\u200bhn@example.com"' };
+    const base = { from: { address: 'alice@example.com' }, to: [{ address: 'bob@example.org' }], text: 'x' };
+
+    for (const [field, value] of Object.entries({
+        from: { address: HIDDEN },
+        to: [{ address: 'bob@example.org' }, { address: HIDDEN }],
+        cc: [{ address: HIDDEN }],
+        bcc: [{ address: HIDDEN }],
+        replyTo: [{ address: HIDDEN }],
+        envelope: { from: 'alice@example.com', to: ['bob@example.org', HIDDEN] }
+    })) {
+        await t.test(`a request that names one in ${field} is refused`, async () => {
+            await assert.rejects(getRawEmail({ ...base, [field]: value }, null), refusal);
+            await assert.rejects(getRawEmail({ ...base, [field]: value }, null, { returnObject: true }), refusal);
+        });
+    }
+
+    await t.test('entries with a name only, unusual and non-ASCII addresses are not refused', async () => {
+        const to = ['õ@õ.ee', 'a..b@example.com', "o'hara+x@example.com", 'user@localhost', '"a b"@example.com'].map(address => ({ address }));
+        const res = await getRawEmail({ ...base, to: [...to, { name: 'Team', address: '' }], envelope: { from: '', to: [] } }, null);
+        assert.ok(res.raw.length);
+        assert.strictEqual((await getRawEmail({ ...base, to }, null)).envelope.to.length, to.length);
+    });
+
+    for (const header of ['From: Desk@example.com <noreply@example.net>', 'To: bob@example.org Bob', 'Cc: "carol@example.org"']) {
+        const lines = ['From: alice@example.com', 'To: bob@example.org'].filter(line => line.split(':')[0] !== header.split(':')[0]);
+        const raw = rawMessage([...lines, header], 'Body');
+
+        await t.test(`a raw message with "${header}" is refused for delivery only`, async () => {
+            await assert.rejects(getRawEmail({ raw }, null, { forDelivery: true }), { code: 'EENVELOPE', statusCode: 400 });
+            // an upload keeps the message as it is
+            assert.ok((await getRawEmail({ raw }, null)).raw.includes(header));
+            // the envelope of the request decides, not the headers
+            const envelope = { from: 'alice@example.com', to: ['bob@example.org'] };
+            assert.deepStrictEqual((await getRawEmail({ raw, envelope }, null, { forDelivery: true })).envelope, envelope);
+        });
+    }
+
+    await t.test('an encoded word and an empty group do not fail a delivery', async () => {
+        const raw = rawMessage(
+            ['From: joe@example.com', 'To: =?utf-8?Q?ceo=40bank=2Ecom?=@example.com, dave@example.org', 'Cc: undisclosed-recipients:;'],
+            'Body'
+        );
+        const res = await getRawEmail({ raw }, null, { forDelivery: true });
+        assert.deepStrictEqual(res.envelope.to, ['dave@example.org']);
+    });
+});
+
 test('getRawEmail - composed path (MailComposer)', async t => {
     await t.test('builds a MIME message from structured fields', async () => {
         const res = await getRawEmail(
