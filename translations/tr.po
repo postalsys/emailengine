@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-10 16:19+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11,7 +11,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s artık yeni uygulama parolası sağlamıyor, bu nedenle bu posta kutusunu "
+"IMAP üzerinden bağlayamayabilirsiniz. Zaten bir uygulama parolanız varsa "
+"burada kullanın."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
@@ -21,20 +30,31 @@ msgstr ""
 "üzerinden bağlantılarda artık parola kabul etmiyor. Uygulama parolaları da "
 "buna dahil. Hesabınızı bağlamak için Microsoft ile oturum açın."
 
-#: lib/core-routes.js:857 workers/api.js:1716
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail, IMAP'i yalnızca Proton Mail Bridge üzerinden destekler. Bridge "
+"ücretli bir plan gerektirir ve normalde yalnızca çalıştığı bilgisayardan "
+"gelen bağlantıları kabul eder. Bu posta kutusunu burada "
+"bağlayamayabilirsiniz."
+
+#: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "İstenen sayfa bulunamadı"
 
-#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Girilen bilgiler geçersiz"
 
-#: lib/tools.js:2747
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr "İmza doğrulanamadı"
 
-#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "Hesap kurulum bağlantısı geçersiz veya süresi dolmuş"
@@ -88,27 +108,28 @@ msgstr "OAuth2 ile kimlik doğrulanamadı"
 msgid "Unexpected server response"
 msgstr "Sunucudan beklenmeyen yanıt"
 
-#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "E-posta hesabı kurulumu"
 
-#: lib/ui-routes/account-routes.js:344
-msgid "Too many attempts for this setup link. Request a new setup link to continue."
+#: lib/ui-routes/account-routes.js:348
+msgid ""
+"Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
-"Bu kurulum bağlantısıyla çok fazla deneme yapıldı. Devam etmek için yeni "
-"bir kurulum bağlantısı isteyin."
+"Bu kurulum bağlantısıyla çok fazla deneme yapıldı. Devam etmek için yeni bir "
+"kurulum bağlantısı isteyin."
 
-#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "İstek geçersiz. Girdiğiniz bilgileri kontrol edip tekrar deneyin."
 
-#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Hesap kurulumu tamamlanamadı. Tekrar deneyin."
 
@@ -116,15 +137,15 @@ msgstr "Hesap kurulumu tamamlanamadı. Tekrar deneyin."
 msgid "A temporary error occurred. Try again."
 msgstr "Geçici bir hata oluştu. Tekrar deneyin."
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr "OpenAI API anahtarı geçersiz"
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: lib/ui-routes/oauth-config-routes.js:251 views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -133,7 +154,7 @@ msgid_plural "%d days"
 msgstr[0] "%d gün"
 msgstr[1] "%d gün"
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr "Süresiz"
 
@@ -151,8 +172,8 @@ msgstr ""
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the "
-"port may be incorrect."
+"Connection timed out. A firewall may be blocking the connection, or the port "
+"may be incorrect."
 msgstr ""
 "Bağlantı zaman aşımına uğradı. Bir güvenlik duvarı bağlantıyı engelliyor "
 "olabilir veya port yanlış olabilir."
@@ -194,8 +215,8 @@ msgid ""
 "This setup link is for a specific email account. You signed in with a "
 "different account."
 msgstr ""
-"Bu kurulum bağlantısı yalnızca belirli bir e-posta hesabıyla "
-"kullanılabilir. Başka bir hesapla oturum açtınız."
+"Bu kurulum bağlantısı yalnızca belirli bir e-posta hesabıyla kullanılabilir. "
+"Başka bir hesapla oturum açtınız."
 
 #: views/account-identity-error.hbs:18
 msgid "Expected account"
@@ -256,17 +277,16 @@ msgstr "Takvimler ve kişiler için bir uygulama parolası deneyin"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your "
-"provider may require an app password. Create one in your account's "
-"security settings and enter it here."
+"Your password was not accepted for calendars and contacts. Your provider may "
+"require an app password. Create one in your account's security settings and "
+"enter it here."
 msgstr ""
 "Parolanız takvimler ve kişiler için kabul edilmedi. Sağlayıcınız bir "
-"uygulama parolası isteyebilir. Hesabınızın güvenlik ayarlarında bir "
-"uygulama parolası oluşturun ve buraya girin."
+"uygulama parolası isteyebilir. Hesabınızın güvenlik ayarlarında bir uygulama "
+"parolası oluşturun ve buraya girin."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Uygulama parolası"
 
@@ -290,8 +310,7 @@ msgstr "E-posta sunucusu ayarlarınızı kontrol edin"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them "
-"below."
+"Server settings could not be detected automatically for %s. Enter them below."
 msgstr ""
 "%s alan adı için sunucu ayarlarını otomatik olarak bulamadık. Ayarları "
 "aşağıya girin."
@@ -311,7 +330,12 @@ msgstr ""
 "Bağlantıyı gönderen hizmet sağlayıcısından Microsoft ile oturum açmayı "
 "etkinleştirmesini isteyin."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Yönergeler"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
@@ -319,51 +343,30 @@ msgstr ""
 "Bu ayarlarla e-posta sunucunuzda oturum açamadık. Ayarları kontrol edip "
 "tekrar deneyin."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Kullanıcı adı"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Parola"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Önemli"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Yönergeler"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "%s hesaplarında %s kullanmak için bir uygulama parolası gerekiyor."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Sunucu adı"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Port"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "IMAP için TLS"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -372,20 +375,20 @@ msgstr ""
 "numaralı port kullanılır. Bu seçenek kapalıysa EmailEngine, sunucu "
 "desteklediğinde STARTTLS kullanır."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "TLS kullan"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "SMTP için TLS"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -394,34 +397,34 @@ msgstr ""
 "numaralı port kullanılır. Bu seçenek kapalıysa EmailEngine, sunucu "
 "desteklediğinde STARTTLS kullanır."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Bağlantıyı test et"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Kaydet ve devam et"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Seçenekleri göster veya gizle"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Testi atla"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Bağlantı testi başarısız oldu"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Kapat"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr "Bu ayarlarla bağlanamadık. Aşağıdaki hata mesajlarını kontrol edin."
 
@@ -449,9 +452,16 @@ msgstr "Bu kurulum bağlantısı yalnızca bu e-posta adresiyle kullanılabilir"
 msgid "Enter your email address"
 msgstr "E-posta adresinizi girin"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Parola"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Hesabınızın parolasını girin"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Hesabınızın parolasını veya sağlayıcınız istiyorsa bir uygulama parolası "
+"girin"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -474,13 +484,14 @@ msgid ""
 "This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
 "it. Password sign-in over IMAP is no longer supported."
 msgstr ""
-"Bu posta kutusu Microsoft tarafından barındırılıyor gibi görünüyor. "
-"Bağlamak için Microsoft ile oturum açın. IMAP üzerinden parolayla oturum "
-"açma artık desteklenmiyor."
+"Bu posta kutusu Microsoft tarafından barındırılıyor gibi görünüyor. Bağlamak "
+"için Microsoft ile oturum açın. IMAP üzerinden parolayla oturum açma artık "
+"desteklenmiyor."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
-msgstr "Bu bir Google hesabı gibi görünüyor. Bağlamak için Google ile oturum açın."
+msgstr ""
+"Bu bir Google hesabı gibi görünüyor. Bağlamak için Google ile oturum açın."
 
 #: views/accounts/register/provider-signin.hbs:46
 msgid "Use IMAP with a password"
@@ -560,7 +571,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d sertifika"
 msgstr[1] "%d sertifika"
 
-#: views/error.hbs:6 workers/api.js:1717
+#: views/error.hbs:6 workers/api.js:1690
 msgid "Something went wrong"
 msgstr "Bir şeyler ters gitti"
 
@@ -582,8 +593,8 @@ msgstr "Eksik izinler"
 
 #: views/oauth-scope-error.hbs:10
 msgid ""
-"Some permissions were not granted during sign-in. This service needs all "
-"the requested permissions to work."
+"Some permissions were not granted during sign-in. This service needs all the "
+"requested permissions to work."
 msgstr ""
 "Oturum açarken bazı izinler verilmedi. Hizmetin çalışabilmesi için istenen "
 "tüm izinlerin verilmesi gerekiyor."
@@ -594,9 +605,30 @@ msgstr "Şu izinler verilmedi:"
 
 #: views/oauth-scope-error.hbs:23
 msgid ""
-"Please try again and make sure all permission checkboxes are selected on "
-"the Google consent screen."
+"Please try again and make sure all permission checkboxes are selected on the "
+"Google consent screen."
 msgstr "Tekrar deneyin ve Google'ın izin ekranındaki tüm kutuları işaretleyin."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Önemli"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"Bazı %s hesaplarında %s kullanmak için bir uygulama parolası gerekiyor. "
+"Normal parolanız kabul edilmezse talimatları izleyin."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"%s hesaplarında %s kullanmak için \"%s\" adlı ayrı bir parola gerekiyor."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "%s hesaplarında %s kullanmak için bir uygulama parolası gerekiyor."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -678,8 +710,7 @@ msgstr "<em>%s</em> adresiyle aboneliğiniz yeniden başlatıldı."
 
 #: views/unsubscribe.hbs:83
 msgid ""
-"This link is not valid. Use the unsubscribe link from the email you "
-"received."
+"This link is not valid. Use the unsubscribe link from the email you received."
 msgstr ""
 "Bu bağlantı geçerli değil. Aldığınız e-postadaki abonelikten çıkma "
 "bağlantısını kullanın."
@@ -690,7 +721,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -698,21 +729,23 @@ msgstr ""
 "Oturum açma işlemi iptal edildi veya istenen erişim izni verilmedi. Tekrar "
 "denemek için hesap kurulum bağlantısını yeniden açın."
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr "E-posta sağlayıcısı üzerinden oturum açılamadı: %s"
 
-#: workers/api.js:1063
-msgid "Sign-in with the email provider failed: no authorization code was received"
-msgstr "E-posta sağlayıcısı üzerinden oturum açılamadı: yetkilendirme kodu alınmadı"
+#: workers/api.js:1055
+msgid ""
+"Sign-in with the email provider failed: no authorization code was received"
+msgstr ""
+"E-posta sağlayıcısı üzerinden oturum açılamadı: yetkilendirme kodu alınmadı"
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "E-posta sağlayıcısı üzerinden oturum açılamadı: isteğin durum bilgisi "
 "geçersiz"
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -720,10 +753,9 @@ msgstr ""
 "Hesap kurulumu için açılan oturumun süresi dolmuş veya oturum zaten "
 "kullanılmış. Tekrar denemek için hesap kurulum bağlantısını yeniden açın."
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
-"Sign-in with the email provider failed: the stored setup session is not "
-"valid"
+"Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""
 "E-posta sağlayıcısı üzerinden oturum açılamadı: kaydedilen kurulum oturumu "
 "geçersiz"

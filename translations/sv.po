@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-10 16:19+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11,7 +11,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s tillhandahåller inte längre nya applösenord, så det kanske inte går att "
+"ansluta den här brevlådan via IMAP. Om du redan har ett applösenord kan du "
+"använda det här."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
@@ -21,20 +30,30 @@ msgstr ""
 "Outlook.com, Hotmail.com eller Microsoft 365. Det gäller även applösenord. "
 "Logga in med Microsoft för att ansluta ditt konto."
 
-#: lib/core-routes.js:857 workers/api.js:1716
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail stöder bara IMAP via Proton Mail Bridge, som kräver ett "
+"betalabonnemang och normalt bara tar emot anslutningar från den dator där "
+"det körs. Det kanske inte går att ansluta den här brevlådan här."
+
+#: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Sidan kunde inte hittas"
 
-#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Ogiltig inmatning"
 
-#: lib/tools.js:2747
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr "Signaturen kunde inte verifieras"
 
-#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "Länken för att ansluta kontot är ogiltig eller har gått ut"
@@ -88,27 +107,28 @@ msgstr "Inloggningen med OAuth2 misslyckades"
 msgid "Unexpected server response"
 msgstr "Oväntat svar från servern"
 
-#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "Anslut e-postkonto"
 
-#: lib/ui-routes/account-routes.js:344
-msgid "Too many attempts for this setup link. Request a new setup link to continue."
+#: lib/ui-routes/account-routes.js:348
+msgid ""
+"Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 "För många försök har gjorts med den här länken. Be om en ny länk för att "
 "ansluta kontot och fortsätta."
 
-#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "Ogiltig begäran. Kontrollera uppgifterna och försök igen."
 
-#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Det gick inte att ansluta kontot. Försök igen."
 
@@ -116,15 +136,15 @@ msgstr "Det gick inte att ansluta kontot. Försök igen."
 msgid "A temporary error occurred. Try again."
 msgstr "Ett tillfälligt fel uppstod. Försök igen."
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr "Ogiltig API-nyckel för OpenAI"
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr "Okänt"
 
-#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: lib/ui-routes/oauth-config-routes.js:251 views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -133,7 +153,7 @@ msgid_plural "%d days"
 msgstr[0] "%d dag"
 msgstr[1] "%d dagar"
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr "Utan tidsgräns"
 
@@ -151,8 +171,8 @@ msgstr ""
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the "
-"port may be incorrect."
+"Connection timed out. A firewall may be blocking the connection, or the port "
+"may be incorrect."
 msgstr ""
 "Det tog för lång tid att ansluta. En brandvägg kan blockera anslutningen, "
 "eller så är porten fel."
@@ -258,25 +278,23 @@ msgstr "Prova ett applösenord för kalendrar och kontakter"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your "
-"provider may require an app password. Create one in your account's "
-"security settings and enter it here."
+"Your password was not accepted for calendars and contacts. Your provider may "
+"require an app password. Create one in your account's security settings and "
+"enter it here."
 msgstr ""
-"Ditt lösenord godkändes inte för kalendrar och kontakter. Din "
-"leverantör kan kräva ett applösenord. Skapa ett i ditt kontos "
-"säkerhetsinställningar och ange det här."
+"Ditt lösenord godkändes inte för kalendrar och kontakter. Din leverantör kan "
+"kräva ett applösenord. Skapa ett i ditt kontos säkerhetsinställningar och "
+"ange det här."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Applösenord"
 
 #: views/accounts/register/dav-password.hbs:28
 msgid "That app password was not accepted either. Check it and try again."
 msgstr ""
-"Det applösenordet godkändes inte heller. Kontrollera det och försök "
-"igen."
+"Det applösenordet godkändes inte heller. Kontrollera det och försök igen."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -294,9 +312,9 @@ msgstr "Kontrollera inställningarna för din e-postserver"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them "
-"below."
-msgstr "Serverinställningarna för %s kunde inte hittas automatiskt. Ange dem nedan."
+"Server settings could not be detected automatically for %s. Enter them below."
+msgstr ""
+"Serverinställningarna för %s kunde inte hittas automatiskt. Ange dem nedan."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
@@ -313,7 +331,12 @@ msgstr ""
 "Be tjänsteleverantören som skickade länken till dig att aktivera inloggning "
 "med Microsoft."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Instruktioner"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
@@ -321,51 +344,30 @@ msgstr ""
 "Vi kunde inte logga in på din e-postserver med de inställningarna. "
 "Kontrollera dem och försök igen."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Användarnamn"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Lösenord"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Viktigt"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Instruktioner"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "Har du ett konto hos %s behöver du ett applösenord för att använda %s."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Värdnamn"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Port"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "TLS för IMAP"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -373,20 +375,20 @@ msgstr ""
 "Aktivera det här alternativet för en direkt TLS-anslutning, vanligtvis på "
 "port 993. Annars använder EmailEngine STARTTLS om servern stöder det."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "Använd TLS"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "TLS för SMTP"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -394,36 +396,37 @@ msgstr ""
 "Aktivera det här alternativet för en direkt TLS-anslutning, vanligtvis på "
 "port 465. Annars använder EmailEngine STARTTLS om servern stöder det."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Testa anslutningen"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Spara och fortsätt"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Visa eller dölj alternativ"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Hoppa över testet"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Anslutningstestet misslyckades"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Stäng"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
-msgstr "Vi kunde inte ansluta med de här inställningarna. Se felmeddelandena nedan."
+msgstr ""
+"Vi kunde inte ansluta med de här inställningarna. Se felmeddelandena nedan."
 
 #: views/accounts/register/imap.hbs:8
 msgid "Enter your email account details"
@@ -449,9 +452,16 @@ msgstr "Länken kan bara användas för den här e-postadressen"
 msgid "Enter your email address"
 msgstr "Ange din e-postadress"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Lösenord"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Ange lösenordet för ditt konto"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Ange lösenordet för ditt konto, eller ett applösenord om din leverantör "
+"kräver det"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -494,8 +504,7 @@ msgstr "Använd IMAP med applösenord"
 #: views/accounts/register/provider-signin.hbs:53
 msgid "Choose this option only if your mailbox is hosted by another provider."
 msgstr ""
-"Välj bara det här alternativet om din brevlåda finns hos en annan "
-"leverantör."
+"Välj bara det här alternativet om din brevlåda finns hos en annan leverantör."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
@@ -561,7 +570,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d certifikat"
 msgstr[1] "%d certifikat"
 
-#: views/error.hbs:6 workers/api.js:1717
+#: views/error.hbs:6 workers/api.js:1690
 msgid "Something went wrong"
 msgstr "Något gick fel"
 
@@ -583,8 +592,8 @@ msgstr "Behörigheter saknas"
 
 #: views/oauth-scope-error.hbs:10
 msgid ""
-"Some permissions were not granted during sign-in. This service needs all "
-"the requested permissions to work."
+"Some permissions were not granted during sign-in. This service needs all the "
+"requested permissions to work."
 msgstr ""
 "Några behörigheter beviljades inte vid inloggningen. Tjänsten behöver alla "
 "begärda behörigheter för att fungera."
@@ -595,11 +604,33 @@ msgstr "Följande behörigheter saknas:"
 
 #: views/oauth-scope-error.hbs:23
 msgid ""
-"Please try again and make sure all permission checkboxes are selected on "
-"the Google consent screen."
+"Please try again and make sure all permission checkboxes are selected on the "
+"Google consent screen."
 msgstr ""
-"Försök igen och se till att alla kryssrutor för behörigheter är markerade "
-"på Googles godkännandesida."
+"Försök igen och se till att alla kryssrutor för behörigheter är markerade på "
+"Googles godkännandesida."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Viktigt"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"För vissa konton hos %s behöver du ett applösenord för att använda %s. Om "
+"ditt vanliga lösenord inte godtas följer du instruktionerna."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"Har du ett konto hos %s behöver du ett separat lösenord för att använda %s. "
+"Det kallas \"%s\"."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "Har du ett konto hos %s behöver du ett applösenord för att använda %s."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -681,8 +712,7 @@ msgstr "Du prenumererar igen med e-postadressen <em>%s</em>."
 
 #: views/unsubscribe.hbs:83
 msgid ""
-"This link is not valid. Use the unsubscribe link from the email you "
-"received."
+"This link is not valid. Use the unsubscribe link from the email you received."
 msgstr ""
 "Länken är inte giltig. Använd avregistreringslänken i e-postmeddelandet du "
 "fick."
@@ -693,7 +723,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -701,23 +731,24 @@ msgstr ""
 "Inloggningen avbröts eller så fick tjänsten inte den begärda åtkomsten. "
 "Öppna länken för att ansluta kontot igen och försök på nytt."
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Inloggningen hos e-postleverantören misslyckades: %s"
 
-#: workers/api.js:1063
-msgid "Sign-in with the email provider failed: no authorization code was received"
+#: workers/api.js:1055
+msgid ""
+"Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Inloggningen hos e-postleverantören misslyckades: ingen auktoriseringskod "
 "togs emot"
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Inloggningen hos e-postleverantören misslyckades: begärans state-värde är "
 "ogiltigt"
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -725,10 +756,9 @@ msgstr ""
 "Sessionen för att ansluta kontot har gått ut eller har redan använts. Öppna "
 "länken för att ansluta kontot igen och försök på nytt."
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
-"Sign-in with the email provider failed: the stored setup session is not "
-"valid"
+"Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""
 "Inloggningen hos e-postleverantören misslyckades: den sparade sessionen för "
 "att ansluta kontot är ogiltig"

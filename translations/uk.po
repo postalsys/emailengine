@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-21 06:55+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-12-21 07:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,15 +12,34 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s більше не надає нових паролів застосунків, тому підключити цю поштову "
+"скриньку через IMAP, можливо, не вдасться. Якщо у вас уже є пароль "
+"застосунку, використайте його тут."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
 "account using Microsoft sign-in."
 msgstr ""
-"Microsoft більше не приймає паролі, зокрема паролі застосунків, для "
-"IMAP-підключень до Outlook.com, Hotmail.com і Microsoft 365. Щоб підключити "
+"Microsoft більше не приймає паролі, зокрема паролі застосунків, для IMAP-"
+"підключень до Outlook.com, Hotmail.com і Microsoft 365. Щоб підключити "
 "обліковий запис, увійдіть через Microsoft."
+
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail підтримує IMAP лише через Proton Mail Bridge. Для цього потрібен "
+"платний тариф, і зазвичай Bridge приймає підключення лише з того комп'ютера, "
+"на якому він працює. Можливо, підключити цю поштову скриньку тут не вдасться."
 
 #: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
@@ -91,28 +110,28 @@ msgstr "Помилка автентифікації OAuth2"
 msgid "Unexpected server response"
 msgstr "Неочікувана відповідь сервера"
 
-#: lib/ui-routes/account-routes.js:223 lib/ui-routes/account-routes.js:713
-#: lib/ui-routes/account-routes.js:860 lib/ui-routes/account-routes.js:873
-#: lib/ui-routes/account-routes.js:921 lib/ui-routes/account-routes.js:1051
-#: lib/ui-routes/account-routes.js:1159 lib/ui-routes/account-routes.js:1217
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
 #: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "Налаштування поштового облікового запису"
 
-#: lib/ui-routes/account-routes.js:345
+#: lib/ui-routes/account-routes.js:348
 msgid ""
 "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 "Забагато спроб налаштування за цим посиланням. Щоб продовжити, попросіть "
 "надіслати нове посилання."
 
-#: lib/ui-routes/account-routes.js:738 lib/ui-routes/account-routes.js:772
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "Некоректний запит. Перевірте введені дані та повторіть спробу."
 
-#: lib/ui-routes/account-routes.js:908 lib/ui-routes/account-routes.js:1200
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Не вдалося налаштувати обліковий запис. Повторіть спробу."
 
@@ -232,8 +251,8 @@ msgid ""
 "This setup requires a Google Workspace account. You signed in with a "
 "personal Google account."
 msgstr ""
-"Для цього налаштування потрібен обліковий запис Google Workspace. Ви "
-"увійшли в особистий обліковий запис Google."
+"Для цього налаштування потрібен обліковий запис Google Workspace. Ви увійшли "
+"в особистий обліковий запис Google."
 
 #: views/account-workspace-error.hbs:23
 msgid ""
@@ -273,8 +292,7 @@ msgstr ""
 "облікового запису та введіть тут."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Пароль застосунку"
 
@@ -309,8 +327,8 @@ msgid ""
 "This appears to be a Microsoft mailbox. Microsoft no longer accepts "
 "passwords for IMAP, so the connection test is likely to fail."
 msgstr ""
-"Схоже, це поштова скринька Microsoft. Microsoft більше не приймає паролі "
-"для IMAP, тому перевірка підключення, найімовірніше, завершиться помилкою."
+"Схоже, це поштова скринька Microsoft. Microsoft більше не приймає паролі для "
+"IMAP, тому перевірка підключення, найімовірніше, завершиться помилкою."
 
 #: views/accounts/register/imap-server.hbs:43
 msgid "Ask the service that sent you this link to enable Microsoft sign-in."
@@ -318,7 +336,12 @@ msgstr ""
 "Попросіть сервіс, який надіслав вам це посилання, увімкнути вхід через "
 "Microsoft."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Інструкція"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
@@ -326,51 +349,30 @@ msgstr ""
 "Не вдалося увійти на поштовий сервер із цими налаштуваннями. Перевірте їх та "
 "повторіть спробу."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Ім'я користувача"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Пароль"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Важливо"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Інструкція"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "Для облікових записів %s потрібен пароль застосунку для %s."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Ім'я сервера"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Порт"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "TLS для IMAP"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -378,20 +380,20 @@ msgstr ""
 "Увімкніть цей параметр для прямого TLS-підключення, зазвичай через порт 993. "
 "Інакше EmailEngine використовує STARTTLS, якщо сервер його підтримує."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "Використовувати TLS"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "TLS для SMTP"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -399,34 +401,34 @@ msgstr ""
 "Увімкніть цей параметр для прямого TLS-підключення, зазвичай через порт 465. "
 "Інакше EmailEngine використовує STARTTLS, якщо сервер його підтримує."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Перевірити підключення"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Зберегти й продовжити"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Показати або приховати параметри"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Пропустити перевірку"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Перевірку підключення не пройдено"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Закрити"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr ""
 "Не вдалося підключитися з цими налаштуваннями. Перегляньте повідомлення про "
@@ -457,9 +459,16 @@ msgstr ""
 msgid "Enter your email address"
 msgstr "Введіть адресу електронної пошти"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Пароль"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Введіть пароль облікового запису"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Введіть пароль облікового запису або пароль застосунку, якщо його вимагає "
+"ваш поштовий сервіс"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -488,8 +497,7 @@ msgstr ""
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
 msgstr ""
-"Схоже, це обліковий запис Google. Щоб підключити його, увійдіть через "
-"Google."
+"Схоже, це обліковий запис Google. Щоб підключити його, увійдіть через Google."
 
 #: views/accounts/register/provider-signin.hbs:46
 msgid "Use IMAP with a password"
@@ -612,6 +620,28 @@ msgid ""
 msgstr ""
 "Повторіть спробу та переконайтеся, що на сторінці Google із запитом на "
 "доступ установлено всі прапорці."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Важливо"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"Для деяких облікових записів %s потрібен пароль застосунку для %s. Якщо "
+"звичайний пароль не приймається, дотримуйтеся інструкцій."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"Для облікових записів %s потрібен окремий пароль для %s, який називається "
+"\"%s\"."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "Для облікових записів %s потрібен пароль застосунку для %s."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"

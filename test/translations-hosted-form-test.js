@@ -12,12 +12,21 @@ const pathlib = require('node:path');
 const { po } = require('gettext-parser');
 
 const DIR = pathlib.join(__dirname, '..', 'translations');
-const HOSTED_FORM = 'views/accounts/register/';
+// The form's own views, and what they render from elsewhere: shared partials, the layout, and the
+// provider warnings that reach the page through the app password hint
+const HOSTED_FORM = [
+    'views/accounts/register/',
+    'views/partials/app_password_label.hbs',
+    'views/partials/provider_signin_button.hbs',
+    'views/partials/public_',
+    'views/layout/public.hbs',
+    'lib/app-password-providers.js'
+];
 
 const formStrings = () => {
     const template = po.parse(fs.readFileSync(pathlib.join(DIR, 'messages.pot')));
     return Object.values(template.translations[''])
-        .filter(entry => entry.msgid && ((entry.comments && entry.comments.reference) || '').includes(HOSTED_FORM))
+        .filter(entry => entry.msgid && HOSTED_FORM.some(source => ((entry.comments && entry.comments.reference) || '').includes(source)))
         .map(entry => entry.msgid);
 };
 

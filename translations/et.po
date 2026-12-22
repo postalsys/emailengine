@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-10 16:19+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,7 +12,16 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s ei väljasta enam uusi rakenduse paroole, mistõttu ei pruugi selle "
+"postkasti ühendamine IMAP-i kaudu õnnestuda. Kui teil on rakenduse parool "
+"juba olemas, kasutage seda siin."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
@@ -22,20 +31,31 @@ msgstr ""
 "postkastiga IMAP-i kaudu parooliga ühendust luua. See kehtib ka rakenduse "
 "paroolide kohta. Konto ühendamiseks logige sisse Microsofti kontoga."
 
-#: lib/core-routes.js:857 workers/api.js:1716
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail toetab IMAP-i ainult Proton Mail Bridge'i kaudu. Selleks on vaja "
+"tasulist paketti ja Bridge võtab tavaliselt vastu ühendusi ainult samast "
+"arvutist, milles see töötab. Selle postkasti ühendamine ei pruugi siin "
+"õnnestuda."
+
+#: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Soovitud lehte ei leitud"
 
-#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Sisestatud andmed on vigased"
 
-#: lib/tools.js:2747
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr "Päringu allkirja kontroll ebaõnnestus"
 
-#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "Konto seadistuslink on kehtetu või aegunud"
@@ -89,27 +109,28 @@ msgstr "OAuth2 autentimine ebaõnnestus"
 msgid "Unexpected server response"
 msgstr "Ootamatu serveri vastus"
 
-#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "E-posti konto seadistamine"
 
-#: lib/ui-routes/account-routes.js:344
-msgid "Too many attempts for this setup link. Request a new setup link to continue."
+#: lib/ui-routes/account-routes.js:348
+msgid ""
+"Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
-"Selle seadistuslingiga on tehtud liiga palju katseid. Jätkamiseks küsige "
-"uus seadistuslink."
+"Selle seadistuslingiga on tehtud liiga palju katseid. Jätkamiseks küsige uus "
+"seadistuslink."
 
-#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "Vigane päring. Kontrollige sisestatud andmeid ja proovige uuesti."
 
-#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Kontot ei õnnestunud seadistada. Proovige uuesti."
 
@@ -117,15 +138,15 @@ msgstr "Kontot ei õnnestunud seadistada. Proovige uuesti."
 msgid "A temporary error occurred. Try again."
 msgstr "Tekkis ajutine viga. Proovige uuesti."
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr "Kehtetu OpenAI API-võti"
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr "Teadmata"
 
-#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: lib/ui-routes/oauth-config-routes.js:251 views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -134,7 +155,7 @@ msgid_plural "%d days"
 msgstr[0] "%d päev"
 msgstr[1] "%d päeva"
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr "Tähtajatu"
 
@@ -152,11 +173,11 @@ msgstr ""
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the "
-"port may be incorrect."
+"Connection timed out. A firewall may be blocking the connection, or the port "
+"may be incorrect."
 msgstr ""
-"Ühenduse loomine aegus. Ühendust võib takistada tulemüür või on valitud "
-"vale port."
+"Ühenduse loomine aegus. Ühendust võib takistada tulemüür või on valitud vale "
+"port."
 
 #: lib/ui-routes/route-helpers.js:137
 msgid ""
@@ -195,8 +216,8 @@ msgid ""
 "This setup link is for a specific email account. You signed in with a "
 "different account."
 msgstr ""
-"See seadistuslink on mõeldud kindla e-posti konto jaoks, kuid logisite "
-"sisse teise kontoga."
+"See seadistuslink on mõeldud kindla e-posti konto jaoks, kuid logisite sisse "
+"teise kontoga."
 
 #: views/account-identity-error.hbs:18
 msgid "Expected account"
@@ -258,25 +279,24 @@ msgstr "Proovige kalendrite ja kontaktide jaoks rakenduse parooli"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your "
-"provider may require an app password. Create one in your account's "
-"security settings and enter it here."
+"Your password was not accepted for calendars and contacts. Your provider may "
+"require an app password. Create one in your account's security settings and "
+"enter it here."
 msgstr ""
-"Teie parooliga ei õnnestunud kalendritele ja kontaktidele ligi "
-"pääseda. Teie teenusepakkuja võib nõuda rakenduse parooli. Looge see "
-"oma konto turvaseadetes ja sisestage siia."
+"Teie parooliga ei õnnestunud kalendritele ja kontaktidele ligi pääseda. Teie "
+"teenusepakkuja võib nõuda rakenduse parooli. Looge see oma konto "
+"turvaseadetes ja sisestage siia."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Rakenduse parool"
 
 #: views/accounts/register/dav-password.hbs:28
 msgid "That app password was not accepted either. Check it and try again."
 msgstr ""
-"Ka seda rakenduse parooli ei aktsepteeritud. Kontrollige seda ja "
-"proovige uuesti."
+"Ka seda rakenduse parooli ei aktsepteeritud. Kontrollige seda ja proovige "
+"uuesti."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -294,8 +314,7 @@ msgstr "Kontrollige oma meiliserveri seadeid"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them "
-"below."
+"Server settings could not be detected automatically for %s. Enter them below."
 msgstr ""
 "Domeeni %s serveriseadeid ei õnnestunud automaatselt tuvastada. Sisestage "
 "need allpool."
@@ -312,62 +331,45 @@ msgstr ""
 #: views/accounts/register/imap-server.hbs:43
 msgid "Ask the service that sent you this link to enable Microsoft sign-in."
 msgstr ""
-"Paluge lingi saatnud teenusepakkujal lubada Microsofti kontoga "
-"sisselogimine."
+"Paluge lingi saatnud teenusepakkujal lubada Microsofti kontoga sisselogimine."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Juhend"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
 msgstr ""
-"Nende seadetega ei õnnestunud teie meiliserverisse sisse logida. "
-"Kontrollige seadeid ja proovige uuesti."
+"Nende seadetega ei õnnestunud teie meiliserverisse sisse logida. Kontrollige "
+"seadeid ja proovige uuesti."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Kasutajanimi"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Parool"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Tähelepanu"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Juhend"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "%s kontodel on %s kasutamiseks vaja rakenduse parooli."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Serveri nimi"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Port"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "TLS IMAP-ühenduse jaoks"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -375,20 +377,20 @@ msgstr ""
 "Lülitage see valik sisse, et luua kohe TLS-ühendus, tavaliselt pordi 993 "
 "kaudu. Muidu kasutab EmailEngine STARTTLS-i, kui server seda toetab."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "Kasuta TLS-krüpteerimist"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "TLS SMTP-ühenduse jaoks"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -396,34 +398,34 @@ msgstr ""
 "Lülitage see valik sisse, et luua kohe TLS-ühendus, tavaliselt pordi 465 "
 "kaudu. Muidu kasutab EmailEngine STARTTLS-i, kui server seda toetab."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Kontrolli ühendust"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Salvesta ja jätka"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Näita või peida valikud"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Jäta kontroll vahele"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Ühenduse kontroll ebaõnnestus"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Sulge"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr ""
 "Nende seadetega ei õnnestunud ühendust luua. Vaadake allpool toodud "
@@ -453,9 +455,16 @@ msgstr "Seda seadistuslinki saab kasutada ainult selle e-posti aadressiga"
 msgid "Enter your email address"
 msgstr "Sisestage oma e-posti aadress"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Parool"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Sisestage oma konto parool"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Sisestage oma konto parool või rakenduse parool, kui teenusepakkuja seda "
+"nõuab"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -478,9 +487,8 @@ msgid ""
 "This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
 "it. Password sign-in over IMAP is no longer supported."
 msgstr ""
-"Paistab, et see postkast asub Microsofti serveris. Selle ühendamiseks "
-"logige sisse Microsofti kontoga. IMAP-i kaudu ei saa enam parooliga sisse "
-"logida."
+"Paistab, et see postkast asub Microsofti serveris. Selle ühendamiseks logige "
+"sisse Microsofti kontoga. IMAP-i kaudu ei saa enam parooliga sisse logida."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
@@ -499,8 +507,8 @@ msgstr "Kasuta IMAP-i rakenduse parooliga"
 #: views/accounts/register/provider-signin.hbs:53
 msgid "Choose this option only if your mailbox is hosted by another provider."
 msgstr ""
-"Valige see võimalus ainult siis, kui teie postkast asub teise "
-"teenusepakkuja serveris."
+"Valige see võimalus ainult siis, kui teie postkast asub teise teenusepakkuja "
+"serveris."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
@@ -566,7 +574,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d sertifikaat"
 msgstr[1] "%d sertifikaati"
 
-#: views/error.hbs:6 workers/api.js:1717
+#: views/error.hbs:6 workers/api.js:1690
 msgid "Something went wrong"
 msgstr "Miski läks valesti"
 
@@ -588,11 +596,11 @@ msgstr "Ebapiisavad õigused"
 
 #: views/oauth-scope-error.hbs:10
 msgid ""
-"Some permissions were not granted during sign-in. This service needs all "
-"the requested permissions to work."
+"Some permissions were not granted during sign-in. This service needs all the "
+"requested permissions to work."
 msgstr ""
-"Sisselogimisel jäid mõned õigused andmata. Teenuse toimimiseks on vaja "
-"kõiki küsitud õigusi."
+"Sisselogimisel jäid mõned õigused andmata. Teenuse toimimiseks on vaja kõiki "
+"küsitud õigusi."
 
 #: views/oauth-scope-error.hbs:14
 msgid "The following permissions were not granted:"
@@ -600,11 +608,33 @@ msgstr "Järgmisi õigusi ei antud:"
 
 #: views/oauth-scope-error.hbs:23
 msgid ""
-"Please try again and make sure all permission checkboxes are selected on "
-"the Google consent screen."
+"Please try again and make sure all permission checkboxes are selected on the "
+"Google consent screen."
 msgstr ""
-"Proovige uuesti ja veenduge, et Google'i nõusolekuaknas oleksid kõik "
-"õiguste märkeruudud märgitud."
+"Proovige uuesti ja veenduge, et Google'i nõusolekuaknas oleksid kõik õiguste "
+"märkeruudud märgitud."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Tähelepanu"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"%s nõuab mõne konto ühendamiseks protokolli %s kaudu rakenduse parooli. Kui "
+"teie tavalist parooli ei aktsepteerita, järgige juhiseid."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"%s nõuab kontode ühendamiseks protokolli %s kaudu eraldi parooli, mille "
+"nimetus on \"%s\"."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "%s nõuab kontode ühendamiseks protokolli %s kaudu rakenduse parooli."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -688,8 +718,7 @@ msgstr "Teie e-posti aadress <em>%s</em> lisati uuesti tellijate nimekirja."
 
 #: views/unsubscribe.hbs:83
 msgid ""
-"This link is not valid. Use the unsubscribe link from the email you "
-"received."
+"This link is not valid. Use the unsubscribe link from the email you received."
 msgstr ""
 "See link ei kehti. Kasutage saadud e-kirjas olevat tellimusest loobumise "
 "linki."
@@ -700,7 +729,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -708,23 +737,24 @@ msgstr ""
 "Sisselogimine katkestati või küsitud juurdepääsu ei antud. Uuesti "
 "proovimiseks avage konto seadistuslink veel kord."
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Sisselogimine e-posti teenusepakkuja kaudu ebaõnnestus: %s"
 
-#: workers/api.js:1063
-msgid "Sign-in with the email provider failed: no authorization code was received"
+#: workers/api.js:1055
+msgid ""
+"Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Sisselogimine e-posti teenusepakkuja kaudu ebaõnnestus: autoriseerimiskoodi "
 "ei saadud"
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Sisselogimine e-posti teenusepakkuja kaudu ebaõnnestus: päringu olek on "
 "kehtetu"
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -732,13 +762,9 @@ msgstr ""
 "Konto seadistamise seanss on aegunud või seda on juba kasutatud. Uuesti "
 "proovimiseks avage konto seadistuslink veel kord."
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
-"Sign-in with the email provider failed: the stored setup session is not "
-"valid"
+"Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""
 "Sisselogimine e-posti teenusepakkuja kaudu ebaõnnestus: salvestatud "
 "seadistusseanss on kehtetu"
-
-#~ msgid "Unknown OAuth provider"
-#~ msgstr "Tundmatu OAuth teenus"

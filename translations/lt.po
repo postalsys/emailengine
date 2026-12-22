@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-10 16:27+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-12-10 16:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,7 +12,16 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "(n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s nebeteikia naujų programėlių slaptažodžių, todėl šios pašto dėžutės gali "
+"nepavykti prijungti per IMAP. Jei jau turite programėlės slaptažodį, "
+"naudokite jį čia."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
@@ -22,20 +31,30 @@ msgstr ""
 "ryšiams su Outlook.com, Hotmail.com ar Microsoft 365. Prijunkite savo "
 "paskyrą prisijungdami per Microsoft."
 
-#: lib/core-routes.js:857 workers/api.js:1716
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail palaiko IMAP tik per Proton Mail Bridge. Tam reikalingas mokamas "
+"planas, o Bridge paprastai priima ryšius tik iš to kompiuterio, kuriame "
+"veikia. Šios pašto dėžutės čia gali nepavykti prijungti."
+
+#: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Prašomas puslapis nerastas"
 
-#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Netinkama įvestis"
 
-#: lib/tools.js:2747
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr "Parašo patikrinimas nepavyko"
 
-#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "Netinkamas arba nebegaliojantis paskyros sąrankos URL"
@@ -89,29 +108,29 @@ msgstr "OAuth2 autentifikavimas nepavyko"
 msgid "Unexpected server response"
 msgstr "Netikėtas serverio atsakymas"
 
-#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "El. pašto paskyros sąranka"
 
-#: lib/ui-routes/account-routes.js:344
+#: lib/ui-routes/account-routes.js:348
 msgid ""
 "Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 "Per daug bandymų su šia sąrankos nuoroda. Norėdami tęsti, paprašykite naujos "
 "sąrankos nuorodos."
 
-#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr ""
 "Netinkama užklausa. Patikrinkite įvestus duomenis ir bandykite dar kartą."
 
-#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Nepavyko atlikti Jūsų paskyros sąrankos. Bandykite dar kartą."
 
@@ -119,15 +138,15 @@ msgstr "Nepavyko atlikti Jūsų paskyros sąrankos. Bandykite dar kartą."
 msgid "A temporary error occurred. Try again."
 msgstr "Įvyko laikina klaida. Bandykite dar kartą."
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr "Netinkamas OpenAI API raktas"
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr "Nežinoma"
 
-#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: lib/ui-routes/oauth-config-routes.js:251 views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -137,7 +156,7 @@ msgstr[0] "%d diena"
 msgstr[1] "%d dienos"
 msgstr[2] "%d dienų"
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr "Neterminuota"
 
@@ -215,8 +234,8 @@ msgid ""
 "Try again and use the expected account. If you believe this is a mistake, "
 "contact the service that sent you this link."
 msgstr ""
-"Bandykite dar kartą naudodami reikiamą paskyrą. Jei manote, kad tai "
-"klaida, susisiekite su paslaugos teikėju, kuris Jums atsiuntė šią nuorodą."
+"Bandykite dar kartą naudodami reikiamą paskyrą. Jei manote, kad tai klaida, "
+"susisiekite su paslaugos teikėju, kuris Jums atsiuntė šią nuorodą."
 
 #: views/account-identity-error.hbs:32 views/account-workspace-error.hbs:28
 #: views/oauth-scope-error.hbs:28
@@ -241,8 +260,8 @@ msgid ""
 "is a mistake, contact the service that sent you this link."
 msgstr ""
 "Bandykite dar kartą ir prisijunkite su savo darbo arba mokymo įstaigos "
-"paskyra. Jei manote, kad tai klaida, susisiekite su paslaugos teikėju, "
-"kuris Jums atsiuntė šią nuorodą."
+"paskyra. Jei manote, kad tai klaida, susisiekite su paslaugos teikėju, kuris "
+"Jums atsiuntė šią nuorodą."
 
 #: views/accounts/contacts.hbs:59
 msgid "%d contact"
@@ -268,13 +287,12 @@ msgid ""
 "require an app password. Create one in your account's security settings and "
 "enter it here."
 msgstr ""
-"Jūsų slaptažodis netiko prieigai prie kalendorių ir kontaktų. Jūsų "
-"paslaugų teikėjas gali reikalauti programėlės slaptažodžio. Susikurkite "
-"jį savo paskyros saugos nustatymuose ir įveskite čia."
+"Jūsų slaptažodis netiko prieigai prie kalendorių ir kontaktų. Jūsų paslaugų "
+"teikėjas gali reikalauti programėlės slaptažodžio. Susikurkite jį savo "
+"paskyros saugos nustatymuose ir įveskite čia."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Programėlės slaptažodis"
 
@@ -302,8 +320,7 @@ msgstr "Patikrinkite pašto serverio nustatymus"
 msgid ""
 "Server settings could not be detected automatically for %s. Enter them below."
 msgstr ""
-"Nepavyko automatiškai aptikti serverio nustatymų (%s). Įveskite juos "
-"toliau."
+"Nepavyko automatiškai aptikti serverio nustatymų (%s). Įveskite juos toliau."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
@@ -319,7 +336,12 @@ msgstr ""
 "Paprašykite paslaugos teikėjo, kuris Jums atsiuntė šią nuorodą, įjungti "
 "prisijungimą per Microsoft."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Instrukcijos"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
@@ -327,51 +349,30 @@ msgstr ""
 "Su šiais nustatymais nepavyko prisijungti prie Jūsų pašto serverio. "
 "Patikrinkite juos ir bandykite dar kartą."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Naudotojo vardas"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Slaptažodis"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Svarbu"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Instrukcijos"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "%s paskyroms %s prieigai reikalingas programėlės slaptažodis."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Pagrindinio kompiuterio vardas"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Prievadas"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "TLS IMAP ryšiui"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -379,20 +380,20 @@ msgstr ""
 "Įjunkite šią parinktį tiesioginiam TLS ryšiui, paprastai per 993 prievadą. "
 "Kitu atveju EmailEngine naudoja STARTTLS, jei serveris jį palaiko."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "Naudoti TLS"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "TLS SMTP ryšiui"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -400,34 +401,34 @@ msgstr ""
 "Įjunkite šią parinktį tiesioginiam TLS ryšiui, paprastai per 465 prievadą. "
 "Kitu atveju EmailEngine naudoja STARTTLS, jei serveris jį palaiko."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Patikrinti ryšį"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Išsaugoti ir tęsti"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Rodyti arba slėpti parinktis"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Praleisti patikrinimą"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Ryšio patikrinimas nepavyko"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Uždaryti"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr ""
 "Su šiais nustatymais nepavyko prisijungti. Peržiūrėkite toliau nurodytas "
@@ -457,9 +458,16 @@ msgstr "Ši sąrankos nuoroda skirta tik šiam el. pašto adresui"
 msgid "Enter your email address"
 msgstr "Įveskite savo el. pašto adresą"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Slaptažodis"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Įveskite savo paskyros slaptažodį"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Įveskite savo paskyros slaptažodį arba programėlės slaptažodį, jei jo "
+"reikalauja Jūsų paslaugų teikėjas"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -573,7 +581,7 @@ msgstr[0] "%d sertifikatas"
 msgstr[1] "%d sertifikatai"
 msgstr[2] "%d sertifikatų"
 
-#: views/error.hbs:6 workers/api.js:1717
+#: views/error.hbs:6 workers/api.js:1690
 msgid "Something went wrong"
 msgstr "Kažkas nepavyko"
 
@@ -612,6 +620,27 @@ msgid ""
 msgstr ""
 "Bandykite dar kartą ir įsitikinkite, kad Google sutikimo ekrane pažymėti "
 "visi leidimų žymimieji langeliai."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Svarbu"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"Kai kurioms %s paskyroms %s prieigai reikalingas programėlės slaptažodis. "
+"Jei įprastas Jūsų slaptažodis nepriimamas, vadovaukitės instrukcijomis."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"%s paskyroms %s prieigai reikalingas atskiras slaptažodis, vadinamas \"%s\"."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "%s paskyroms %s prieigai reikalingas programėlės slaptažodis."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -708,7 +737,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -716,24 +745,24 @@ msgstr ""
 "Prisijungimas atšauktas arba prašoma prieiga nesuteikta. Norėdami bandyti "
 "dar kartą, iš naujo atidarykite paskyros sąrankos nuorodą."
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Prisijungti per el. pašto paslaugų teikėją nepavyko: %s"
 
-#: workers/api.js:1063
+#: workers/api.js:1055
 msgid ""
 "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Prisijungti per el. pašto paslaugų teikėją nepavyko: negautas autorizacijos "
 "kodas"
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Prisijungti per el. pašto paslaugų teikėją nepavyko: netinkama užklausos "
 "būsena"
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -741,7 +770,7 @@ msgstr ""
 "Paskyros sąrankos sesija baigėsi arba jau buvo panaudota. Norėdami bandyti "
 "dar kartą, iš naujo atidarykite paskyros sąrankos nuorodą."
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""

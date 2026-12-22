@@ -46,6 +46,19 @@ dropdown allows skipping the test. --}}
     </div>
     {{/if}}
 
+    {{!-- Any other provider no new password would work for (the Microsoft notice above says it better) --}}
+    {{#if values.appPassword_warning}}
+    {{#unless signInNotice}}
+    <div class="ee-alert ee-alert-warning">
+        <span class="ee-icon ee-icon-alert-triangle"></span>
+        <span>
+            {{values.appPassword_warning}}
+            <a target="_blank" rel="noopener noreferrer" class="ee-link" href="{{values.appPassword_instructions}}">{{_ 'Instructions' templateLocale }}</a>
+        </span>
+    </div>
+    {{/unless}}
+    {{/if}}
+
     {{!-- Set when the checking page sent the visitor here because its connection check did not pass,
     so the form says what it is for instead of appearing out of nowhere. The per-protocol detail stays
     on the page they read it on. --}}
@@ -74,47 +87,7 @@ dropdown allows skipping the test. --}}
 
             <div class="ee-field">
 
-                {{#unless values.appPassword_required}}
-
-                <label class="ee-label" for="imap_auth_pass">
-                    {{_ "Password" templateLocale }}
-                </label>
-
-                {{else}}
-
-                {{#if values.appPassword_warning}}
-
-                <div class="ee-label-aside">
-                    <span class="ee-tooltip">
-                        <span class="ee-tooltip-trigger"><span
-                                class="ee-icon ee-icon-alert-circle ee-error-text"></span></span>
-                        <span class="ee-tooltip-content" role="tooltip">
-                            <strong>{{_ 'Important' templateLocale }}</strong><br>
-                            {{values.appPassword_warning}}
-                        </span>
-                    </span>
-                </div>
-
-                {{else}}
-
-                <div class="ee-label-aside">
-                    <span class="ee-tooltip">
-                        <span class="ee-tooltip-trigger"><a target="_blank" rel="noopener noreferrer" class="ee-link"
-                                href="{{values.appPassword_instructions}}" tabindex="-1">{{_ 'Instructions'
-                                templateLocale }}</a></span>
-                        <span class="ee-tooltip-content" role="tooltip">{{_
-                            '%s accounts require an app password for %s.' templateLocale
-                            values.appPassword_provider "IMAP"}}</span>
-                    </span>
-                </div>
-
-                {{/if}}
-
-                <label class="ee-label" for="imap_auth_pass">
-                    {{_ "App password" templateLocale }}
-                </label>
-
-                {{/unless}}
+                {{> app_password_label inputId="imap_auth_pass" protocol="IMAP"}}
 
                 <input type="password" class="ee-input{{#if errors.imap_auth_pass}} ee-invalid{{/if}}"
                     id="imap_auth_pass" name="imap_auth_pass" value="{{values.imap_auth_pass}}" data-lpignore="true"
@@ -181,47 +154,7 @@ dropdown allows skipping the test. --}}
 
             <div class="ee-field">
 
-                {{#unless values.appPassword_required}}
-
-                <label class="ee-label" for="smtp_auth_pass">
-                    {{_ "Password" templateLocale }}
-                </label>
-
-                {{else}}
-
-                {{#if values.appPassword_warning}}
-
-                <div class="ee-label-aside">
-                    <span class="ee-tooltip">
-                        <span class="ee-tooltip-trigger"><span
-                                class="ee-icon ee-icon-alert-circle ee-error-text"></span></span>
-                        <span class="ee-tooltip-content" role="tooltip">
-                            <strong>{{_ 'Important' templateLocale }}</strong><br>
-                            {{values.appPassword_warning}}
-                        </span>
-                    </span>
-                </div>
-
-                {{else}}
-
-                <div class="ee-label-aside">
-                    <span class="ee-tooltip">
-                        <span class="ee-tooltip-trigger"><a target="_blank" rel="noopener noreferrer" class="ee-link"
-                                href="{{values.appPassword_instructions}}" tabindex="-1">{{_ 'Instructions'
-                                templateLocale }}</a></span>
-                        <span class="ee-tooltip-content" role="tooltip">{{_
-                            '%s accounts require an app password for %s.' templateLocale
-                            values.appPassword_provider 'SMTP'}}</span>
-                    </span>
-                </div>
-
-                {{/if}}
-
-                <label class="ee-label" for="smtp_auth_pass">
-                    {{_ "App password" templateLocale }}
-                </label>
-
-                {{/unless}}
+                {{> app_password_label inputId="smtp_auth_pass" protocol="SMTP"}}
 
                 <input type="password" class="ee-input{{#if errors.smtp_auth_pass}} ee-invalid{{/if}}"
                     id="smtp_auth_pass" name="smtp_auth_pass" value="{{values.smtp_auth_pass}}" data-lpignore="true"

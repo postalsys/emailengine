@@ -51,6 +51,8 @@ const { textResponse, autoconfigDoc } = require('./helpers/autodetect-stand-ins'
 
 registerRedisTeardown(redis);
 
+const { getAppPasswords } = require('../lib/app-password-providers');
+
 // Minimal gettext stub - only the Microsoft app-password entry calls gt.gettext().
 const gt = { gettext: s => s };
 
@@ -131,6 +133,54 @@ test('getAppPassword', async t => {
 
     await t.test('matches T-Online by exchange', () => {
         assert.strictEqual(getAppPassword('user@customdomain.com', 'mx00.t-online.de', gt).provider, 'T-Online');
+    });
+
+    await t.test('tells the providers behind Yahoo exchanges apart', () => {
+        // They share the yahoodns.net suffix, but each has its own instructions
+        for (const [exchange, provider] of [
+            ['mx-aol.mail.gm0.yahoodns.net', 'AOL'],
+            ['mx-att.mail.am0.yahoodns.net', 'AT&T'],
+            ['mx-rogers.mail.am0.yahoodns.net', 'Rogers'],
+            ['mta5.am0.yahoodns.net', 'Yahoo'],
+            ['mx-apac.mail.gm0.yahoodns.net', 'Yahoo'],
+            ['europe.mta.mail.yahoo.com', 'Yahoo']
+        ]) {
+            assert.strictEqual(getAppPassword('user@customdomain.com', exchange, gt).provider, provider, exchange);
+        }
+        // A domain match wins over the exchange of an earlier entry
+        assert.strictEqual(getAppPassword('user@sky.com', 'mx-eu.mail.am0.yahoodns.net', gt).provider, 'Sky');
+        // Takes the regular password
+        assert.strictEqual(getAppPassword('user@yahoo.co.jp', 'mx1.mail.yahoo.co.jp', gt), false);
+    });
+
+    await t.test('tells a required password from one only some accounts need', () => {
+        assert.strictEqual(getAppPassword('user@fastmail.com', false, gt).required, true);
+        assert.strictEqual(getAppPassword('user@web.de', false, gt).required, false);
+        assert.strictEqual(getAppPassword('user@customdomain.com', 'mx1.zone.eu', gt).required, false);
+    });
+
+    await t.test('names the credential where the provider has its own term', () => {
+        assert.strictEqual(getAppPassword('user@att.net', false, gt).credential, 'Secure mail key');
+        assert.strictEqual(getAppPassword('user@gmail.com', false, gt).credential, undefined);
+    });
+
+    await t.test('warns where no new password would work', () => {
+        assert.match(getAppPassword('user@rogers.com', false, gt).warning, /^Rogers no longer provides new app passwords/);
+        assert.match(getAppPassword('user@customdomain.com', 'mail.protonmail.ch', gt).warning, /Proton Mail Bridge/);
+    });
+
+    await t.test('the provider table is well formed', () => {
+        const seen = new Set();
+        for (const { trigger, value } of getAppPasswords(gt)) {
+            assert.ok(trigger.domains || trigger.exchange, `${value.provider} has a trigger`);
+            assert.strictEqual(typeof value.required, 'boolean', value.provider);
+            assert.strictEqual(new URL(value.instructions).protocol, 'https:', value.provider);
+            for (const domain of trigger.domains || []) {
+                assert.strictEqual(domain, domain.toLowerCase());
+                assert.ok(!seen.has(domain), `${domain} is listed once`);
+                seen.add(domain);
+            }
+        }
     });
 
     await t.test('returns false when nothing matches', () => {
@@ -491,19 +541,22 @@ test('autodetectImapSettings (MX resolver, mocked DNS)', async t => {
             name: 'Zoho EU',
             exchange: 'mx.zoho.eu',
             imap: { host: 'imappro.zoho.eu', port: 993, secure: true },
-            smtp: { host: 'smtppro.zoho.eu', port: 465, secure: true }
+            smtp: { host: 'smtppro.zoho.eu', port: 465, secure: true },
+            appPassword: 'Zoho'
         },
         {
             name: 'Zoho international',
             exchange: 'mx2.zoho.com',
             imap: { host: 'imappro.zoho.com', port: 993, secure: true },
-            smtp: { host: 'smtppro.zoho.com', port: 465, secure: true }
+            smtp: { host: 'smtppro.zoho.com', port: 465, secure: true },
+            appPassword: 'Zoho'
         },
         {
             name: 'Zone.ee',
             exchange: 'mx1.zone.eu',
             imap: { host: 'mail.zone.ee', port: 993, secure: true },
-            smtp: { host: 'smtp.zone.ee', port: 465, secure: true }
+            smtp: { host: 'smtp.zone.ee', port: 465, secure: true },
+            appPassword: 'Zone'
         },
         {
             name: 'AWS WorkMail',
@@ -515,7 +568,8 @@ test('autodetectImapSettings (MX resolver, mocked DNS)', async t => {
             name: 'Lark Mail',
             exchange: 'mailfwd.larksuite.com',
             imap: { host: 'imap.larksuite.com', port: 993, secure: true },
-            smtp: { host: 'smtp.larksuite.com', port: 465, secure: true }
+            smtp: { host: 'smtp.larksuite.com', port: 465, secure: true },
+            appPassword: 'Lark Mail'
         },
         {
             name: 'Naver',
@@ -527,13 +581,15 @@ test('autodetectImapSettings (MX resolver, mocked DNS)', async t => {
             name: 'QQ enterprise',
             exchange: 'mxbiz1.qq.com',
             imap: { host: 'imap.exmail.qq.com', port: 993, secure: true },
-            smtp: { host: 'smtp.exmail.qq.com', port: 465, secure: true }
+            smtp: { host: 'smtp.exmail.qq.com', port: 465, secure: true },
+            appPassword: 'Tencent Exmail'
         },
         {
             name: 'Alibaba Mail',
             exchange: 'mx1.sg.aliyun.com',
             imap: { host: 'imap.sg.aliyun.com', port: 993, secure: true },
-            smtp: { host: 'smtp.sg.aliyun.com', port: 465, secure: true }
+            smtp: { host: 'smtp.sg.aliyun.com', port: 465, secure: true },
+            appPassword: 'Alibaba Mail'
         },
         {
             name: 'AT&T',

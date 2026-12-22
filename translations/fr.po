@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-10 16:19+0000\n"
+"POT-Creation-Date: 2026-12-22 20:58+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,7 +12,16 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: lib/autodetect-imap-settings.js:174
+#: lib/app-password-providers.js:30
+msgid ""
+"%s no longer provides new app passwords, so you may not be able to connect "
+"this mailbox over IMAP. If you already have an app password, use it here."
+msgstr ""
+"%s ne fournit plus de nouveaux mots de passe d'application. Il est donc "
+"possible que vous ne puissiez pas connecter cette boîte mail via IMAP. Si "
+"vous avez déjà un mot de passe d'application, utilisez-le ici."
+
+#: lib/app-password-providers.js:162
 msgid ""
 "Microsoft no longer accepts passwords, including app passwords, for IMAP "
 "connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
@@ -23,20 +32,31 @@ msgstr ""
 "Microsoft 365. Connectez votre compte en vous identifiant auprès de "
 "Microsoft."
 
-#: lib/core-routes.js:857 workers/api.js:1716
+#: lib/app-password-providers.js:177
+msgid ""
+"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
+"paid plan and normally accepts connections only from the computer it runs "
+"on. You may not be able to connect this mailbox here."
+msgstr ""
+"Proton Mail ne prend en charge IMAP que par l'intermédiaire de Proton Mail "
+"Bridge, qui nécessite un abonnement payant et n'accepte normalement que les "
+"connexions provenant de l'ordinateur sur lequel il est exécuté. Il est "
+"possible que vous ne puissiez pas connecter cette boîte mail ici."
+
+#: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "La page demandée n'a pas été trouvée"
 
-#: lib/tools.js:1778 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:102
 msgid "Invalid input"
 msgstr "Données saisies invalides"
 
-#: lib/tools.js:2747
+#: lib/tools.js:2759
 msgid "Signature validation failed"
 msgstr "La validation de la signature a échoué"
 
-#: lib/tools.js:2770 lib/tools.js:2776 lib/tools.js:2781
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
 #: lib/ui-routes/account-setup.js:82
 msgid "Invalid or expired account setup URL"
 msgstr "Le lien de configuration du compte est invalide ou a expiré"
@@ -90,27 +110,28 @@ msgstr "Échec de l'authentification OAuth2"
 msgid "Unexpected server response"
 msgstr "Réponse inattendue du serveur"
 
-#: lib/ui-routes/account-routes.js:222 lib/ui-routes/account-routes.js:712
-#: lib/ui-routes/account-routes.js:859 lib/ui-routes/account-routes.js:872
-#: lib/ui-routes/account-routes.js:920 lib/ui-routes/account-routes.js:1050
-#: lib/ui-routes/account-routes.js:1158 lib/ui-routes/account-routes.js:1216
+#: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
+#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
+#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
+#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
 #: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1138
+#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "Configuration du compte de messagerie"
 
-#: lib/ui-routes/account-routes.js:344
-msgid "Too many attempts for this setup link. Request a new setup link to continue."
+#: lib/ui-routes/account-routes.js:348
+msgid ""
+"Too many attempts for this setup link. Request a new setup link to continue."
 msgstr ""
 "Trop de tentatives avec ce lien de configuration. Demandez un nouveau lien "
 "pour continuer."
 
-#: lib/ui-routes/account-routes.js:737 lib/ui-routes/account-routes.js:771
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
 #: lib/ui-routes/unsubscribe-routes.js:74
 msgid "Invalid request. Check your input and try again."
 msgstr "Requête invalide. Vérifiez vos informations et réessayez."
 
-#: lib/ui-routes/account-routes.js:907 lib/ui-routes/account-routes.js:1199
+#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
 msgid "Couldn't set up your account. Try again."
 msgstr "Impossible de configurer le compte. Veuillez réessayer."
 
@@ -118,15 +139,15 @@ msgstr "Impossible de configurer le compte. Veuillez réessayer."
 msgid "A temporary error occurred. Try again."
 msgstr "Une erreur temporaire est survenue. Veuillez réessayer."
 
-#: lib/ui-routes/ai-config-routes.js:52
+#: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
 msgstr "Clé API invalide pour OpenAI"
 
-#: lib/ui-routes/oauth-config-routes.js:233
+#: lib/ui-routes/oauth-config-routes.js:244
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: lib/ui-routes/oauth-config-routes.js:240 views/config/license.hbs:50
+#: lib/ui-routes/oauth-config-routes.js:251 views/config/license.hbs:50
 #: views/partials/license_trial_offer.hbs:5
 #: views/partials/queue_retention_note.hbs:10 views/queues/index.hbs:54
 #: views/queues/index.hbs:78
@@ -135,7 +156,7 @@ msgid_plural "%d days"
 msgstr[0] "%d jour"
 msgstr[1] "%d jours"
 
-#: lib/ui-routes/oauth-config-routes.js:242
+#: lib/ui-routes/oauth-config-routes.js:253
 msgid "Indefinite"
 msgstr "Sans limite de durée"
 
@@ -153,8 +174,8 @@ msgstr ""
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the "
-"port may be incorrect."
+"Connection timed out. A firewall may be blocking the connection, or the port "
+"may be incorrect."
 msgstr ""
 "Le délai de connexion est dépassé. Un pare-feu bloque peut-être la "
 "connexion, ou le port est incorrect."
@@ -164,9 +185,9 @@ msgid ""
 "The server refused the connection. This typically occurs if the server is "
 "not running, is overloaded, or you are connecting to the wrong host or port."
 msgstr ""
-"Le serveur a refusé la connexion. Cela se produit généralement si le "
-"serveur est arrêté ou surchargé, ou si vous utilisez le mauvais serveur ou "
-"le mauvais port."
+"Le serveur a refusé la connexion. Cela se produit généralement si le serveur "
+"est arrêté ou surchargé, ou si vous utilisez le mauvais serveur ou le "
+"mauvais port."
 
 #: lib/ui-routes/route-helpers.js:191
 msgid "Delegated"
@@ -174,7 +195,7 @@ msgstr "Délégué"
 
 #: lib/ui-routes/route-helpers.js:192
 msgid "Using credentials from \"%s\""
-msgstr "Utilise les identifiants du compte \"%s\""
+msgstr "Utilisation des identifiants du compte \"%s\""
 
 #: lib/ui-routes/unsubscribe-routes.js:44
 #: lib/ui-routes/unsubscribe-routes.js:170
@@ -256,31 +277,28 @@ msgstr[1] ""
 #: views/accounts/register/dav-password.hbs:20
 msgid "Try an app password for calendars and contacts"
 msgstr ""
-"Essayez un mot de passe d'application pour les calendriers et les "
-"contacts"
+"Essayez un mot de passe d'application pour les calendriers et les contacts"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your "
-"provider may require an app password. Create one in your account's "
-"security settings and enter it here."
+"Your password was not accepted for calendars and contacts. Your provider may "
+"require an app password. Create one in your account's security settings and "
+"enter it here."
 msgstr ""
-"Votre mot de passe n'a pas été accepté pour les calendriers et les "
-"contacts. Votre fournisseur peut exiger un mot de passe d'application. "
-"Créez-en un dans les paramètres de sécurité de votre compte et "
-"saisissez-le ici."
+"Votre mot de passe n'a pas été accepté pour les calendriers et les contacts. "
+"Votre fournisseur peut exiger un mot de passe d'application. Créez-en un "
+"dans les paramètres de sécurité de votre compte et saisissez-le ici."
 
 #: views/accounts/register/dav-password.hbs:25
-#: views/accounts/register/imap-server.hbs:114
-#: views/accounts/register/imap-server.hbs:221
+#: views/partials/app_password_label.hbs:39
 msgid "App password"
 msgstr "Mot de passe d'application"
 
 #: views/accounts/register/dav-password.hbs:28
 msgid "That app password was not accepted either. Check it and try again."
 msgstr ""
-"Ce mot de passe d'application n'a pas non plus été accepté. "
-"Vérifiez-le et réessayez."
+"Ce mot de passe d'application n'a pas non plus été accepté. Vérifiez-le et "
+"réessayez."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -298,8 +316,7 @@ msgstr "Vérifiez les paramètres de votre serveur de messagerie"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them "
-"below."
+"Server settings could not be detected automatically for %s. Enter them below."
 msgstr ""
 "Les paramètres du serveur n'ont pas pu être détectés automatiquement pour "
 "%s. Veuillez les saisir ci-dessous."
@@ -319,7 +336,12 @@ msgstr ""
 "Demandez au service qui vous a envoyé ce lien d'activer la connexion avec "
 "Microsoft."
 
-#: views/accounts/register/imap-server.hbs:55
+#: views/accounts/register/imap-server.hbs:56
+#: views/partials/app_password_label.hbs:17
+msgid "Instructions"
+msgstr "Instructions"
+
+#: views/accounts/register/imap-server.hbs:68
 msgid ""
 "We couldn't sign in to your mail server with those settings. Check them and "
 "try again."
@@ -327,51 +349,30 @@ msgstr ""
 "Nous n'avons pas pu nous connecter à votre serveur de messagerie avec ces "
 "paramètres. Vérifiez-les et réessayez."
 
-#: views/accounts/register/imap-server.hbs:63
+#: views/accounts/register/imap-server.hbs:76
 msgid "IMAP"
 msgstr "IMAP"
 
-#: views/accounts/register/imap-server.hbs:66
-#: views/accounts/register/imap-server.hbs:173
+#: views/accounts/register/imap-server.hbs:79
+#: views/accounts/register/imap-server.hbs:146
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: views/accounts/register/imap-server.hbs:80
-#: views/accounts/register/imap-server.hbs:187
-#: views/accounts/register/imap.hbs:52
-msgid "Password"
-msgstr "Mot de passe"
-
-#: views/accounts/register/imap-server.hbs:92
-#: views/accounts/register/imap-server.hbs:199
-msgid "Important"
-msgstr "Important"
-
-#: views/accounts/register/imap-server.hbs:103
-#: views/accounts/register/imap-server.hbs:210
-msgid "Instructions"
-msgstr "Instructions"
-
-#: views/accounts/register/imap-server.hbs:105
-#: views/accounts/register/imap-server.hbs:212
-msgid "%s accounts require an app password for %s."
-msgstr "Les comptes %s nécessitent un mot de passe d'application pour %s."
-
-#: views/accounts/register/imap-server.hbs:128
-#: views/accounts/register/imap-server.hbs:235
+#: views/accounts/register/imap-server.hbs:101
+#: views/accounts/register/imap-server.hbs:168
 msgid "Hostname"
 msgstr "Nom d'hôte"
 
-#: views/accounts/register/imap-server.hbs:138
-#: views/accounts/register/imap-server.hbs:245
+#: views/accounts/register/imap-server.hbs:111
+#: views/accounts/register/imap-server.hbs:178
 msgid "Port"
 msgstr "Port"
 
-#: views/accounts/register/imap-server.hbs:153
+#: views/accounts/register/imap-server.hbs:126
 msgid "TLS for IMAP"
 msgstr "TLS pour IMAP"
 
-#: views/accounts/register/imap-server.hbs:154
+#: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 993. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -380,20 +381,20 @@ msgstr ""
 "port 993. Sinon, EmailEngine utilise STARTTLS si le serveur le prend en "
 "charge."
 
-#: views/accounts/register/imap-server.hbs:161
-#: views/accounts/register/imap-server.hbs:268
+#: views/accounts/register/imap-server.hbs:134
+#: views/accounts/register/imap-server.hbs:201
 msgid "Use TLS"
 msgstr "Utiliser TLS"
 
-#: views/accounts/register/imap-server.hbs:170
+#: views/accounts/register/imap-server.hbs:143
 msgid "SMTP"
 msgstr "SMTP"
 
-#: views/accounts/register/imap-server.hbs:260
+#: views/accounts/register/imap-server.hbs:193
 msgid "TLS for SMTP"
 msgstr "TLS pour SMTP"
 
-#: views/accounts/register/imap-server.hbs:261
+#: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Enable this option for a direct TLS connection, usually on port 465. "
 "Otherwise, EmailEngine uses STARTTLS if the server supports it."
@@ -402,34 +403,34 @@ msgstr ""
 "port 465. Sinon, EmailEngine utilise STARTTLS si le serveur le prend en "
 "charge."
 
-#: views/accounts/register/imap-server.hbs:281
+#: views/accounts/register/imap-server.hbs:214
 msgid "Verify connection"
 msgstr "Vérifier la connexion"
 
-#: views/accounts/register/imap-server.hbs:287
+#: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
 
-#: views/accounts/register/imap-server.hbs:292
+#: views/accounts/register/imap-server.hbs:225
 msgid "Show or hide options"
 msgstr "Afficher ou masquer les options"
 
-#: views/accounts/register/imap-server.hbs:296
+#: views/accounts/register/imap-server.hbs:229
 msgid "Skip verification"
 msgstr "Ignorer la vérification"
 
-#: views/accounts/register/imap-server.hbs:309
+#: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
 msgstr "Le test de connexion a échoué"
 
-#: views/accounts/register/imap-server.hbs:310
-#: views/accounts/register/imap-server.hbs:319
+#: views/accounts/register/imap-server.hbs:243
+#: views/accounts/register/imap-server.hbs:252
 #: views/partials/public_alerts.hbs:11 views/unsubscribe.hbs:19
 #: views/unsubscribe.hbs:33
 msgid "Close"
 msgstr "Fermer"
 
-#: views/accounts/register/imap-server.hbs:315
+#: views/accounts/register/imap-server.hbs:248
 msgid "We couldn't connect with these settings. Check the errors below."
 msgstr ""
 "Impossible de se connecter avec ces paramètres. Consultez les messages "
@@ -453,15 +454,23 @@ msgstr "Adresse e-mail"
 
 #: views/accounts/register/imap.hbs:44
 msgid "This setup link is restricted to this email address"
-msgstr "Ce lien de configuration ne peut être utilisé qu'avec cette adresse e-mail"
+msgstr ""
+"Ce lien de configuration ne peut être utilisé qu'avec cette adresse e-mail"
 
 #: views/accounts/register/imap.hbs:46
 msgid "Enter your email address"
 msgstr "Saisissez votre adresse e-mail"
 
+#: views/accounts/register/imap.hbs:52 views/partials/app_password_label.hbs:41
+msgid "Password"
+msgstr "Mot de passe"
+
 #: views/accounts/register/imap.hbs:58
-msgid "Enter your account password"
-msgstr "Saisissez le mot de passe de votre compte"
+msgid ""
+"Enter your account password, or an app password if your provider requires one"
+msgstr ""
+"Saisissez le mot de passe de votre compte, ou un mot de passe d'application "
+"si votre fournisseur l'exige"
 
 #: views/accounts/register/index.hbs:6
 msgid "Choose your email account provider"
@@ -522,7 +531,8 @@ msgstr "Vérification de votre serveur de messagerie"
 
 #: views/accounts/register/validating.hbs:40
 msgid "Still checking. This can take up to a minute."
-msgstr "La vérification est toujours en cours. Cela peut prendre jusqu'à une minute."
+msgstr ""
+"La vérification est toujours en cours. Cela peut prendre jusqu'à une minute."
 
 #: views/accounts/register/validating.hbs:47
 msgid "Enter server settings manually"
@@ -574,7 +584,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d certificat"
 msgstr[1] "%d certificats"
 
-#: views/error.hbs:6 workers/api.js:1717
+#: views/error.hbs:6 workers/api.js:1690
 msgid "Something went wrong"
 msgstr "Un problème est survenu"
 
@@ -596,8 +606,8 @@ msgstr "Autorisations insuffisantes"
 
 #: views/oauth-scope-error.hbs:10
 msgid ""
-"Some permissions were not granted during sign-in. This service needs all "
-"the requested permissions to work."
+"Some permissions were not granted during sign-in. This service needs all the "
+"requested permissions to work."
 msgstr ""
 "Certaines autorisations n'ont pas été accordées lors de la connexion. Ce "
 "service a besoin de toutes les autorisations demandées pour fonctionner."
@@ -608,11 +618,32 @@ msgstr "Les autorisations suivantes n'ont pas été accordées :"
 
 #: views/oauth-scope-error.hbs:23
 msgid ""
-"Please try again and make sure all permission checkboxes are selected on "
-"the Google consent screen."
+"Please try again and make sure all permission checkboxes are selected on the "
+"Google consent screen."
 msgstr ""
 "Réessayez en veillant à cocher toutes les cases correspondant aux "
 "autorisations sur la page de consentement de Google."
+
+#: views/partials/app_password_label.hbs:12
+msgid "Important"
+msgstr "Important"
+
+#: views/partials/app_password_label.hbs:20
+msgid ""
+"Some %s accounts require an app password for %s. If your regular password is "
+"not accepted, follow the instructions."
+msgstr ""
+"Certains comptes %s nécessitent un mot de passe d'application pour %s. Si "
+"votre mot de passe habituel n'est pas accepté, suivez les instructions."
+
+#: views/partials/app_password_label.hbs:23
+msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgstr ""
+"Les comptes %s nécessitent un mot de passe distinct pour %s, appelé \"%s\"."
+
+#: views/partials/app_password_label.hbs:25
+msgid "%s accounts require an app password for %s."
+msgstr "Les comptes %s nécessitent un mot de passe d'application pour %s."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
@@ -678,7 +709,8 @@ msgstr "Se réabonner"
 
 #: views/unsubscribe.hbs:24
 msgid "Subscribe again with <em>%s</em>?"
-msgstr "Voulez-vous vraiment vous réabonner avec l'adresse e-mail <em>%s</em> ?"
+msgstr ""
+"Voulez-vous vraiment vous réabonner avec l'adresse e-mail <em>%s</em> ?"
 
 #: views/unsubscribe.hbs:35
 msgid "Subscribe"
@@ -690,12 +722,12 @@ msgstr "Abonnement réactivé"
 
 #: views/unsubscribe.hbs:56
 msgid "You have subscribed again with <em>%s</em>."
-msgstr "Votre adresse e-mail <em>%s</em> a été réinscrite à la liste de diffusion."
+msgstr ""
+"Votre adresse e-mail <em>%s</em> a été réinscrite à la liste de diffusion."
 
 #: views/unsubscribe.hbs:83
 msgid ""
-"This link is not valid. Use the unsubscribe link from the email you "
-"received."
+"This link is not valid. Use the unsubscribe link from the email you received."
 msgstr ""
 "Ce lien n'est pas valide. Utilisez le lien de désabonnement figurant dans "
 "l'e-mail que vous avez reçu."
@@ -706,7 +738,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1050
+#: workers/api.js:1042
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -714,23 +746,24 @@ msgstr ""
 "La connexion a été annulée ou l'accès demandé n'a pas été accordé. Ouvrez à "
 "nouveau le lien de configuration du compte pour réessayer."
 
-#: workers/api.js:1059
+#: workers/api.js:1051
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Échec de la connexion via le fournisseur de messagerie : %s"
 
-#: workers/api.js:1063
-msgid "Sign-in with the email provider failed: no authorization code was received"
+#: workers/api.js:1055
+msgid ""
+"Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Échec de la connexion via le fournisseur de messagerie : aucun code "
 "d'autorisation n'a été reçu"
 
-#: workers/api.js:1067
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Échec de la connexion via le fournisseur de messagerie : l'état de la "
 "requête n'est pas valide"
 
-#: workers/api.js:1076
+#: workers/api.js:1068
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -738,13 +771,9 @@ msgstr ""
 "La session de configuration du compte a expiré ou a déjà été utilisée. "
 "Ouvrez à nouveau le lien de configuration du compte pour réessayer."
 
-#: workers/api.js:1082
+#: workers/api.js:1074
 msgid ""
-"Sign-in with the email provider failed: the stored setup session is not "
-"valid"
+"Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""
 "Échec de la connexion via le fournisseur de messagerie : la session de "
 "configuration enregistrée n'est pas valide"
-
-#~ msgid "Unknown OAuth provider"
-#~ msgstr "Fournisseur OAuth inconnu"
