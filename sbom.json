@@ -2,22 +2,22 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "emailengine-app@2.97.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.97.0-ce4cc281-6808-4ce9-aaaf-cf317ef9863f",
+  "name": "emailengine-app@2.98.0",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-3e0306b3-d613-4b45-9d24-7830407cc634",
   "creationInfo": {
-    "created": "2026-12-21T08:28:49.772Z",
+    "created": "2026-12-22T21:52:47.726Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
   },
   "documentDescribes": [
-    "SPDXRef-Package-emailengine-app-2.97.0"
+    "SPDXRef-Package-emailengine-app-2.98.0"
   ],
   "packages": [
     {
       "name": "emailengine-app",
-      "SPDXID": "SPDXRef-Package-emailengine-app-2.97.0",
-      "versionInfo": "2.97.0",
+      "SPDXID": "SPDXRef-Package-emailengine-app-2.98.0",
+      "versionInfo": "2.98.0",
       "packageFileName": "",
       "description": "Email Sync Engine",
       "primaryPackagePurpose": "LIBRARY",
@@ -29,7 +29,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/emailengine-app@2.97.0"
+          "referenceLocator": "pkg:npm/emailengine-app@2.98.0"
         }
       ]
     },
@@ -443,11 +443,11 @@
     },
     {
       "name": "@hapi/hapi",
-      "SPDXID": "SPDXRef-Package-hapi.hapi-21.4.14",
-      "versionInfo": "21.4.14",
+      "SPDXID": "SPDXRef-Package-hapi.hapi-21.4.15",
+      "versionInfo": "21.4.15",
       "packageFileName": "node_modules/@hapi/hapi",
       "description": "HTTP Server framework",
-      "downloadLocation": "https://registry.npmjs.org/@hapi/hapi/-/hapi-21.4.14.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@hapi/hapi/-/hapi-21.4.15.tgz",
       "filesAnalyzed": false,
       "homepage": "https://hapi.dev",
       "licenseDeclared": "BSD-3-Clause",
@@ -455,13 +455,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40hapi/hapi@21.4.14"
+          "referenceLocator": "pkg:npm/%40hapi/hapi@21.4.15"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "5a0c87f4f259c2372589812da27ddc8baffca68024e78bf5816e6c3ca903025a7cfc45e8fa58ac68ac3457c5eb7991bb3db85f7514a1f9e0aa223b04a568b969"
+          "checksumValue": "2dee95a203c5f6cfbd892cc6608896598a18be4a259c9c8d433b7e58620b17a8905d137bfc195589d2d150966fcb03687bb5112e93ea77bfbcbdad18d2a2b212"
         }
       ]
     },
@@ -755,11 +755,11 @@
     },
     {
       "name": "@hapi/subtext",
-      "SPDXID": "SPDXRef-Package-hapi.subtext-8.1.6",
-      "versionInfo": "8.1.6",
+      "SPDXID": "SPDXRef-Package-hapi.subtext-8.1.7",
+      "versionInfo": "8.1.7",
       "packageFileName": "node_modules/@hapi/subtext",
       "description": "HTTP payload parsing",
-      "downloadLocation": "https://registry.npmjs.org/@hapi/subtext/-/subtext-8.1.6.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@hapi/subtext/-/subtext-8.1.7.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BSD-3-Clause",
@@ -767,13 +767,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40hapi/subtext@8.1.6"
+          "referenceLocator": "pkg:npm/%40hapi/subtext@8.1.7"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "001901c78ffa04bbf5ed532d4e28e4d96aa98a8c8cda07c9c3189ae2bb9c8cf20c9e4d71f86cd110e2fa1dd9453c234eeb6a7bc74ddb0e0ae42c9cad08077ac1"
+          "checksumValue": "d24b7a0633457fcd3c2eead17bd061939b934de5e8e4da5da3e30b423ba060c391b48d1b6b4313e74b1a2a23844c4d912a647faf4a7dc7cf6abe6a5face50f59"
         }
       ]
     },
@@ -923,11 +923,11 @@
     },
     {
       "name": "@hapi/wreck",
-      "SPDXID": "SPDXRef-Package-hapi.wreck-18.1.3",
-      "versionInfo": "18.1.3",
+      "SPDXID": "SPDXRef-Package-hapi.wreck-18.1.4",
+      "versionInfo": "18.1.4",
       "packageFileName": "node_modules/@hapi/wreck",
       "description": "HTTP Client Utilities",
-      "downloadLocation": "https://registry.npmjs.org/@hapi/wreck/-/wreck-18.1.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@hapi/wreck/-/wreck-18.1.4.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BSD-3-Clause",
@@ -935,13 +935,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40hapi/wreck@18.1.3"
+          "referenceLocator": "pkg:npm/%40hapi/wreck@18.1.4"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "3d9d454299390d66c41456221eefe40a459e487c14840c4349476fe99b29d6a8b672850fdb6727610969eb8eca092b02738b850782ce4ec1e8f5fe64eef82d1e"
+          "checksumValue": "b5f5f8f22bafa45c09db80f46f69fd142b07deefccd9d638a109b34e2a6d693c0de9ada7280a34c3b476242fd3d66b871a349042dfc4d92c7aca2fd0f85099e6"
         }
       ]
     },
@@ -1571,11 +1571,11 @@
     },
     {
       "name": "@postalsys/email-ai-tools",
-      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
-      "versionInfo": "3.1.5",
+      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
+      "versionInfo": "3.1.6",
       "packageFileName": "node_modules/@postalsys/email-ai-tools",
       "description": "Summarize and risk-score email messages with an OpenAI-compatible chat model",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.1.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.1.6.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/email-ai-tools#readme",
       "licenseDeclared": "MIT",
@@ -1583,13 +1583,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.1.5"
+          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.1.6"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "3e19646ad28832fbb948e53595fde965cb566c4da989cd449421475722fd52a37c11580cd48f477dc0e2482e84b2b53cdc230a11d0e2e27168c81fb0a3af626f"
+          "checksumValue": "0c9e0a40f835bbab1c8dc744f2168c3a6c28af88e070b1d3dc916f77070148caef24297d7b120391081d6f1591b7382a0f5e79949f5e1627be605341a605bd5b"
         }
       ]
     },
@@ -1786,11 +1786,11 @@
     },
     {
       "name": "@sentry/core",
-      "SPDXID": "SPDXRef-Package-sentry.core-11.28.0",
-      "versionInfo": "11.28.0",
+      "SPDXID": "SPDXRef-Package-sentry.core-11.29.0",
+      "versionInfo": "11.29.0",
       "packageFileName": "node_modules/@sentry/core",
       "description": "Base implementation for all Sentry JavaScript SDKs",
-      "downloadLocation": "https://registry.npmjs.org/@sentry/core/-/core-11.28.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@sentry/core/-/core-11.29.0.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/core",
       "licenseDeclared": "MIT",
@@ -1798,13 +1798,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40sentry/core@11.28.0"
+          "referenceLocator": "pkg:npm/%40sentry/core@11.29.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "21e6c5830d7dfd33cda2b2af518f46163c139cab799d26e0a1cf6a24b9ac28804cc0ca50ac208de094e303f946d2118265aacd3c3aed462ab1047feec55b1452"
+          "checksumValue": "fa37a70ada9b75b0655fc6616fd4c5e32b2ade77d4a128fcf9a7e02b748daa4518e6b96b41c3c01c5625c0d0b2ebe9ab85e20895bc0c8036b41b7ce843bc4085"
         }
       ]
     },
@@ -2458,11 +2458,11 @@
     },
     {
       "name": "ip-address",
-      "SPDXID": "SPDXRef-Package-ip-address-10.7.7",
-      "versionInfo": "10.7.7",
+      "SPDXID": "SPDXRef-Package-ip-address-10.7.8",
+      "versionInfo": "10.7.8",
       "packageFileName": "node_modules/ip-address",
       "description": "A library for parsing IPv4 and IPv6 IP addresses in node and the browser.",
-      "downloadLocation": "https://registry.npmjs.org/ip-address/-/ip-address-10.7.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ip-address/-/ip-address-10.7.8.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2470,13 +2470,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/ip-address@10.7.7"
+          "referenceLocator": "pkg:npm/ip-address@10.7.8"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "1ded79ac0b388e2a79004033ed733d2fe4ba63c2c13080e3e987b06d8b897e60e73822966fedd32ce1a71c50530085bbc299b9a21b59f97ca8e4f11a1be3b6bd"
+          "checksumValue": "fbc1672823288dca37f196883de5c7dedb86bcfba019ebbdaa7df4e3bff2b2df26ef07dde01f47e2b5d38bdac3de1453210a98123f0401e6b43290474749ba2e"
         }
       ]
     },
@@ -2722,11 +2722,11 @@
     },
     {
       "name": "mailparser",
-      "SPDXID": "SPDXRef-Package-mailparser-3.15.7",
-      "versionInfo": "3.15.7",
+      "SPDXID": "SPDXRef-Package-mailparser-3.15.8",
+      "versionInfo": "3.15.8",
       "packageFileName": "node_modules/mailparser",
       "description": "Parse e-mails",
-      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.8.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2734,13 +2734,37 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/mailparser@3.15.7"
+          "referenceLocator": "pkg:npm/mailparser@3.15.8"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "a9653f87d340313202496e5120213eb51354ac2c09396f0fcdd26218970af28b5a3fc284406c5937864d7008d90a1c8ed99759638c162416878055312665d6de"
+          "checksumValue": "a6b00093b6fe8e02dad74d523c99445efc9da4358e839620fa3db338b2377d2d702b5da99e3eaf7852576c8f47e2ee02e017755ab32f79e896ca73c38057535c"
+        }
+      ]
+    },
+    {
+      "name": "nodemailer",
+      "SPDXID": "SPDXRef-Package-nodemailer-11.0.1",
+      "versionInfo": "11.0.1",
+      "packageFileName": "node_modules/mailparser/node_modules/nodemailer",
+      "description": "Easy as cake e-mail sending from your Node.js applications",
+      "downloadLocation": "https://registry.npmjs.org/nodemailer/-/nodemailer-11.0.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://nodemailer.com/",
+      "licenseDeclared": "MIT-0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/nodemailer@11.0.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "cba9d336acb703c2ed55f691102a20697ec0ffd7d5c35a5698b6df1a95888d56dbd462889084b802d64d2a0ccd7cf7ab88ae42a4fe9fd69a6b9e6abfaf2df607"
         }
       ]
     },
@@ -3153,74 +3177,26 @@
       ]
     },
     {
-      "name": "parse5",
-      "SPDXID": "SPDXRef-Package-parse5-7.3.0",
-      "versionInfo": "7.3.0",
-      "packageFileName": "node_modules/parse5",
-      "description": "HTML parser and serializer.",
-      "downloadLocation": "https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz",
+      "name": "nodemailer",
+      "SPDXID": "SPDXRef-Package-nodemailer-10.6.11",
+      "versionInfo": "10.6.11",
+      "packageFileName": "node_modules/nodemailer",
+      "description": "Easy as cake e-mail sending from your Node.js applications",
+      "downloadLocation": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.6.11.tgz",
       "filesAnalyzed": false,
-      "homepage": "https://parse5.js.org",
-      "licenseDeclared": "MIT",
+      "homepage": "https://nodemailer.com/",
+      "licenseDeclared": "MIT-0",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/parse5@7.3.0"
+          "referenceLocator": "pkg:npm/nodemailer@10.6.11"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2089ef53b7da6e5df8aa68bd818f17395c61632332b87db150da5bdaaf3f63eef9e762a57a3911beabc3d7d9cca145bfb901866ea36903a4ee7eee452f905983"
-        }
-      ]
-    },
-    {
-      "name": "parse5-htmlparser2-tree-adapter",
-      "SPDXID": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
-      "versionInfo": "7.1.0",
-      "packageFileName": "node_modules/parse5-htmlparser2-tree-adapter",
-      "description": "htmlparser2 tree adapter for parse5.",
-      "downloadLocation": "https://registry.npmjs.org/parse5-htmlparser2-tree-adapter/-/parse5-htmlparser2-tree-adapter-7.1.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://parse5.js.org",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/parse5-htmlparser2-tree-adapter@7.1.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "aeec39c722acea5ae9a3dc7dac266a6599c8527b480a34007745ac9a9dfde9497d94dfe1fa27e0555d71d606478bc7ae7a3eb04dfa6a5fc8fe045431174352fe"
-        }
-      ]
-    },
-    {
-      "name": "entities",
-      "SPDXID": "SPDXRef-Package-entities-6.0.1",
-      "versionInfo": "6.0.1",
-      "packageFileName": "node_modules/parse5/node_modules/entities",
-      "description": "Encode & decode XML and HTML entities with ease & speed",
-      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/entities@6.0.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "68df7b357585e805814da85f54e22b07f352864ce2e47ec5f6bd6cf660f77038f82a8e5fdaa86156860c89b5c5ec694bbde6ff0f68a859acbc97123ded57a7de"
+          "checksumValue": "639bb6c24610c7f3e6086ed474ddf978149ba7a4995787e4e7d4d19a0496b6a0c5828499c8e248d6d6c27829b24d4406abfb66952e169766a7feb78a83f83bd5"
         }
       ]
     },
@@ -4068,232 +4044,237 @@
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DESCRIBES"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.accept-6.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.bell-13.2.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.boom-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.cookie-12.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.crumb-9.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-hapi.hapi-21.4.14",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "spdxElementId": "SPDXRef-Package-hapi.hapi-21.4.15",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.inert-7.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.vision-7.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpack.msgpack-3.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.bounce-classifier-3.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.certs-3.0.6",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.dav-client-1.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.gettext-4.3.2",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.joi-messages-1.6.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.templates-3.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-prometheus-io.client-0.16.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-sentry.core-11.28.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "spdxElementId": "SPDXRef-Package-sentry.core-11.29.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-simplewebauthn.server-14.2.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.wild-config-1.7.10",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-bullmq-6.9.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-html-to-text-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ical.js-2.2.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-imapflow-2.15.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredfour-2.2.3",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ipaddr.js-2.5.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-joi-18.3.2",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-mailparser-3.15.7",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "spdxElementId": "SPDXRef-Package-mailparser-3.15.8",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-marked-15.0.12",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.22",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-nodemailer-10.6.11",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-pino-10.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-pubface-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-qrcode-generator-2.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-socks-2.8.11",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tldts-7.6.10",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-undici-8.14.1",
-      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.97.0",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -4342,7 +4323,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-hapi.wreck-18.1.3",
+      "spdxElementId": "SPDXRef-Package-hapi.wreck-18.1.4",
       "relatedSpdxElement": "SPDXRef-Package-hapi.bell-13.2.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4458,92 +4439,92 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.accept-6.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.ammo-6.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.boom-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.bounce-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.call-9.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.catbox-12.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.catbox-memory-6.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.heavy-8.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.hoek-11.0.8",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.mimos-7.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.podium-5.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.shot-6.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.somever-4.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.statehood-8.2.3",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-hapi.subtext-8.1.6",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "spdxElementId": "SPDXRef-Package-hapi.subtext-8.1.7",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.teamwork-6.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.topo-6.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.validate-2.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.14",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.hapi-21.4.15",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -4733,37 +4714,37 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.boom-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.bourne-3.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.content-6.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.file-3.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.hoek-11.0.8",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.pez-6.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-hapi.wreck-18.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.6",
+      "spdxElementId": "SPDXRef-Package-hapi.wreck-18.1.4",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.subtext-8.1.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -4808,17 +4789,17 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.boom-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.3",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.bourne-3.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.3",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hapi.hoek-11.0.8",
-      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.3",
+      "relatedSpdxElement": "SPDXRef-Package-hapi.wreck-18.1.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5213,42 +5194,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-css-select-5.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-css-what-6.2.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-parse5-7.3.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tldts-7.6.10",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-undici-8.14.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.5",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5323,7 +5294,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-sentry.conventions-0.38.0",
-      "relatedSpdxElement": "SPDXRef-Package-sentry.core-11.28.0",
+      "relatedSpdxElement": "SPDXRef-Package-sentry.core-11.29.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5643,37 +5614,42 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-html-to-text-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-htmlparser2-10.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-nodemailer-11.0.1",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.7",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5767,16 +5743,6 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-entities-6.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-parse5-7.3.0",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-parse5-7.3.0",
-      "relatedSpdxElement": "SPDXRef-Package-parse5-htmlparser2-tree-adapter-7.1.0",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
       "spdxElementId": "SPDXRef-Package-leac-0.7.0",
       "relatedSpdxElement": "SPDXRef-Package-parseley-0.13.1",
       "relationshipType": "DEPENDENCY_OF"
@@ -5842,7 +5808,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-ip-address-10.7.7",
+      "spdxElementId": "SPDXRef-Package-ip-address-10.7.8",
       "relatedSpdxElement": "SPDXRef-Package-socks-2.8.11",
       "relationshipType": "DEPENDENCY_OF"
     },

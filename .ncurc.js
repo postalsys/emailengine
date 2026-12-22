@@ -30,7 +30,7 @@ module.exports = {
     target: name =>
         ['pino', '@playwright/test'].includes(name)
             ? 'patch'
-            : ['gettext-parser', 'marked', 'he', 'iconv-lite', '@hapi/boom'].includes(name)
+            : ['gettext-parser', 'marked', 'he', 'iconv-lite', '@hapi/boom', 'nodemailer'].includes(name)
               ? 'minor'
               : 'latest'
     //   pino              - held on 10.3.x. 10.4.0 took PR #2294, which makes lib/caller.js prefer
@@ -68,6 +68,11 @@ module.exports = {
     //                       ESM-only rcs of hoek 12 and topo 7, so a hapi 22 will likely follow: add every direct
     //                       @hapi/* dependency here the day it publishes an ESM-only major. hapi 21 itself still depends
     //                       on boom ^10, hoek ^11 and topo ^6.
+    //   nodemailer        - held on 10.x since 2026-12-22. 11.0 refuses addresses that 10.x repaired (text after an
+    //                       address, two addresses in one entry, an address object holding more than an address)
+    //                       and fails a send with an invalid sender or no valid recipient, which changes what the
+    //                       submit API accepts and what addressparser returns to the Gmail, ARF and IMAP proxy code.
+    //                       Not a permanent cap: lift it with a change of its own that goes through those callers.
     //   he                - 2.x is ESM-only (exports only src/he.mjs). 1.2.0 is the last CommonJS release. mailparser,
     //                       which reaches EmailEngine through the same require, rejects 2.x for the same reason.
     //                       Permanent for the same pkg reason as marked.
