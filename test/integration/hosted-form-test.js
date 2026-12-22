@@ -103,7 +103,7 @@ test('Hosted form connection test requires a signed blob', async t => {
         });
         // Point at a closed port so verifyAccountInfo fails fast (ECONNREFUSED). A 200 with
         // imap.success=false proves the request passed the signature gate and reached the tester -
-        // i.e. the gate does not break the legitimate "Verify connection" flow.
+        // i.e. the gate does not break the legitimate "Test connection" flow.
         const res = await agent
             .post('/accounts/new/imap/test')
             .set('content-type', 'application/json')
@@ -504,7 +504,7 @@ test('Hosted form can skip the server settings step', async t => {
         };
 
         // The apostrophe arrives HTML-escaped, so match the part of the sentence without one
-        const notice = /sign in to your mail server with those settings/;
+        const notice = /connect to your email account with these settings/;
 
         assert.match(await render('?checkFailed=1'), notice, 'a failed check must be explained on the form');
         assert.doesNotMatch(await render(''), notice, 'a hand-off with no check behind it must not claim one failed');
@@ -582,7 +582,7 @@ test('Hosted form offers OAuth2 sign-in for a recognized mailbox', async t => {
 
         assert.equal(res.status, 200, `expected 200, got ${res.status}`);
         assert.ok(res.text.includes('id="settings-form"'), 'expected the server settings form');
-        assert.ok(res.text.includes('This appears to be a Microsoft mailbox'), 'expected the Microsoft notice');
+        assert.ok(res.text.includes('This looks like a Microsoft email account'), 'expected the Microsoft notice');
     });
 
     await t.test('a link minted for IMAP carries the skip from its first page', async () => {

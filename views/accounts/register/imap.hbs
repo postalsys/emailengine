@@ -41,7 +41,7 @@ step (/accounts/new/imap/server). --}}
             {{/if}}
             <span class="ee-hint">
                 {{#if values.emailPinned}}
-                {{_ "This setup link is restricted to this email address" templateLocale }}
+                {{_ "This setup link only works with this email address" templateLocale }}
                 {{else}}
                 {{_ "Enter your email address" templateLocale }}
                 {{/if}}
@@ -55,7 +55,7 @@ step (/accounts/new/imap/server). --}}
             {{#if errors.password}}
             <span class="ee-field-error">{{errors.password}}</span>
             {{/if}}
-            <span class="ee-hint">{{_ "Enter your account password, or an app password if your provider requires one" templateLocale }}</span>
+            <span class="ee-hint">{{_ "Enter your email password, or a separate app password if your provider requires one" templateLocale }}</span>
         </div>
 
         <div class="ee-form-actions">

@@ -32,7 +32,7 @@ the form rather than creating an account nobody verified. --}}
     shown a spinner that will never stop. --}}
     <div class="ee-status" id="checking-panel" hidden>
         <span class="ee-icon ee-icon-loader ee-spin ee-status-icon"></span>
-        <h1>{{_ "Checking your mail server" templateLocale }}</h1>
+        <h1>{{_ "Checking your email connection" templateLocale }}</h1>
         <p class="ee-muted ee-status-servers">{{values.imap_host}} &middot; {{values.smtp_host}}</p>
 
         {{!-- Said once the wait stops looking instant, so it does not start to read as a page that
@@ -50,7 +50,7 @@ the form rather than creating an account nobody verified. --}}
 
     <div class="ee-status" id="failed-panel" hidden>
         <span class="ee-icon ee-icon-circle-x ee-status-icon ee-error-text"></span>
-        <h1>{{_ "We couldn't sign in to your mail server" templateLocale }}</h1>
+        <h1>{{_ "We couldn't connect to your email account" templateLocale }}</h1>
         <p class="ee-muted">{{_ "Check the settings on the next page and try again." templateLocale }}</p>
 
         <dl class="ee-dl ee-status-errors" id="checking-errors"></dl>

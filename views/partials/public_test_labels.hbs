@@ -7,9 +7,9 @@ extractor reads views/**/*.hbs and the `_` helper needs the render context. Incl
 nonced <script> block on each page - it emits no tag of its own. --}}
 const TEST_ERROR_LABELS = {
     error: `{{_ "Error" templateLocale }}`,
-    invalidSettings: `{{_ "Invalid settings" templateLocale }}`,
-    imapFailed: `{{_ "Couldn't connect to IMAP server" templateLocale }}`,
-    smtpFailed: `{{_ "Couldn't connect to SMTP server" templateLocale }}`,
+    invalidSettings: `{{_ "Check your settings" templateLocale }}`,
+    imapFailed: `{{_ "Couldn't connect to the incoming mail server (IMAP)" templateLocale }}`,
+    smtpFailed: `{{_ "Couldn't connect to the outgoing mail server (SMTP)" templateLocale }}`,
     serverResponse: `{{_ "Server response:" templateLocale }}`
 };
-const REQUEST_FAILED_TEXT = `{{_ "Request failed." templateLocale }}`;
+const REQUEST_FAILED_TEXT = `{{_ "We couldn't complete the connection test." templateLocale }}`;

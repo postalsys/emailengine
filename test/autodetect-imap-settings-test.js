@@ -128,7 +128,7 @@ test('getAppPassword', async t => {
     await t.test('returns the Microsoft warning for outlook.com exchanges', () => {
         const result = getAppPassword('user@customdomain.com', 'customdomain.mail.protection.outlook.com', gt);
         assert.strictEqual(result.provider, 'Microsoft');
-        assert.match(result.warning, /no longer accepts passwords.*IMAP connections/i);
+        assert.match(result.warning, /app passwords no longer work with IMAP/i);
     });
 
     await t.test('matches T-Online by exchange', () => {
@@ -165,7 +165,7 @@ test('getAppPassword', async t => {
     });
 
     await t.test('warns where no new password would work', () => {
-        assert.match(getAppPassword('user@rogers.com', false, gt).warning, /^Rogers no longer provides new app passwords/);
+        assert.match(getAppPassword('user@rogers.com', false, gt).warning, /^Rogers no longer lets you create app passwords/);
         assert.match(getAppPassword('user@customdomain.com', 'mail.protonmail.ch', gt).warning, /Proton Mail Bridge/);
     });
 

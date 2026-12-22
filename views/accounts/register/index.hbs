@@ -3,7 +3,7 @@ button POSTs the signed data/sig blob back to /accounts/new with the chosen
 provider type. --}}
 
 <div class="ee-center">
-    <h1>{{_ "Choose your email account provider" templateLocale }}</h1>
+    <h1>{{_ "Choose how to connect your email account" templateLocale }}</h1>
 </div>
 
 <div class="ee-providers">
@@ -16,7 +16,7 @@ provider type. --}}
             <input type="hidden" name="sig" value="{{values.sig}}">
 
             <button type="submit" class="ee-btn ee-btn-primary ee-btn-block ee-btn-lg">
-                <span class="ee-icon ee-icon-mail"></span> {{_ "Standard IMAP" templateLocale }}
+                <span class="ee-icon ee-icon-mail"></span> {{_ "Connect with a password (IMAP)" templateLocale }}
             </button>
         </form>
     </div>

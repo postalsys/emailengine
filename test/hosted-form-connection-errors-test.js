@@ -82,7 +82,7 @@ const IMAP_CASES = {
     ENETUNREACH: 'T(Could not connect to server)',
     ClosedAfterConnectTLS: 'T(The server unexpectedly closed the connection.)',
     ClosedAfterConnectText:
-        'T(The server unexpectedly closed the connection. This usually happens when attempting to connect to a TLS port without TLS enabled.)',
+        'T(The server unexpectedly closed the connection. This usually means the port needs TLS from the start. Check the port and TLS settings.)',
     EPROTO: 'T(TLS protocol error)',
     ERR_TLS_CERT_ALTNAME_INVALID: 'T(TLS protocol error)',
     ERR_SSL_WRONG_VERSION_NUMBER: 'T(TLS protocol error)',

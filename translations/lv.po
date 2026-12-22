@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 20:58+0000\n"
+"POT-Creation-Date: 2026-12-22 21:28+0000\n"
 "PO-Revision-Date: 2026-12-10 16:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,39 +14,40 @@ msgstr ""
 
 #: lib/app-password-providers.js:30
 msgid ""
-"%s no longer provides new app passwords, so you may not be able to connect "
-"this mailbox over IMAP. If you already have an app password, use it here."
+"%s no longer lets you create app passwords. If you already have one, use it "
+"to connect with IMAP. Without one, you may not be able to connect your "
+"account."
 msgstr ""
-"%s vairs nepiedāvā jaunas lietotņu paroles, tāpēc šo pastkasti, iespējams, "
-"neizdosies pievienot, izmantojot IMAP. Ja Jums jau ir lietotnes parole, "
-"izmantojiet to šeit."
+"Pakalpojumā %s vairs nevar izveidot lietotņu paroles. Ja Jums jau ir "
+"lietotnes parole, izmantojiet to IMAP savienojumam. Bez tās, iespējams, "
+"nevarēsiet pievienot savu e-pasta kontu."
 
 #: lib/app-password-providers.js:162
 msgid ""
-"Microsoft no longer accepts passwords, including app passwords, for IMAP "
-"connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
-"account using Microsoft sign-in."
+"Sign in with Microsoft to connect your Outlook.com, Hotmail.com, or "
+"Microsoft 365 account. Regular passwords and app passwords no longer work "
+"with IMAP."
 msgstr ""
-"Microsoft vairs nepieņem paroles, arī lietotņu paroles, IMAP savienojumiem "
-"ar Outlook.com, Hotmail.com vai Microsoft 365. Pievienojiet savu kontu, "
-"pierakstoties ar Microsoft."
+"Lai pievienotu savu Outlook.com, Hotmail.com vai Microsoft 365 e-pasta "
+"kontu, pierakstieties ar Microsoft. IMAP savienojumiem vairs neder ne "
+"parastās paroles, ne lietotņu paroles."
 
 #: lib/app-password-providers.js:177
 msgid ""
-"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
-"paid plan and normally accepts connections only from the computer it runs "
-"on. You may not be able to connect this mailbox here."
+"To connect Proton Mail with IMAP, you need Proton Mail Bridge and a paid "
+"plan. Bridge normally only accepts connections from the computer it's "
+"running on, so you may not be able to connect your account here."
 msgstr ""
-"Proton Mail atbalsta IMAP tikai ar Proton Mail Bridge starpniecību. Tam "
-"nepieciešams maksas plāns, un Bridge parasti pieņem savienojumus tikai no tā "
-"datora, kurā tas darbojas. Iespējams, šo pastkasti šeit neizdosies pievienot."
+"Lai pievienotu Proton Mail ar IMAP, nepieciešami Proton Mail Bridge un "
+"maksas plāns. Bridge parasti pieņem savienojumus tikai no tā datora, kurā "
+"tas darbojas. Tāpēc, iespējams, savu e-pasta kontu šeit nevarēsiet pievienot."
 
 #: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Pieprasītā lapa netika atrasta"
 
 #: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
-#: lib/ui-routes/unsubscribe-routes.js:102
+#: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Nederīga ievade"
 
@@ -54,11 +55,13 @@ msgstr "Nederīga ievade"
 msgid "Signature validation failed"
 msgstr "Paraksta pārbaude neizdevās"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
 #: lib/ui-routes/account-setup.js:82
-msgid "Invalid or expired account setup URL"
+msgid ""
+"This setup link isn't valid or has expired. Ask for a new link to continue."
 msgstr ""
-"Konta iestatīšanas saite nav derīga vai ir beidzies tās derīguma termiņš"
+"Šī iestatīšanas saite nav derīga vai ir beidzies tās derīguma termiņš. Lai "
+"turpinātu, pieprasiet jaunu saiti."
 
 #: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
@@ -110,11 +113,11 @@ msgid "Unexpected server response"
 msgstr "Negaidīta servera atbilde"
 
 #: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
-#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
-#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
-#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
+#: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
+#: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
+#: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
+#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "E-pasta konta iestatīšana"
 
@@ -125,18 +128,20 @@ msgstr ""
 "Pārāk daudz mēģinājumu ar šo iestatīšanas saiti. Lai turpinātu, pieprasiet "
 "jaunu iestatīšanas saiti."
 
-#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:777
 #: lib/ui-routes/unsubscribe-routes.js:74
-msgid "Invalid request. Check your input and try again."
-msgstr "Nederīgs pieprasījums. Pārbaudiet ievadītos datus un mēģiniet vēlreiz."
+msgid "We couldn't process your request. Open the original link and try again."
+msgstr ""
+"Neizdevās apstrādāt Jūsu pieprasījumu. Atveriet sākotnējo saiti un mēģiniet "
+"vēlreiz."
 
-#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
+#: lib/ui-routes/account-routes.js:919 lib/ui-routes/account-routes.js:1211
 msgid "Couldn't set up your account. Try again."
 msgstr "Neizdevās iestatīt Jūsu kontu. Mēģiniet vēlreiz."
 
 #: lib/ui-routes/account-setup.js:70
-msgid "A temporary error occurred. Try again."
-msgstr "Radās īslaicīga kļūda. Mēģiniet vēlreiz."
+msgid "We ran into a temporary problem. Try again."
+msgstr "Radās īslaicīga problēma. Mēģiniet vēlreiz."
 
 #: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
@@ -166,45 +171,46 @@ msgstr "Serveris negaidīti pārtrauca savienojumu."
 
 #: lib/ui-routes/route-helpers.js:75
 msgid ""
-"The server unexpectedly closed the connection. This usually happens when "
-"attempting to connect to a TLS port without TLS enabled."
+"The server unexpectedly closed the connection. This usually means the port "
+"needs TLS from the start. Check the port and TLS settings."
 msgstr ""
-"Serveris negaidīti pārtrauca savienojumu. Tas parasti notiek, mēģinot "
-"izveidot savienojumu ar TLS portu bez iespējota TLS."
+"Serveris negaidīti pārtrauca savienojumu. Tas parasti nozīmē, ka šajā portā "
+"TLS jāizmanto jau no savienojuma sākuma. Pārbaudiet porta un TLS "
+"iestatījumus."
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the port "
-"may be incorrect."
+"The server took too long to respond. A firewall may be blocking the "
+"connection, or the port number may be wrong."
 msgstr ""
-"Savienojumam iestājās noildze. Iespējams, ugunsmūris bloķē savienojumu vai "
-"ports ir nepareizs."
+"Serveris laikus neatbildēja. Iespējams, ugunsmūris bloķē savienojumu vai ir "
+"norādīts nepareizs porta numurs."
 
-#: lib/ui-routes/route-helpers.js:137
+#: lib/ui-routes/route-helpers.js:139
 msgid ""
-"The server refused the connection. This typically occurs if the server is "
-"not running, is overloaded, or you are connecting to the wrong host or port."
+"The server refused the connection. It may be offline or too busy. Check that "
+"the server address and port number are correct."
 msgstr ""
-"Serveris atteica savienojumu. Tas parasti notiek, ja serveris nedarbojas, ir "
-"pārslogots vai Jūs savienojaties ar nepareizu resursdatoru vai portu."
+"Serveris atteica savienojumu. Iespējams, tas nedarbojas vai ir pārslogots. "
+"Pārbaudiet, vai servera adrese un porta numurs ir pareizi."
 
-#: lib/ui-routes/route-helpers.js:191
+#: lib/ui-routes/route-helpers.js:193
 msgid "Delegated"
 msgstr "Deleģēts"
 
-#: lib/ui-routes/route-helpers.js:192
+#: lib/ui-routes/route-helpers.js:194
 msgid "Using credentials from \"%s\""
 msgstr "Izmanto konta \"%s\" autentifikācijas datus"
 
 #: lib/ui-routes/unsubscribe-routes.js:44
-#: lib/ui-routes/unsubscribe-routes.js:170
-#: lib/ui-routes/unsubscribe-routes.js:200
-#: lib/ui-routes/unsubscribe-routes.js:245
+#: lib/ui-routes/unsubscribe-routes.js:172
+#: lib/ui-routes/unsubscribe-routes.js:202
+#: lib/ui-routes/unsubscribe-routes.js:247
 msgid "Subscription Management"
 msgstr "Abonēšanas pārvaldība"
 
-#: lib/ui-routes/unsubscribe-routes.js:189
-#: lib/ui-routes/unsubscribe-routes.js:238
+#: lib/ui-routes/unsubscribe-routes.js:191
+#: lib/ui-routes/unsubscribe-routes.js:240
 msgid "Couldn't process your request. Try again."
 msgstr "Neizdevās apstrādāt Jūsu pieprasījumu. Mēģiniet vēlreiz."
 
@@ -282,13 +288,13 @@ msgstr "Izmēģiniet lietotnes paroli kalendāriem un kontaktiem"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your provider may "
-"require an app password. Create one in your account's security settings and "
-"enter it here."
+"Your password didn't work for calendars and contacts. You may need a "
+"separate app password from your email provider. Create one in your email "
+"account's security settings and enter it here."
 msgstr ""
-"Jūsu parole netika pieņemta piekļuvei kalendāriem un kontaktiem. Jūsu "
-"pakalpojumu sniedzējs var pieprasīt lietotnes paroli. Izveidojiet to sava "
-"konta drošības iestatījumos un ievadiet šeit."
+"Ar Jūsu paroli neizdevās piekļūt kalendāriem un kontaktiem. Iespējams, Jūsu "
+"e-pasta pakalpojumu sniedzējs pieprasa atsevišķu lietotnes paroli. "
+"Izveidojiet to sava e-pasta konta drošības iestatījumos un ievadiet šeit."
 
 #: views/accounts/register/dav-password.hbs:25
 #: views/partials/app_password_label.hbs:39
@@ -296,9 +302,8 @@ msgid "App password"
 msgstr "Lietotnes parole"
 
 #: views/accounts/register/dav-password.hbs:28
-msgid "That app password was not accepted either. Check it and try again."
-msgstr ""
-"Arī šī lietotnes parole netika pieņemta. Pārbaudiet to un mēģiniet vēlreiz."
+msgid "That app password didn't work. Check it and try again."
+msgstr "Šī lietotnes parole nederēja. Pārbaudiet to un mēģiniet vēlreiz."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -316,23 +321,30 @@ msgstr "Pārbaudiet sava e-pasta servera iestatījumus"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them below."
+"We couldn't find the mail server settings for %s. Check your email "
+"provider's setup instructions and enter the settings below."
 msgstr ""
-"Neizdevās automātiski noteikt servera iestatījumus (%s). Ievadiet tos tālāk."
+"Neizdevās atrast e-pasta servera iestatījumus domēnam %s. Skatiet sava e-"
+"pasta pakalpojumu sniedzēja iestatīšanas norādījumus un ievadiet "
+"iestatījumus tālāk."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
-"This appears to be a Microsoft mailbox. Microsoft no longer accepts "
-"passwords for IMAP, so the connection test is likely to fail."
+"This looks like a Microsoft email account. Microsoft no longer accepts "
+"regular passwords or app passwords for IMAP, so the connection test will "
+"probably fail."
 msgstr ""
-"Šķiet, ka šī ir Microsoft pastkaste. Microsoft vairs nepieņem paroles IMAP "
-"savienojumiem, tāpēc savienojuma pārbaude, visticamāk, neizdosies."
+"Šķiet, ka šis ir Microsoft e-pasta konts. Microsoft vairs nepieņem ne "
+"parastās paroles, ne lietotņu paroles IMAP savienojumiem, tāpēc savienojuma "
+"pārbaude, visticamāk, neizdosies."
 
 #: views/accounts/register/imap-server.hbs:43
-msgid "Ask the service that sent you this link to enable Microsoft sign-in."
+msgid ""
+"Contact the service that sent you this setup link and ask them to turn on "
+"Microsoft sign-in."
 msgstr ""
-"Lūdziet pakalpojuma sniedzējam, kas Jums nosūtīja šo saiti, iespējot "
-"pierakstīšanos ar Microsoft."
+"Sazinieties ar pakalpojuma sniedzēju, kas Jums nosūtīja šo iestatīšanas "
+"saiti, un lūdziet iespējot pierakstīšanos ar Microsoft."
 
 #: views/accounts/register/imap-server.hbs:56
 #: views/partials/app_password_label.hbs:17
@@ -341,15 +353,15 @@ msgstr "Norādījumi"
 
 #: views/accounts/register/imap-server.hbs:68
 msgid ""
-"We couldn't sign in to your mail server with those settings. Check them and "
-"try again."
+"We couldn't connect to your email account with these settings. Check them "
+"and try again."
 msgstr ""
-"Ar šiem iestatījumiem neizdevās pierakstīties Jūsu e-pasta serverī. "
+"Ar šiem iestatījumiem neizdevās izveidot savienojumu ar Jūsu e-pasta kontu. "
 "Pārbaudiet tos un mēģiniet vēlreiz."
 
 #: views/accounts/register/imap-server.hbs:76
-msgid "IMAP"
-msgstr "IMAP"
+msgid "Incoming mail (IMAP)"
+msgstr "Ienākošais pasts (IMAP)"
 
 #: views/accounts/register/imap-server.hbs:79
 #: views/accounts/register/imap-server.hbs:146
@@ -358,49 +370,51 @@ msgstr "Lietotājvārds"
 
 #: views/accounts/register/imap-server.hbs:101
 #: views/accounts/register/imap-server.hbs:168
-msgid "Hostname"
-msgstr "Resursdatora nosaukums"
+msgid "Server address"
+msgstr "Servera adrese"
 
 #: views/accounts/register/imap-server.hbs:111
 #: views/accounts/register/imap-server.hbs:178
-msgid "Port"
-msgstr "Ports"
+msgid "Port number"
+msgstr "Porta numurs"
 
 #: views/accounts/register/imap-server.hbs:126
-msgid "TLS for IMAP"
-msgstr "TLS IMAP savienojumam"
+msgid "IMAP connection security"
+msgstr "IMAP savienojuma drošība"
 
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 993. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 993. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Iespējojiet šo opciju tiešam TLS savienojumam, parasti portā 993. Pretējā "
-"gadījumā EmailEngine izmanto STARTTLS, ja serveris to atbalsta."
+"Ieslēdziet šo opciju, lai šifrētu savienojumu jau no sākuma. Parasti tam "
+"izmanto portu 993. Citādi EmailEngine šifrē savienojumu ar STARTTLS, ja "
+"serveris to atbalsta."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
-msgid "Use TLS"
-msgstr "Izmantot TLS"
+msgid "Use TLS from the start"
+msgstr "Izmantot TLS jau no sākuma"
 
 #: views/accounts/register/imap-server.hbs:143
-msgid "SMTP"
-msgstr "SMTP"
+msgid "Outgoing mail (SMTP)"
+msgstr "Izejošais pasts (SMTP)"
 
 #: views/accounts/register/imap-server.hbs:193
-msgid "TLS for SMTP"
-msgstr "TLS SMTP savienojumam"
+msgid "SMTP connection security"
+msgstr "SMTP savienojuma drošība"
 
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 465. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 465. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Iespējojiet šo opciju tiešam TLS savienojumam, parasti portā 465. Pretējā "
-"gadījumā EmailEngine izmanto STARTTLS, ja serveris to atbalsta."
+"Ieslēdziet šo opciju, lai šifrētu savienojumu jau no sākuma. Parasti tam "
+"izmanto portu 465. Citādi EmailEngine šifrē savienojumu ar STARTTLS, ja "
+"serveris to atbalsta."
 
 #: views/accounts/register/imap-server.hbs:214
-msgid "Verify connection"
+msgid "Test connection"
 msgstr "Pārbaudīt savienojumu"
 
 #: views/accounts/register/imap-server.hbs:220
@@ -408,12 +422,12 @@ msgid "Save and continue"
 msgstr "Saglabāt un turpināt"
 
 #: views/accounts/register/imap-server.hbs:225
-msgid "Show or hide options"
-msgstr "Rādīt vai paslēpt opcijas"
+msgid "More options"
+msgstr "Papildu iespējas"
 
 #: views/accounts/register/imap-server.hbs:229
-msgid "Skip verification"
-msgstr "Izlaist pārbaudi"
+msgid "Skip connection test"
+msgstr "Izlaist savienojuma pārbaudi"
 
 #: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
@@ -449,8 +463,8 @@ msgid "Email address"
 msgstr "E-pasta adrese"
 
 #: views/accounts/register/imap.hbs:44
-msgid "This setup link is restricted to this email address"
-msgstr "Šī iestatīšanas saite ir paredzēta tikai šai e-pasta adresei"
+msgid "This setup link only works with this email address"
+msgstr "Šo iestatīšanas saiti var izmantot tikai ar šo e-pasta adresi"
 
 #: views/accounts/register/imap.hbs:46
 msgid "Enter your email address"
@@ -462,18 +476,20 @@ msgstr "Parole"
 
 #: views/accounts/register/imap.hbs:58
 msgid ""
-"Enter your account password, or an app password if your provider requires one"
+"Enter your email password, or a separate app password if your provider "
+"requires one"
 msgstr ""
-"Ievadiet sava konta paroli vai lietotnes paroli, ja to pieprasa Jūsu "
-"pakalpojumu sniedzējs"
+"Ievadiet sava e-pasta konta paroli vai atsevišķu lietotnes paroli, ja to "
+"pieprasa Jūsu pakalpojumu sniedzējs"
 
 #: views/accounts/register/index.hbs:6
-msgid "Choose your email account provider"
-msgstr "Izvēlieties sava e-pasta konta pakalpojumu sniedzēju"
+msgid "Choose how to connect your email account"
+msgstr "Izvēlieties, kā pievienot savu e-pasta kontu"
 
 #: views/accounts/register/index.hbs:19
-msgid "Standard IMAP"
-msgstr "Standarta IMAP"
+#: views/accounts/register/provider-signin.hbs:46
+msgid "Connect with a password (IMAP)"
+msgstr "Pievienot ar paroli (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:10
 msgid "Sign in with your Microsoft account"
@@ -485,43 +501,38 @@ msgstr "Pierakstieties ar savu Google kontu"
 
 #: views/accounts/register/provider-signin.hbs:21
 msgid ""
-"This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
-"it. Password sign-in over IMAP is no longer supported."
+"This looks like a Microsoft email account. Sign in with Microsoft to connect "
+"it. Regular passwords and app passwords no longer work with IMAP."
 msgstr ""
-"Šķiet, ka šī ir Microsoft pastkaste. Lai to pievienotu, pierakstieties ar "
-"Microsoft. Pierakstīšanās ar paroli, izmantojot IMAP, vairs netiek "
-"atbalstīta."
+"Šķiet, ka šis ir Microsoft e-pasta konts. Lai to pievienotu, pierakstieties "
+"ar Microsoft. IMAP savienojumiem vairs neder ne parastās paroles, ne "
+"lietotņu paroles."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
 msgstr ""
 "Šķiet, ka šis ir Google konts. Lai to pievienotu, pierakstieties ar Google."
 
-#: views/accounts/register/provider-signin.hbs:46
-msgid "Use IMAP with a password"
-msgstr "Izmantot IMAP ar paroli"
-
 #: views/accounts/register/provider-signin.hbs:48
-msgid "Use IMAP with an app password"
-msgstr "Izmantot IMAP ar lietotnes paroli"
+msgid "Connect with an app password (IMAP)"
+msgstr "Pievienot ar lietotnes paroli (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:53
-msgid "Choose this option only if your mailbox is hosted by another provider."
+msgid "Use this only if your email provider isn't Microsoft."
 msgstr ""
-"Izvēlieties šo opciju tikai tad, ja Jūsu pastkasti uztur cits pakalpojumu "
-"sniedzējs."
+"Izvēlieties šo iespēju tikai tad, ja Jūsu e-pasta pakalpojumu sniedzējs nav "
+"Microsoft."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
-"This option requires a Google app password. Your regular password will not "
-"work."
+"Use a Google app password for this option. Your regular Google password "
+"won't work."
 msgstr ""
-"Šai opcijai nepieciešama Google lietotnes parole. Jūsu parastā parole "
-"nederēs."
+"Šeit izmantojiet Google lietotnes paroli. Jūsu parastā Google parole nederēs."
 
 #: views/accounts/register/validating.hbs:35
-msgid "Checking your mail server"
-msgstr "Notiek Jūsu e-pasta servera pārbaude"
+msgid "Checking your email connection"
+msgstr "Pārbaudām savienojumu ar Jūsu e-pasta kontu"
 
 #: views/accounts/register/validating.hbs:40
 msgid "Still checking. This can take up to a minute."
@@ -532,8 +543,8 @@ msgid "Enter server settings manually"
 msgstr "Ievadīt servera iestatījumus manuāli"
 
 #: views/accounts/register/validating.hbs:53
-msgid "We couldn't sign in to your mail server"
-msgstr "Neizdevās pierakstīties Jūsu e-pasta serverī"
+msgid "We couldn't connect to your email account"
+msgstr "Neizdevās izveidot savienojumu ar Jūsu e-pasta kontu"
 
 #: views/accounts/register/validating.hbs:54
 msgid "Check the settings on the next page and try again."
@@ -541,7 +552,7 @@ msgstr "Pārbaudiet iestatījumus nākamajā lapā un mēģiniet vēlreiz."
 
 #: views/accounts/register/validating.hbs:61
 msgid "Continue to server settings"
-msgstr "Turpināt uz servera iestatījumiem"
+msgstr "Atvērt servera iestatījumus"
 
 #: views/accounts/register/validating.hbs:69
 msgid "Almost there"
@@ -625,44 +636,46 @@ msgstr "Svarīgi"
 
 #: views/partials/app_password_label.hbs:20
 msgid ""
-"Some %s accounts require an app password for %s. If your regular password is "
-"not accepted, follow the instructions."
+"Your %s account may need a separate app password for %s. If your usual "
+"password doesn't work, follow the instructions."
 msgstr ""
-"Dažiem %s kontiem %s piekļuvei nepieciešama lietotnes parole. Ja Jūsu "
-"parastā parole netiek pieņemta, izpildiet norādījumus."
+"Lai Jūsu %s e-pasta kontu pievienotu ar %s, var būt vajadzīga atsevišķa "
+"lietotnes parole. Ja parastā parole neder, izpildiet norādījumus."
 
 #: views/partials/app_password_label.hbs:23
-msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgid "Your %s account needs a separate password for %s, called \"%s\"."
 msgstr ""
-"%s kontiem %s piekļuvei nepieciešama atsevišķa parole ar nosaukumu \"%s\"."
+"Lai Jūsu %s e-pasta kontu pievienotu ar %s, vajadzīga atsevišķa parole ar "
+"nosaukumu \"%s\"."
 
 #: views/partials/app_password_label.hbs:25
-msgid "%s accounts require an app password for %s."
-msgstr "%s kontiem %s piekļuvei nepieciešama lietotnes parole."
+msgid "Your %s account needs an app password for %s."
+msgstr ""
+"Lai Jūsu %s e-pasta kontu pievienotu ar %s, vajadzīga lietotnes parole."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
 msgstr "Kļūda"
 
 #: views/partials/public_test_labels.hbs:10
-msgid "Invalid settings"
-msgstr "Nederīgi iestatījumi"
+msgid "Check your settings"
+msgstr "Pārbaudiet iestatījumus"
 
 #: views/partials/public_test_labels.hbs:11
-msgid "Couldn't connect to IMAP server"
-msgstr "Neizdevās izveidot savienojumu ar IMAP serveri"
+msgid "Couldn't connect to the incoming mail server (IMAP)"
+msgstr "Neizdevās izveidot savienojumu ar ienākošā pasta serveri (IMAP)"
 
 #: views/partials/public_test_labels.hbs:12
-msgid "Couldn't connect to SMTP server"
-msgstr "Neizdevās izveidot savienojumu ar SMTP serveri"
+msgid "Couldn't connect to the outgoing mail server (SMTP)"
+msgstr "Neizdevās izveidot savienojumu ar izejošā pasta serveri (SMTP)"
 
 #: views/partials/public_test_labels.hbs:13
 msgid "Server response:"
 msgstr "Servera atbilde:"
 
 #: views/partials/public_test_labels.hbs:15
-msgid "Request failed."
-msgstr "Pieprasījums neizdevās."
+msgid "We couldn't complete the connection test."
+msgstr "Neizdevās pabeigt savienojuma pārbaudi."
 
 #: views/queues/index.hbs:49
 msgid "%d job at a time per worker"

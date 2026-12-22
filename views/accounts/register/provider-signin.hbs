@@ -18,7 +18,7 @@ set, which skips this page and goes on to the server settings as before. --}}
     <p class="ee-provider-email"><strong>{{values.email}}</strong></p>
     <p>
         {{#if isMicrosoft}}
-        {{_ "This appears to be a Microsoft mailbox. Sign in with Microsoft to connect it. Password sign-in over IMAP is no longer supported." templateLocale }}
+        {{_ "This looks like a Microsoft email account. Sign in with Microsoft to connect it. Regular passwords and app passwords no longer work with IMAP." templateLocale }}
         {{else}}
         {{_ "This appears to be a Google account. Sign in with Google to connect it." templateLocale }}
         {{/if}}
@@ -43,16 +43,16 @@ set, which skips this page and goes on to the server settings as before. --}}
     <button type="submit" class="ee-btn ee-btn-soft ee-btn-primary ee-btn-sm">
         <span class="ee-icon ee-icon-mail"></span>
         {{#if isMicrosoft}}
-        {{_ "Use IMAP with a password" templateLocale }}
+        {{_ "Connect with a password (IMAP)" templateLocale }}
         {{else}}
-        {{_ "Use IMAP with an app password" templateLocale }}
+        {{_ "Connect with an app password (IMAP)" templateLocale }}
         {{/if}}
     </button>
     <span class="ee-hint">
         {{#if isMicrosoft}}
-        {{_ "Choose this option only if your mailbox is hosted by another provider." templateLocale }}
+        {{_ "Use this only if your email provider isn't Microsoft." templateLocale }}
         {{else}}
-        {{_ "This option requires a Google app password. Your regular password will not work." templateLocale }}
+        {{_ "Use a Google app password for this option. Your regular Google password won't work." templateLocale }}
         {{/if}}
     </span>
 </form>

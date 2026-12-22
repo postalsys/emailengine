@@ -10275,7 +10275,7 @@
           "warning": {
             "type": "string",
             "description": "Set if a password the user could create would not work either, explains why",
-            "example": "Proton Mail supports IMAP only through Proton Mail Bridge, which requires a paid plan and normally accepts connections only from the computer it runs on."
+            "example": "To connect Proton Mail with IMAP, you need Proton Mail Bridge and a paid plan."
           },
           "instructions": {
             "type": "string",

@@ -1,5 +1,5 @@
 {{!-- Hosted authentication form, step 3 (IMAP path): IMAP and SMTP server
-settings. "Verify connection" tests the settings through
+settings. "Test connection" tests the settings through
 /accounts/new/imap/test before the form is submitted; the split button's
 dropdown allows skipping the test. --}}
 
@@ -26,7 +26,7 @@ dropdown allows skipping the test. --}}
     {{#if autodetectFailed}}
     <div class="ee-alert ee-alert-info">
         <span class="ee-icon ee-icon-alert-circle"></span>
-        <span>{{_ "Server settings could not be detected automatically for %s. Enter them below." templateLocale
+        <span>{{_ "We couldn't find the mail server settings for %s. Check your email provider's setup instructions and enter the settings below." templateLocale
             (escapeHtml autodetectDomain) }}</span>
     </div>
     {{/if}}
@@ -38,9 +38,9 @@ dropdown allows skipping the test. --}}
     <div class="ee-alert ee-alert-warning">
         <span class="ee-icon ee-icon-alert-triangle"></span>
         <span>
-            {{_ "This appears to be a Microsoft mailbox. Microsoft no longer accepts passwords for IMAP, so the connection test is likely to fail." templateLocale }}
+            {{_ "This looks like a Microsoft email account. Microsoft no longer accepts regular passwords or app passwords for IMAP, so the connection test will probably fail." templateLocale }}
             {{#if signInNotice.noApp}}
-            {{_ "Ask the service that sent you this link to enable Microsoft sign-in." templateLocale }}
+            {{_ "Contact the service that sent you this setup link and ask them to turn on Microsoft sign-in." templateLocale }}
             {{/if}}
         </span>
     </div>
@@ -65,7 +65,7 @@ dropdown allows skipping the test. --}}
     {{#if checkFailed}}
     <div class="ee-alert ee-alert-warning">
         <span class="ee-icon ee-icon-alert-circle"></span>
-        <span>{{_ "We couldn't sign in to your mail server with those settings. Check them and try again."
+        <span>{{_ "We couldn't connect to your email account with these settings. Check them and try again."
             templateLocale }}</span>
     </div>
     {{/if}}
@@ -73,7 +73,7 @@ dropdown allows skipping the test. --}}
     <div class="ee-form-grid">
         {{!-- each column is a group named by its heading, so "Hostname" reads as the IMAP or the SMTP one --}}
         <div class="ee-form-col" role="group" aria-labelledby="ee-imap-settings">
-            <h6 id="ee-imap-settings">{{_ "IMAP" templateLocale }}</h6>
+            <h6 id="ee-imap-settings">{{_ "Incoming mail (IMAP)" templateLocale }}</h6>
 
             <div class="ee-field">
                 <label class="ee-label" for="imap_auth_user">{{_ "Username" templateLocale }}</label>
@@ -98,7 +98,7 @@ dropdown allows skipping the test. --}}
             </div>
 
             <div class="ee-field">
-                <label class="ee-label" for="imap_host">{{_ "Hostname" templateLocale }}</label>
+                <label class="ee-label" for="imap_host">{{_ "Server address" templateLocale }}</label>
                 <input type="text" class="ee-input{{#if errors.imap_host}} ee-invalid{{/if}}" data-lpignore="true"
                     autocomplete="off" id="imap_host" name="imap_host" value="{{values.imap_host}}" required
                     tabindex="3" />
@@ -108,7 +108,7 @@ dropdown allows skipping the test. --}}
             </div>
 
             <div class="ee-field">
-                <label class="ee-label" for="imap_port">{{_ "Port" templateLocale }}</label>
+                <label class="ee-label" for="imap_port">{{_ "Port number" templateLocale }}</label>
                 <input type="number" class="ee-input{{#if errors.imap_port}} ee-invalid{{/if}}" data-lpignore="true"
                     autocomplete="off" id="imap_port" name="imap_port" value="{{values.imap_port}}" required
                     tabindex="4" />
@@ -123,15 +123,15 @@ dropdown allows skipping the test. --}}
                         <span class="ee-tooltip-trigger"><span
                                 class="ee-icon ee-icon-help-circle ee-icon-muted"></span></span>
                         <span class="ee-tooltip-content" role="tooltip">
-                            <strong>{{_ 'TLS for IMAP' templateLocale }}</strong><br>
-                            {{_ 'Enable this option for a direct TLS connection, usually on port 993. Otherwise, EmailEngine uses STARTTLS if the server supports it.' templateLocale }}
+                            <strong>{{_ 'IMAP connection security' templateLocale }}</strong><br>
+                            {{_ 'Turn this on for encryption from the start, usually on port 993. Otherwise, EmailEngine encrypts the connection using STARTTLS if the server supports it.' templateLocale }}
                         </span>
                     </span>
                 </div>
                 <div class="ee-checkbox-row">
                     <input type="checkbox" class="ee-checkbox{{#if errors.imap_secure}} ee-invalid{{/if}}"
                         id="imap_secure" name="imap_secure" {{#if values.imap_secure}}checked{{/if}} tabindex="5" />
-                    <label class="ee-label" for="imap_secure">{{_ "Use TLS" templateLocale }}</label>
+                    <label class="ee-label" for="imap_secure">{{_ "Use TLS from the start" templateLocale }}</label>
                 </div>
                 {{#if errors.imap_secure}}
                 <span class="ee-field-error">{{errors.imap_secure}}</span>
@@ -140,7 +140,7 @@ dropdown allows skipping the test. --}}
 
         </div>
         <div class="ee-form-col" role="group" aria-labelledby="ee-smtp-settings">
-            <h6 id="ee-smtp-settings">{{_ "SMTP" templateLocale }}</h6>
+            <h6 id="ee-smtp-settings">{{_ "Outgoing mail (SMTP)" templateLocale }}</h6>
 
             <div class="ee-field">
                 <label class="ee-label" for="smtp_auth_user">{{_ "Username" templateLocale }}</label>
@@ -165,7 +165,7 @@ dropdown allows skipping the test. --}}
             </div>
 
             <div class="ee-field">
-                <label class="ee-label" for="smtp_host">{{_ "Hostname" templateLocale }}</label>
+                <label class="ee-label" for="smtp_host">{{_ "Server address" templateLocale }}</label>
                 <input type="text" class="ee-input{{#if errors.smtp_host}} ee-invalid{{/if}}" data-lpignore="true"
                     autocomplete="off" id="smtp_host" name="smtp_host" value="{{values.smtp_host}}" required
                     tabindex="8" />
@@ -175,7 +175,7 @@ dropdown allows skipping the test. --}}
             </div>
 
             <div class="ee-field">
-                <label class="ee-label" for="smtp_port">{{_ "Port" templateLocale }}</label>
+                <label class="ee-label" for="smtp_port">{{_ "Port number" templateLocale }}</label>
                 <input type="number" class="ee-input{{#if errors.smtp_port}} ee-invalid{{/if}}" data-lpignore="true"
                     autocomplete="off" id="smtp_port" name="smtp_port" value="{{values.smtp_port}}" required
                     tabindex="9" />
@@ -190,15 +190,15 @@ dropdown allows skipping the test. --}}
                         <span class="ee-tooltip-trigger"><span
                                 class="ee-icon ee-icon-help-circle ee-icon-muted"></span></span>
                         <span class="ee-tooltip-content" role="tooltip">
-                            <strong>{{_ 'TLS for SMTP' templateLocale }}</strong><br>
-                            {{_ 'Enable this option for a direct TLS connection, usually on port 465. Otherwise, EmailEngine uses STARTTLS if the server supports it.' templateLocale }}
+                            <strong>{{_ 'SMTP connection security' templateLocale }}</strong><br>
+                            {{_ 'Turn this on for encryption from the start, usually on port 465. Otherwise, EmailEngine encrypts the connection using STARTTLS if the server supports it.' templateLocale }}
                         </span>
                     </span>
                 </div>
                 <div class="ee-checkbox-row">
                     <input type="checkbox" class="ee-checkbox{{#if errors.smtp_secure}} ee-invalid{{/if}}"
                         id="smtp_secure" name="smtp_secure" {{#if values.smtp_secure}}checked{{/if}} tabindex="10" />
-                    <label class="ee-label" for="smtp_secure">{{_ "Use TLS" templateLocale }}</label>
+                    <label class="ee-label" for="smtp_secure">{{_ "Use TLS from the start" templateLocale }}</label>
                 </div>
                 {{#if errors.smtp_secure}}
                 <span class="ee-field-error">{{errors.smtp_secure}}</span>
@@ -211,7 +211,7 @@ dropdown allows skipping the test. --}}
 
         <button type="button" id="test-settings-btn" class="ee-btn ee-btn-primary" tabindex="11">
             <span class="ee-icon ee-icon-help-circle" id="test-settings-btn-icon"></span>
-            {{_ "Verify connection" templateLocale }}
+            {{_ "Test connection" templateLocale }}
         </button>
 
         <div class="ee-split">
@@ -222,12 +222,12 @@ dropdown allows skipping the test. --}}
             <details class="ee-dropdown">
                 <summary id="submit-settings-btn-down" class="ee-btn ee-btn-neutral ee-dropdown-toggle"
                     aria-haspopup="menu">
-                    <span class="ee-sr-only">{{_ "Show or hide options" templateLocale }}</span>
+                    <span class="ee-sr-only">{{_ "More options" templateLocale }}</span>
                     <span class="ee-icon ee-icon-chevron-down"></span>
                 </summary>
                 <ul class="ee-dropdown-menu" role="menu" aria-labelledby="submit-settings-btn-down">
                     <li role="none"><a class="ee-dropdown-item" role="menuitem" href="#" id="submit-wo-testing">{{_
-                            "Skip verification" templateLocale }}</a></li>
+                            "Skip connection test" templateLocale }}</a></li>
                 </ul>
             </details>
         </div>

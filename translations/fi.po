@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 20:58+0000\n"
+"POT-Creation-Date: 2026-12-22 21:28+0000\n"
 "PO-Revision-Date: 2026-12-10 16:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,40 +13,41 @@ msgstr ""
 
 #: lib/app-password-providers.js:30
 msgid ""
-"%s no longer provides new app passwords, so you may not be able to connect "
-"this mailbox over IMAP. If you already have an app password, use it here."
+"%s no longer lets you create app passwords. If you already have one, use it "
+"to connect with IMAP. Without one, you may not be able to connect your "
+"account."
 msgstr ""
-"%s ei enää tarjoa uusia sovellussalasanoja, joten tämän postilaatikon "
-"yhdistäminen IMAPin kautta ei ehkä onnistu. Jos sinulla on jo "
-"sovellussalasana, käytä sitä tässä."
+"%s ei enää salli uusien sovellussalasanojen luomista. Jos sinulla on jo "
+"sovellussalasana, käytä sitä IMAP-yhteyteen. Ilman sitä sähköpostitilisi "
+"yhdistäminen ei välttämättä onnistu."
 
 #: lib/app-password-providers.js:162
 msgid ""
-"Microsoft no longer accepts passwords, including app passwords, for IMAP "
-"connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
-"account using Microsoft sign-in."
+"Sign in with Microsoft to connect your Outlook.com, Hotmail.com, or "
+"Microsoft 365 account. Regular passwords and app passwords no longer work "
+"with IMAP."
 msgstr ""
-"Microsoft ei enää hyväksy salasanoja, ei myöskään sovellussalasanoja, IMAP-"
-"yhteyksissä palveluihin Outlook.com, Hotmail.com tai Microsoft 365. Yhdistä "
-"tilisi kirjautumalla sisään Microsoft-tililläsi."
+"Yhdistä Outlook.com-, Hotmail.com- tai Microsoft 365 -tilisi kirjautumalla "
+"sisään Microsoft-tililläsi. Tavalliset salasanat ja sovellussalasanat eivät "
+"enää toimi IMAP-yhteyksissä."
 
 #: lib/app-password-providers.js:177
 msgid ""
-"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
-"paid plan and normally accepts connections only from the computer it runs "
-"on. You may not be able to connect this mailbox here."
+"To connect Proton Mail with IMAP, you need Proton Mail Bridge and a paid "
+"plan. Bridge normally only accepts connections from the computer it's "
+"running on, so you may not be able to connect your account here."
 msgstr ""
-"Proton Mail tukee IMAPia vain Proton Mail Bridgen kautta. Se vaatii "
-"maksullisen tilauksen ja hyväksyy yleensä yhteyksiä vain siltä "
-"tietokoneelta, jossa se on käynnissä. Tämän postilaatikon yhdistäminen ei "
-"ehkä onnistu tässä."
+"Jotta voit yhdistää Proton Mail -tilisi IMAP-yhteydellä, tarvitset Proton "
+"Mail Bridgen ja maksullisen tilauksen. Bridge hyväksyy yleensä yhteyksiä "
+"vain siltä tietokoneelta, jolla se on käynnissä. Siksi sähköpostitilisi "
+"yhdistäminen tähän palveluun ei välttämättä onnistu."
 
 #: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Pyydettyä sivua ei löytynyt"
 
 #: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
-#: lib/ui-routes/unsubscribe-routes.js:102
+#: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Virheellinen syöte"
 
@@ -54,10 +55,13 @@ msgstr "Virheellinen syöte"
 msgid "Signature validation failed"
 msgstr "Allekirjoituksen tarkistus epäonnistui"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
 #: lib/ui-routes/account-setup.js:82
-msgid "Invalid or expired account setup URL"
-msgstr "Tilin käyttöönoton URL-osoite on virheellinen tai vanhentunut"
+msgid ""
+"This setup link isn't valid or has expired. Ask for a new link to continue."
+msgstr ""
+"Tämä käyttöönottolinkki on virheellinen tai vanhentunut. Pyydä uusi linkki, "
+"jotta voit jatkaa."
 
 #: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
@@ -109,11 +113,11 @@ msgid "Unexpected server response"
 msgstr "Odottamaton vastaus palvelimelta"
 
 #: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
-#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
-#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
-#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
+#: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
+#: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
+#: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
+#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "Sähköpostitilin käyttöönotto"
 
@@ -124,18 +128,19 @@ msgstr ""
 "Tällä käyttöönottolinkillä on yritetty liian monta kertaa. Pyydä uusi "
 "käyttöönottolinkki jatkaaksesi."
 
-#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:777
 #: lib/ui-routes/unsubscribe-routes.js:74
-msgid "Invalid request. Check your input and try again."
-msgstr "Virheellinen pyyntö. Tarkista syöttämäsi tiedot ja yritä uudelleen."
+msgid "We couldn't process your request. Open the original link and try again."
+msgstr ""
+"Pyyntöäsi ei voitu käsitellä. Avaa alkuperäinen linkki ja yritä uudelleen."
 
-#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
+#: lib/ui-routes/account-routes.js:919 lib/ui-routes/account-routes.js:1211
 msgid "Couldn't set up your account. Try again."
 msgstr "Tilin käyttöönotto epäonnistui. Yritä uudelleen."
 
 #: lib/ui-routes/account-setup.js:70
-msgid "A temporary error occurred. Try again."
-msgstr "Tapahtui tilapäinen virhe. Yritä uudelleen."
+msgid "We ran into a temporary problem. Try again."
+msgstr "Palvelussa on tilapäinen ongelma. Yritä uudelleen."
 
 #: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
@@ -164,45 +169,45 @@ msgstr "Palvelin sulki yhteyden odottamatta."
 
 #: lib/ui-routes/route-helpers.js:75
 msgid ""
-"The server unexpectedly closed the connection. This usually happens when "
-"attempting to connect to a TLS port without TLS enabled."
+"The server unexpectedly closed the connection. This usually means the port "
+"needs TLS from the start. Check the port and TLS settings."
 msgstr ""
-"Palvelin sulki yhteyden odottamatta. Näin käy yleensä, kun TLS-porttiin "
-"yritetään yhdistää ilman TLS:ää."
+"Palvelin sulki yhteyden odottamatta. Tämä johtuu yleensä siitä, että portti "
+"vaatii TLS-salauksen heti yhteyden alusta. Tarkista portti ja TLS-asetukset."
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the port "
-"may be incorrect."
+"The server took too long to respond. A firewall may be blocking the "
+"connection, or the port number may be wrong."
 msgstr ""
-"Yhteys aikakatkaistiin. Palomuuri saattaa estää yhteyden, tai portti voi "
-"olla väärä."
+"Palvelin ei vastannut ajoissa. Palomuuri saattaa estää yhteyden, tai "
+"porttinumero voi olla väärä."
 
-#: lib/ui-routes/route-helpers.js:137
+#: lib/ui-routes/route-helpers.js:139
 msgid ""
-"The server refused the connection. This typically occurs if the server is "
-"not running, is overloaded, or you are connecting to the wrong host or port."
+"The server refused the connection. It may be offline or too busy. Check that "
+"the server address and port number are correct."
 msgstr ""
-"Palvelin hylkäsi yhteyden. Näin käy yleensä, jos palvelin ei ole käynnissä, "
-"se on ylikuormittunut tai yhdistät väärään isäntään tai porttiin."
+"Palvelin hylkäsi yhteyden. Se voi olla pois käytöstä tai ylikuormittunut. "
+"Tarkista, että palvelimen osoite ja porttinumero ovat oikein."
 
-#: lib/ui-routes/route-helpers.js:191
+#: lib/ui-routes/route-helpers.js:193
 msgid "Delegated"
 msgstr "Delegoitu"
 
-#: lib/ui-routes/route-helpers.js:192
+#: lib/ui-routes/route-helpers.js:194
 msgid "Using credentials from \"%s\""
 msgstr "Käyttää tilin \"%s\" tunnistetietoja"
 
 #: lib/ui-routes/unsubscribe-routes.js:44
-#: lib/ui-routes/unsubscribe-routes.js:170
-#: lib/ui-routes/unsubscribe-routes.js:200
-#: lib/ui-routes/unsubscribe-routes.js:245
+#: lib/ui-routes/unsubscribe-routes.js:172
+#: lib/ui-routes/unsubscribe-routes.js:202
+#: lib/ui-routes/unsubscribe-routes.js:247
 msgid "Subscription Management"
 msgstr "Tilausten hallinta"
 
-#: lib/ui-routes/unsubscribe-routes.js:189
-#: lib/ui-routes/unsubscribe-routes.js:238
+#: lib/ui-routes/unsubscribe-routes.js:191
+#: lib/ui-routes/unsubscribe-routes.js:240
 msgid "Couldn't process your request. Try again."
 msgstr "Pyyntöäsi ei voitu käsitellä. Yritä uudelleen."
 
@@ -277,13 +282,13 @@ msgstr "Kokeile sovellussalasanaa kalentereille ja yhteystiedoille"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your provider may "
-"require an app password. Create one in your account's security settings and "
-"enter it here."
+"Your password didn't work for calendars and contacts. You may need a "
+"separate app password from your email provider. Create one in your email "
+"account's security settings and enter it here."
 msgstr ""
-"Salasanaasi ei hyväksytty kalenterien ja yhteystietojen käyttöön. "
-"Palveluntarjoajasi saattaa vaatia sovellussalasanan. Luo sellainen tilisi "
-"suojausasetuksissa ja syötä se tähän."
+"Kalenterien ja yhteystietojen käyttö ei onnistunut tällä salasanalla. Saatat "
+"tarvita sähköpostipalveluntarjoajaltasi erillisen sovellussalasanan. Luo se "
+"sähköpostitilisi suojausasetuksissa ja syötä se tähän."
 
 #: views/accounts/register/dav-password.hbs:25
 #: views/partials/app_password_label.hbs:39
@@ -291,9 +296,8 @@ msgid "App password"
 msgstr "Sovellussalasana"
 
 #: views/accounts/register/dav-password.hbs:28
-msgid "That app password was not accepted either. Check it and try again."
-msgstr ""
-"Myöskään sovellussalasanaa ei hyväksytty. Tarkista se ja yritä uudelleen."
+msgid "That app password didn't work. Check it and try again."
+msgstr "Sovellussalasana ei toiminut. Tarkista se ja yritä uudelleen."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -311,23 +315,29 @@ msgstr "Tarkista sähköpostipalvelimen asetukset"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them below."
+"We couldn't find the mail server settings for %s. Check your email "
+"provider's setup instructions and enter the settings below."
 msgstr ""
-"Palvelinasetuksia ei voitu tunnistaa automaattisesti (%s). Syötä ne alle."
+"Emme löytäneet palvelinasetuksia verkkotunnukselle %s. Katso asetukset "
+"sähköpostipalveluntarjoajasi käyttöönotto-ohjeista ja syötä ne alle."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
-"This appears to be a Microsoft mailbox. Microsoft no longer accepts "
-"passwords for IMAP, so the connection test is likely to fail."
+"This looks like a Microsoft email account. Microsoft no longer accepts "
+"regular passwords or app passwords for IMAP, so the connection test will "
+"probably fail."
 msgstr ""
-"Tämä näyttää olevan Microsoftin postilaatikko. Microsoft ei enää hyväksy "
-"salasanoja IMAP-yhteyksissä, joten yhteystesti todennäköisesti epäonnistuu."
+"Tämä näyttää olevan Microsoftin sähköpostitili. Microsoft ei enää hyväksy "
+"tavallisia salasanoja eikä sovellussalasanoja IMAP-yhteyksissä, joten "
+"yhteystesti todennäköisesti epäonnistuu."
 
 #: views/accounts/register/imap-server.hbs:43
-msgid "Ask the service that sent you this link to enable Microsoft sign-in."
+msgid ""
+"Contact the service that sent you this setup link and ask them to turn on "
+"Microsoft sign-in."
 msgstr ""
-"Pyydä tämän linkin lähettänyttä palvelua ottamaan Microsoft-kirjautuminen "
-"käyttöön."
+"Ota yhteyttä tämän käyttöönottolinkin lähettäneeseen palveluun ja pyydä "
+"ottamaan Microsoft-kirjautuminen käyttöön."
 
 #: views/accounts/register/imap-server.hbs:56
 #: views/partials/app_password_label.hbs:17
@@ -336,15 +346,15 @@ msgstr "Ohjeet"
 
 #: views/accounts/register/imap-server.hbs:68
 msgid ""
-"We couldn't sign in to your mail server with those settings. Check them and "
-"try again."
+"We couldn't connect to your email account with these settings. Check them "
+"and try again."
 msgstr ""
-"Emme voineet kirjautua sähköpostipalvelimeesi näillä asetuksilla. Tarkista "
-"ne ja yritä uudelleen."
+"Sähköpostitiliisi ei saatu yhteyttä näillä asetuksilla. Tarkista asetukset "
+"ja yritä uudelleen."
 
 #: views/accounts/register/imap-server.hbs:76
-msgid "IMAP"
-msgstr "IMAP"
+msgid "Incoming mail (IMAP)"
+msgstr "Saapuva posti (IMAP)"
 
 #: views/accounts/register/imap-server.hbs:79
 #: views/accounts/register/imap-server.hbs:146
@@ -353,62 +363,64 @@ msgstr "Käyttäjätunnus"
 
 #: views/accounts/register/imap-server.hbs:101
 #: views/accounts/register/imap-server.hbs:168
-msgid "Hostname"
-msgstr "Isäntänimi"
+msgid "Server address"
+msgstr "Palvelimen osoite"
 
 #: views/accounts/register/imap-server.hbs:111
 #: views/accounts/register/imap-server.hbs:178
-msgid "Port"
-msgstr "Portti"
+msgid "Port number"
+msgstr "Porttinumero"
 
 #: views/accounts/register/imap-server.hbs:126
-msgid "TLS for IMAP"
-msgstr "TLS IMAP-yhteydelle"
+msgid "IMAP connection security"
+msgstr "IMAP-yhteyden suojaus"
 
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 993. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 993. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Ota tämä käyttöön suoraa TLS-yhteyttä varten, yleensä portissa 993. Muuten "
-"EmailEngine käyttää STARTTLS:ää, jos palvelin tukee sitä."
+"Ota tämä käyttöön, niin yhteys salataan heti alusta lähtien, yleensä "
+"portissa 993. Muuten EmailEngine salaa yhteyden STARTTLS:n avulla, jos "
+"palvelin tukee sitä."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
-msgid "Use TLS"
-msgstr "Käytä TLS:ää"
+msgid "Use TLS from the start"
+msgstr "Käytä TLS:ää heti alusta"
 
 #: views/accounts/register/imap-server.hbs:143
-msgid "SMTP"
-msgstr "SMTP"
+msgid "Outgoing mail (SMTP)"
+msgstr "Lähtevä posti (SMTP)"
 
 #: views/accounts/register/imap-server.hbs:193
-msgid "TLS for SMTP"
-msgstr "TLS SMTP-yhteydelle"
+msgid "SMTP connection security"
+msgstr "SMTP-yhteyden suojaus"
 
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 465. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 465. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Ota tämä käyttöön suoraa TLS-yhteyttä varten, yleensä portissa 465. Muuten "
-"EmailEngine käyttää STARTTLS:ää, jos palvelin tukee sitä."
+"Ota tämä käyttöön, niin yhteys salataan heti alusta lähtien, yleensä "
+"portissa 465. Muuten EmailEngine salaa yhteyden STARTTLS:n avulla, jos "
+"palvelin tukee sitä."
 
 #: views/accounts/register/imap-server.hbs:214
-msgid "Verify connection"
-msgstr "Tarkista yhteys"
+msgid "Test connection"
+msgstr "Testaa yhteys"
 
 #: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Tallenna ja jatka"
 
 #: views/accounts/register/imap-server.hbs:225
-msgid "Show or hide options"
-msgstr "Näytä tai piilota vaihtoehdot"
+msgid "More options"
+msgstr "Lisävalinnat"
 
 #: views/accounts/register/imap-server.hbs:229
-msgid "Skip verification"
-msgstr "Ohita tarkistus"
+msgid "Skip connection test"
+msgstr "Ohita yhteystesti"
 
 #: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
@@ -443,8 +455,8 @@ msgid "Email address"
 msgstr "Sähköpostiosoite"
 
 #: views/accounts/register/imap.hbs:44
-msgid "This setup link is restricted to this email address"
-msgstr "Tämä käyttöönottolinkki on rajattu tähän sähköpostiosoitteeseen"
+msgid "This setup link only works with this email address"
+msgstr "Tämä käyttöönottolinkki toimii vain tällä sähköpostiosoitteella"
 
 #: views/accounts/register/imap.hbs:46
 msgid "Enter your email address"
@@ -456,18 +468,20 @@ msgstr "Salasana"
 
 #: views/accounts/register/imap.hbs:58
 msgid ""
-"Enter your account password, or an app password if your provider requires one"
+"Enter your email password, or a separate app password if your provider "
+"requires one"
 msgstr ""
-"Syötä tilisi salasana tai sovellussalasana, jos palveluntarjoajasi vaatii "
-"sellaisen"
+"Syötä sähköpostitilisi salasana tai erillinen sovellussalasana, jos "
+"palveluntarjoajasi vaatii sellaisen"
 
 #: views/accounts/register/index.hbs:6
-msgid "Choose your email account provider"
-msgstr "Valitse sähköpostipalveluntarjoajasi"
+msgid "Choose how to connect your email account"
+msgstr "Valitse, miten yhdistät sähköpostitilisi"
 
 #: views/accounts/register/index.hbs:19
-msgid "Standard IMAP"
-msgstr "Tavallinen IMAP"
+#: views/accounts/register/provider-signin.hbs:46
+msgid "Connect with a password (IMAP)"
+msgstr "Yhdistä salasanalla (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:10
 msgid "Sign in with your Microsoft account"
@@ -479,12 +493,12 @@ msgstr "Kirjaudu sisään Google-tililläsi"
 
 #: views/accounts/register/provider-signin.hbs:21
 msgid ""
-"This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
-"it. Password sign-in over IMAP is no longer supported."
+"This looks like a Microsoft email account. Sign in with Microsoft to connect "
+"it. Regular passwords and app passwords no longer work with IMAP."
 msgstr ""
-"Tämä näyttää olevan Microsoftin postilaatikko. Yhdistä se kirjautumalla "
-"sisään Microsoft-tililläsi. Salasanalla kirjautumista IMAP-yhteydellä ei "
-"enää tueta."
+"Tämä näyttää olevan Microsoftin sähköpostitili. Yhdistä se kirjautumalla "
+"sisään Microsoft-tililläsi. Tavalliset salasanat ja sovellussalasanat eivät "
+"enää toimi IMAP-yhteyksissä."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
@@ -492,31 +506,25 @@ msgstr ""
 "Tämä näyttää olevan Google-tili. Yhdistä se kirjautumalla sisään Google-"
 "tililläsi."
 
-#: views/accounts/register/provider-signin.hbs:46
-msgid "Use IMAP with a password"
-msgstr "Käytä IMAP-yhteyttä salasanalla"
-
 #: views/accounts/register/provider-signin.hbs:48
-msgid "Use IMAP with an app password"
-msgstr "Käytä IMAP-yhteyttä sovellussalasanalla"
+msgid "Connect with an app password (IMAP)"
+msgstr "Yhdistä sovellussalasanalla (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:53
-msgid "Choose this option only if your mailbox is hosted by another provider."
+msgid "Use this only if your email provider isn't Microsoft."
 msgstr ""
-"Valitse tämä vain, jos postilaatikkosi on toisen palveluntarjoajan "
-"ylläpitämä."
+"Valitse tämä vain, jos käytät muun kuin Microsoftin sähköpostipalvelua."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
-"This option requires a Google app password. Your regular password will not "
-"work."
+"Use a Google app password for this option. Your regular Google password "
+"won't work."
 msgstr ""
-"Tämä vaihtoehto vaatii Googlen sovellussalasanan. Tavallinen salasanasi ei "
-"toimi."
+"Käytä tässä Googlen sovellussalasanaa. Tavallinen Google-salasanasi ei toimi."
 
 #: views/accounts/register/validating.hbs:35
-msgid "Checking your mail server"
-msgstr "Tarkistetaan sähköpostipalvelintasi"
+msgid "Checking your email connection"
+msgstr "Tarkistetaan sähköpostiyhteyttä"
 
 #: views/accounts/register/validating.hbs:40
 msgid "Still checking. This can take up to a minute."
@@ -527,8 +535,8 @@ msgid "Enter server settings manually"
 msgstr "Syötä palvelinasetukset käsin"
 
 #: views/accounts/register/validating.hbs:53
-msgid "We couldn't sign in to your mail server"
-msgstr "Emme voineet kirjautua sähköpostipalvelimeesi"
+msgid "We couldn't connect to your email account"
+msgstr "Sähköpostitiliisi ei saatu yhteyttä"
 
 #: views/accounts/register/validating.hbs:54
 msgid "Check the settings on the next page and try again."
@@ -616,44 +624,43 @@ msgstr "Tärkeää"
 
 #: views/partials/app_password_label.hbs:20
 msgid ""
-"Some %s accounts require an app password for %s. If your regular password is "
-"not accepted, follow the instructions."
+"Your %s account may need a separate app password for %s. If your usual "
+"password doesn't work, follow the instructions."
 msgstr ""
-"Jotkin %s-tilit vaativat %s-yhteyteen sovellussalasanan. Jos tavallista "
-"salasanaasi ei hyväksytä, noudata ohjeita."
+"%s-tilisi saattaa vaatia erillisen sovellussalasanan %s-yhteyteen. Jos "
+"tavallinen salasanasi ei toimi, noudata ohjeita."
 
 #: views/partials/app_password_label.hbs:23
-msgid "%s accounts require a separate password for %s, called \"%s\"."
-msgstr ""
-"%s-tilit vaativat %s-yhteyteen erillisen salasanan, jonka nimi on \"%s\"."
+msgid "Your %s account needs a separate password for %s, called \"%s\"."
+msgstr "%s-tilisi vaatii %s-yhteyteen erillisen salasanan nimeltä \"%s\"."
 
 #: views/partials/app_password_label.hbs:25
-msgid "%s accounts require an app password for %s."
-msgstr "%s-tilit vaativat %s-yhteyteen sovellussalasanan."
+msgid "Your %s account needs an app password for %s."
+msgstr "%s-tilisi vaatii sovellussalasanan %s-yhteyteen."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
 msgstr "Virhe"
 
 #: views/partials/public_test_labels.hbs:10
-msgid "Invalid settings"
-msgstr "Virheelliset asetukset"
+msgid "Check your settings"
+msgstr "Tarkista asetukset"
 
 #: views/partials/public_test_labels.hbs:11
-msgid "Couldn't connect to IMAP server"
-msgstr "IMAP-palvelimeen ei saatu yhteyttä"
+msgid "Couldn't connect to the incoming mail server (IMAP)"
+msgstr "Saapuvan postin palvelimeen (IMAP) ei saatu yhteyttä"
 
 #: views/partials/public_test_labels.hbs:12
-msgid "Couldn't connect to SMTP server"
-msgstr "SMTP-palvelimeen ei saatu yhteyttä"
+msgid "Couldn't connect to the outgoing mail server (SMTP)"
+msgstr "Lähtevän postin palvelimeen (SMTP) ei saatu yhteyttä"
 
 #: views/partials/public_test_labels.hbs:13
 msgid "Server response:"
 msgstr "Palvelimen vastaus:"
 
 #: views/partials/public_test_labels.hbs:15
-msgid "Request failed."
-msgstr "Pyyntö epäonnistui."
+msgid "We couldn't complete the connection test."
+msgstr "Yhteystestiä ei voitu suorittaa loppuun."
 
 #: views/queues/index.hbs:49
 msgid "%d job at a time per worker"

@@ -90,7 +90,7 @@ test('hosted auth form: add an IMAP account (Ethereal) and reach connected', asy
             await page.fill('#smtp_port', String(acct.smtp.port));
             await page.locator('#smtp_secure').setChecked(!!acct.smtp.secure);
 
-            // Submit via "Skip verification" (in the split-button dropdown): a deterministic submit
+            // Submit via "Skip connection test" (in the split-button dropdown): a deterministic submit
             // with no live connection test. Real connectivity is proven by the connected poll below.
             await page.click('#submit-settings-btn-down');
             await page.click('#submit-wo-testing');

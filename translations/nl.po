@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 20:58+0000\n"
+"POT-Creation-Date: 2026-12-22 21:28+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,40 +14,41 @@ msgstr ""
 
 #: lib/app-password-providers.js:30
 msgid ""
-"%s no longer provides new app passwords, so you may not be able to connect "
-"this mailbox over IMAP. If you already have an app password, use it here."
+"%s no longer lets you create app passwords. If you already have one, use it "
+"to connect with IMAP. Without one, you may not be able to connect your "
+"account."
 msgstr ""
-"%s biedt geen nieuwe app-wachtwoorden meer aan, dus mogelijk kun je deze "
-"mailbox niet via IMAP koppelen. Heb je al een app-wachtwoord, gebruik dat "
-"dan hier."
+"Bij %s kun je geen app-wachtwoorden meer aanmaken. Heb je er al een, gebruik "
+"dat dan om verbinding te maken via IMAP. Zonder app-wachtwoord kun je je e-"
+"mailaccount mogelijk niet koppelen."
 
 #: lib/app-password-providers.js:162
 msgid ""
-"Microsoft no longer accepts passwords, including app passwords, for IMAP "
-"connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
-"account using Microsoft sign-in."
+"Sign in with Microsoft to connect your Outlook.com, Hotmail.com, or "
+"Microsoft 365 account. Regular passwords and app passwords no longer work "
+"with IMAP."
 msgstr ""
-"Microsoft accepteert geen wachtwoorden meer voor IMAP-verbindingen met "
-"Outlook.com, Hotmail.com of Microsoft 365. Dit geldt ook voor app-"
-"wachtwoorden. Log in met Microsoft om je account te koppelen."
+"Log in met Microsoft om je e-mailaccount bij Outlook.com, Hotmail.com of "
+"Microsoft 365 te koppelen. Gewone wachtwoorden en app-wachtwoorden werken "
+"niet meer met IMAP."
 
 #: lib/app-password-providers.js:177
 msgid ""
-"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
-"paid plan and normally accepts connections only from the computer it runs "
-"on. You may not be able to connect this mailbox here."
+"To connect Proton Mail with IMAP, you need Proton Mail Bridge and a paid "
+"plan. Bridge normally only accepts connections from the computer it's "
+"running on, so you may not be able to connect your account here."
 msgstr ""
-"Proton Mail ondersteunt IMAP alleen via Proton Mail Bridge. Daarvoor heb je "
-"een betaald abonnement nodig, en Bridge accepteert normaal gesproken alleen "
-"verbindingen vanaf de computer waarop het draait. Mogelijk kun je deze "
-"mailbox hier niet koppelen."
+"Om Proton Mail via IMAP te koppelen, heb je Proton Mail Bridge en een "
+"betaald abonnement nodig. Bridge accepteert normaal gesproken alleen "
+"verbindingen vanaf de computer waarop het draait. Mogelijk kun je je e-"
+"mailaccount hier dus niet koppelen."
 
 #: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Opgevraagde pagina niet gevonden"
 
 #: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
-#: lib/ui-routes/unsubscribe-routes.js:102
+#: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Ongeldige invoer"
 
@@ -55,10 +56,13 @@ msgstr "Ongeldige invoer"
 msgid "Signature validation failed"
 msgstr "Controle van de handtekening mislukt"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
 #: lib/ui-routes/account-setup.js:82
-msgid "Invalid or expired account setup URL"
-msgstr "De link om je account in te stellen is ongeldig of verlopen"
+msgid ""
+"This setup link isn't valid or has expired. Ask for a new link to continue."
+msgstr ""
+"Deze link om je e-mailaccount in te stellen is ongeldig of verlopen. Vraag "
+"een nieuwe link aan om door te gaan."
 
 #: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
@@ -110,11 +114,11 @@ msgid "Unexpected server response"
 msgstr "Onverwachte serverreactie"
 
 #: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
-#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
-#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
-#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
+#: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
+#: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
+#: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
+#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "E-mailaccount instellen"
 
@@ -125,18 +129,20 @@ msgstr ""
 "Er zijn te veel pogingen gedaan met deze instellink. Vraag een nieuwe link "
 "aan om door te gaan."
 
-#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:777
 #: lib/ui-routes/unsubscribe-routes.js:74
-msgid "Invalid request. Check your input and try again."
-msgstr "Ongeldig verzoek. Controleer je invoer en probeer het opnieuw."
+msgid "We couldn't process your request. Open the original link and try again."
+msgstr ""
+"We konden je verzoek niet verwerken. Open de oorspronkelijke link en probeer "
+"het opnieuw."
 
-#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
+#: lib/ui-routes/account-routes.js:919 lib/ui-routes/account-routes.js:1211
 msgid "Couldn't set up your account. Try again."
 msgstr "Het instellen van je account is mislukt. Probeer het opnieuw."
 
 #: lib/ui-routes/account-setup.js:70
-msgid "A temporary error occurred. Try again."
-msgstr "Er is een tijdelijke fout opgetreden. Probeer het opnieuw."
+msgid "We ran into a temporary problem. Try again."
+msgstr "Er is een tijdelijk probleem. Probeer het opnieuw."
 
 #: lib/ui-routes/ai-config-routes.js:53
 msgid "Invalid API key for OpenAI"
@@ -165,46 +171,46 @@ msgstr "De server sloot onverwacht de verbinding."
 
 #: lib/ui-routes/route-helpers.js:75
 msgid ""
-"The server unexpectedly closed the connection. This usually happens when "
-"attempting to connect to a TLS port without TLS enabled."
+"The server unexpectedly closed the connection. This usually means the port "
+"needs TLS from the start. Check the port and TLS settings."
 msgstr ""
-"De server sloot onverwacht de verbinding. Dit gebeurt meestal als je "
-"verbinding maakt met een TLS-poort terwijl TLS niet is ingeschakeld."
+"De server sloot onverwacht de verbinding. Meestal komt dit doordat de poort "
+"vanaf het begin van de verbinding TLS vereist. Controleer het poortnummer en "
+"de TLS-instellingen."
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the port "
-"may be incorrect."
+"The server took too long to respond. A firewall may be blocking the "
+"connection, or the port number may be wrong."
 msgstr ""
-"Er is een time-out opgetreden bij het verbinden. Mogelijk blokkeert een "
-"firewall de verbinding of is de poort onjuist."
+"De server reageerde niet op tijd. Mogelijk blokkeert een firewall de "
+"verbinding of klopt het poortnummer niet."
 
-#: lib/ui-routes/route-helpers.js:137
+#: lib/ui-routes/route-helpers.js:139
 msgid ""
-"The server refused the connection. This typically occurs if the server is "
-"not running, is overloaded, or you are connecting to the wrong host or port."
+"The server refused the connection. It may be offline or too busy. Check that "
+"the server address and port number are correct."
 msgstr ""
-"De server weigerde de verbinding. Dit gebeurt meestal als de server niet "
-"draait, overbelast is, of als je verbinding maakt met de verkeerde host of "
-"poort."
+"De server weigerde de verbinding. De server is mogelijk offline of "
+"overbelast. Controleer of het serveradres en het poortnummer kloppen."
 
-#: lib/ui-routes/route-helpers.js:191
+#: lib/ui-routes/route-helpers.js:193
 msgid "Delegated"
 msgstr "Gedelegeerd"
 
-#: lib/ui-routes/route-helpers.js:192
+#: lib/ui-routes/route-helpers.js:194
 msgid "Using credentials from \"%s\""
 msgstr "Gebruikt de inloggegevens van account \"%s\""
 
 #: lib/ui-routes/unsubscribe-routes.js:44
-#: lib/ui-routes/unsubscribe-routes.js:170
-#: lib/ui-routes/unsubscribe-routes.js:200
-#: lib/ui-routes/unsubscribe-routes.js:245
+#: lib/ui-routes/unsubscribe-routes.js:172
+#: lib/ui-routes/unsubscribe-routes.js:202
+#: lib/ui-routes/unsubscribe-routes.js:247
 msgid "Subscription Management"
 msgstr "Abonnementenbeheer"
 
-#: lib/ui-routes/unsubscribe-routes.js:189
-#: lib/ui-routes/unsubscribe-routes.js:238
+#: lib/ui-routes/unsubscribe-routes.js:191
+#: lib/ui-routes/unsubscribe-routes.js:240
 msgid "Couldn't process your request. Try again."
 msgstr "Het verzoek kon niet worden verwerkt. Probeer het nog eens."
 
@@ -281,13 +287,13 @@ msgstr "Probeer een app-wachtwoord voor agenda's en contacten"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your provider may "
-"require an app password. Create one in your account's security settings and "
-"enter it here."
+"Your password didn't work for calendars and contacts. You may need a "
+"separate app password from your email provider. Create one in your email "
+"account's security settings and enter it here."
 msgstr ""
-"Je wachtwoord is niet geaccepteerd voor agenda's en contacten. Je provider "
-"vereist mogelijk een app-wachtwoord. Maak er een aan in de "
-"beveiligingsinstellingen van je account en vul het hier in."
+"Je wachtwoord werkte niet voor agenda's en contacten. Mogelijk heb je een "
+"apart app-wachtwoord van je e-mailprovider nodig. Maak er een aan in de "
+"beveiligingsinstellingen van je e-mailaccount en vul het hier in."
 
 #: views/accounts/register/dav-password.hbs:25
 #: views/partials/app_password_label.hbs:39
@@ -295,10 +301,8 @@ msgid "App password"
 msgstr "App-wachtwoord"
 
 #: views/accounts/register/dav-password.hbs:28
-msgid "That app password was not accepted either. Check it and try again."
-msgstr ""
-"Ook dit app-wachtwoord is niet geaccepteerd. Controleer het en probeer het "
-"opnieuw."
+msgid "That app password didn't work. Check it and try again."
+msgstr "Dit app-wachtwoord werkte niet. Controleer het en probeer het opnieuw."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -316,25 +320,29 @@ msgstr "Controleer de instellingen van je e-mailserver"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them below."
+"We couldn't find the mail server settings for %s. Check your email "
+"provider's setup instructions and enter the settings below."
 msgstr ""
-"De serverinstellingen voor %s konden niet automatisch worden gevonden. Vul "
-"ze hieronder in."
+"We konden de serverinstellingen voor %s niet vinden. Bekijk de instructies "
+"van je e-mailprovider en vul de instellingen hieronder in."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
-"This appears to be a Microsoft mailbox. Microsoft no longer accepts "
-"passwords for IMAP, so the connection test is likely to fail."
+"This looks like a Microsoft email account. Microsoft no longer accepts "
+"regular passwords or app passwords for IMAP, so the connection test will "
+"probably fail."
 msgstr ""
-"Dit lijkt een Microsoft-mailbox te zijn. Microsoft staat inloggen met een "
-"wachtwoord via IMAP niet meer toe. De verbindingstest zal daarom "
-"waarschijnlijk mislukken."
+"Dit lijkt een e-mailaccount van Microsoft te zijn. Microsoft accepteert geen "
+"gewone wachtwoorden of app-wachtwoorden meer voor IMAP. De verbindingstest "
+"zal daarom waarschijnlijk mislukken."
 
 #: views/accounts/register/imap-server.hbs:43
-msgid "Ask the service that sent you this link to enable Microsoft sign-in."
+msgid ""
+"Contact the service that sent you this setup link and ask them to turn on "
+"Microsoft sign-in."
 msgstr ""
-"Vraag de dienst die je deze link heeft gestuurd om inloggen met Microsoft "
-"mogelijk te maken."
+"Neem contact op met de dienst die je deze instellink heeft gestuurd en vraag "
+"om inloggen met Microsoft mogelijk te maken."
 
 #: views/accounts/register/imap-server.hbs:56
 #: views/partials/app_password_label.hbs:17
@@ -343,15 +351,15 @@ msgstr "Instructies"
 
 #: views/accounts/register/imap-server.hbs:68
 msgid ""
-"We couldn't sign in to your mail server with those settings. Check them and "
-"try again."
+"We couldn't connect to your email account with these settings. Check them "
+"and try again."
 msgstr ""
-"Met deze instellingen konden we niet inloggen op je e-mailserver. Controleer "
-"de instellingen en probeer het opnieuw."
+"Met deze instellingen konden we geen verbinding maken met je e-mailaccount. "
+"Controleer de instellingen en probeer het opnieuw."
 
 #: views/accounts/register/imap-server.hbs:76
-msgid "IMAP"
-msgstr "IMAP"
+msgid "Incoming mail (IMAP)"
+msgstr "Inkomende e-mail (IMAP)"
 
 #: views/accounts/register/imap-server.hbs:79
 #: views/accounts/register/imap-server.hbs:146
@@ -360,62 +368,64 @@ msgstr "Gebruikersnaam"
 
 #: views/accounts/register/imap-server.hbs:101
 #: views/accounts/register/imap-server.hbs:168
-msgid "Hostname"
-msgstr "Hostnaam"
+msgid "Server address"
+msgstr "Serveradres"
 
 #: views/accounts/register/imap-server.hbs:111
 #: views/accounts/register/imap-server.hbs:178
-msgid "Port"
-msgstr "Poort"
+msgid "Port number"
+msgstr "Poortnummer"
 
 #: views/accounts/register/imap-server.hbs:126
-msgid "TLS for IMAP"
-msgstr "TLS voor IMAP"
+msgid "IMAP connection security"
+msgstr "Beveiliging van de IMAP-verbinding"
 
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 993. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 993. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Schakel deze optie in voor een directe TLS-verbinding, meestal via poort "
-"993. Anders gebruikt EmailEngine STARTTLS als de server dit ondersteunt."
+"Schakel dit in om de verbinding vanaf het begin te versleutelen, meestal via "
+"poort 993. Anders versleutelt EmailEngine de verbinding met STARTTLS als de "
+"server dat ondersteunt."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
-msgid "Use TLS"
-msgstr "Gebruik TLS"
+msgid "Use TLS from the start"
+msgstr "TLS vanaf het begin gebruiken"
 
 #: views/accounts/register/imap-server.hbs:143
-msgid "SMTP"
-msgstr "SMTP"
+msgid "Outgoing mail (SMTP)"
+msgstr "Uitgaande e-mail (SMTP)"
 
 #: views/accounts/register/imap-server.hbs:193
-msgid "TLS for SMTP"
-msgstr "TLS voor SMTP"
+msgid "SMTP connection security"
+msgstr "Beveiliging van de SMTP-verbinding"
 
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 465. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 465. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Schakel deze optie in voor een directe TLS-verbinding, meestal via poort "
-"465. Anders gebruikt EmailEngine STARTTLS als de server dit ondersteunt."
+"Schakel dit in om de verbinding vanaf het begin te versleutelen, meestal via "
+"poort 465. Anders versleutelt EmailEngine de verbinding met STARTTLS als de "
+"server dat ondersteunt."
 
 #: views/accounts/register/imap-server.hbs:214
-msgid "Verify connection"
-msgstr "Verbinding controleren"
+msgid "Test connection"
+msgstr "Verbinding testen"
 
 #: views/accounts/register/imap-server.hbs:220
 msgid "Save and continue"
 msgstr "Opslaan en doorgaan"
 
 #: views/accounts/register/imap-server.hbs:225
-msgid "Show or hide options"
-msgstr "Opties tonen of verbergen"
+msgid "More options"
+msgstr "Meer opties"
 
 #: views/accounts/register/imap-server.hbs:229
-msgid "Skip verification"
-msgstr "Controle overslaan"
+msgid "Skip connection test"
+msgstr "Verbindingstest overslaan"
 
 #: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
@@ -451,7 +461,7 @@ msgid "Email address"
 msgstr "E-mailadres"
 
 #: views/accounts/register/imap.hbs:44
-msgid "This setup link is restricted to this email address"
+msgid "This setup link only works with this email address"
 msgstr "Je kunt deze instellink alleen voor dit e-mailadres gebruiken"
 
 #: views/accounts/register/imap.hbs:46
@@ -464,18 +474,20 @@ msgstr "Wachtwoord"
 
 #: views/accounts/register/imap.hbs:58
 msgid ""
-"Enter your account password, or an app password if your provider requires one"
+"Enter your email password, or a separate app password if your provider "
+"requires one"
 msgstr ""
-"Vul het wachtwoord van je account in, of een app-wachtwoord als je provider "
-"dat vereist"
+"Vul het wachtwoord van je e-mailaccount in, of een apart app-wachtwoord als "
+"je e-mailprovider daarom vraagt"
 
 #: views/accounts/register/index.hbs:6
-msgid "Choose your email account provider"
-msgstr "Kies je e-mailprovider"
+msgid "Choose how to connect your email account"
+msgstr "Kies hoe je je e-mailaccount wilt koppelen"
 
 #: views/accounts/register/index.hbs:19
-msgid "Standard IMAP"
-msgstr "Standaard IMAP"
+#: views/accounts/register/provider-signin.hbs:46
+msgid "Connect with a password (IMAP)"
+msgstr "Koppelen met een wachtwoord (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:10
 msgid "Sign in with your Microsoft account"
@@ -487,52 +499,50 @@ msgstr "Log in met je Google-account"
 
 #: views/accounts/register/provider-signin.hbs:21
 msgid ""
-"This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
-"it. Password sign-in over IMAP is no longer supported."
+"This looks like a Microsoft email account. Sign in with Microsoft to connect "
+"it. Regular passwords and app passwords no longer work with IMAP."
 msgstr ""
-"Dit lijkt een Microsoft-mailbox te zijn. Log in met Microsoft om deze te "
-"koppelen. Inloggen met een wachtwoord via IMAP wordt niet meer ondersteund."
+"Dit lijkt een e-mailaccount van Microsoft te zijn. Log in met Microsoft om "
+"het te koppelen. Gewone wachtwoorden en app-wachtwoorden werken niet meer "
+"met IMAP."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
 msgstr ""
 "Dit lijkt een Google-account te zijn. Log in met Google om het te koppelen."
 
-#: views/accounts/register/provider-signin.hbs:46
-msgid "Use IMAP with a password"
-msgstr "IMAP met een wachtwoord gebruiken"
-
 #: views/accounts/register/provider-signin.hbs:48
-msgid "Use IMAP with an app password"
-msgstr "IMAP met een app-wachtwoord gebruiken"
+msgid "Connect with an app password (IMAP)"
+msgstr "Koppelen met een app-wachtwoord (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:53
-msgid "Choose this option only if your mailbox is hosted by another provider."
-msgstr "Kies deze optie alleen als je mailbox bij een andere provider staat."
+msgid "Use this only if your email provider isn't Microsoft."
+msgstr ""
+"Kies deze optie alleen als je een andere e-mailprovider hebt dan Microsoft."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
-"This option requires a Google app password. Your regular password will not "
-"work."
+"Use a Google app password for this option. Your regular Google password "
+"won't work."
 msgstr ""
-"Voor deze optie heb je een app-wachtwoord van Google nodig. Je gewone "
+"Gebruik voor deze optie een app-wachtwoord van Google. Je gewone Google-"
 "wachtwoord werkt hier niet."
 
 #: views/accounts/register/validating.hbs:35
-msgid "Checking your mail server"
-msgstr "Je e-mailserver wordt gecontroleerd"
+msgid "Checking your email connection"
+msgstr "We testen de verbinding"
 
 #: views/accounts/register/validating.hbs:40
 msgid "Still checking. This can take up to a minute."
-msgstr "De controle loopt nog. Dit kan tot een minuut duren."
+msgstr "De verbindingstest loopt nog. Dit kan tot een minuut duren."
 
 #: views/accounts/register/validating.hbs:47
 msgid "Enter server settings manually"
 msgstr "Serverinstellingen handmatig invoeren"
 
 #: views/accounts/register/validating.hbs:53
-msgid "We couldn't sign in to your mail server"
-msgstr "We konden niet inloggen op je e-mailserver"
+msgid "We couldn't connect to your email account"
+msgstr "Verbinding met je e-mailaccount mislukt"
 
 #: views/accounts/register/validating.hbs:54
 msgid "Check the settings on the next page and try again."
@@ -623,45 +633,43 @@ msgstr "Belangrijk"
 
 #: views/partials/app_password_label.hbs:20
 msgid ""
-"Some %s accounts require an app password for %s. If your regular password is "
-"not accepted, follow the instructions."
+"Your %s account may need a separate app password for %s. If your usual "
+"password doesn't work, follow the instructions."
 msgstr ""
-"Voor sommige %s-accounts heb je een app-wachtwoord nodig om %s te gebruiken. "
-"Wordt je gewone wachtwoord niet geaccepteerd, volg dan de instructies."
+"Bij %s heb je voor %s mogelijk een apart app-wachtwoord nodig. Werkt je "
+"gewone wachtwoord niet, volg dan de instructies."
 
 #: views/partials/app_password_label.hbs:23
-msgid "%s accounts require a separate password for %s, called \"%s\"."
-msgstr ""
-"Voor %s-accounts heb je een apart wachtwoord nodig om %s te gebruiken. Dit "
-"wachtwoord heet \"%s\"."
+msgid "Your %s account needs a separate password for %s, called \"%s\"."
+msgstr "Bij %s heb je voor %s een apart wachtwoord nodig. Dit heet \"%s\"."
 
 #: views/partials/app_password_label.hbs:25
-msgid "%s accounts require an app password for %s."
-msgstr "Voor %s-accounts heb je een app-wachtwoord nodig om %s te gebruiken."
+msgid "Your %s account needs an app password for %s."
+msgstr "Bij %s heb je voor %s een app-wachtwoord nodig."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
 msgstr "Fout"
 
 #: views/partials/public_test_labels.hbs:10
-msgid "Invalid settings"
-msgstr "Ongeldige instellingen"
+msgid "Check your settings"
+msgstr "Controleer je instellingen"
 
 #: views/partials/public_test_labels.hbs:11
-msgid "Couldn't connect to IMAP server"
-msgstr "Kon geen verbinding maken met de IMAP-server"
+msgid "Couldn't connect to the incoming mail server (IMAP)"
+msgstr "Verbinding met de server voor inkomende e-mail (IMAP) mislukt"
 
 #: views/partials/public_test_labels.hbs:12
-msgid "Couldn't connect to SMTP server"
-msgstr "Kon geen verbinding maken met de SMTP-server"
+msgid "Couldn't connect to the outgoing mail server (SMTP)"
+msgstr "Verbinding met de server voor uitgaande e-mail (SMTP) mislukt"
 
 #: views/partials/public_test_labels.hbs:13
 msgid "Server response:"
 msgstr "Serverreactie:"
 
 #: views/partials/public_test_labels.hbs:15
-msgid "Request failed."
-msgstr "Verzoek mislukt."
+msgid "We couldn't complete the connection test."
+msgstr "We konden de verbindingstest niet afronden."
 
 #: views/queues/index.hbs:49
 msgid "%d job at a time per worker"

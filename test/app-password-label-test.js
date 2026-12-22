@@ -37,25 +37,25 @@ test('the hosted form password label', async t => {
     await t.test('a provider that requires an app password', () => {
         const html = render('ann@fastmail.com');
         assert.equal(label(html, 'imap_auth_pass'), 'App password');
-        assert.match(html, /Fastmail accounts require an app password for IMAP\./);
-        assert.match(html, /Fastmail accounts require an app password for SMTP\./);
+        assert.match(html, /Your Fastmail account needs an app password for IMAP\./);
+        assert.match(html, /Your Fastmail account needs an app password for SMTP\./);
     });
 
     await t.test('a provider with its own name for the password', () => {
         const html = render('ann@att.net');
         assert.equal(label(html, 'imap_auth_pass'), 'Secure mail key');
-        assert.match(html, /AT&amp;T accounts require a separate password for IMAP, called "Secure mail key"\./);
+        assert.match(html, /Your AT&amp;T account needs a separate password for IMAP, called "Secure mail key"\./);
     });
 
     await t.test('a provider where only some accounts need one keeps the plain label', () => {
         const html = render('ann@web.de');
         assert.equal(label(html, 'imap_auth_pass'), 'Password');
-        assert.match(html, /Some WEB\.DE accounts require an app password for IMAP\./);
+        assert.match(html, /Your WEB\.DE account may need a separate app password for IMAP\./);
         assert.match(html, /href="https:\/\/hilfe\.web\.de\//);
     });
 
     await t.test('a provider no new password works for opens with the warning', () => {
-        assert.match(render('ann@rogers.com'), /ee-alert-warning.*Rogers no longer provides new app passwords/);
+        assert.match(render('ann@rogers.com'), /ee-alert-warning.*Rogers no longer lets you create app passwords/);
         // Microsoft has a notice of its own, so its warning stays in the tooltip
         const alerts = render('ann@outlook.com', { signInNotice: { noApp: true } }).match(/ee-alert-warning/g);
         assert.equal(alerts.length, 1);

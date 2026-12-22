@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 20:58+0000\n"
+"POT-Creation-Date: 2026-12-22 21:28+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,39 +13,41 @@ msgstr ""
 
 #: lib/app-password-providers.js:30
 msgid ""
-"%s no longer provides new app passwords, so you may not be able to connect "
-"this mailbox over IMAP. If you already have an app password, use it here."
+"%s no longer lets you create app passwords. If you already have one, use it "
+"to connect with IMAP. Without one, you may not be able to connect your "
+"account."
 msgstr ""
-"%s tillhandahåller inte längre nya applösenord, så det kanske inte går att "
-"ansluta den här brevlådan via IMAP. Om du redan har ett applösenord kan du "
-"använda det här."
+"%s låter dig inte längre skapa applösenord. Om du redan har ett kan du "
+"använda det för att ansluta via IMAP. Utan ett applösenord kanske det inte "
+"går att ansluta ditt e-postkonto."
 
 #: lib/app-password-providers.js:162
 msgid ""
-"Microsoft no longer accepts passwords, including app passwords, for IMAP "
-"connections to Outlook.com, Hotmail.com, or Microsoft 365. Connect your "
-"account using Microsoft sign-in."
+"Sign in with Microsoft to connect your Outlook.com, Hotmail.com, or "
+"Microsoft 365 account. Regular passwords and app passwords no longer work "
+"with IMAP."
 msgstr ""
-"Microsoft tillåter inte längre inloggning med lösenord via IMAP för "
-"Outlook.com, Hotmail.com eller Microsoft 365. Det gäller även applösenord. "
-"Logga in med Microsoft för att ansluta ditt konto."
+"Logga in med Microsoft för att ansluta ditt Outlook.com-, Hotmail.com- eller "
+"Microsoft 365-konto. Varken vanliga lösenord eller applösenord fungerar "
+"längre med IMAP."
 
 #: lib/app-password-providers.js:177
 msgid ""
-"Proton Mail supports IMAP only through Proton Mail Bridge, which requires a "
-"paid plan and normally accepts connections only from the computer it runs "
-"on. You may not be able to connect this mailbox here."
+"To connect Proton Mail with IMAP, you need Proton Mail Bridge and a paid "
+"plan. Bridge normally only accepts connections from the computer it's "
+"running on, so you may not be able to connect your account here."
 msgstr ""
-"Proton Mail stöder bara IMAP via Proton Mail Bridge, som kräver ett "
-"betalabonnemang och normalt bara tar emot anslutningar från den dator där "
-"det körs. Det kanske inte går att ansluta den här brevlådan här."
+"För att ansluta Proton Mail via IMAP behöver du Proton Mail Bridge och ett "
+"betalabonnemang. Bridge tar normalt bara emot anslutningar från datorn som "
+"programmet körs på. Därför kanske det inte går att ansluta ditt e-postkonto "
+"här."
 
 #: lib/core-routes.js:857 workers/api.js:1689
 msgid "Requested page not found"
 msgstr "Sidan kunde inte hittas"
 
 #: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
-#: lib/ui-routes/unsubscribe-routes.js:102
+#: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Ogiltig inmatning"
 
@@ -53,10 +55,13 @@ msgstr "Ogiltig inmatning"
 msgid "Signature validation failed"
 msgstr "Signaturen kunde inte verifieras"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2793
+#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
 #: lib/ui-routes/account-setup.js:82
-msgid "Invalid or expired account setup URL"
-msgstr "Länken för att ansluta kontot är ogiltig eller har gått ut"
+msgid ""
+"This setup link isn't valid or has expired. Ask for a new link to continue."
+msgstr ""
+"Länken för att ansluta kontot är ogiltig eller har gått ut. Be om en ny länk "
+"för att fortsätta."
 
 #: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
 #: lib/ui-routes/account-page.js:193
@@ -108,11 +113,11 @@ msgid "Unexpected server response"
 msgstr "Oväntat svar från servern"
 
 #: lib/ui-routes/account-routes.js:226 lib/ui-routes/account-routes.js:716
-#: lib/ui-routes/account-routes.js:867 lib/ui-routes/account-routes.js:880
-#: lib/ui-routes/account-routes.js:928 lib/ui-routes/account-routes.js:1058
-#: lib/ui-routes/account-routes.js:1166 lib/ui-routes/account-routes.js:1224
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:354
-#: lib/ui-routes/route-helpers.js:377 workers/api.js:1126
+#: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
+#: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
+#: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
+#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
 msgid "Email Account Setup"
 msgstr "Anslut e-postkonto"
 
@@ -123,17 +128,19 @@ msgstr ""
 "För många försök har gjorts med den här länken. Be om en ny länk för att "
 "ansluta kontot och fortsätta."
 
-#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:775
+#: lib/ui-routes/account-routes.js:741 lib/ui-routes/account-routes.js:777
 #: lib/ui-routes/unsubscribe-routes.js:74
-msgid "Invalid request. Check your input and try again."
-msgstr "Ogiltig begäran. Kontrollera uppgifterna och försök igen."
+msgid "We couldn't process your request. Open the original link and try again."
+msgstr ""
+"Vi kunde inte behandla din begäran. Öppna den ursprungliga länken och försök "
+"igen."
 
-#: lib/ui-routes/account-routes.js:915 lib/ui-routes/account-routes.js:1207
+#: lib/ui-routes/account-routes.js:919 lib/ui-routes/account-routes.js:1211
 msgid "Couldn't set up your account. Try again."
 msgstr "Det gick inte att ansluta kontot. Försök igen."
 
 #: lib/ui-routes/account-setup.js:70
-msgid "A temporary error occurred. Try again."
+msgid "We ran into a temporary problem. Try again."
 msgstr "Ett tillfälligt fel uppstod. Försök igen."
 
 #: lib/ui-routes/ai-config-routes.js:53
@@ -163,46 +170,45 @@ msgstr "Servern stängde anslutningen oväntat."
 
 #: lib/ui-routes/route-helpers.js:75
 msgid ""
-"The server unexpectedly closed the connection. This usually happens when "
-"attempting to connect to a TLS port without TLS enabled."
+"The server unexpectedly closed the connection. This usually means the port "
+"needs TLS from the start. Check the port and TLS settings."
 msgstr ""
-"Servern stängde anslutningen oväntat. Det händer oftast om du försöker "
-"ansluta till en TLS-port utan att ha aktiverat TLS."
+"Servern stängde anslutningen oväntat. Det betyder oftast att porten kräver "
+"TLS från början. Kontrollera portnumret och TLS-inställningarna."
 
 #: lib/ui-routes/route-helpers.js:130
 msgid ""
-"Connection timed out. A firewall may be blocking the connection, or the port "
-"may be incorrect."
+"The server took too long to respond. A firewall may be blocking the "
+"connection, or the port number may be wrong."
 msgstr ""
-"Det tog för lång tid att ansluta. En brandvägg kan blockera anslutningen, "
-"eller så är porten fel."
+"Servern svarade inte i tid. En brandvägg kan blockera anslutningen, eller så "
+"kan portnumret vara fel."
 
-#: lib/ui-routes/route-helpers.js:137
+#: lib/ui-routes/route-helpers.js:139
 msgid ""
-"The server refused the connection. This typically occurs if the server is "
-"not running, is overloaded, or you are connecting to the wrong host or port."
+"The server refused the connection. It may be offline or too busy. Check that "
+"the server address and port number are correct."
 msgstr ""
-"Servern nekade anslutningen. Det beror oftast på att servern inte är igång, "
-"att den är överbelastad eller att du försöker ansluta till fel server eller "
-"port."
+"Servern nekade anslutningen. Den kan vara avstängd eller överbelastad. "
+"Kontrollera att serveradressen och portnumret stämmer."
 
-#: lib/ui-routes/route-helpers.js:191
+#: lib/ui-routes/route-helpers.js:193
 msgid "Delegated"
 msgstr "Delegerat"
 
-#: lib/ui-routes/route-helpers.js:192
+#: lib/ui-routes/route-helpers.js:194
 msgid "Using credentials from \"%s\""
 msgstr "Använder inloggningsuppgifterna för kontot \"%s\""
 
 #: lib/ui-routes/unsubscribe-routes.js:44
-#: lib/ui-routes/unsubscribe-routes.js:170
-#: lib/ui-routes/unsubscribe-routes.js:200
-#: lib/ui-routes/unsubscribe-routes.js:245
+#: lib/ui-routes/unsubscribe-routes.js:172
+#: lib/ui-routes/unsubscribe-routes.js:202
+#: lib/ui-routes/unsubscribe-routes.js:247
 msgid "Subscription Management"
 msgstr "Hantera prenumeration"
 
-#: lib/ui-routes/unsubscribe-routes.js:189
-#: lib/ui-routes/unsubscribe-routes.js:238
+#: lib/ui-routes/unsubscribe-routes.js:191
+#: lib/ui-routes/unsubscribe-routes.js:240
 msgid "Couldn't process your request. Try again."
 msgstr "Begäran kunde inte behandlas. Försök igen."
 
@@ -278,13 +284,13 @@ msgstr "Prova ett applösenord för kalendrar och kontakter"
 
 #: views/accounts/register/dav-password.hbs:21
 msgid ""
-"Your password was not accepted for calendars and contacts. Your provider may "
-"require an app password. Create one in your account's security settings and "
-"enter it here."
+"Your password didn't work for calendars and contacts. You may need a "
+"separate app password from your email provider. Create one in your email "
+"account's security settings and enter it here."
 msgstr ""
-"Ditt lösenord godkändes inte för kalendrar och kontakter. Din leverantör kan "
-"kräva ett applösenord. Skapa ett i ditt kontos säkerhetsinställningar och "
-"ange det här."
+"Ditt lösenord fungerade inte för kalendrar och kontakter. Du kan behöva ett "
+"separat applösenord från din e-postleverantör. Skapa ett i "
+"säkerhetsinställningarna för ditt e-postkonto och ange det här."
 
 #: views/accounts/register/dav-password.hbs:25
 #: views/partials/app_password_label.hbs:39
@@ -292,9 +298,8 @@ msgid "App password"
 msgstr "Applösenord"
 
 #: views/accounts/register/dav-password.hbs:28
-msgid "That app password was not accepted either. Check it and try again."
-msgstr ""
-"Det applösenordet godkändes inte heller. Kontrollera det och försök igen."
+msgid "That app password didn't work. Check it and try again."
+msgstr "Applösenordet fungerade inte. Kontrollera det och försök igen."
 
 #: views/accounts/register/dav-password.hbs:35
 #: views/accounts/register/imap.hbs:64
@@ -312,24 +317,29 @@ msgstr "Kontrollera inställningarna för din e-postserver"
 
 #: views/accounts/register/imap-server.hbs:29
 msgid ""
-"Server settings could not be detected automatically for %s. Enter them below."
+"We couldn't find the mail server settings for %s. Check your email "
+"provider's setup instructions and enter the settings below."
 msgstr ""
-"Serverinställningarna för %s kunde inte hittas automatiskt. Ange dem nedan."
+"Vi kunde inte hitta serverinställningarna för %s. Läs din e-postleverantörs "
+"instruktioner och ange inställningarna nedan."
 
 #: views/accounts/register/imap-server.hbs:41
 msgid ""
-"This appears to be a Microsoft mailbox. Microsoft no longer accepts "
-"passwords for IMAP, so the connection test is likely to fail."
+"This looks like a Microsoft email account. Microsoft no longer accepts "
+"regular passwords or app passwords for IMAP, so the connection test will "
+"probably fail."
 msgstr ""
-"Den här brevlådan verkar finnas hos Microsoft. Microsoft tillåter inte "
-"längre inloggning med lösenord via IMAP, så anslutningstestet kommer "
-"troligen att misslyckas."
+"Det här verkar vara ett e-postkonto hos Microsoft. Microsoft godtar inte "
+"längre vanliga lösenord eller applösenord för IMAP. Därför kommer "
+"anslutningstestet troligen att misslyckas."
 
 #: views/accounts/register/imap-server.hbs:43
-msgid "Ask the service that sent you this link to enable Microsoft sign-in."
+msgid ""
+"Contact the service that sent you this setup link and ask them to turn on "
+"Microsoft sign-in."
 msgstr ""
-"Be tjänsteleverantören som skickade länken till dig att aktivera inloggning "
-"med Microsoft."
+"Kontakta tjänsteleverantören som skickade länken till dig och be dem "
+"aktivera inloggning med Microsoft."
 
 #: views/accounts/register/imap-server.hbs:56
 #: views/partials/app_password_label.hbs:17
@@ -338,15 +348,15 @@ msgstr "Instruktioner"
 
 #: views/accounts/register/imap-server.hbs:68
 msgid ""
-"We couldn't sign in to your mail server with those settings. Check them and "
-"try again."
+"We couldn't connect to your email account with these settings. Check them "
+"and try again."
 msgstr ""
-"Vi kunde inte logga in på din e-postserver med de inställningarna. "
+"Vi kunde inte ansluta till ditt e-postkonto med de här inställningarna. "
 "Kontrollera dem och försök igen."
 
 #: views/accounts/register/imap-server.hbs:76
-msgid "IMAP"
-msgstr "IMAP"
+msgid "Incoming mail (IMAP)"
+msgstr "Inkommande e-post (IMAP)"
 
 #: views/accounts/register/imap-server.hbs:79
 #: views/accounts/register/imap-server.hbs:146
@@ -355,49 +365,51 @@ msgstr "Användarnamn"
 
 #: views/accounts/register/imap-server.hbs:101
 #: views/accounts/register/imap-server.hbs:168
-msgid "Hostname"
-msgstr "Värdnamn"
+msgid "Server address"
+msgstr "Serveradress"
 
 #: views/accounts/register/imap-server.hbs:111
 #: views/accounts/register/imap-server.hbs:178
-msgid "Port"
-msgstr "Port"
+msgid "Port number"
+msgstr "Portnummer"
 
 #: views/accounts/register/imap-server.hbs:126
-msgid "TLS for IMAP"
-msgstr "TLS för IMAP"
+msgid "IMAP connection security"
+msgstr "Anslutningssäkerhet för IMAP"
 
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 993. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 993. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Aktivera det här alternativet för en direkt TLS-anslutning, vanligtvis på "
-"port 993. Annars använder EmailEngine STARTTLS om servern stöder det."
+"Aktivera det här alternativet för att kryptera anslutningen från början, "
+"vanligtvis på port 993. Annars krypterar EmailEngine anslutningen med "
+"STARTTLS om servern stöder det."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
-msgid "Use TLS"
-msgstr "Använd TLS"
+msgid "Use TLS from the start"
+msgstr "Använd TLS från början"
 
 #: views/accounts/register/imap-server.hbs:143
-msgid "SMTP"
-msgstr "SMTP"
+msgid "Outgoing mail (SMTP)"
+msgstr "Utgående e-post (SMTP)"
 
 #: views/accounts/register/imap-server.hbs:193
-msgid "TLS for SMTP"
-msgstr "TLS för SMTP"
+msgid "SMTP connection security"
+msgstr "Anslutningssäkerhet för SMTP"
 
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
-"Enable this option for a direct TLS connection, usually on port 465. "
-"Otherwise, EmailEngine uses STARTTLS if the server supports it."
+"Turn this on for encryption from the start, usually on port 465. Otherwise, "
+"EmailEngine encrypts the connection using STARTTLS if the server supports it."
 msgstr ""
-"Aktivera det här alternativet för en direkt TLS-anslutning, vanligtvis på "
-"port 465. Annars använder EmailEngine STARTTLS om servern stöder det."
+"Aktivera det här alternativet för att kryptera anslutningen från början, "
+"vanligtvis på port 465. Annars krypterar EmailEngine anslutningen med "
+"STARTTLS om servern stöder det."
 
 #: views/accounts/register/imap-server.hbs:214
-msgid "Verify connection"
+msgid "Test connection"
 msgstr "Testa anslutningen"
 
 #: views/accounts/register/imap-server.hbs:220
@@ -405,12 +417,12 @@ msgid "Save and continue"
 msgstr "Spara och fortsätt"
 
 #: views/accounts/register/imap-server.hbs:225
-msgid "Show or hide options"
-msgstr "Visa eller dölj alternativ"
+msgid "More options"
+msgstr "Fler alternativ"
 
 #: views/accounts/register/imap-server.hbs:229
-msgid "Skip verification"
-msgstr "Hoppa över testet"
+msgid "Skip connection test"
+msgstr "Hoppa över anslutningstestet"
 
 #: views/accounts/register/imap-server.hbs:242
 msgid "Connection test failed"
@@ -445,7 +457,7 @@ msgid "Email address"
 msgstr "E-postadress"
 
 #: views/accounts/register/imap.hbs:44
-msgid "This setup link is restricted to this email address"
+msgid "This setup link only works with this email address"
 msgstr "Länken kan bara användas för den här e-postadressen"
 
 #: views/accounts/register/imap.hbs:46
@@ -458,18 +470,20 @@ msgstr "Lösenord"
 
 #: views/accounts/register/imap.hbs:58
 msgid ""
-"Enter your account password, or an app password if your provider requires one"
+"Enter your email password, or a separate app password if your provider "
+"requires one"
 msgstr ""
-"Ange lösenordet för ditt konto, eller ett applösenord om din leverantör "
-"kräver det"
+"Ange lösenordet för ditt e-postkonto eller ett separat applösenord om din e-"
+"postleverantör kräver det"
 
 #: views/accounts/register/index.hbs:6
-msgid "Choose your email account provider"
-msgstr "Välj din e-postleverantör"
+msgid "Choose how to connect your email account"
+msgstr "Välj hur du vill ansluta ditt e-postkonto"
 
 #: views/accounts/register/index.hbs:19
-msgid "Standard IMAP"
-msgstr "Vanlig IMAP"
+#: views/accounts/register/provider-signin.hbs:46
+msgid "Connect with a password (IMAP)"
+msgstr "Anslut med lösenord (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:10
 msgid "Sign in with your Microsoft account"
@@ -481,11 +495,12 @@ msgstr "Logga in med ditt Google-konto"
 
 #: views/accounts/register/provider-signin.hbs:21
 msgid ""
-"This appears to be a Microsoft mailbox. Sign in with Microsoft to connect "
-"it. Password sign-in over IMAP is no longer supported."
+"This looks like a Microsoft email account. Sign in with Microsoft to connect "
+"it. Regular passwords and app passwords no longer work with IMAP."
 msgstr ""
-"Den här brevlådan verkar finnas hos Microsoft. Logga in med Microsoft för "
-"att ansluta den. Inloggning med lösenord via IMAP stöds inte längre."
+"Det här verkar vara ett e-postkonto hos Microsoft. Logga in med Microsoft "
+"för att ansluta det. Varken vanliga lösenord eller applösenord fungerar "
+"längre med IMAP."
 
 #: views/accounts/register/provider-signin.hbs:23
 msgid "This appears to be a Google account. Sign in with Google to connect it."
@@ -493,30 +508,26 @@ msgstr ""
 "Det här verkar vara ett Google-konto. Logga in med Google för att ansluta "
 "det."
 
-#: views/accounts/register/provider-signin.hbs:46
-msgid "Use IMAP with a password"
-msgstr "Använd IMAP med lösenord"
-
 #: views/accounts/register/provider-signin.hbs:48
-msgid "Use IMAP with an app password"
-msgstr "Använd IMAP med applösenord"
+msgid "Connect with an app password (IMAP)"
+msgstr "Anslut med applösenord (IMAP)"
 
 #: views/accounts/register/provider-signin.hbs:53
-msgid "Choose this option only if your mailbox is hosted by another provider."
+msgid "Use this only if your email provider isn't Microsoft."
 msgstr ""
-"Välj bara det här alternativet om din brevlåda finns hos en annan leverantör."
+"Välj bara det här alternativet om din e-postleverantör inte är Microsoft."
 
 #: views/accounts/register/provider-signin.hbs:55
 msgid ""
-"This option requires a Google app password. Your regular password will not "
-"work."
+"Use a Google app password for this option. Your regular Google password "
+"won't work."
 msgstr ""
-"Det här alternativet kräver ett applösenord från Google. Ditt vanliga "
-"lösenord fungerar inte."
+"Här behöver du ett applösenord från Google. Ditt vanliga Google-lösenord "
+"fungerar inte."
 
 #: views/accounts/register/validating.hbs:35
-msgid "Checking your mail server"
-msgstr "Kontrollerar din e-postserver"
+msgid "Checking your email connection"
+msgstr "Kontrollerar anslutningen"
 
 #: views/accounts/register/validating.hbs:40
 msgid "Still checking. This can take up to a minute."
@@ -527,8 +538,8 @@ msgid "Enter server settings manually"
 msgstr "Ange serverinställningarna manuellt"
 
 #: views/accounts/register/validating.hbs:53
-msgid "We couldn't sign in to your mail server"
-msgstr "Vi kunde inte logga in på din e-postserver"
+msgid "We couldn't connect to your email account"
+msgstr "Vi kunde inte ansluta till ditt e-postkonto"
 
 #: views/accounts/register/validating.hbs:54
 msgid "Check the settings on the next page and try again."
@@ -616,45 +627,45 @@ msgstr "Viktigt"
 
 #: views/partials/app_password_label.hbs:20
 msgid ""
-"Some %s accounts require an app password for %s. If your regular password is "
-"not accepted, follow the instructions."
+"Your %s account may need a separate app password for %s. If your usual "
+"password doesn't work, follow the instructions."
 msgstr ""
-"För vissa konton hos %s behöver du ett applösenord för att använda %s. Om "
-"ditt vanliga lösenord inte godtas följer du instruktionerna."
+"Ditt e-postkonto hos %s kan kräva ett separat applösenord för %s. Följ "
+"instruktionerna om ditt vanliga lösenord inte fungerar."
 
 #: views/partials/app_password_label.hbs:23
-msgid "%s accounts require a separate password for %s, called \"%s\"."
+msgid "Your %s account needs a separate password for %s, called \"%s\"."
 msgstr ""
-"Har du ett konto hos %s behöver du ett separat lösenord för att använda %s. "
-"Det kallas \"%s\"."
+"Ditt e-postkonto hos %s kräver ett separat lösenord för %s. Det kallas "
+"\"%s\"."
 
 #: views/partials/app_password_label.hbs:25
-msgid "%s accounts require an app password for %s."
-msgstr "Har du ett konto hos %s behöver du ett applösenord för att använda %s."
+msgid "Your %s account needs an app password for %s."
+msgstr "Ditt e-postkonto hos %s kräver ett applösenord för %s."
 
 #: views/partials/public_test_labels.hbs:9
 msgid "Error"
 msgstr "Fel"
 
 #: views/partials/public_test_labels.hbs:10
-msgid "Invalid settings"
-msgstr "Ogiltiga inställningar"
+msgid "Check your settings"
+msgstr "Kontrollera inställningarna"
 
 #: views/partials/public_test_labels.hbs:11
-msgid "Couldn't connect to IMAP server"
-msgstr "Kunde inte ansluta till IMAP-servern"
+msgid "Couldn't connect to the incoming mail server (IMAP)"
+msgstr "Kunde inte ansluta till servern för inkommande e-post (IMAP)"
 
 #: views/partials/public_test_labels.hbs:12
-msgid "Couldn't connect to SMTP server"
-msgstr "Kunde inte ansluta till SMTP-servern"
+msgid "Couldn't connect to the outgoing mail server (SMTP)"
+msgstr "Kunde inte ansluta till servern för utgående e-post (SMTP)"
 
 #: views/partials/public_test_labels.hbs:13
 msgid "Server response:"
 msgstr "Svar från servern:"
 
 #: views/partials/public_test_labels.hbs:15
-msgid "Request failed."
-msgstr "Begäran misslyckades."
+msgid "We couldn't complete the connection test."
+msgstr "Vi kunde inte slutföra anslutningstestet."
 
 #: views/queues/index.hbs:49
 msgid "%d job at a time per worker"

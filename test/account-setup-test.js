@@ -96,7 +96,7 @@ test('completeAccountSetup', async t => {
         const accountObject = createAccountObject();
         await assert.rejects(completeAccountSetup(createRequest(), { accountObject, accountData: {}, nonce }), err => {
             assert.equal(err.output.statusCode, 403);
-            assert.equal(err.message, '[xx] Invalid or expired account setup URL');
+            assert.equal(err.message, "[xx] This setup link isn't valid or has expired. Ask for a new link to continue.");
             return true;
         });
         assert.equal(accountObject.created.length, 0);
@@ -111,7 +111,7 @@ test('completeAccountSetup', async t => {
         const accountObject = createAccountObject();
         await assert.rejects(completeAccountSetup(createRequest(), { accountObject, accountData: {}, nonce }), err => {
             assert.equal(err.output.statusCode, 500);
-            assert.equal(err.message, '[xx] A temporary error occurred. Try again.');
+            assert.equal(err.message, '[xx] We ran into a temporary problem. Try again.');
             return true;
         });
         assert.equal(accountObject.created.length, 0);
