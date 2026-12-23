@@ -114,3 +114,70 @@ test('scheduleStaleViewCheck', async t => {
         clearTimeout(client.staleViewTimer);
     });
 });
+
+// A connected Coremail client without IDLE, whose server reports no UIDNEXT, wired into
+// checkStaleMainView() up to the network: `session` is what the primary connection sees,
+// `server` what a second one is told
+function makeCoremailClient(session, server) {
+    const client = makeClient();
+    const uidValidity = 1n;
+    let closed = 0;
+    client.imapClient = {
+        id: 'conn-1',
+        usable: true,
+        host: 'mail.example.edu.cn',
+        greeting: 'Coremail System IMap Server Ready(example[0])',
+        capabilities: new Map([['IMAP4rev1', true]]),
+        close: () => {
+            closed++;
+        }
+    };
+    client.main = { path: 'INBOX' };
+    client.mailboxes.set('INBOX', {
+        path: 'INBOX',
+        isSelected: () => true,
+        getStoredStatus: async () => ({ uidNext: false, uidValidity }),
+        getMailboxStatus: () => ({ uidNext: false, uidValidity, messages: session.messages })
+    });
+    const queries = [];
+    client.getCommandConnection = async () => ({
+        usable: true,
+        status: async (path, query) => {
+            queries.push(query);
+            return { path, uidValidity, messages: server.messages };
+        }
+    });
+    return { client, queries, closed: () => closed };
+}
+
+test('checkStaleMainView on Coremail', async t => {
+    // past the 5 minute quiet period and its random stretch of up to a quarter
+    const STEP = 7 * MINUTE;
+
+    t.beforeEach(() => t.mock.timers.enable({ apis: ['Date'], now: 0 }));
+    t.afterEach(() => t.mock.timers.reset());
+
+    await t.test('reconnects after two checks find another message count', async () => {
+        const { client, queries, closed } = makeCoremailClient({ messages: 3 }, { messages: 4 });
+        await client.checkStaleMainView();
+        assert.equal(queries.length, 0, 'the first pass only records a baseline');
+        t.mock.timers.tick(STEP);
+        await client.checkStaleMainView();
+        assert.equal(queries.length, 1);
+        assert.equal(queries[0].messages, true);
+        assert.equal(closed(), 0);
+        t.mock.timers.tick(STEP);
+        await client.checkStaleMainView();
+        assert.equal(closed(), 1);
+    });
+
+    await t.test('leaves a connection alone that sees what the server holds', async () => {
+        const { client, queries, closed } = makeCoremailClient({ messages: 4 }, { messages: 4 });
+        for (let i = 0; i < 4; i++) {
+            await client.checkStaleMainView();
+            t.mock.timers.tick(STEP);
+        }
+        assert.equal(queries.length, 3);
+        assert.equal(closed(), 0);
+    });
+});
