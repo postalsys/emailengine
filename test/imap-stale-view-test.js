@@ -12,7 +12,14 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { staleCheckInterval, knownUidNext, planStaleViewProbe, evaluateStaleViewProbe, STALE_CONFIRMATIONS } = require('../lib/email-client/imap/stale-view');
+const {
+    staleCheckInterval,
+    knownUidNext,
+    viewMark,
+    planStaleViewProbe,
+    evaluateStaleViewProbe,
+    STALE_CONFIRMATIONS
+} = require('../lib/email-client/imap/stale-view');
 
 const MINUTE = 60 * 1000;
 const INTERVAL = 60 * MINUTE;
@@ -43,7 +50,7 @@ test('knownUidNext', async t => {
         // A message delivered and expunged before the primary fetched it leaves the stored
         // UIDNEXT behind for good on a CONDSTORE server; the SELECT of the session after a
         // reconnect reports the server's value, so the check must not reconnect again
-        const state = { checkedAt: 0, uidNext: 101, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 101, confirmations: 1 };
         const result = evaluateStaleViewProbe(state, known(knownUidNext(100, 101)), server(101), INTERVAL);
         assert.equal(result.ahead, false);
         assert.equal(result.state.confirmations, 0);
@@ -73,7 +80,7 @@ test('planStaleViewProbe', async t => {
     await t.test('the first pass on a connection only records a baseline', () => {
         const result = planStaleViewProbe(null, 100, 1000, INTERVAL);
         assert.equal(result.probe, false);
-        assert.deepEqual(result.state, { checkedAt: 1000, uidNext: 100, confirmations: 0 });
+        assert.deepEqual(result.state, { checkedAt: 1000, mark: 100, confirmations: 0 });
     });
 
     await t.test('probes once the known UIDNEXT has not moved for the interval', () => {
@@ -95,15 +102,15 @@ test('planStaleViewProbe', async t => {
         const baseline = planStaleViewProbe(null, 100, 0, INTERVAL).state;
         const result = planStaleViewProbe(baseline, 101, INTERVAL, INTERVAL);
         assert.equal(result.probe, false);
-        assert.deepEqual(result.state, { checkedAt: INTERVAL, uidNext: 101, confirmations: 0 });
+        assert.deepEqual(result.state, { checkedAt: INTERVAL, mark: 101, confirmations: 0 });
     });
 });
 
 test('evaluateStaleViewProbe', async t => {
     await t.test('a server that is not ahead clears the confirmations', () => {
-        const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 100, confirmations: 1 };
         const result = evaluateStaleViewProbe(state, known(100), server(100), INTERVAL);
-        assert.deepEqual(result, { stale: false, ahead: false, state: { checkedAt: INTERVAL, uidNext: 100, confirmations: 0 } });
+        assert.deepEqual(result, { stale: false, ahead: false, state: { checkedAt: INTERVAL, mark: 100, confirmations: 0 } });
     });
 
     await t.test('one probe finding the server ahead is not enough', () => {
@@ -129,25 +136,25 @@ test('evaluateStaleViewProbe', async t => {
     });
 
     await t.test('an arrival seen while the probe was running proves the connection alive', () => {
-        const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 100, confirmations: 1 };
         const result = evaluateStaleViewProbe(state, known(101), server(167), INTERVAL);
-        assert.deepEqual(result, { stale: false, ahead: false, state: { checkedAt: INTERVAL, uidNext: 101, confirmations: 0 } });
+        assert.deepEqual(result, { stale: false, ahead: false, state: { checkedAt: INTERVAL, mark: 101, confirmations: 0 } });
     });
 
     await t.test('a frozen session is behind the server even when it agrees with the store', () => {
         // The stale session reports the UIDNEXT it had when its view stopped moving
-        const state = { checkedAt: 0, uidNext: 236, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 236, confirmations: 1 };
         assert.equal(evaluateStaleViewProbe(state, known(knownUidNext(236, 236)), server(303), INTERVAL).stale, true);
     });
 
     await t.test('UIDs of another folder incarnation are not compared', () => {
-        const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 100, confirmations: 1 };
         assert.equal(evaluateStaleViewProbe(state, known(100), server(167, 99n), INTERVAL).ahead, false);
         assert.equal(evaluateStaleViewProbe(state, known(100, false), server(167), INTERVAL).ahead, false);
     });
 
     await t.test('a STATUS answer without UIDNEXT is not a finding', () => {
-        const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 100, confirmations: 1 };
         for (const answer of [null, { path: 'INBOX', uidValidity: UIDVALIDITY }]) {
             const result = evaluateStaleViewProbe(state, known(100), answer, INTERVAL);
             assert.equal(result.ahead, false);
@@ -156,12 +163,63 @@ test('evaluateStaleViewProbe', async t => {
     });
 
     await t.test('without a known UIDNEXT the check has no state', () => {
-        const state = { checkedAt: 0, uidNext: 100, confirmations: 1 };
+        const state = { checkedAt: 0, mark: 100, confirmations: 1 };
         assert.deepEqual(evaluateStaleViewProbe(state, known(false), server(167), INTERVAL), { stale: false, ahead: false, state: null });
     });
 });
 
+test('a server that reports no UIDNEXT', async t => {
+    // Coremail (163.com, 126.com) answers "* STATUS INBOX (MESSAGES 4 UIDVALIDITY 1)" whatever is asked
+    const session = (messages, uidNext = false) => ({ uidNext, uidValidity: UIDVALIDITY, messages });
+    const status = (messages, uidValidity = UIDVALIDITY) => ({ path: 'INBOX', uidValidity, messages });
+
+    await t.test('the message count marks the view until a UIDNEXT is known', () => {
+        assert.equal(viewMark(session(4)), 'messages:4');
+        assert.equal(viewMark(session(0)), 'messages:0');
+        assert.equal(viewMark(session(4, 101)), 101);
+        assert.equal(viewMark({ uidNext: false }), false);
+    });
+
+    await t.test('two probes in a row with another count mark the view stale', () => {
+        // with and without a UIDNEXT derived from a fetched UID, for arrivals and deletions
+        for (const known of [session(4), session(4, 101), session(0)]) {
+            for (const count of [known.messages + 1, known.messages + 2]) {
+                const first = evaluateStaleViewProbe(quietUntilProbe(viewMark(known), 0), known, status(count), INTERVAL);
+                assert.equal(first.ahead, true);
+                assert.equal(first.stale, false);
+                assert.equal(evaluateStaleViewProbe(first.state, known, status(count), 2 * INTERVAL).stale, true);
+            }
+        }
+        assert.equal(evaluateStaleViewProbe(quietUntilProbe(101, 0), session(4, 101), status(3), INTERVAL).ahead, true);
+    });
+
+    await t.test('an equal count clears the confirmations', () => {
+        const state = { checkedAt: 0, mark: 101, confirmations: 1 };
+        const result = evaluateStaleViewProbe(state, session(4, 101), status(4), INTERVAL);
+        assert.equal(result.ahead, false);
+        assert.equal(result.state.confirmations, 0);
+    });
+
+    await t.test('a count of another folder incarnation is not compared', () => {
+        const state = { checkedAt: 0, mark: 101, confirmations: 1 };
+        assert.equal(evaluateStaleViewProbe(state, session(4, 101), status(5, 99n), INTERVAL).ahead, false);
+    });
+
+    await t.test('UIDNEXT decides when both sides have one', () => {
+        const state = { checkedAt: 0, mark: 101, confirmations: 1 };
+        const answer = Object.assign(status(3), { uidNext: 101 });
+        assert.equal(evaluateStaleViewProbe(state, session(4, 101), answer, INTERVAL).ahead, false);
+    });
+});
+
 test('staleCheckInterval', async t => {
+    await t.test('Coremail without IDLE is checked by default, and a configured value still wins', () => {
+        assert.equal(staleCheckInterval(null, 'mail.example.edu.cn', true), 5 * MINUTE);
+        assert.equal(staleCheckInterval(null, 'mail.example.edu.cn', false), 0);
+        assert.equal(staleCheckInterval(INTERVAL, 'imap.126.com', true), INTERVAL);
+        assert.equal(staleCheckInterval(0, 'imap.126.com', true), 0);
+    });
+
     await t.test('without a configured value only the listed providers are checked', () => {
         assert.equal(staleCheckInterval(null, 'imap.feishu.cn'), 5 * MINUTE);
         assert.equal(staleCheckInterval(null, 'IMAP.FEISHU.CN'), 5 * MINUTE);

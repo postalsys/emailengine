@@ -10,7 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 const Joi = require('joi');
 
-const { applyIdleSettings } = require('../lib/email-client/imap/idle-settings');
+const { applyIdleSettings, applyServerIdleSettings, isPollingCoremail } = require('../lib/email-client/imap/idle-settings');
 const { imapSchema, imapUpdateSchema } = require('../lib/schemas');
 const { IMAP_MAX_IDLE_TIME_MIN, IMAP_MAX_IDLE_TIME_MAX } = require('../lib/consts');
 
@@ -130,5 +130,36 @@ test('commandSocketTimeout', async t => {
     await t.test('the command connection is built with it', () => {
         const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'lib', 'email-client', 'imap-client.js'), 'utf-8');
         assert.match(source, /socketTimeout: commandSocketTimeout\(imapConfig\.maxIdleTime\)/);
+    });
+});
+
+test('applyServerIdleSettings()', async t => {
+    // what a connected ImapFlow client carries
+    const connected = props =>
+        Object.assign(
+            { greeting: undefined, serverInfo: null, capabilities: new Map([['IMAP4rev1', true]]), maxIdleTime: false, missingIdleCommand: 'NOOP' },
+            props
+        );
+    const greeting = 'Coremail System IMap Server Ready(126com[6c62234a7721d45811debf430915950d])';
+    const settings = client => {
+        applyServerIdleSettings(client);
+        return { maxIdleTime: client.maxIdleTime, missingIdleCommand: client.missingIdleCommand };
+    };
+
+    await t.test('Coremail without IDLE is polled with STATUS, by greeting or by ID name', () => {
+        const expected = { maxIdleTime: 55 * 1000, missingIdleCommand: 'STATUS' };
+        assert.deepEqual(settings(connected({ greeting })), expected);
+        assert.deepEqual(settings(connected({ serverInfo: { name: 'Coremail Imap', vendor: 'Mailtech' } })), expected);
+    });
+
+    await t.test('Coremail with IDLE (yeah.net) and other servers are left alone', () => {
+        const untouched = { maxIdleTime: false, missingIdleCommand: 'NOOP' };
+        assert.deepEqual(settings(connected({ greeting, capabilities: new Map([['IDLE', true]]) })), untouched);
+        assert.deepEqual(settings(connected({ greeting: 'Dovecot ready.', serverInfo: { name: 'Dovecot' } })), untouched);
+        assert.equal(isPollingCoremail(connected({})), false);
+    });
+
+    await t.test('an interval the connection already has is kept', () => {
+        assert.deepEqual(settings(connected({ greeting, maxIdleTime: 120000 })), { maxIdleTime: 120000, missingIdleCommand: 'STATUS' });
     });
 });
