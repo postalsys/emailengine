@@ -72,7 +72,7 @@ test('failed webhook deliveries', async t => {
 
     await t.test('every route is in the webhook-deliveries group, and the account routes admit a bound token', () => {
         const routes = server.table();
-        assert.equal(routes.length, 6);
+        assert.equal(routes.length, 8);
         for (const route of routes) {
             assert.equal(routeGrant(route).group, GROUP.WEBHOOK_DELIVERIES, `${route.method} ${route.path}`);
             if (route.path.startsWith('/v1/account/{account}/')) {
@@ -113,6 +113,47 @@ test('failed webhook deliveries', async t => {
             filtered.result.deliveries.map(entry => entry.id),
             ['wf-b-1']
         );
+    });
+
+    await t.test('the queued listing holds what is still to be delivered, by state', async () => {
+        const event = { path: 'INBOX', eventId: 'q-event', data: { messageId: '<queued@example.com>', subject: 'Secret subject' } };
+        await notifyQueue.add('messageNew', { account: ACCOUNT, ...event }, { jobId: 'wq-waiting' });
+        await notifyQueue.add('messageNew', { account: OTHER, _route: { id: 'route-1' }, ...event }, { jobId: 'wq-route' });
+        await notifyQueue.add('messageDeleted', { account: ACCOUNT, ...event }, { jobId: 'wq-delayed', delay: 3600 * 1000 });
+
+        const list = async (url, ids) => {
+            const res = await server.inject({ method: 'GET', url });
+            assert.equal(res.statusCode, 200, url);
+            assert.deepEqual(res.result.deliveries.map(entry => entry.id).sort(), [...ids].sort(), url);
+            assert.ok(!JSON.stringify(res.result).includes('Secret subject'), 'the event payload is not part of a listing');
+            return res.result.deliveries;
+        };
+
+        try {
+            // waiting is the default state, and a failed delivery is in none of them
+            const [waiting] = await list(`/v1/webhooks/queued?account=${ACCOUNT}`, ['wq-waiting']);
+            assert.equal(waiting.state, 'waiting');
+            assert.equal(waiting.nextAttempt, null);
+            assert.equal(waiting.error, null);
+            assert.ok(!('failed' in waiting));
+
+            await list('/v1/webhooks/queued', ['wq-waiting', 'wq-route']);
+            const [routed] = await list('/v1/webhooks/queued?webhookRoute=route-1', ['wq-route']);
+            assert.deepEqual(routed.route, { id: 'route-1', name: null });
+            await list(`/v1/account/${OTHER}/webhooks/queued`, ['wq-route']);
+            await list(`/v1/account/${OTHER}/webhooks/queued?state=delayed`, []);
+            await list('/v1/webhooks/queued?state=active', []);
+
+            const [delayed] = await list('/v1/webhooks/queued?state=delayed', ['wq-delayed']);
+            assert.ok(Date.parse(delayed.nextAttempt) > Date.now(), 'a delayed delivery says when it is due');
+
+            const refused = await server.inject({ method: 'GET', url: '/v1/webhooks/queued?state=failed' });
+            assert.equal(refused.statusCode, 400);
+        } finally {
+            for (const id of ['wq-waiting', 'wq-route', 'wq-delayed']) {
+                await notifyQueue.remove(id);
+            }
+        }
     });
 
     await t.test('an account filter loads the full jobs of the page shown only', async () => {

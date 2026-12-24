@@ -5584,6 +5584,72 @@
         }
     },
     {
+        "name": "list_queued_webhooks",
+        "title": "List queued webhook deliveries",
+        "description": "List webhook deliveries that have not been made yet: the event, the account and message it is about, its route, when a delayed one is due and why its last attempt failed. Use it to find out why a webhook has not arrived. list_failed_webhooks has the ones that were given up on.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "page": {
+                    "type": "integer",
+                    "description": "Page number (zero indexed, so use 0 for first page)",
+                    "examples": [
+                        0
+                    ],
+                    "default": 0,
+                    "minimum": 0,
+                    "maximum": 1048576
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "description": "How many entries per page",
+                    "examples": [
+                        20
+                    ],
+                    "default": 20,
+                    "minimum": 1,
+                    "maximum": 100
+                },
+                "state": {
+                    "type": "string",
+                    "description": "Which deliveries to list: `waiting` for a free worker (or for a paused queue), `delayed` until a retry or a penalised target is due, or `active`, being sent right now",
+                    "examples": [
+                        "delayed"
+                    ],
+                    "default": "waiting",
+                    "enum": [
+                        "waiting",
+                        "delayed",
+                        "active"
+                    ]
+                },
+                "webhookRoute": {
+                    "type": "string",
+                    "description": "List only the deliveries of this custom webhook route",
+                    "examples": [
+                        "AAABgS-UcAYAAAABAA"
+                    ],
+                    "maxLength": 256
+                },
+                "account": {
+                    "type": "string",
+                    "description": "List only the deliveries of this account",
+                    "examples": [
+                        "user123"
+                    ],
+                    "maxLength": 256
+                }
+            },
+            "additionalProperties": false
+        },
+        "annotations": {
+            "title": "List queued webhook deliveries",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": false
+        }
+    },
+    {
         "name": "list_task_lists",
         "title": "List task lists",
         "description": "List the account's task lists. 'primary' names the default one in the other task tools.",
@@ -7445,6 +7511,62 @@
                         "AAABgS-UcAYAAAABAA"
                     ],
                     "maxLength": 256
+                },
+                "event": {
+                    "type": "string",
+                    "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+                    "examples": [
+                        "messageNew"
+                    ],
+                    "default": "test",
+                    "enum": [
+                        "test",
+                        "messageNew",
+                        "messageDeleted",
+                        "messageUpdated",
+                        "messageMissing",
+                        "mailboxNew",
+                        "mailboxDeleted",
+                        "mailboxReset",
+                        "messageSent",
+                        "messageDeliveryError",
+                        "messageFailed",
+                        "messageBounce",
+                        "messageComplaint",
+                        "accountAdded",
+                        "accountInitialized",
+                        "accountDeleted",
+                        "authenticationError",
+                        "authenticationSuccess",
+                        "connectError",
+                        "trackOpen",
+                        "trackClick",
+                        "listUnsubscribe",
+                        "listSubscribe",
+                        "exportCompleted",
+                        "exportFailed",
+                        "oauthSecretExpiring",
+                        "calendarEventNew",
+                        "calendarEventUpdated",
+                        "calendarEventDeleted",
+                        "calendarNew",
+                        "calendarDeleted",
+                        "calendarReset",
+                        "contactNew",
+                        "contactUpdated",
+                        "contactDeleted",
+                        "addressBookNew",
+                        "addressBookDeleted",
+                        "addressBookReset",
+                        "taskNew",
+                        "taskUpdated",
+                        "taskDeleted",
+                        "taskListNew",
+                        "taskListDeleted",
+                        "taskListReset",
+                        "accountScopesMissing",
+                        "pimSyncError"
+                    ]
                 }
             },
             "additionalProperties": false,
@@ -7454,6 +7576,79 @@
         },
         "annotations": {
             "title": "Test webhook route",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+        }
+    },
+    {
+        "name": "test_webhook_target",
+        "title": "Test the global webhook target",
+        "description": "Post a signed test event, or with `event` a sample of a real event, to the global webhook target and report whether the receiver answered 2xx. The target is the configured one, which is neither shown nor changed. test_webhook_route tests a custom route.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+                    "examples": [
+                        "messageNew"
+                    ],
+                    "default": "test",
+                    "enum": [
+                        "test",
+                        "messageNew",
+                        "messageDeleted",
+                        "messageUpdated",
+                        "messageMissing",
+                        "mailboxNew",
+                        "mailboxDeleted",
+                        "mailboxReset",
+                        "messageSent",
+                        "messageDeliveryError",
+                        "messageFailed",
+                        "messageBounce",
+                        "messageComplaint",
+                        "accountAdded",
+                        "accountInitialized",
+                        "accountDeleted",
+                        "authenticationError",
+                        "authenticationSuccess",
+                        "connectError",
+                        "trackOpen",
+                        "trackClick",
+                        "listUnsubscribe",
+                        "listSubscribe",
+                        "exportCompleted",
+                        "exportFailed",
+                        "oauthSecretExpiring",
+                        "calendarEventNew",
+                        "calendarEventUpdated",
+                        "calendarEventDeleted",
+                        "calendarNew",
+                        "calendarDeleted",
+                        "calendarReset",
+                        "contactNew",
+                        "contactUpdated",
+                        "contactDeleted",
+                        "addressBookNew",
+                        "addressBookDeleted",
+                        "addressBookReset",
+                        "taskNew",
+                        "taskUpdated",
+                        "taskDeleted",
+                        "taskListNew",
+                        "taskListDeleted",
+                        "taskListReset",
+                        "accountScopesMissing",
+                        "pimSyncError"
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        "annotations": {
+            "title": "Test the global webhook target",
             "readOnlyHint": false,
             "destructiveHint": false,
             "openWorldHint": true

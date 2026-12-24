@@ -104,6 +104,19 @@ test('webhook route write permissions', async t => {
         }
     });
 
+    await t.test('testing the global target starts at Operate, and never reaches a token minted before it', () => {
+        const TEST_TARGET = { action: ACTION.WRITE, group: GROUP.WEBHOOK };
+        assert.ok(!mcpReaches({ manage: 'observe', mail: 'none' }, TEST_TARGET));
+        assert.ok(mcpReaches({ manage: 'operate', mail: 'none' }, TEST_TARGET));
+        assert.ok(mcpReaches({ manage: 'administer', mail: 'none' }, TEST_TARGET));
+        // a record-less token, and an Operate token whose grant list predates the pair
+        assert.ok(!perRequestSurfaceAdmits(['mcp-manage'], TEST_TARGET));
+        const older = mcpGrantsFor({ manage: 'operate', mail: 'none' }).permissions.grants.filter(
+            grant => !(grant.action === TEST_TARGET.action && grant.group === TEST_TARGET.group)
+        );
+        assert.ok(!allowed({ scopes: ['mcp-manage'], permissions: { grants: older } }, TEST_TARGET));
+    });
+
     await t.test('MCP mail: no level reaches the writes', () => {
         for (const level of MCP_SECTIONS.mail.levels.map(entry => entry.value)) {
             assert.ok(!mcpReaches({ manage: 'none', mail: level }, WRITE), level);

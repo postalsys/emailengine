@@ -9760,13 +9760,6 @@
             "example": "2026-10-21T08:02:11.120Z",
             "nullable": true
           },
-          "failed": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the last attempt failed",
-            "example": "2026-10-21T09:40:43.301Z",
-            "nullable": true
-          },
           "attemptsMade": {
             "type": "integer",
             "description": "Delivery attempts made",
@@ -9776,6 +9769,13 @@
             "type": "integer",
             "description": "Delivery attempts allowed",
             "example": 10
+          },
+          "failed": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the last attempt failed",
+            "example": "2026-10-21T09:40:43.301Z",
+            "nullable": true
           },
           "error": {
             "$ref": "#/components/schemas/FailedWebhookDeliveryError"
@@ -9843,6 +9843,151 @@
             "type": "string",
             "description": "Delivery ID",
             "example": "1543"
+          }
+        }
+      },
+      "QueuedWebhookDeliveryState": {
+        "type": "string",
+        "description": "Queue state",
+        "example": "delayed",
+        "enum": [
+          "waiting",
+          "delayed",
+          "active"
+        ]
+      },
+      "QueuedWebhookDeliveryError": {
+        "type": "object",
+        "description": "Why the last attempt failed. Null when nothing has been attempted yet",
+        "nullable": true,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Why the last attempt failed",
+            "example": "Request failed with status 503"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code, when the failure carried one",
+            "example": "ECONNREFUSED",
+            "nullable": true
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status the receiver answered with, when it answered",
+            "example": 503,
+            "nullable": true
+          },
+          "permanent": {
+            "type": "boolean",
+            "description": "True when retrying could not help, so the delivery was given up on early",
+            "example": false
+          }
+        }
+      },
+      "QueuedWebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Delivery ID",
+            "example": "1543"
+          },
+          "event": {
+            "type": "string",
+            "description": "Webhook event type",
+            "example": "messageNew"
+          },
+          "eventId": {
+            "type": "string",
+            "description": "Event identifier, as sent in the webhook payload",
+            "example": "c4a2bd7e-3a50-4b5d-a0d1-29fa2c9e2b6c",
+            "nullable": true
+          },
+          "account": {
+            "type": "string",
+            "description": "Account the event is about",
+            "example": "user123",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "Folder the event is about",
+            "example": "INBOX",
+            "nullable": true
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Message-ID of the message the event is about",
+            "example": "<test123@example.com>",
+            "nullable": true
+          },
+          "route": {
+            "$ref": "#/components/schemas/FailedWebhookDeliveryRoute"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was queued",
+            "example": "2026-10-21T08:02:11.120Z",
+            "nullable": true
+          },
+          "attemptsMade": {
+            "type": "integer",
+            "description": "Delivery attempts made",
+            "example": 10
+          },
+          "attempts": {
+            "type": "integer",
+            "description": "Delivery attempts allowed",
+            "example": 10
+          },
+          "state": {
+            "$ref": "#/components/schemas/QueuedWebhookDeliveryState"
+          },
+          "nextAttempt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a delayed delivery is due. Null in the other states",
+            "example": "2026-10-21T09:50:43.301Z",
+            "nullable": true
+          },
+          "error": {
+            "$ref": "#/components/schemas/QueuedWebhookDeliveryError"
+          }
+        }
+      },
+      "QueuedWebhookDeliveryList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/QueuedWebhookDelivery"
+        }
+      },
+      "QueuedWebhookDeliveriesResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "How many matching entries",
+            "example": 12
+          },
+          "page": {
+            "type": "integer",
+            "description": "Current page (0-based index)",
+            "example": 0
+          },
+          "pages": {
+            "type": "integer",
+            "description": "Total page count",
+            "example": 1
+          },
+          "scanLimited": {
+            "type": "boolean",
+            "description": "True when a filter was applied and the scan stopped before the end of the queued deliveries",
+            "example": false
+          },
+          "deliveries": {
+            "$ref": "#/components/schemas/QueuedWebhookDeliveryList"
           }
         }
       },
@@ -15940,7 +16085,7 @@
             "export": "Bulk export an account. One call archives every folder, so this is separate from message access",
             "template": "Manage stored email templates",
             "blocklist": "Manage suppression lists",
-            "webhook": "Read webhook route definitions",
+            "webhook": "Read webhook route definitions, and send a test event to a webhook target already configured",
             "gateway": "Manage SMTP gateways, which hold outbound SMTP credentials",
             "events": "Subscribe to the instance-wide change stream, which covers every account",
             "diagnostics": "Read statistics and service status",
@@ -15950,7 +16095,7 @@
             "license": "Read, apply and remove the license key",
             "token": "List, inspect and revoke access tokens and read their audit logs, which record who read which account. Cannot create tokens",
             "provisioning": "Add and reconfigure email accounts and SMTP gateways, including where they connect. A stored credential is sent to whatever host the record names after the change",
-            "webhook-deliveries": "List, retry and remove the webhook deliveries that failed for good. A listing names the account, folder and message each failed event was about, across every account",
+            "webhook-deliveries": "List the webhook deliveries that failed for good or are still queued, and retry or remove the failed ones. A listing names the account, folder and message each event was about, across every account",
             "webhook-routes": "Create, change, test and delete custom webhook routes, which send events, message text included, to the URL they name. A restricted token writes the code-free filter only, never scripts, and only to hosts listed in the webhookRouteTargetHosts setting",
             "calendar": "Read and change calendars and events, answer invitations and check free/busy. A change to an event with attendees makes the provider email them",
             "contacts": "Read and change address books and contacts",
@@ -31471,6 +31616,162 @@
         "x-ee-group": "webhook-deliveries"
       }
     },
+    "/v1/account/{account}/webhooks/queued": {
+      "get": {
+        "summary": "List queued webhook deliveries of an account",
+        "operationId": "getV1AccountAccountWebhooksQueued",
+        "description": "Lists the webhook deliveries that have not been made yet, one queue state at a time. Each entry says what the event is about, when a delayed one is due and why its last attempt failed; the event payload itself is not included. With an account or a route filter only the head of the state is scanned, and `scanLimited` says when the scan stopped before the end.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Unique identifier for the email account",
+              "example": "user123",
+              "maxLength": 256,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "Unique identifier for the email account",
+            "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Page number (zero indexed, so use 0 for first page)",
+              "example": 0,
+              "default": 0,
+              "minimum": 0,
+              "maximum": 1048576
+            },
+            "description": "Page number (zero indexed, so use 0 for first page)"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "How many entries per page",
+              "example": 20,
+              "default": 20,
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "How many entries per page"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Which deliveries to list: `waiting` for a free worker (or for a paused queue), `delayed` until a retry or a penalised target is due, or `active`, being sent right now",
+              "example": "delayed",
+              "default": "waiting",
+              "enum": [
+                "waiting",
+                "delayed",
+                "active"
+              ]
+            },
+            "description": "Which deliveries to list: `waiting` for a free worker (or for a paused queue), `delayed` until a retry or a penalised target is due, or `active`, being sent right now"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "List only the deliveries of this custom webhook route",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "List only the deliveries of this custom webhook route"
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a page of queued webhook deliveries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedWebhookDeliveriesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "read",
+        "x-ee-group": "webhook-deliveries"
+      }
+    },
     "/v1/accounts": {
       "get": {
         "summary": "List accounts",
@@ -39508,6 +39809,161 @@
           }
         },
         "x-ee-action": "write",
+        "x-ee-group": "webhook-deliveries"
+      }
+    },
+    "/v1/webhooks/queued": {
+      "get": {
+        "summary": "List queued webhook deliveries",
+        "operationId": "getV1WebhooksQueued",
+        "description": "Lists the webhook deliveries that have not been made yet, one queue state at a time. Each entry says what the event is about, when a delayed one is due and why its last attempt failed; the event payload itself is not included. With an account or a route filter only the head of the state is scanned, and `scanLimited` says when the scan stopped before the end.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Page number (zero indexed, so use 0 for first page)",
+              "example": 0,
+              "default": 0,
+              "minimum": 0,
+              "maximum": 1048576
+            },
+            "description": "Page number (zero indexed, so use 0 for first page)"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "How many entries per page",
+              "example": 20,
+              "default": 20,
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "How many entries per page"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Which deliveries to list: `waiting` for a free worker (or for a paused queue), `delayed` until a retry or a penalised target is due, or `active`, being sent right now",
+              "example": "delayed",
+              "default": "waiting",
+              "enum": [
+                "waiting",
+                "delayed",
+                "active"
+              ]
+            },
+            "description": "Which deliveries to list: `waiting` for a free worker (or for a paused queue), `delayed` until a retry or a penalised target is due, or `active`, being sent right now"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "List only the deliveries of this custom webhook route",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "List only the deliveries of this custom webhook route"
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "List only the deliveries of this account",
+              "example": "user123",
+              "maxLength": 256,
+              "x-convert": {
+                "trim": true
+              }
+            },
+            "description": "List only the deliveries of this account"
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a page of queued webhook deliveries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuedWebhookDeliveriesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "read",
         "x-ee-group": "webhook-deliveries"
       }
     },

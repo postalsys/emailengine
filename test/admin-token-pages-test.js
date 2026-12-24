@@ -80,7 +80,7 @@ test('the token listing', async t => {
         const html = render([row({ scopes: [{ name: 'MCP management', slug: 'mcp-manage', first: true }], permissionSummary })]);
         assert.match(html, /Instance management: Observe; Email access: Read-only/);
         // the old spelling listed every section the level reaches
-        assert.doesNotMatch(html, /Failed webhook deliveries/);
+        assert.doesNotMatch(html, /Webhook deliveries/);
     });
 });
 

@@ -144,6 +144,7 @@ function verifyWebhook(rawBody, signatureHeader, serviceSecret) {
 - Redirects are not followed under the default egress policy: a 3xx answer fails the delivery for good, so configure the final URL. A target refused by the egress policy also fails at once.
 - After the first failure the error is recorded on the level that chose the target (custom route, account or global setting) and shown to the operator.
 - Deliveries that failed for good can be listed and handled: `list_failed_webhooks`, `retry_failed_webhook`, `remove_failed_webhook` (REST `/v1/webhooks/failed`, and `/v1/account/{account}/webhooks/failed` for bound tokens). Each entry has `event`, `eventId`, `account`, `attemptsMade`, `attempts` and `error` (`message`, `code`, `statusCode`, `permanent`).
+- Deliveries that have not been made yet are listed by `list_queued_webhooks` (REST `/v1/webhooks/queued`), one `state` at a time: `waiting` for a worker or a resumed queue, `delayed` until `nextAttempt`, `active`. The place to look when a webhook has not arrived and is not among the failed ones either.
 - Events produced while webhooks are disabled are not stored for later. Webhook events of a deleted account that are still queued are discarded.
 - Receivers should answer 2xx quickly, deduplicate on `X-EE-Wh-Event-Id`, and not assume ordering.
 
@@ -155,4 +156,4 @@ function verifyWebhook(rawBody, signatureHeader, serviceSecret) {
 
 Custom headers: a custom route sends only its own headers. The global headers go only to the global target. An account's headers go with its deliveries to whichever default target (account or global) receives them.
 
-`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route; `test_webhook_route` does the same for one route. Both send a signed `test` event by default. With `event` set (`messageNew` or any other webhook event) they send a sample of that event instead, marked `test: true` and naming a placeholder account, and a route sends it through its own output whether or not its filter would match: the way to check that a receiver handles the payload it will get.
+`POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route. Over MCP these are `test_webhook_target` and `test_webhook_route`. Both send a signed `test` event by default. With `event` set (`messageNew` or any other webhook event) they send a sample of that event instead, marked `test: true` and naming a placeholder account, and a route sends it through its own output whether or not its filter would match: the way to check that a receiver handles the payload it will get.
