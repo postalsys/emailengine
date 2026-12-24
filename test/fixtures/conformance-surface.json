@@ -2101,6 +2101,12 @@
             "surface": "api"
         },
         {
+            "method": "POST",
+            "path": "/v1/settings/aiFilter/check",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "GET",
             "path": "/v1/settings/queue/{queue}",
             "auth": "api-token/required",
@@ -2235,6 +2241,12 @@
         {
             "method": "PUT",
             "path": "/v1/webhookRoutes/webhookRoute/{webhookRoute}",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
+            "method": "POST",
+            "path": "/v1/webhookRoutes/webhookRoute/{webhookRoute}/check",
             "auth": "api-token/required",
             "surface": "api"
         },

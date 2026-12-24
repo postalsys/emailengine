@@ -15172,6 +15172,54 @@
           }
         }
       },
+      "CheckAiFilterMessage": {
+        "type": "object",
+        "description": "The email, as `data` of a messageNew webhook carries it, with its `account` and folder `path` added",
+        "example": {
+          "account": "example",
+          "path": "INBOX",
+          "subject": "Hello",
+          "from": {
+            "address": "sender@example.com"
+          }
+        }
+      },
+      "CheckAiFilterRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/CheckAiFilterMessage"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "CheckAiFilterResponse": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "boolean",
+            "description": "Does the filter select the email. Always true without a filter",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the email is not selected. Only present if matches=false",
+            "example": "the message is not in a listed folder"
+          },
+          "hasFilter": {
+            "type": "boolean",
+            "description": "Is a filter stored. Without one every new email is selected",
+            "example": true
+          },
+          "processingEnabled": {
+            "type": "boolean",
+            "description": "Is AI processing on, with an API key set. No email is processed while it is not",
+            "example": true
+          }
+        }
+      },
       "QueueIdResponse": {
         "type": "string",
         "description": "Queue ID",
@@ -17459,6 +17507,120 @@
           },
           "content": {
             "$ref": "#/components/schemas/WebhookRouteScripts"
+          }
+        }
+      },
+      "CheckWebhookRouteEvent": {
+        "type": "string",
+        "description": "Check a sample of this event",
+        "example": "messageNew",
+        "enum": [
+          "messageNew",
+          "messageDeleted",
+          "messageUpdated",
+          "messageMissing",
+          "mailboxNew",
+          "mailboxDeleted",
+          "mailboxReset",
+          "messageSent",
+          "messageDeliveryError",
+          "messageFailed",
+          "messageBounce",
+          "messageComplaint",
+          "accountAdded",
+          "accountInitialized",
+          "accountDeleted",
+          "authenticationError",
+          "authenticationSuccess",
+          "connectError",
+          "trackOpen",
+          "trackClick",
+          "listUnsubscribe",
+          "listSubscribe",
+          "exportCompleted",
+          "exportFailed",
+          "oauthSecretExpiring",
+          "calendarEventNew",
+          "calendarEventUpdated",
+          "calendarEventDeleted",
+          "calendarNew",
+          "calendarDeleted",
+          "calendarReset",
+          "contactNew",
+          "contactUpdated",
+          "contactDeleted",
+          "addressBookNew",
+          "addressBookDeleted",
+          "addressBookReset",
+          "taskNew",
+          "taskUpdated",
+          "taskDeleted",
+          "taskListNew",
+          "taskListDeleted",
+          "taskListReset",
+          "accountScopesMissing",
+          "pimSyncError"
+        ]
+      },
+      "CheckWebhookRoutePayload": {
+        "type": "object",
+        "description": "Check this event, in the form a webhook carries it: `event`, `account`, `path` and `data`",
+        "example": {
+          "event": "messageNew",
+          "account": "example",
+          "path": "INBOX",
+          "data": {
+            "subject": "Hello"
+          }
+        }
+      },
+      "CheckWebhookRouteRequest": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/CheckWebhookRouteEvent"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CheckWebhookRoutePayload"
+          }
+        }
+      },
+      "CheckWebhookRouteBody": {
+        "type": "object",
+        "description": "What the receiver would get. Only present if matches=true",
+        "example": {
+          "event": "messageNew",
+          "account": "example",
+          "data": {
+            "subject": "Hello"
+          }
+        }
+      },
+      "CheckWebhookRouteResponse": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "boolean",
+            "description": "Does the route select the event",
+            "example": false
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the event is not selected. Only present if matches=false",
+            "example": "the route takes no events"
+          },
+          "body": {
+            "$ref": "#/components/schemas/CheckWebhookRouteBody"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Is the route enabled. A disabled route delivers nothing",
+            "example": true
+          },
+          "webhooksEnabled": {
+            "type": "boolean",
+            "description": "Are webhooks enabled for the instance. Nothing is delivered while they are not",
+            "example": true
           }
         }
       },
@@ -37014,6 +37176,104 @@
         "x-ee-group": "settings"
       }
     },
+    "/v1/settings/aiFilter/check": {
+      "post": {
+        "summary": "Check AI processing filter",
+        "operationId": "postV1SettingsAifilterCheck",
+        "description": "Tells whether the stored `openAiPreProcessingFilter` selects an email for AI processing, and why not. Nothing is sent to the AI provider. The answer is about the filter: `processingEnabled` tells whether AI processing is on and has an API key. When the deprecated filter script is in use there is nothing to check.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          }
+        ],
+        "tags": [
+          "Settings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckAiFilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the decision of the filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckAiFilterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-impact": "readonly",
+        "x-ee-action": "read",
+        "x-ee-group": "settings"
+      }
+    },
     "/v1/settings/queue/{queue}": {
       "get": {
         "summary": "Show queue information",
@@ -39322,6 +39582,126 @@
         "x-ee-impact": "destructive",
         "x-ee-action": "destructive",
         "x-ee-group": "webhook-routes"
+      }
+    },
+    "/v1/webhookRoutes/webhookRoute/{webhookRoute}/check": {
+      "post": {
+        "summary": "Check webhook route filter",
+        "operationId": "postV1WebhookroutesWebhookrouteWebhookrouteCheck",
+        "description": "Tells whether the filter of a webhook route selects an event, and why not, or the body the receiver would get. Send either `event`, to check a sample of that event from an account the route covers, or `payload`, a whole event as a webhook carries it. Nothing is delivered. The answer is about the filter: `enabled` and `webhooksEnabled` tell whether the route and the instance's webhooks are on. A route that runs scripts can not be checked.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          },
+          {
+            "name": "webhookRoute",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "Webhook route ID",
+              "example": "AAABgS-UcAYAAAABAA",
+              "maxLength": 256
+            },
+            "description": "Webhook route ID",
+            "required": true
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckWebhookRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the decision of the filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckWebhookRouteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found - the requested entity (account, message, mailbox, etc.) does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-impact": "readonly",
+        "x-ee-action": "read",
+        "x-ee-group": "webhook"
       }
     },
     "/v1/webhookRoutes/webhookRoute/{webhookRoute}/test": {

@@ -108,6 +108,40 @@
         }
     },
     {
+        "name": "check_ai_filter",
+        "title": "Check AI processing filter",
+        "description": "Check whether the stored openAiPreProcessingFilter selects an email for AI processing, and why not. Nothing is sent to the AI provider.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "object",
+                    "description": "The email, as `data` of a messageNew webhook carries it, with its `account` and folder `path` added",
+                    "examples": [
+                        {
+                            "account": "example",
+                            "path": "INBOX",
+                            "subject": "Hello",
+                            "from": {
+                                "address": "sender@example.com"
+                            }
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "message"
+            ]
+        },
+        "annotations": {
+            "title": "Check AI processing filter",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": false
+        }
+    },
+    {
         "name": "check_delivery_test",
         "title": "Check delivery test",
         "description": "Check the result of a delivery test started by create_delivery_test or over the REST API: whether the probe message arrived, and its SPF, DKIM and DMARC results.",
@@ -129,6 +163,102 @@
         },
         "annotations": {
             "title": "Check delivery test",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": false
+        }
+    },
+    {
+        "name": "check_webhook_route",
+        "title": "Check webhook route filter",
+        "description": "Check whether a webhook route's stored filter selects an event, and why not, or see the body the receiver would get. Send either `event` for a sample or `payload` for a whole event. Nothing is delivered.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "webhookRoute": {
+                    "type": "string",
+                    "description": "Webhook route ID",
+                    "examples": [
+                        "AAABgS-UcAYAAAABAA"
+                    ],
+                    "maxLength": 256
+                },
+                "event": {
+                    "type": "string",
+                    "description": "Check a sample of this event",
+                    "examples": [
+                        "messageNew"
+                    ],
+                    "enum": [
+                        "messageNew",
+                        "messageDeleted",
+                        "messageUpdated",
+                        "messageMissing",
+                        "mailboxNew",
+                        "mailboxDeleted",
+                        "mailboxReset",
+                        "messageSent",
+                        "messageDeliveryError",
+                        "messageFailed",
+                        "messageBounce",
+                        "messageComplaint",
+                        "accountAdded",
+                        "accountInitialized",
+                        "accountDeleted",
+                        "authenticationError",
+                        "authenticationSuccess",
+                        "connectError",
+                        "trackOpen",
+                        "trackClick",
+                        "listUnsubscribe",
+                        "listSubscribe",
+                        "exportCompleted",
+                        "exportFailed",
+                        "oauthSecretExpiring",
+                        "calendarEventNew",
+                        "calendarEventUpdated",
+                        "calendarEventDeleted",
+                        "calendarNew",
+                        "calendarDeleted",
+                        "calendarReset",
+                        "contactNew",
+                        "contactUpdated",
+                        "contactDeleted",
+                        "addressBookNew",
+                        "addressBookDeleted",
+                        "addressBookReset",
+                        "taskNew",
+                        "taskUpdated",
+                        "taskDeleted",
+                        "taskListNew",
+                        "taskListDeleted",
+                        "taskListReset",
+                        "accountScopesMissing",
+                        "pimSyncError"
+                    ]
+                },
+                "payload": {
+                    "type": "object",
+                    "description": "Check this event, in the form a webhook carries it: `event`, `account`, `path` and `data`",
+                    "examples": [
+                        {
+                            "event": "messageNew",
+                            "account": "example",
+                            "path": "INBOX",
+                            "data": {
+                                "subject": "Hello"
+                            }
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "webhookRoute"
+            ]
+        },
+        "annotations": {
+            "title": "Check webhook route filter",
             "readOnlyHint": true,
             "destructiveHint": false,
             "openWorldHint": false

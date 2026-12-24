@@ -17,6 +17,7 @@ A route selects events in one of two ways:
 | --- | --- | --- |
 | `list_webhook_routes` | `GET /v1/webhookRoutes` | read `webhook` |
 | `get_webhook_route` | `GET /v1/webhookRoutes/webhookRoute/{id}` | read `webhook` |
+| `check_webhook_route` | `POST /v1/webhookRoutes/webhookRoute/{id}/check` | read `webhook` |
 | `create_webhook_route` | `POST /v1/webhookRoutes` | write `webhook-routes` |
 | `update_webhook_route` | `PUT /v1/webhookRoutes/webhookRoute/{id}` | write `webhook-routes` |
 | `test_webhook_route` | `POST /v1/webhookRoutes/webhookRoute/{id}/test` | write `webhook-routes` |
@@ -79,6 +80,12 @@ Deliveries of a route whose target a restricted credential set never follow redi
 Target URLs and custom header values are masked on read. Send them again only when you change them; sending the masked value back unchanged keeps the stored one, any other masked value is refused.
 
 Each route records `createdBy` and `updatedBy`: the id of the access token that wrote it, or `admin` for the admin interface. A route keeps working after the token that created it is revoked, and an administrator can see and edit every route in the admin interface.
+
+## Checking the filter
+
+`check_webhook_route` answers whether the route's stored filter selects an event, without delivering anything. Send `event` (for example `messageNew`) to check a sample, or `payload` with a whole event as a webhook carries it (`event`, `account`, `path`, `data`). `matches: false` comes with a `reason`; `matches: true` comes with the `body` the receiver would get. `enabled` and `webhooksEnabled` say whether the route and the instance's webhooks are on at all. A route that runs scripts can not be checked.
+
+`check_ai_filter` does the same for the `openAiPreProcessingFilter` setting, which selects the emails that go to AI processing.
 
 ## Testing a route
 

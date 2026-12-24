@@ -137,11 +137,13 @@ const GOLDEN_ROUTES = [
     'POST /v1/outbox/{queueId}/promote',
     'POST /v1/outbox/{queueId}/retry',
     'POST /v1/settings',
+    'POST /v1/settings/aiFilter/check',
     'POST /v1/templates/template',
     'POST /v1/token',
     'POST /v1/tokens',
     'POST /v1/verifyAccount',
     'POST /v1/webhookRoutes',
+    'POST /v1/webhookRoutes/webhookRoute/{webhookRoute}/check',
     'POST /v1/webhookRoutes/webhookRoute/{webhookRoute}/test',
     'POST /v1/webhooks/failed/{delivery}/retry',
     'POST /v1/webhooks/test',
@@ -553,7 +555,10 @@ test('API route table and authentication', async t => {
                 // Added after the split, a deliberate widening of every token that holds write on
                 // `webhook`: it posts a test event to a target the instance already has, which it
                 // neither takes from the request nor discloses
-                'POST /v1/webhooks/test'
+                'POST /v1/webhooks/test',
+                // Added after the split, and no widening: it runs the filter the read above already
+                // returns against an event the caller sends
+                'POST /v1/webhookRoutes/webhookRoute/{webhookRoute}/check'
             ],
             [GROUP.GATEWAY]: [
                 'GET /v1/gateways',
