@@ -4135,9 +4135,25 @@
         }
     },
     {
+        "name": "get_instance_health",
+        "title": "Get instance health",
+        "description": "Check what is wrong with the instance: `issues` lists what needs attention, the rest is the state of the workers, queues, webhook delivery, AI processing, SMTP and IMAP servers, TLS certificates and OAuth2 applications. The first call when something is not working. Account connection problems are in get_instance_stats and list_accounts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+        },
+        "annotations": {
+            "title": "Get instance health",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": false
+        }
+    },
+    {
         "name": "get_instance_stats",
         "title": "Get instance statistics",
-        "description": "Get instance-wide statistics: the running version, the license, how many accounts are connected, disconnected or failing, and message and webhook counters for the last `seconds` (default one hour). The first call to make when asked how the instance is doing.",
+        "description": "Get instance-wide statistics: the running version, the license, how many accounts are connected, disconnected or failing, and message and webhook counters for the last `seconds` (default one hour). The first call to make when asked how the instance is doing; get_instance_health says what is wrong with it.",
         "inputSchema": {
             "type": "object",
             "properties": {

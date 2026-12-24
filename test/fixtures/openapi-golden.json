@@ -11301,6 +11301,385 @@
           }
         }
       },
+      "InstanceHealthStatus": {
+        "type": "string",
+        "description": "The worst severity among the issues, `ok` without any",
+        "example": "warning",
+        "enum": [
+          "ok",
+          "warning",
+          "error"
+        ]
+      },
+      "InstanceHealthSeverity": {
+        "type": "string",
+        "description": "How serious it is",
+        "example": "error",
+        "enum": [
+          "warning",
+          "error"
+        ]
+      },
+      "InstanceHealthIssue": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "description": "The part of this response the issue is about",
+            "example": "webhooks"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/InstanceHealthSeverity"
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong",
+            "example": "Deliveries to the global webhook target are failing"
+          }
+        }
+      },
+      "InstanceHealthIssues": {
+        "type": "array",
+        "description": "What needs attention",
+        "items": {
+          "$ref": "#/components/schemas/InstanceHealthIssue"
+        }
+      },
+      "InstanceHealthLicense": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Is there an active license",
+            "example": true
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Is EmailEngine paused by its license",
+            "example": false
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Is the subscription payment overdue, so EmailEngine pauses unless it is paid",
+            "example": false
+          }
+        }
+      },
+      "InstanceHealthWorkerStatus": {
+        "type": "string",
+        "description": "State of the worst worker of the kind",
+        "example": "healthy",
+        "enum": [
+          "healthy",
+          "unknown",
+          "recentlyRestarted",
+          "unhealthy",
+          "critical",
+          "unresponsive"
+        ]
+      },
+      "InstanceHealthWorker": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Worker kind",
+            "example": "imap"
+          },
+          "running": {
+            "type": "integer",
+            "description": "Workers running",
+            "example": 4
+          },
+          "expected": {
+            "type": "integer",
+            "description": "Workers configured. Null for a kind without a configured count",
+            "example": 4,
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/InstanceHealthWorkerStatus"
+          }
+        }
+      },
+      "InstanceHealthWorkers": {
+        "type": "array",
+        "description": "Worker threads by kind",
+        "items": {
+          "$ref": "#/components/schemas/InstanceHealthWorker"
+        }
+      },
+      "InstanceHealthQueue": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "type": "string",
+            "description": "`notify` holds webhooks, `submit` holds emails to send",
+            "example": "notify"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Is the queue paused",
+            "example": false
+          },
+          "waiting": {
+            "type": "integer",
+            "description": "Jobs waiting for a worker",
+            "example": 3
+          },
+          "delayed": {
+            "type": "integer",
+            "description": "Jobs waiting for their time",
+            "example": 1
+          },
+          "active": {
+            "type": "integer",
+            "description": "Jobs being processed",
+            "example": 1
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Jobs given up on that are still kept",
+            "example": 0
+          }
+        }
+      },
+      "InstanceHealthQueues": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InstanceHealthQueue"
+        }
+      },
+      "InstanceHealthWebhookError": {
+        "type": "object",
+        "description": "The last failed delivery to the global target. Null once a delivery succeeds",
+        "nullable": true,
+        "properties": {
+          "event": {
+            "type": "string",
+            "description": "Event that was not delivered",
+            "example": "messageNew",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code, when the failure carried one",
+            "example": "ECONNREFUSED",
+            "nullable": true
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status of the answer, when there was one",
+            "example": 503,
+            "nullable": true
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it failed",
+            "example": "2026-10-21T09:40:43.301Z",
+            "nullable": true
+          }
+        }
+      },
+      "InstanceHealthWebhooks": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Are webhooks enabled",
+            "example": true
+          },
+          "targetSet": {
+            "type": "boolean",
+            "description": "Is a global webhook target set",
+            "example": true
+          },
+          "lastError": {
+            "$ref": "#/components/schemas/InstanceHealthWebhookError"
+          }
+        }
+      },
+      "InstanceHealthAiError": {
+        "type": "object",
+        "description": "The last failed request to the AI provider. Null once a request succeeds",
+        "nullable": true,
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Error code, when the failure carried one",
+            "example": "ECONNREFUSED",
+            "nullable": true
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status of the answer, when there was one",
+            "example": 503,
+            "nullable": true
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it failed",
+            "example": "2026-10-21T09:40:43.301Z",
+            "nullable": true
+          }
+        }
+      },
+      "InstanceHealthAi": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Is AI processing of new emails enabled",
+            "example": false
+          },
+          "keySet": {
+            "type": "boolean",
+            "description": "Is an API key set",
+            "example": false
+          },
+          "lastError": {
+            "$ref": "#/components/schemas/InstanceHealthAiError"
+          }
+        }
+      },
+      "InstanceHealthServerName": {
+        "type": "string",
+        "description": "Built-in server",
+        "example": "smtp",
+        "enum": [
+          "smtp",
+          "imapProxy"
+        ]
+      },
+      "InstanceHealthServer": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "$ref": "#/components/schemas/InstanceHealthServerName"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Is the server enabled",
+            "example": true
+          },
+          "state": {
+            "type": "string",
+            "description": "Listener state",
+            "example": "listening"
+          }
+        }
+      },
+      "InstanceHealthServers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InstanceHealthServer"
+        }
+      },
+      "InstanceHealthCertificate": {
+        "type": "object",
+        "properties": {
+          "serviceHostname": {
+            "type": "boolean",
+            "description": "Is it for the hostname of the service URL",
+            "example": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Kind of certificate. Null when there is none",
+            "example": "acme",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "State of the certificate",
+            "example": "Valid"
+          },
+          "severity": {
+            "type": "string",
+            "description": "Severity of the state",
+            "example": "success"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it expires",
+            "example": "2027-01-21T09:40:43.000Z",
+            "nullable": true
+          }
+        }
+      },
+      "InstanceHealthCertificates": {
+        "type": "array",
+        "description": "One entry per configured hostname. The hostnames themselves are not included",
+        "items": {
+          "$ref": "#/components/schemas/InstanceHealthCertificate"
+        }
+      },
+      "InstanceHealthTls": {
+        "type": "object",
+        "properties": {
+          "provisioning": {
+            "type": "string",
+            "description": "Where certificates come from",
+            "example": "acme"
+          },
+          "certificates": {
+            "$ref": "#/components/schemas/InstanceHealthCertificates"
+          }
+        }
+      },
+      "InstanceHealthOAuth2Apps": {
+        "type": "object",
+        "properties": {
+          "failing": {
+            "type": "integer",
+            "description": "OAuth2 applications whose token requests are refused",
+            "example": 0
+          },
+          "secretsExpiring": {
+            "type": "integer",
+            "description": "Microsoft OAuth2 applications whose client secret has expired or expires soon",
+            "example": 0
+          }
+        }
+      },
+      "InstanceHealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InstanceHealthStatus"
+          },
+          "issues": {
+            "$ref": "#/components/schemas/InstanceHealthIssues"
+          },
+          "license": {
+            "$ref": "#/components/schemas/InstanceHealthLicense"
+          },
+          "workers": {
+            "$ref": "#/components/schemas/InstanceHealthWorkers"
+          },
+          "queues": {
+            "$ref": "#/components/schemas/InstanceHealthQueues"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/InstanceHealthWebhooks"
+          },
+          "aiProcessing": {
+            "$ref": "#/components/schemas/InstanceHealthAi"
+          },
+          "servers": {
+            "$ref": "#/components/schemas/InstanceHealthServers"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/InstanceHealthTls"
+          },
+          "oauth2Apps": {
+            "$ref": "#/components/schemas/InstanceHealthOAuth2Apps"
+          }
+        }
+      },
       "LicenseBilling": {
         "type": "string",
         "description": "Set for the license of a monthly plan",
@@ -34067,6 +34446,94 @@
         },
         "x-ee-action": "read",
         "x-ee-group": "gateway"
+      }
+    },
+    "/v1/instance/health": {
+      "get": {
+        "summary": "Return instance health",
+        "operationId": "getV1InstanceHealth",
+        "description": "Returns what needs attention on this instance, and the state behind it: worker threads, queues, webhook delivery, AI processing, the built-in SMTP and IMAP servers, TLS certificates and OAuth2 applications. It names no webhook target, hostname or key; a failure is described by its code and HTTP status. For a liveness probe use `/health` instead.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          }
+        ],
+        "tags": [
+          "Stats"
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the health of this instance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceHealthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "read",
+        "x-ee-group": "diagnostics"
       }
     },
     "/v1/license": {

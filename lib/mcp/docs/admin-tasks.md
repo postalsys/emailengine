@@ -4,7 +4,7 @@ What an MCP credential can not do on purpose, and the admin page where a person 
 
 ## How to hand a task over
 
-When a request needs something listed here, do not look for another way to reach it. Tell the person which page to open and what to change there, then check the result with the read tools. The pages are paths on the EmailEngine instance and need an admin sign-in.
+When a request needs something listed here, do not look for another way to reach it. Tell the person which page to open and what to change there, then check the result with the read tools (`get_instance_health` shows what still needs attention). The pages are paths on the EmailEngine instance and need an admin sign-in.
 
 ## Protected settings
 

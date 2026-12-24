@@ -1987,6 +1987,12 @@
             "surface": "api"
         },
         {
+            "method": "GET",
+            "path": "/v1/instance/health",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "DELETE",
             "path": "/v1/license",
             "auth": "api-token/required",

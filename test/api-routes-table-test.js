@@ -91,6 +91,7 @@ const GOLDEN_ROUTES = [
     'GET /v1/delivery-test/check/{deliveryTest}',
     'GET /v1/gateway/{gateway}',
     'GET /v1/gateways',
+    'GET /v1/instance/health',
     'GET /v1/license',
     'GET /v1/logs/{account}',
     'GET /v1/oauth2',
@@ -570,7 +571,16 @@ test('API route table and authentication', async t => {
                 'POST /v1/gateway/{gateway}/verify'
             ],
             [GROUP.EVENTS]: ['GET /v1/changes'],
-            [GROUP.DIAGNOSTICS]: ['GET /v1/stats', 'GET /v1/delivery-test/check/{deliveryTest}', 'GET /v1/pubsub/status', 'GET /v1/autoconfig', 'GET /metrics'],
+            [GROUP.DIAGNOSTICS]: [
+                // Added after the split: states and counts of the instance, with no hostname, URL,
+                // key or app in them
+                'GET /v1/instance/health',
+                'GET /v1/stats',
+                'GET /v1/delivery-test/check/{deliveryTest}',
+                'GET /v1/pubsub/status',
+                'GET /v1/autoconfig',
+                'GET /metrics'
+            ],
             [GROUP.LOGS]: [
                 'GET /v1/logs/{account}',
                 // Added after the split, a deliberate widening of every token that holds destructive
