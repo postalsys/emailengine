@@ -63,7 +63,7 @@ Instance management (scope `mcp-manage`):
 
 - Observe: read accounts, settings, queues, OAuth2 applications, gateways, tokens and logs. Changes nothing.
 - Operate: also reconnect, add and test accounts, change settings, retry or expedite queued messages and failed webhook deliveries, manage OAuth2 applications, gateways and templates. Deletes nothing.
-- Administer: also delete accounts, applications, gateways and templates, revoke tokens and flush accounts.
+- Administer: also delete accounts, applications, gateways and templates, revoke tokens, flush accounts and manage webhook routes.
 
 Email access (scope `mcp`):
 
@@ -76,7 +76,7 @@ Rules that follow from this:
 
 - No MCP credential can mint tokens or read stored credentials.
 - An MCP-scoped token works only through `/mcp`. Presented to the plain REST API it is refused with 403 `Unauthorized scope`.
-- MCP tokens always carry an explicit permission list, so they count as narrowed credentials: privileged settings (for example the global webhook URL, proxies, secrets) and network overrides such as `proxy` are refused.
+- MCP tokens always carry an explicit permission list, so they count as narrowed credentials: privileged settings (for example the global webhook URL, proxies, secrets) and network overrides such as `proxy` are refused. `emailengine://docs/admin-tasks` names the admin page for each.
 - A tool the level does not include answers 403 with `requiredPermission` naming the missing grant.
 
 A token that can send may also carry send restrictions, which the server instructions mention when present:

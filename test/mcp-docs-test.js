@@ -10,6 +10,8 @@ const assert = require('node:assert').strict;
 
 const { DOC_SLUGS, DOCS_URI_PREFIX, SEARCH_DOCS_TOOL, loadDocs, parseDocUri, searchDocs, searchDocsText, errorDocPointer } = require('../lib/mcp/docs');
 
+const { PRIVILEGED_SETTINGS_KEYS } = require('../lib/privileged-settings');
+
 const DOCS_DIR = path.join(__dirname, '..', 'lib', 'mcp', 'docs');
 
 // Each document is read whole into an agent's context by resources/read, so each stays small
@@ -50,6 +52,12 @@ test('MCP documentation bundle', async t => {
             const stray = [...doc.text].find(char => char !== '\n' && char !== '\t' && (char < ' ' || char > '~'));
             assert.equal(stray, undefined, `${doc.slug} carries a character outside printable ASCII`);
         }
+    });
+
+    await t.test('the admin tasks document names a place for every protected setting', () => {
+        const doc = loadDocs().docs.find(entry => entry.slug === 'admin-tasks');
+        const missing = PRIVILEGED_SETTINGS_KEYS.filter(key => !doc.text.includes(`\`${key}\``));
+        assert.deepEqual(missing, [], 'name the new protected settings in lib/mcp/docs/admin-tasks.md');
     });
 
     await t.test('a doc URI resolves only to a listed slug', () => {
