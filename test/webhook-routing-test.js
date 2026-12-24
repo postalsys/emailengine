@@ -57,6 +57,18 @@ test('Webhook routing tests', async t => {
         assert.equal(eventAllowed(null, 'messageNew'), false);
     });
 
+    await t.test('account headers are not counted for a global target a restricted credential set', async () => {
+        const opts = {
+            globalWebhooks: 'https://global.example.com/',
+            accountCustomHeaders: [{ key: 'X-A', value: '1' }]
+        };
+        assert.strictEqual(describeEffectiveRouting(opts).defaultRoute.customHeadersLabel, '1 account-specific');
+        assert.strictEqual(describeEffectiveRouting({ ...opts, globalRestrictedTarget: true }).defaultRoute.customHeadersLabel, null);
+        // the marker is about the global target only
+        const own = { ...opts, accountWebhooks: 'https://account.example.com/', globalRestrictedTarget: true };
+        assert.strictEqual(describeEffectiveRouting(own).defaultRoute.customHeadersLabel, '1 account-specific');
+    });
+
     await t.test('describeEffectiveRouting() labels the target source', async () => {
         let described = describeEffectiveRouting({
             webhooksEnabled: true,
@@ -200,12 +212,12 @@ test('deliveryCustomHeaders sends each level its own headers', () => {
 
     // A custom route gets exactly its own headers
     assert.deepStrictEqual(headerLevels('route'), ['route']);
-    assert.deepStrictEqual(deliveryCustomHeaders('route', { route, global, account }), { Authorization: 'Bearer route-token' });
-    assert.deepStrictEqual(deliveryCustomHeaders('route', { route: null, global, account }), {});
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('route'), { route, global, account }), { Authorization: 'Bearer route-token' });
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('route'), { route: null, global, account }), {});
 
     // The global target gets the global headers, then the account's on top
     assert.deepStrictEqual(headerLevels('global'), ['global', 'account']);
-    assert.deepStrictEqual(deliveryCustomHeaders('global', { route, global, account }), {
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('global'), { route, global, account }), {
         Authorization: 'Bearer account-secret',
         'X-Global': 'g',
         'X-Account': 'a'
@@ -213,20 +225,23 @@ test('deliveryCustomHeaders sends each level its own headers', () => {
 
     // An account's own target gets the account's headers only: the operator's credential must not
     // travel to a URL an account-scoped token can set
+    // but not to one a restricted credential set
+    assert.deepStrictEqual(headerLevels('global', true), ['global']);
+    assert.deepStrictEqual(headerLevels('account', true), ['account']);
     assert.deepStrictEqual(headerLevels('account'), ['account']);
-    assert.deepStrictEqual(deliveryCustomHeaders('account', { route, global, account }), {
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('account'), { route, global, account }), {
         Authorization: 'Bearer account-secret',
         'X-Account': 'a'
     });
-    assert.deepStrictEqual(deliveryCustomHeaders('account', { route, global, account: null }), {});
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('account'), { route, global, account: null }), {});
 
-    assert.deepStrictEqual(deliveryCustomHeaders('global', { route: null, global: null, account: null }), {});
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('global'), { route: null, global: null, account: null }), {});
     assert.deepStrictEqual(headerLevels(null), []);
-    assert.deepStrictEqual(deliveryCustomHeaders(null, { route, global, account }), {});
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels(null), { route, global, account }), {});
 });
 
 test("deliveryCustomHeaders drops the headers that are not the list owner's to set", () => {
-    const { deliveryCustomHeaders, isReservedDeliveryHeader } = require('../lib/webhook-routing');
+    const { deliveryCustomHeaders, headerLevels, isReservedDeliveryHeader } = require('../lib/webhook-routing');
     // The framing of the request, and the X-EE-Wh-* headers a receiver reads to recognise
     // EmailEngine's own deliveries: an account-scoped token could otherwise forge the job id the
     // receiver deduplicates on, or point the request at another virtual host
@@ -238,7 +253,7 @@ test("deliveryCustomHeaders drops the headers that are not the list owner's to s
         { key: 'Authorization', value: 'Bearer account-secret' },
         { key: 'X-Account', value: 'a' }
     ];
-    assert.deepStrictEqual(deliveryCustomHeaders('account', { account }), { Authorization: 'Bearer account-secret', 'X-Account': 'a' });
+    assert.deepStrictEqual(deliveryCustomHeaders(headerLevels('account'), { account }), { Authorization: 'Bearer account-secret', 'X-Account': 'a' });
 
     for (const key of ['Host', 'host', ' Host ', 'X-EE-Wh-Id', 'X-EE-WH-CUSTOM-ROUTE', 'Transfer-Encoding', 'Connection']) {
         assert.equal(isReservedDeliveryHeader(key), true, key);

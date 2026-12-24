@@ -69,6 +69,12 @@ class="mb-1"}}
                 <span class="helper-text">The default destination for all webhook events. Individual accounts can
                     override this with their own webhook URLs.</span>
                 {{/ui/form-field}}
+                {{#if restrictedTarget}}
+                {{#> ui/alert-banner variant="info" icon="icon-[tabler--info-circle]" class="mt-3 text-sm"}}
+                    This URL was set by an access token with limited permissions. Redirects from it are not followed, and
+                    account-specific webhook headers are not sent to it. Save this page to confirm the URL and lift both limits.
+                {{/ui/alert-banner}}
+                {{/if}}
             </div>
 
             {{!-- One setting reference for the whole list: per event, it was 50 copies of the same key --}}
@@ -272,15 +278,17 @@ class="mb-1"}}
 
     {{/ui/details}}
 
-    {{#> ui/card title="Webhook routes from access tokens" id="route_target_hosts" bodyClass="space-y-4"}}
+    {{#> ui/card title="Webhook targets from access tokens" id="route_target_hosts" bodyClass="space-y-4"}}
 
             <p>Access tokens other than unrestricted API tokens - tokens with limited permissions, tokens bound to
                 one account, and every MCP token - can create <a href="/admin/webhooks" class="link link-animated">webhook
-                    routes</a> only to the hosts listed here, over https.</p>
+                    routes</a> only to the hosts listed here, over https. A token with the "Default webhook target"
+                permission, MCP access at the Administer level included, can also point the default webhook URL at them,
+                as long as no custom headers are set above.</p>
 
             <div>
                 {{> ui/setting-ref name="webhookRouteTargetHosts"}}
-                {{#> ui/form-field id="webhookRouteTargetHosts" label="Allowed target hosts" error=errors.webhookRouteTargetHosts hint="One host per line. Add :port for a port other than 443, or start with *. to allow every subdomain. Leave empty to stop these tokens from creating routes."}}
+                {{#> ui/form-field id="webhookRouteTargetHosts" label="Allowed target hosts" error=errors.webhookRouteTargetHosts hint="One host per line. Add :port for a port other than 443, or start with *. to allow every subdomain. Leave empty to stop these tokens from setting any webhook target."}}
                 <textarea class="textarea font-mono w-full{{#if errors.webhookRouteTargetHosts}} is-invalid{{/if}}" id="webhookRouteTargetHosts"
                     name="webhookRouteTargetHosts" rows="3" spellcheck="false" placeholder="hooks.example.com&#10;*.example.net&#10;crm.example.org:8443">{{values.webhookRouteTargetHosts}}</textarea>
                 {{/ui/form-field}}

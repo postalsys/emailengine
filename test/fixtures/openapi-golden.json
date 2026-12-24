@@ -16524,6 +16524,7 @@
             "provisioning": "Add and reconfigure email accounts and SMTP gateways, including where they connect. A stored credential is sent to whatever host the record names after the change",
             "webhook-deliveries": "List the webhook deliveries that failed for good or are still queued, and retry or remove the failed ones. A listing names the account, folder and message each event was about, across every account",
             "webhook-routes": "Create, change, test and delete custom webhook routes, which send events, message text included, to the URL they name. A restricted token writes the code-free filter only, never scripts, and only to hosts listed in the webhookRouteTargetHosts setting",
+            "webhook-target": "Move the global webhook target, which receives the events of every account, message text included. A restricted token may use only hosts listed in the webhookRouteTargetHosts setting, and is refused while custom headers are set for the target",
             "calendar": "Read and change calendars and events, answer invitations and check free/busy. A change to an event with attendees makes the provider email them",
             "contacts": "Read and change address books and contacts",
             "tasks": "Read and change task lists and tasks"
@@ -16549,6 +16550,7 @@
           "token",
           "webhook-deliveries",
           "webhook-routes",
+          "webhook-target",
           "provisioning",
           "calendar",
           "contacts",
@@ -16557,7 +16559,7 @@
       },
       "TokenGroups": {
         "type": "array",
-        "description": "Which parts of the API this token may reach. Omitted, the token reaches every section except the instance sections (`settings`, `oauth2`, `license`, `token`, `webhook-deliveries`, `webhook-routes`, `provisioning`, `calendar`, `contacts`, `tasks`), which have to be named",
+        "description": "Which parts of the API this token may reach. Omitted, the token reaches every section except the instance sections (`settings`, `oauth2`, `license`, `token`, `webhook-deliveries`, `webhook-routes`, `webhook-target`, `provisioning`, `calendar`, `contacts`, `tasks`), which have to be named",
         "example": [
           "message",
           "mailbox"
@@ -17889,58 +17891,6 @@
           }
         }
       },
-      "CheckWebhookRouteEvent": {
-        "type": "string",
-        "description": "Check a sample of this event",
-        "example": "messageNew",
-        "enum": [
-          "messageNew",
-          "messageDeleted",
-          "messageUpdated",
-          "messageMissing",
-          "mailboxNew",
-          "mailboxDeleted",
-          "mailboxReset",
-          "messageSent",
-          "messageDeliveryError",
-          "messageFailed",
-          "messageBounce",
-          "messageComplaint",
-          "accountAdded",
-          "accountInitialized",
-          "accountDeleted",
-          "authenticationError",
-          "authenticationSuccess",
-          "connectError",
-          "trackOpen",
-          "trackClick",
-          "listUnsubscribe",
-          "listSubscribe",
-          "exportCompleted",
-          "exportFailed",
-          "oauthSecretExpiring",
-          "calendarEventNew",
-          "calendarEventUpdated",
-          "calendarEventDeleted",
-          "calendarNew",
-          "calendarDeleted",
-          "calendarReset",
-          "contactNew",
-          "contactUpdated",
-          "contactDeleted",
-          "addressBookNew",
-          "addressBookDeleted",
-          "addressBookReset",
-          "taskNew",
-          "taskUpdated",
-          "taskDeleted",
-          "taskListNew",
-          "taskListDeleted",
-          "taskListReset",
-          "accountScopesMissing",
-          "pimSyncError"
-        ]
-      },
       "CheckWebhookRoutePayload": {
         "type": "object",
         "description": "Check this event, in the form a webhook carries it: `event`, `account`, `path` and `data`",
@@ -17957,7 +17907,10 @@
         "type": "object",
         "properties": {
           "event": {
-            "$ref": "#/components/schemas/CheckWebhookRouteEvent"
+            "type": "string",
+            "description": "Check a sample of this webhook event, for example `messageNew` or `messageSent`",
+            "example": "messageNew",
+            "maxLength": 64
           },
           "payload": {
             "$ref": "#/components/schemas/CheckWebhookRoutePayload"
@@ -18005,7 +17958,7 @@
       },
       "TestWebhookEvent": {
         "type": "string",
-        "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+        "description": "The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account",
         "example": "messageNew",
         "default": "test",
         "enum": [
@@ -18109,6 +18062,44 @@
             "type": "integer",
             "description": "HTTP status the receiver answered with, when it answered with an error",
             "example": 503
+          }
+        }
+      },
+      "SetWebhookTargetRequest": {
+        "type": "object",
+        "properties": {
+          "targetUrl": {
+            "type": "string",
+            "description": "Where to post webhook events",
+            "example": "https://hooks.example.com/emailengine",
+            "maxLength": 2048,
+            "x-format": {
+              "uri": {
+                "scheme": [
+                  "http",
+                  "https"
+                ],
+                "allowRelative": false
+              }
+            }
+          }
+        },
+        "required": [
+          "targetUrl"
+        ]
+      },
+      "SetWebhookTargetResponse": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "boolean",
+            "description": "Did the target change. False when it was already the target",
+            "example": true
+          },
+          "webhooksEnabled": {
+            "type": "boolean",
+            "description": "Are webhooks enabled. Nothing is delivered while they are not",
+            "example": true
           }
         }
       },
@@ -40812,6 +40803,103 @@
         },
         "x-ee-action": "read",
         "x-ee-group": "webhook-deliveries"
+      }
+    },
+    "/v1/webhooks/target": {
+      "put": {
+        "summary": "Set global webhook target",
+        "operationId": "putV1WebhooksTarget",
+        "description": "Sets the URL that receives the webhook events of every account without a target of its own, events already queued included. A token with restricted permissions may use only https hosts listed in the `webhookRouteTargetHosts` setting, and is refused while custom headers are set for the global target. Until an administrator or an unrestricted token saves the target, deliveries to a target set by such a token follow no redirects and leave out the custom headers of accounts. This does not enable webhooks: `webhooksEnabled` in the response tells whether they are on.",
+        "parameters": [
+          {
+            "name": "x-ee-timeout",
+            "in": "header",
+            "schema": {
+              "type": "integer",
+              "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect",
+              "example": 30000,
+              "minimum": 0,
+              "maximum": 7200000
+            },
+            "description": "Request timeout in milliseconds. Raises the command timeout above the EENGINE_TIMEOUT default for a long-running request; a value below the default has no effect"
+          }
+        ],
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWebhookTargetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns whether the target changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetWebhookTargetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input - the path parameters, query arguments, or request payload did not pass validation. Also returned when the email server refused the request, in which case the response carries a code and the server response instead of a field list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed - the access token is missing, invalid, or was not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied - the access token does not grant permission for this operation (token scope, account, or IP address restriction)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessDeniedErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded - too many requests were made with this access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected error occurred while processing the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-ee-action": "write",
+        "x-ee-group": "webhook-target"
       }
     },
     "/v1/webhooks/test": {

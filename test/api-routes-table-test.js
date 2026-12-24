@@ -163,7 +163,8 @@ const GOLDEN_ROUTES = [
     'PUT /v1/oauth2/{app}',
     'PUT /v1/settings/queue/{queue}',
     'PUT /v1/templates/template/{template}',
-    'PUT /v1/webhookRoutes/webhookRoute/{webhookRoute}'
+    'PUT /v1/webhookRoutes/webhookRoute/{webhookRoute}',
+    'PUT /v1/webhooks/target'
 ];
 
 // The calendar, contacts and tasks routes (lib/api-routes/pim-routes.js), part of a default build.
@@ -384,7 +385,8 @@ test('API route table and authentication', async t => {
             'token',
             'webhook',
             'webhook-deliveries',
-            'webhook-routes'
+            'webhook-routes',
+            'webhook-target'
         ]);
 
         assert.deepEqual(Object.values(ACTION).sort(), ['destructive', 'read', 'send', 'write']);

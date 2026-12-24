@@ -23,6 +23,7 @@ const SPLIT_GROUPS = [
     GROUP.PROVISIONING,
     GROUP.WEBHOOK_DELIVERIES,
     GROUP.WEBHOOK_ROUTES,
+    GROUP.WEBHOOK_TARGET,
     // calendar, contacts and tasks, present while that feature is registered (the test config turns it on)
     ...[GROUP.CALENDAR, GROUP.CONTACTS, GROUP.TASKS].filter(Boolean)
 ];

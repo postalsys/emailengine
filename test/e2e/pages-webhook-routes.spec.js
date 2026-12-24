@@ -236,4 +236,36 @@ test.describe('webhook route filter form', () => {
         await expect(page.locator('#route-mode-scripts')).toHaveCount(0);
         expect(errors).toHaveLength(0);
     });
+
+    test('a default webhook set by a restricted token says so until the page is saved', async ({ page, request }) => {
+        const errors = trackConsoleErrors(page);
+        const post = data => request.post('/v1/settings', { headers: auth, data });
+        const previous = await (await request.get('/v1/settings?webhookRouteTargetHosts=true', { headers: auth })).json();
+
+        try {
+            await post({ webhookRouteTargetHosts: ['hooks.example.com'], webhooksCustomHeaders: [] });
+            const minted = await request.post('/v1/tokens', {
+                headers: auth,
+                data: { description: `e2e target ${RUN}`, scopes: ['api'], permissions: { grants: [{ action: 'write', group: 'webhook-target' }] } }
+            });
+            expect(minted.status()).toBe(200);
+            const { token } = await minted.json();
+            const setTarget = targetUrl => request.put('/v1/webhooks/target', { headers: { Authorization: `Bearer ${token}` }, data: { targetUrl } });
+
+            expect((await setTarget('https://other.example.com/in')).status()).toBe(403);
+            expect((await setTarget('https://hooks.example.com/in')).status()).toBe(200);
+
+            const notice = page.getByText('This URL was set by an access token with limited permissions.');
+            await page.goto('/admin/config/webhooks');
+            await expect(page.locator('#settingsWebhooks')).toHaveValue('https://hooks.example.com/in');
+            await expect(notice).toBeVisible();
+
+            await page.click('#settings-form button[type="submit"]:has-text("Save changes")');
+            await expect(page.locator('#settingsWebhooks')).toHaveValue('https://hooks.example.com/in');
+            await expect(notice).toHaveCount(0);
+        } finally {
+            await post({ webhooks: '', webhookRouteTargetHosts: previous.webhookRouteTargetHosts || [] });
+        }
+        expect(errors).toHaveLength(0);
+    });
 });

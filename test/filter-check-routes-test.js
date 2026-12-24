@@ -126,6 +126,7 @@ test('filter checks', async t => {
         assert.equal((await checkRoute(id, { event: 'messageNew' }, 'acc1')).status, 200);
         assert.equal((await checkRoute('missing', { event: 'messageNew' })).status, 404);
         assert.equal((await checkRoute(id, {})).status, 400);
+        assert.equal((await checkRoute(id, { event: 'noSuchEvent' })).status, 400);
         assert.equal((await checkRoute(id, { event: 'messageNew', payload: { event: 'messageNew' } })).status, 400);
     });
 

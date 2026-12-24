@@ -25,6 +25,8 @@ When a request needs something listed here, do not look for another way to reach
 | `sentryEnabled`, `sentryDsn` | Logging, `/admin/config/logging` |
 | `authServer` | No page. Set over REST with an unrestricted API token, `POST /v1/settings` |
 
+The one exception: at the Administer level `set_webhook_target` can move the global webhook target to a host an administrator allowed, see `emailengine://docs/webhooks`.
+
 ## Other tasks for a person
 
 | Task | Admin page |

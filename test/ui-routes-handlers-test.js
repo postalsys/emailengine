@@ -303,7 +303,7 @@ test('account page', async t => {
         const filterLookups = [];
         stub(t, settings, {
             async getMulti(...keys) {
-                assert.deepEqual(keys, ['webhooksEnabled', 'webhooks', 'webhookEvents', 'inboxNewOnly', 'webhooksCustomHeaders']);
+                assert.deepEqual(keys, ['webhooksEnabled', 'webhooks', 'webhookEvents', 'inboxNewOnly', 'webhooksCustomHeaders', 'webhooksRestrictedTarget']);
                 return {
                     webhooksEnabled: true,
                     webhooks: 'https://hooks.example.com/global',

@@ -34,6 +34,7 @@ const INTERNAL_KEYS = new Map([
     ['serviceId', 'the instance identifier, generated at first boot (server.js)'],
     ['totpEnabled', 'whether TOTP is set up (lib/ui-routes/auth-routes.js)'],
     ['totpSeed', 'the TOTP secret (lib/ui-routes/auth-routes.js)'],
+    ['webhooksRestrictedTarget', 'whether a restricted credential set the global webhook target (lib/api-routes/webhook-target-routes.js)'],
     ['webhookErrorFlag', 'the last webhook delivery failure, for the dashboard notice (workers/webhooks.js)']
 ]);
 

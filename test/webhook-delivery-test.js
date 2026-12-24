@@ -484,3 +484,31 @@ test('filterLogData keeps only the identifying payload fields', () => {
     assert.deepStrictEqual(filterLogData({ data: { id: 'X' } }), { data: { id: 'X' } });
     assert.deepStrictEqual(filterLogData({ data: null }), { data: {} });
 });
+
+test('webhook delivery: a global target a restricted credential set', async t => {
+    const restricted = { webhooksRestrictedTarget: true, webhooksCustomHeaders: [] };
+    const accountHeaders = [{ key: 'X-Account', value: 'a' }];
+
+    await t.test('leaves the custom headers of the account out', async () => {
+        const { deps, state } = makeDeps({ settings: restricted, accountHeaders });
+        await createWebhookProcessor(deps)(makeJob());
+        assert.strictEqual(state.requests.length, 1);
+        assert.strictEqual(headerOf(state, 'X-Account'), undefined);
+
+        const operator = makeDeps({ accountHeaders });
+        await createWebhookProcessor(operator.deps)(makeJob());
+        assert.strictEqual(headerOf(operator.state, 'X-Account'), 'a', 'a target an operator set still gets them');
+    });
+
+    await t.test('never follows a redirect, and an account target is not affected', async () => {
+        const validators = async opts => {
+            const { deps, state } = makeDeps(opts);
+            deps.validateTarget = undefined;
+            await createWebhookProcessor(deps)(makeJob());
+            return state.requests[0].opts.redirect;
+        };
+        const normal = await validators({});
+        assert.notStrictEqual(await validators({ settings: restricted }), normal);
+        assert.strictEqual(await validators({ settings: restricted, accountWebhooks: 'https://account.example.com/hook' }), normal);
+    });
+});

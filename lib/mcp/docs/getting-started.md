@@ -63,7 +63,7 @@ Instance management (scope `mcp-manage`):
 
 - Observe: read accounts, settings, queues, OAuth2 applications, gateways, tokens and logs. Changes nothing.
 - Operate: also reconnect, add and test accounts, change settings, retry or expedite queued messages and failed webhook deliveries, manage OAuth2 applications, gateways and templates. Deletes nothing.
-- Administer: also delete accounts, applications, gateways and templates, revoke tokens, flush accounts and manage webhook routes.
+- Administer: also delete accounts, applications, gateways and templates, revoke tokens, flush accounts, manage webhook routes and move the global webhook target.
 
 Email access (scope `mcp`):
 

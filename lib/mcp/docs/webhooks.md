@@ -152,8 +152,18 @@ function verifyWebhook(rawBody, signatureHeader, serviceSecret) {
 
 1. Custom webhook route: a target with its own selection of events, either a code-free filter or operator scripts (a filter `fn` and an optional map). Each matching route gets its own delivery, independent of `webhookEvents`. Routes can be created over MCP and REST with the code-free filter (`create_webhook_route`, see `emailengine://docs/webhook-routes`); scripts run with full server privileges, so only the admin interface and unrestricted API tokens may write them.
 2. Per-account target: the account's `webhooks` URL (set with `create_account` / `update_account`) replaces the global target for that account's events.
-3. Global target: the `webhooks` setting. It is a privileged setting: narrowed tokens, which includes every MCP token, cannot read or change it, and `update_settings` does not offer it.
+3. Global target: the `webhooks` setting. It is a privileged setting: narrowed tokens, which includes every MCP token, cannot read it, and `update_settings` does not offer it. At the Administer level `set_webhook_target` (REST `PUT /v1/webhooks/target`, permission group `webhook-target`) can move it, see below.
 
 Custom headers: a custom route sends only its own headers. The global headers go only to the global target. An account's headers go with its deliveries to whichever default target (account or global) receives them.
+
+### Moving the global target
+
+`set_webhook_target` takes `targetUrl`. Always confirm the exact URL with the user first: it receives the events of every account, message text included, events already queued too. For a restricted token, which includes every MCP token:
+
+- only https hosts on the operator's `webhookRouteTargetHosts` list are accepted (`TargetHostNotAllowed`), and never this instance (`SelfTarget`)
+- it is refused while global custom headers are set (`CustomHeadersSet`), since they would be sent to the new receiver. A person then changes the target at `/admin/config/webhooks`
+- until a person saves that page, deliveries to the new target follow no redirects and leave out the custom headers of accounts
+
+It does not turn webhooks on: `webhooksEnabled` in the answer says whether they are, and `update_settings` changes it. Follow with `test_webhook_target`.
 
 `POST /v1/webhooks/test` (REST) sends a test delivery to the configured global target or to a named custom route. Over MCP these are `test_webhook_target` and `test_webhook_route`. Both send a signed `test` event by default. With `event` set (`messageNew` or any other webhook event) they send a sample of that event instead, marked `test: true` and naming a placeholder account, and a route sends it through its own output whether or not its filter would match: the way to check that a receiver handles the payload it will get.

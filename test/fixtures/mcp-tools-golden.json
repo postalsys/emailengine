@@ -185,57 +185,11 @@
                 },
                 "event": {
                     "type": "string",
-                    "description": "Check a sample of this event",
+                    "description": "Check a sample of this webhook event, for example `messageNew` or `messageSent`",
                     "examples": [
                         "messageNew"
                     ],
-                    "enum": [
-                        "messageNew",
-                        "messageDeleted",
-                        "messageUpdated",
-                        "messageMissing",
-                        "mailboxNew",
-                        "mailboxDeleted",
-                        "mailboxReset",
-                        "messageSent",
-                        "messageDeliveryError",
-                        "messageFailed",
-                        "messageBounce",
-                        "messageComplaint",
-                        "accountAdded",
-                        "accountInitialized",
-                        "accountDeleted",
-                        "authenticationError",
-                        "authenticationSuccess",
-                        "connectError",
-                        "trackOpen",
-                        "trackClick",
-                        "listUnsubscribe",
-                        "listSubscribe",
-                        "exportCompleted",
-                        "exportFailed",
-                        "oauthSecretExpiring",
-                        "calendarEventNew",
-                        "calendarEventUpdated",
-                        "calendarEventDeleted",
-                        "calendarNew",
-                        "calendarDeleted",
-                        "calendarReset",
-                        "contactNew",
-                        "contactUpdated",
-                        "contactDeleted",
-                        "addressBookNew",
-                        "addressBookDeleted",
-                        "addressBookReset",
-                        "taskNew",
-                        "taskUpdated",
-                        "taskDeleted",
-                        "taskListNew",
-                        "taskListDeleted",
-                        "taskListReset",
-                        "accountScopesMissing",
-                        "pimSyncError"
-                    ]
+                    "maxLength": 64
                 },
                 "payload": {
                     "type": "object",
@@ -7616,6 +7570,34 @@
         }
     },
     {
+        "name": "set_webhook_target",
+        "title": "Set the global webhook target",
+        "description": "Set the URL that receives the webhook events of every account, message text included. Always confirm the exact URL with the user first. Only https hosts an administrator allowed are accepted, and not while custom webhook headers are set. The current target can not be read. Follow with test_webhook_target.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "targetUrl": {
+                    "type": "string",
+                    "description": "Where to post webhook events",
+                    "examples": [
+                        "https://hooks.example.com/emailengine"
+                    ],
+                    "maxLength": 2048
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "targetUrl"
+            ]
+        },
+        "annotations": {
+            "title": "Set the global webhook target",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": true
+        }
+    },
+    {
         "name": "sync_account",
         "title": "Sync account now",
         "description": "Ask the account's worker to run a sync now instead of waiting for the next scheduled one.",
@@ -7660,7 +7642,7 @@
                 },
                 "event": {
                     "type": "string",
-                    "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+                    "description": "The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account",
                     "examples": [
                         "messageNew"
                     ],
@@ -7736,7 +7718,7 @@
             "properties": {
                 "event": {
                     "type": "string",
-                    "description": "What to send. The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account, so the receiver can be checked against the payload it will get",
+                    "description": "The default `test` event checks the connection and the signature. Any other value sends a sample of that event, marked `test: true` and naming a placeholder account",
                     "examples": [
                         "messageNew"
                     ],

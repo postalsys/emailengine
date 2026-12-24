@@ -2287,6 +2287,12 @@
             "surface": "api"
         },
         {
+            "method": "PUT",
+            "path": "/v1/webhooks/target",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "POST",
             "path": "/v1/webhooks/test",
             "auth": "api-token/required",
