@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.98.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-b8c3b950-8ebb-482e-b33b-b9e3affb7dd3",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-861a2e51-853b-40ce-8e69-210797d370fa",
   "creationInfo": {
-    "created": "2026-12-25T09:33:21.971Z",
+    "created": "2026-12-25T12:10:10.635Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -1547,11 +1547,11 @@
     },
     {
       "name": "@postalsys/dav-client",
-      "SPDXID": "SPDXRef-Package-postalsys.dav-client-1.0.4",
-      "versionInfo": "1.0.4",
+      "SPDXID": "SPDXRef-Package-postalsys.dav-client-1.0.5",
+      "versionInfo": "1.0.5",
       "packageFileName": "node_modules/@postalsys/dav-client",
       "description": "A small WebDAV client for CalDAV and CardDAV, with server discovery for email accounts",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/dav-client/-/dav-client-1.0.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/dav-client/-/dav-client-1.0.5.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/dav-client",
       "licenseDeclared": "MIT",
@@ -1559,47 +1559,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/dav-client@1.0.4"
+          "referenceLocator": "pkg:npm/%40postalsys/dav-client@1.0.5"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "4c9e9330f2b7d50fb6881fad856c86ef36b942426a78581d042dcd001dca4923986df445c1a0cf37aedc1830a5ecbbdf0bf0641f977537aba2c8edfb6720ea1f"
-        }
-      ]
-    },
-    {
-      "name": "fast-xml-parser",
-      "SPDXID": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "versionInfo": "5.12.1",
-      "packageFileName": "node_modules/@postalsys/dav-client/node_modules/fast-xml-parser",
-      "description": "Validate XML, Parse XML, Build XML without C/C++ based libraries",
-      "downloadLocation": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/fast-xml-parser@5.12.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "c11f1d3bf7f1fb3f02e5ec6e7a6d5eec128e5af8ecbb3be34bfb6f03f5eedd9d7342a246717acfcd76dc02268c829d8a8eb78444e7139269e78acadc989da161"
+          "checksumValue": "323c05c0ab7c8a2a6249be367dc7bd1522acbdddc580c88dbb8ec59a4182da8e5c54c862b381728e5f355254e974357cb1c96498b65278e42387301f195b1d90"
         }
       ]
     },
     {
       "name": "@postalsys/email-ai-tools",
-      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
-      "versionInfo": "3.1.7",
+      "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
+      "versionInfo": "3.1.8",
       "packageFileName": "node_modules/@postalsys/email-ai-tools",
       "description": "Summarize and risk-score email messages with an OpenAI-compatible chat model",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.1.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-ai-tools/-/email-ai-tools-3.1.8.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/email-ai-tools#readme",
       "licenseDeclared": "MIT",
@@ -1607,23 +1583,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.1.7"
+          "referenceLocator": "pkg:npm/%40postalsys/email-ai-tools@3.1.8"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "037b64334ffeb4c798f6bff940c3804928c24ac8bd2cadc4e9202908c3f50d36d382494e027e207ddb4d12ae4a58524882126a724e400efdcca4bdb992c288a1"
+          "checksumValue": "7e775cd5cfd20aca236f1c534f68fae637bf48b3b3d25154614630eadefda19411d90faaf53cb37f531a05bc3b62fccb3d42945dfb1ff49bc0885951b27c5e17"
         }
       ]
     },
     {
       "name": "@postalsys/email-content",
-      "SPDXID": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "versionInfo": "0.1.27",
+      "SPDXID": "SPDXRef-Package-postalsys.email-content-0.1.28",
+      "versionInfo": "0.1.28",
       "packageFileName": "node_modules/@postalsys/email-content",
       "description": "Extract conversationally relevant content from arbitrary email messages",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-content/-/email-content-0.1.27.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-content/-/email-content-0.1.28.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/email-content#readme",
       "licenseDeclared": "MIT",
@@ -1631,47 +1607,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/email-content@0.1.27"
+          "referenceLocator": "pkg:npm/%40postalsys/email-content@0.1.28"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "b68d621a29460585d17c1006668de80de767bbb39eb740ddf39336412ac4c85d4b31dba4931c1f70a0df9155cbecff5abeccc7c87ce8f821c72f26ad5cbac290"
-        }
-      ]
-    },
-    {
-      "name": "@zone-eu/mailsplit",
-      "SPDXID": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "versionInfo": "5.4.32",
-      "packageFileName": "node_modules/@postalsys/email-content/node_modules/@zone-eu/mailsplit",
-      "description": "Split email messages into an object stream",
-      "downloadLocation": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.32.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "(MIT OR EUPL-1.1+)",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40zone-eu/mailsplit@5.4.32"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "ae073baf0d112942c7c633c0e58eb039b6b39276fdbd600f9b1dbec241795a20dc43c3484072dc2f227494d60be0d79288073c2d19e0ac9a2e82ee13e419de16"
+          "checksumValue": "75d7c2bb3c797a0b1b0c26ffd7f6a8e4469280971fe8e3b45b59090c10bc6c79c3af39e773d625fc5d748ff5485a665cc55f576b67f322c64302a94c399f13be"
         }
       ]
     },
     {
       "name": "@postalsys/email-text-tools",
-      "SPDXID": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
-      "versionInfo": "3.2.3",
+      "SPDXID": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
+      "versionInfo": "3.2.4",
       "packageFileName": "node_modules/@postalsys/email-text-tools",
       "description": "Email text tools",
-      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-text-tools/-/email-text-tools-3.2.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@postalsys/email-text-tools/-/email-text-tools-3.2.4.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/postalsys/email-text-tools#readme",
       "licenseDeclared": "MIT",
@@ -1679,13 +1631,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40postalsys/email-text-tools@3.2.3"
+          "referenceLocator": "pkg:npm/%40postalsys/email-text-tools@3.2.4"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "4052b0da58b6c5f85f91e9db3139b1bbbbb4fbbdcde15bf3a967e9702a8a504916a04385eaa29f5b326864877de8e313ab28396b5d9747d784ca0f65feb17bdc"
+          "checksumValue": "de988036fb42e699df498fd43bed4e0ca475ebbd1cc8b0d72c3cd3a1f626237c6ae8786ca28fe7cedee62695bda18fc48d96e7292f724d3614b7b3bd41c28c4c"
         }
       ]
     },
@@ -2794,11 +2746,11 @@
     },
     {
       "name": "mailparser",
-      "SPDXID": "SPDXRef-Package-mailparser-3.15.11",
-      "versionInfo": "3.15.11",
+      "SPDXID": "SPDXRef-Package-mailparser-3.15.12",
+      "versionInfo": "3.15.12",
       "packageFileName": "node_modules/mailparser",
       "description": "Parse e-mails",
-      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.11.tgz",
+      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.12.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2806,13 +2758,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/mailparser@3.15.11"
+          "referenceLocator": "pkg:npm/mailparser@3.15.12"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "d44a8fab023d881bb1b6ba22005d929351cbbfa57f7316a1715c7691418a8b9b6a759413073a39f7849aa85933837e7fb654f6f87b140a576c908e70ab3ff004"
+          "checksumValue": "230cb664af430d19e1cefab4cead06da42b2782bac17b0887fcfb7e77eaba81ccbf35675061777c8551f12034f42d44fb4d1a9c78d90bec71f080f5126d112a7"
         }
       ]
     },
@@ -2962,11 +2914,11 @@
     },
     {
       "name": "node-html-parser",
-      "SPDXID": "SPDXRef-Package-node-html-parser-9.0.22",
-      "versionInfo": "9.0.22",
+      "SPDXID": "SPDXRef-Package-node-html-parser-9.0.23",
+      "versionInfo": "9.0.23",
       "packageFileName": "node_modules/node-html-parser",
       "description": "A very fast HTML parser, generating a simplified DOM, with basic element query support.",
-      "downloadLocation": "https://registry.npmjs.org/node-html-parser/-/node-html-parser-9.0.22.tgz",
+      "downloadLocation": "https://registry.npmjs.org/node-html-parser/-/node-html-parser-9.0.23.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/taoqf/node-html-parser",
       "licenseDeclared": "MIT",
@@ -2974,13 +2926,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/node-html-parser@9.0.22"
+          "referenceLocator": "pkg:npm/node-html-parser@9.0.23"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "47b1c3ddf13257090aedb4c661511948917a5e14cebec84f0d27a7b8356fef00ea5e59c6c5d755b324f72a45859de2ae4d7d27da39ebbb71ead35c440db10f5c"
+          "checksumValue": "e6dfa0d441b36eda34d93a11c342fb17576a1ee9e71ab84ee61a1815ff252693dbbd40290f6621582b17d95cc45b3e468a41201414343efa4b05c4e77c2f05fe"
         }
       ]
     },
@@ -3839,22 +3791,22 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.dav-client-1.0.4",
+      "spdxElementId": "SPDXRef-Package-postalsys.dav-client-1.0.5",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-content-0.1.27",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-content-0.1.28",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -3959,7 +3911,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-mailparser-3.15.11",
+      "spdxElementId": "SPDXRef-Package-mailparser-3.15.12",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -3969,7 +3921,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.22",
+      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.23",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4909,123 +4861,78 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.dav-client-1.0.4",
+      "spdxElementId": "SPDXRef-Package-fast-xml-parser-5.12.2",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.dav-client-1.0.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tldts-7.6.10",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.dav-client-1.0.4",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.dav-client-1.0.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-nodable.entities-3.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-fast-xml-builder-1.3.4",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-is-unsafe-2.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-path-expression-matcher-1.6.2",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-strnum-2.5.1",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-xml-naming-0.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tldts-7.6.10",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-undici-8.14.1",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.8",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.22",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.28",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.28",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.23",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.28",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-postalsys.email-content-0.1.27",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "spdxElementId": "SPDXRef-Package-postalsys.email-content-0.1.28",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-dompurify-3.5.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.22",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.23",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5395,27 +5302,27 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5435,12 +5342,12 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-css-select-7.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-node-html-parser-9.0.22",
+      "relatedSpdxElement": "SPDXRef-Package-node-html-parser-9.0.23",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-entities-8.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-node-html-parser-9.0.22",
+      "relatedSpdxElement": "SPDXRef-Package-node-html-parser-9.0.23",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
