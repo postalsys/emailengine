@@ -1,0 +1,9 @@
+# Findings the docker_scan job in .github/workflows/test.yml skips. Every entry says why and carries an
+# expiry date, after which the scan fails on it again.
+#
+# domutils 3.2.2, through mailparser (htmlparser2 10.1.0, html-to-text). Fixed in domutils 4.1.0, which is
+# an ES module only and so can not be put under them with an override. Neither affected function runs here:
+# getFeed() is only called by parseFeed() of htmlparser2, which nothing calls, and nothing that loads this
+# copy calls removeSubsets(). To be removed with the mailparser release that bundles the fixed version.
+CVE-2026-145164 exp:2027-01-24
+CVE-2026-145165 exp:2027-01-24

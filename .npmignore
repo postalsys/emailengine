@@ -53,3 +53,4 @@ install.sh
 setup-production.sh
 systemd/
 config/test.toml
+.trivyignore
