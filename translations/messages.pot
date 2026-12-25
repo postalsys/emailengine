@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-22 21:28+0000\n"
+"POT-Creation-Date: 2026-12-25 09:33+0000\n"
 
 #: lib/app-password-providers.js:30
 msgid ""
@@ -46,61 +46,61 @@ msgstr ""
 msgid "This setup link isn't valid or has expired. Ask for a new link to continue."
 msgstr ""
 
-#: lib/ui-routes/account-page.js:170
 #: lib/ui-routes/account-page.js:171
-#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/account-page.js:172
+#: lib/ui-routes/account-page.js:194
 #: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:172
-#: lib/ui-routes/account-page.js:194
+#: lib/ui-routes/account-page.js:173
+#: lib/ui-routes/account-page.js:195
 #: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:173
 #: lib/ui-routes/account-page.js:174
 #: lib/ui-routes/account-page.js:175
-#: lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:176
+#: lib/ui-routes/account-page.js:199
 #: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:176
 #: lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178
 #: lib/ui-routes/account-page.js:179
-#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:180
+#: lib/ui-routes/account-page.js:200
 #: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:182
 #: lib/ui-routes/account-page.js:183
 #: lib/ui-routes/account-page.js:184
 #: lib/ui-routes/account-page.js:185
 #: lib/ui-routes/account-page.js:186
 #: lib/ui-routes/account-page.js:187
 #: lib/ui-routes/account-page.js:188
-#: lib/ui-routes/account-page.js:197
-#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/account-page.js:189
+#: lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:210
 #: lib/ui-routes/admin-entities-routes.js:1245
 #: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/account-page.js:196
 #: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr ""
 
-#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/account-page.js:201
 #: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr ""
@@ -139,7 +139,7 @@ msgstr ""
 msgid "We ran into a temporary problem. Try again."
 msgstr ""
 
-#: lib/ui-routes/ai-config-routes.js:53
+#: lib/ui-routes/ai-config-routes.js:48
 msgid "Invalid API key for OpenAI"
 msgstr ""
 

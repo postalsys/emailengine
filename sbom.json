@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.98.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-ba9687dd-ccef-4d5e-b7bf-3a407a08deb6",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-b8c3b950-8ebb-482e-b33b-b9e3affb7dd3",
   "creationInfo": {
-    "created": "2026-12-22T22:27:53.752Z",
+    "created": "2026-12-25T09:33:21.971Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -1570,6 +1570,30 @@
       ]
     },
     {
+      "name": "fast-xml-parser",
+      "SPDXID": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "versionInfo": "5.12.1",
+      "packageFileName": "node_modules/@postalsys/dav-client/node_modules/fast-xml-parser",
+      "description": "Validate XML, Parse XML, Build XML without C/C++ based libraries",
+      "downloadLocation": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/fast-xml-parser@5.12.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "c11f1d3bf7f1fb3f02e5ec6e7a6d5eec128e5af8ecbb3be34bfb6f03f5eedd9d7342a246717acfcd76dc02268c829d8a8eb78444e7139269e78acadc989da161"
+        }
+      ]
+    },
+    {
       "name": "@postalsys/email-ai-tools",
       "SPDXID": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
       "versionInfo": "3.1.7",
@@ -1614,6 +1638,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "b68d621a29460585d17c1006668de80de767bbb39eb740ddf39336412ac4c85d4b31dba4931c1f70a0df9155cbecff5abeccc7c87ce8f821c72f26ad5cbac290"
+        }
+      ]
+    },
+    {
+      "name": "@zone-eu/mailsplit",
+      "SPDXID": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "versionInfo": "5.4.32",
+      "packageFileName": "node_modules/@postalsys/email-content/node_modules/@zone-eu/mailsplit",
+      "description": "Split email messages into an object stream",
+      "downloadLocation": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.32.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "(MIT OR EUPL-1.1+)",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/%40zone-eu/mailsplit@5.4.32"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "ae073baf0d112942c7c633c0e58eb039b6b39276fdbd600f9b1dbec241795a20dc43c3484072dc2f227494d60be0d79288073c2d19e0ac9a2e82ee13e419de16"
         }
       ]
     },
@@ -1738,30 +1786,6 @@
       ]
     },
     {
-      "name": "@selderee/plugin-htmlparser2",
-      "SPDXID": "SPDXRef-Package-selderee.plugin-htmlparser2-0.12.0",
-      "versionInfo": "0.12.0",
-      "packageFileName": "node_modules/@selderee/plugin-htmlparser2",
-      "description": "selderee plugin - selectors decision tree builder for htmlparser2 DOM.",
-      "downloadLocation": "https://registry.npmjs.org/@selderee/plugin-htmlparser2/-/plugin-htmlparser2-0.12.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/mxxii/selderee",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40selderee/plugin-htmlparser2@0.12.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a042e6a3203a30bf630d1315de481c31014ac547c1534c85567eb24dcb5568b4f9ca05e7c47e762374d912057d1215c90baf3fb85bc4e436a3d7fdb97345dafc"
-        }
-      ]
-    },
-    {
       "name": "@sentry/conventions",
       "SPDXID": "SPDXRef-Package-sentry.conventions-0.38.0",
       "versionInfo": "0.38.0",
@@ -1882,11 +1906,11 @@
     },
     {
       "name": "@zone-eu/mailsplit",
-      "SPDXID": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "versionInfo": "5.4.32",
+      "SPDXID": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
+      "versionInfo": "5.4.33",
       "packageFileName": "node_modules/@zone-eu/mailsplit",
       "description": "Split email messages into an object stream",
-      "downloadLocation": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.32.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.33.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "(MIT OR EUPL-1.1+)",
@@ -1894,13 +1918,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40zone-eu/mailsplit@5.4.32"
+          "referenceLocator": "pkg:npm/%40zone-eu/mailsplit@5.4.33"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "ae073baf0d112942c7c633c0e58eb039b6b39276fdbd600f9b1dbec241795a20dc43c3484072dc2f227494d60be0d79288073c2d19e0ac9a2e82ee13e419de16"
+          "checksumValue": "286e39ae53c9df9b32c8a97b9a708428891d88a139fb37394fae338f50d8e7338f3bfddc08f9fec1653c93cc68a4026807f9fa07bc3f087e26e939ad277ae03d"
         }
       ]
     },
@@ -2026,11 +2050,11 @@
     },
     {
       "name": "bullmq",
-      "SPDXID": "SPDXRef-Package-bullmq-6.9.0",
-      "versionInfo": "6.9.0",
+      "SPDXID": "SPDXRef-Package-bullmq-6.9.1",
+      "versionInfo": "6.9.1",
       "packageFileName": "node_modules/bullmq",
       "description": "Queue for messages and jobs based on Redis",
-      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.1.tgz",
       "filesAnalyzed": false,
       "homepage": "https://bullmq.io/",
       "licenseDeclared": "MIT",
@@ -2038,13 +2062,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/bullmq@6.9.0"
+          "referenceLocator": "pkg:npm/bullmq@6.9.1"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "df95cd58ba0c5d090e46efcb5e95468c7cecfd332408d683b58820dab120b8f40b8112d310862664267b8a287832b8f53d0c070eb50b111e8c56b8e72510ce2e"
+          "checksumValue": "9ece87311256b288a819bf8c019dc1f075f1652bf58e91e199fe1f1c8c887c53e8b219366e8dfaaace94a8833b24a2becb2b1c8c747144e2f92a23f95465980b"
         }
       ]
     },
@@ -2097,126 +2121,6 @@
       ]
     },
     {
-      "name": "dom-serializer",
-      "SPDXID": "SPDXRef-Package-dom-serializer-3.2.0",
-      "versionInfo": "3.2.0",
-      "packageFileName": "node_modules/css-select/node_modules/dom-serializer",
-      "description": "render domhandler DOM nodes to a string",
-      "downloadLocation": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/dom-serializer@3.2.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a92c32db00480c011c12502b748be8d9321aadf589bb22abb663453d0e3797700378476f5f14dc9a314a6fe5f0fb5af2a250133102c2b1e7159f2a539c57872a"
-        }
-      ]
-    },
-    {
-      "name": "domelementtype",
-      "SPDXID": "SPDXRef-Package-domelementtype-3.0.0",
-      "versionInfo": "3.0.0",
-      "packageFileName": "node_modules/css-select/node_modules/domelementtype",
-      "description": "all the types of nodes in htmlparser2's dom",
-      "downloadLocation": "https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/domelementtype@3.0.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "ba609089dde329b0e6563c7c8c6696eee532926e031147b2576d613f134ca369d5f79e438544e1c2ac8e203b6b79ea4fdf5865f385fb1b953d65fb16bc80773e"
-        }
-      ]
-    },
-    {
-      "name": "domhandler",
-      "SPDXID": "SPDXRef-Package-domhandler-6.0.1",
-      "versionInfo": "6.0.1",
-      "packageFileName": "node_modules/css-select/node_modules/domhandler",
-      "description": "Handler for htmlparser2 that turns pages into a dom",
-      "downloadLocation": "https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/domhandler@6.0.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "818cefb4cef666dc503b44f4e3c91de875926db18234e5307277d0d3572a209e17d8860a1451d9e662afad01137055f1b1139b66e94368a9b2fff47b4cfb6c06"
-        }
-      ]
-    },
-    {
-      "name": "domutils",
-      "SPDXID": "SPDXRef-Package-domutils-4.1.2",
-      "versionInfo": "4.1.2",
-      "packageFileName": "node_modules/css-select/node_modules/domutils",
-      "description": "Utilities for working with htmlparser2's dom",
-      "downloadLocation": "https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/domutils@4.1.2"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a1282b2a1f4a686cb102c2524e1424b268001310b51fea67b3a8e247adca62c8663883bde8be66b7bed1c1c8ec553f52c911ff0328cb395a8e44ae3d1d0f9702"
-        }
-      ]
-    },
-    {
-      "name": "entities",
-      "SPDXID": "SPDXRef-Package-entities-9.0.0",
-      "versionInfo": "9.0.0",
-      "packageFileName": "node_modules/css-select/node_modules/entities",
-      "description": "Encode & decode XML and HTML entities with ease & speed",
-      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/entities@9.0.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a0914d0c98379133f0003d5c367dbe5a652ae30168a34f67a5cdd875fd43ec40f8b264625abb0a9da2f1ca4ad35a0c8611cbac73cecfe5dc650257a897d92992"
-        }
-      ]
-    },
-    {
       "name": "css-what",
       "SPDXID": "SPDXRef-Package-css-what-8.1.0",
       "versionInfo": "8.1.0",
@@ -2265,30 +2169,6 @@
       ]
     },
     {
-      "name": "deepmerge-ts",
-      "SPDXID": "SPDXRef-Package-deepmerge-ts-8.0.3",
-      "versionInfo": "8.0.3",
-      "packageFileName": "node_modules/deepmerge-ts",
-      "description": "Deeply merge 2 or more objects respecting type information.",
-      "downloadLocation": "https://registry.npmjs.org/deepmerge-ts/-/deepmerge-ts-8.0.3.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/RebeccaStevens/deepmerge-ts#readme",
-      "licenseDeclared": "BSD-3-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/deepmerge-ts@8.0.3"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "6a42a31b22e9f93fb742b8bcff0c2f8ed425e8079015dd8c77df8dd25dd09f431fd588cce06b6bba813c66e17cfca107d5d40937dd395e11054c377dc80b85fd"
-        }
-      ]
-    },
-    {
       "name": "denque",
       "SPDXID": "SPDXRef-Package-denque-2.1.0",
       "versionInfo": "2.1.0",
@@ -2309,6 +2189,102 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "1d5404dc001bfe9c45f1f400a22aa9be0f62ddebeaba0de1a22c1a90ec99030266fbabd97a16e46176749782714be23743133deefe5a6913618fcbf9a0185e93"
+        }
+      ]
+    },
+    {
+      "name": "dom-serializer",
+      "SPDXID": "SPDXRef-Package-dom-serializer-3.2.0",
+      "versionInfo": "3.2.0",
+      "packageFileName": "node_modules/dom-serializer",
+      "description": "render domhandler DOM nodes to a string",
+      "downloadLocation": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/dom-serializer@3.2.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "a92c32db00480c011c12502b748be8d9321aadf589bb22abb663453d0e3797700378476f5f14dc9a314a6fe5f0fb5af2a250133102c2b1e7159f2a539c57872a"
+        }
+      ]
+    },
+    {
+      "name": "entities",
+      "SPDXID": "SPDXRef-Package-entities-9.0.0",
+      "versionInfo": "9.0.0",
+      "packageFileName": "node_modules/dom-serializer/node_modules/entities",
+      "description": "Encode & decode XML and HTML entities with ease & speed",
+      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/entities@9.0.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "a0914d0c98379133f0003d5c367dbe5a652ae30168a34f67a5cdd875fd43ec40f8b264625abb0a9da2f1ca4ad35a0c8611cbac73cecfe5dc650257a897d92992"
+        }
+      ]
+    },
+    {
+      "name": "domelementtype",
+      "SPDXID": "SPDXRef-Package-domelementtype-3.0.0",
+      "versionInfo": "3.0.0",
+      "packageFileName": "node_modules/domelementtype",
+      "description": "all the types of nodes in htmlparser2's dom",
+      "downloadLocation": "https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/domelementtype@3.0.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "ba609089dde329b0e6563c7c8c6696eee532926e031147b2576d613f134ca369d5f79e438544e1c2ac8e203b6b79ea4fdf5865f385fb1b953d65fb16bc80773e"
+        }
+      ]
+    },
+    {
+      "name": "domhandler",
+      "SPDXID": "SPDXRef-Package-domhandler-6.0.1",
+      "versionInfo": "6.0.1",
+      "packageFileName": "node_modules/domhandler",
+      "description": "Handler for htmlparser2 that turns pages into a dom",
+      "downloadLocation": "https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/domhandler@6.0.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "818cefb4cef666dc503b44f4e3c91de875926db18234e5307277d0d3572a209e17d8860a1451d9e662afad01137055f1b1139b66e94368a9b2fff47b4cfb6c06"
         }
       ]
     },
@@ -2337,6 +2313,30 @@
       ]
     },
     {
+      "name": "domutils",
+      "SPDXID": "SPDXRef-Package-domutils-4.1.2",
+      "versionInfo": "4.1.2",
+      "packageFileName": "node_modules/domutils",
+      "description": "Utilities for working with htmlparser2's dom",
+      "downloadLocation": "https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/domutils@4.1.2"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "a1282b2a1f4a686cb102c2524e1424b268001310b51fea67b3a8e247adca62c8663883bde8be66b7bed1c1c8ec553f52c911ff0328cb395a8e44ae3d1d0f9702"
+        }
+      ]
+    },
+    {
       "name": "encoding-japanese",
       "SPDXID": "SPDXRef-Package-encoding-japanese-2.5.0",
       "versionInfo": "2.5.0",
@@ -2361,12 +2361,36 @@
       ]
     },
     {
+      "name": "entities",
+      "SPDXID": "SPDXRef-Package-entities-8.1.0",
+      "versionInfo": "8.1.0",
+      "packageFileName": "node_modules/entities",
+      "description": "Encode & decode XML and HTML entities with ease & speed",
+      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-8.1.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/entities@8.1.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "9312fb9ac21f7d2ba1f5a68500c0fbaf1008b9344c00731e06d8075b6c94756c3bdf664d87831e86417681d8efb5d9a29246883fd6c50c324e3e5b2f9bb6afac"
+        }
+      ]
+    },
+    {
       "name": "fast-xml-builder",
-      "SPDXID": "SPDXRef-Package-fast-xml-builder-1.3.2",
-      "versionInfo": "1.3.2",
+      "SPDXID": "SPDXRef-Package-fast-xml-builder-1.3.4",
+      "versionInfo": "1.3.4",
       "packageFileName": "node_modules/fast-xml-builder",
       "description": "Build XML from JSON without C/C++ based libraries",
-      "downloadLocation": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.4.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2374,23 +2398,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/fast-xml-builder@1.3.2"
+          "referenceLocator": "pkg:npm/fast-xml-builder@1.3.4"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "397f7555295284b3c3811655eed93f610e25f2d4fbe50ce217923183c8383c56c254f8ee4d6c0dfb241f0312c9d1db9f269a6b74e77a1e533be0985ddfd4dc05"
+          "checksumValue": "04a5007bc1f8b31397a4120b0288c82ea680c909ea1ef0516a385100efa29fd4288eaff8328ab85f7afc7b6f57714fb4adbca884391f971ecae10647b41f60a6"
         }
       ]
     },
     {
       "name": "fast-xml-parser",
-      "SPDXID": "SPDXRef-Package-fast-xml-parser-5.12.1",
-      "versionInfo": "5.12.1",
+      "SPDXID": "SPDXRef-Package-fast-xml-parser-5.12.2",
+      "versionInfo": "5.12.2",
       "packageFileName": "node_modules/fast-xml-parser",
       "description": "Validate XML, Parse XML, Build XML without C/C++ based libraries",
-      "downloadLocation": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.2.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2398,13 +2422,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/fast-xml-parser@5.12.1"
+          "referenceLocator": "pkg:npm/fast-xml-parser@5.12.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c11f1d3bf7f1fb3f02e5ec6e7a6d5eec128e5af8ecbb3be34bfb6f03f5eedd9d7342a246717acfcd76dc02268c829d8a8eb78444e7139269e78acadc989da161"
+          "checksumValue": "e359bb520b2c609a432d2ff6e48e884bee04491a7741ce0c2542a14ca33f9d1c3d981bd2beefbf564c00156eeb4aba4c345f59ac4642df371931fef0b2077ae5"
         }
       ]
     },
@@ -2429,78 +2453,6 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "17fd439d418fa29391662d278be0afac28074391721001d12d2029b9858c9ab6d2c28376327ffb93e1a5dfc8099d1ef2c83664e962d7c221a877524e58d0ca1b"
-        }
-      ]
-    },
-    {
-      "name": "html-to-text",
-      "SPDXID": "SPDXRef-Package-html-to-text-10.0.1",
-      "versionInfo": "10.0.1",
-      "packageFileName": "node_modules/html-to-text",
-      "description": "Advanced html to plain text converter",
-      "downloadLocation": "https://registry.npmjs.org/html-to-text/-/html-to-text-10.0.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/html-to-text/node-html-to-text",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/html-to-text@10.0.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "1a2561448d416ad1804520a695758d0a30d3d1c5abc015a879db8ba15d1648a020695ff06be8545b2e4b8902d4b38530894ac4e7664231f04688a0fced30cfae"
-        }
-      ]
-    },
-    {
-      "name": "htmlparser2",
-      "SPDXID": "SPDXRef-Package-htmlparser2-10.1.0",
-      "versionInfo": "10.1.0",
-      "packageFileName": "node_modules/htmlparser2",
-      "description": "Fast & forgiving HTML/XML parser",
-      "downloadLocation": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-10.1.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/htmlparser2@10.1.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "55366433d196440b44a6f7a1ecc485e928e3ae935534d5497c5ba9ef14d8dd4a45b66ebb7e8cbd1c35579de2ed155b78a4ccf9919b6035cbc29e23456f586511"
-        }
-      ]
-    },
-    {
-      "name": "entities",
-      "SPDXID": "SPDXRef-Package-entities-7.0.1",
-      "versionInfo": "7.0.1",
-      "packageFileName": "node_modules/htmlparser2/node_modules/entities",
-      "description": "Encode & decode XML and HTML entities with ease & speed",
-      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-7.0.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/entities@7.0.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "4d6ae02ce1544131fdf78614ca5d724f8bb26af6399cd0799ae7dff91b566aa3550802b8d3c6f96679db34050458b4c2a6e9bdc3a6ab4fbd22d57750e1478e3c"
         }
       ]
     },
@@ -2530,11 +2482,11 @@
     },
     {
       "name": "imapflow",
-      "SPDXID": "SPDXRef-Package-imapflow-2.15.1",
-      "versionInfo": "2.15.1",
+      "SPDXID": "SPDXRef-Package-imapflow-2.15.2",
+      "versionInfo": "2.15.2",
       "packageFileName": "node_modules/imapflow",
       "description": "IMAP Client for Node",
-      "downloadLocation": "https://registry.npmjs.org/imapflow/-/imapflow-2.15.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/imapflow/-/imapflow-2.15.2.tgz",
       "filesAnalyzed": false,
       "homepage": "https://imapflow.com/",
       "licenseDeclared": "MIT",
@@ -2542,13 +2494,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/imapflow@2.15.1"
+          "referenceLocator": "pkg:npm/imapflow@2.15.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "301868bf6acd0c4acd762e96b89cab05d1170fc922f157ae4e31a542b5f72f2f2a9d8e6ead36666956e26a15caa52cd3efcdad46734a853c13c5157ffb278154"
+          "checksumValue": "187047f86a17a696c7eaf9dc76cf532917dff7903140a7f023d3990157b94106a11ff58bf955d86f88e97ed0ee2e361e64fd27bfce45268a4f631b7fccc81502"
         }
       ]
     },
@@ -2650,11 +2602,11 @@
     },
     {
       "name": "is-unsafe",
-      "SPDXID": "SPDXRef-Package-is-unsafe-2.0.3",
-      "versionInfo": "2.0.3",
+      "SPDXID": "SPDXRef-Package-is-unsafe-2.0.4",
+      "versionInfo": "2.0.4",
       "packageFileName": "node_modules/is-unsafe",
       "description": "Zero-dependency, DOM-free, pure predicate for detecting unsafe strings across HTML, XML, SVG, SQL, SHELL, and REGEX contexts",
-      "downloadLocation": "https://registry.npmjs.org/is-unsafe/-/is-unsafe-2.0.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/is-unsafe/-/is-unsafe-2.0.4.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2662,13 +2614,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/is-unsafe@2.0.3"
+          "referenceLocator": "pkg:npm/is-unsafe@2.0.4"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "6419657330823b6ebbbe07456fa4eade9bfe2e11da0a218c76bf99b2e2fe3a8a6bb8083b4bedd90ecd6f0f444f0b4b92ae48f36eb6b16868ed5f5601c633de15"
+          "checksumValue": "1fdbc0211ad3db0191c2e36edda8fd2fb45bb0c7cd4f9b456b451d9d7b3e84479d5dae808bc5a25e5a9d791b29e8a32b1f5d754be370c819581300e94a05e195"
         }
       ]
     },
@@ -2693,30 +2645,6 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "8948af029298c391a9666ab64b2e8497df63ee7a28f1049415997242daf71c2928b02fdbe70285ebf637b5e88722568cf16237f2c013dcffb9d6b07496102124"
-        }
-      ]
-    },
-    {
-      "name": "leac",
-      "SPDXID": "SPDXRef-Package-leac-0.7.0",
-      "versionInfo": "0.7.0",
-      "packageFileName": "node_modules/leac",
-      "description": "Lexer / tokenizer",
-      "downloadLocation": "https://registry.npmjs.org/leac/-/leac-0.7.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/mxxii/leac",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/leac@0.7.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a8cad97b211e92075143da3a6b834007611066bbfcdbb189767d6f9daa70489f74856441e13cd44ae9ef69c3e4c50d939cda87348d7fcd2b74865a3472b1bc27"
         }
       ]
     },
@@ -2866,11 +2794,11 @@
     },
     {
       "name": "mailparser",
-      "SPDXID": "SPDXRef-Package-mailparser-3.15.9",
-      "versionInfo": "3.15.9",
+      "SPDXID": "SPDXRef-Package-mailparser-3.15.11",
+      "versionInfo": "3.15.11",
       "packageFileName": "node_modules/mailparser",
       "description": "Parse e-mails",
-      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.9.tgz",
+      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.11.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2878,13 +2806,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/mailparser@3.15.9"
+          "referenceLocator": "pkg:npm/mailparser@3.15.11"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "5dbcd34b08a09d7f2f4df5a844b331a53030c8ccccf12afe73085f6275f2bc2723e908ba4a76e6ed0bbb380ef8a84ec292cc452e44ffe5ef468e80e55f3bb5e1"
+          "checksumValue": "d44a8fab023d881bb1b6ba22005d929351cbbfa57f7316a1715c7691418a8b9b6a759413073a39f7849aa85933837e7fb654f6f87b140a576c908e70ab3ff004"
         }
       ]
     },
@@ -3057,30 +2985,6 @@
       ]
     },
     {
-      "name": "entities",
-      "SPDXID": "SPDXRef-Package-entities-8.1.0",
-      "versionInfo": "8.1.0",
-      "packageFileName": "node_modules/node-html-parser/node_modules/entities",
-      "description": "Encode & decode XML and HTML entities with ease & speed",
-      "downloadLocation": "https://registry.npmjs.org/entities/-/entities-8.1.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "NOASSERTION",
-      "licenseDeclared": "BSD-2-Clause",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/entities@8.1.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "9312fb9ac21f7d2ba1f5a68500c0fbaf1008b9344c00731e06d8075b6c94756c3bdf664d87831e86417681d8efb5d9a29246883fd6c50c324e3e5b2f9bb6afac"
-        }
-      ]
-    },
-    {
       "name": "nth-check",
       "SPDXID": "SPDXRef-Package-nth-check-3.0.1",
       "versionInfo": "3.0.1",
@@ -3105,30 +3009,6 @@
       ]
     },
     {
-      "name": "parseley",
-      "SPDXID": "SPDXRef-Package-parseley-0.13.1",
-      "versionInfo": "0.13.1",
-      "packageFileName": "node_modules/parseley",
-      "description": "CSS selectors parser",
-      "downloadLocation": "https://registry.npmjs.org/parseley/-/parseley-0.13.1.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/mxxii/parseley",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/parseley@0.13.1"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "b8d04967399beb497aa7a5562d399ebe2ccd0069c4d31a127f59f4078ab79ed7a00cdcdc4baf0d4427010d94dcc971f1b765e104286c0aeaa3e0cfa70a1bc4fc"
-        }
-      ]
-    },
-    {
       "name": "path-expression-matcher",
       "SPDXID": "SPDXRef-Package-path-expression-matcher-1.6.2",
       "versionInfo": "1.6.2",
@@ -3149,30 +3029,6 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "7a74a56a26add3989ab27ce680dc518fcade15d8f7a6e6364293603f568f21a55f4fa9e7f480ae3e816528793c10ddb61dcc1ec2c84efa63760c66e40843ada9"
-        }
-      ]
-    },
-    {
-      "name": "peberminta",
-      "SPDXID": "SPDXRef-Package-peberminta-0.10.0",
-      "versionInfo": "0.10.0",
-      "packageFileName": "node_modules/peberminta",
-      "description": "Simple, transparent parser combinators toolkit that supports any tokens",
-      "downloadLocation": "https://registry.npmjs.org/peberminta/-/peberminta-0.10.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/mxxii/peberminta",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/peberminta@0.10.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "f3407602c53e23841d6f46403d27def54c2f1b3c24337ec8288144bdd4b70ffdcd760bf66ecb89d1b7c6d7e88460efa5ec67dde045099ae472abb79f2e044ccd"
         }
       ]
     },
@@ -3461,30 +3317,6 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "6f7ae9a532a6f53f8fb1508110e511e3a19623b7dd3acd3454a675fbd7351160da0ccbe341cead530b85c88a6b806813716a151d22ab53c1f7d591c0d9ed111c"
-        }
-      ]
-    },
-    {
-      "name": "selderee",
-      "SPDXID": "SPDXRef-Package-selderee-0.12.0",
-      "versionInfo": "0.12.0",
-      "packageFileName": "node_modules/selderee",
-      "description": "Selectors decision tree - choose matching selectors, fast",
-      "downloadLocation": "https://registry.npmjs.org/selderee/-/selderee-0.12.0.tgz",
-      "filesAnalyzed": false,
-      "homepage": "https://github.com/mxxii/selderee",
-      "licenseDeclared": "MIT",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:npm/selderee@0.12.0"
-        }
-      ],
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "6f560c877f831d9a79f432e76b7a95c10e623a56bf9eb23a98b04d5b4d97c54efb337d38e837fa54b928689c85cf6d15b06206e64929f852b4920e0ae079d417"
         }
       ]
     },
@@ -4057,7 +3889,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4067,12 +3899,12 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-bullmq-6.9.0",
+      "spdxElementId": "SPDXRef-Package-bullmq-6.9.1",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "spdxElementId": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4087,7 +3919,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-imapflow-2.15.1",
+      "spdxElementId": "SPDXRef-Package-imapflow-2.15.2",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4127,7 +3959,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-mailparser-3.15.9",
+      "spdxElementId": "SPDXRef-Package-mailparser-3.15.11",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5087,6 +4919,36 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-nodable.entities-3.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-fast-xml-builder-1.3.4",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-is-unsafe-2.0.4",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-path-expression-matcher-1.6.2",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-strnum-2.5.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-xml-naming-0.3.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-postalsys.email-text-tools-3.2.3",
       "relatedSpdxElement": "SPDXRef-Package-postalsys.email-ai-tools-3.1.7",
       "relationshipType": "DEPENDENCY_OF"
@@ -5119,6 +4981,21 @@
     {
       "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.22",
       "relatedSpdxElement": "SPDXRef-Package-postalsys.email-content-0.1.27",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5165,11 +5042,6 @@
       "spdxElementId": "SPDXRef-Package-tdigest-0.1.3",
       "relatedSpdxElement": "SPDXRef-Package-prometheus-io.client-0.16.1",
       "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-selderee-0.12.0",
-      "relatedSpdxElement": "SPDXRef-Package-selderee.plugin-htmlparser2-0.12.0",
-      "relationshipType": "PREREQUISITE_FOR"
     },
     {
       "spdxElementId": "SPDXRef-Package-sentry.conventions-0.38.0",
@@ -5228,17 +5100,17 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5268,32 +5140,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cron-parser-5.10.7",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpackr-2.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-abort-controller-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.0",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5347,6 +5219,11 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-types.trusted-types-2.0.7",
+      "relatedSpdxElement": "SPDXRef-Package-dompurify-3.5.2",
+      "relationshipType": "OPTIONAL_DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-dom-serializer-3.2.0",
       "relatedSpdxElement": "SPDXRef-Package-domutils-4.1.2",
       "relationshipType": "DEPENDENCY_OF"
@@ -5362,108 +5239,78 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.trusted-types-2.0.7",
-      "relatedSpdxElement": "SPDXRef-Package-dompurify-3.5.2",
-      "relationshipType": "OPTIONAL_DEPENDENCY_OF"
-    },
-    {
       "spdxElementId": "SPDXRef-Package-path-expression-matcher-1.6.2",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-builder-1.3.2",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-builder-1.3.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xml-naming-0.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-builder-1.3.2",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-builder-1.3.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nodable.entities-3.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-fast-xml-builder-1.3.2",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "spdxElementId": "SPDXRef-Package-fast-xml-builder-1.3.4",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-is-unsafe-2.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "spdxElementId": "SPDXRef-Package-is-unsafe-2.0.4",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-path-expression-matcher-1.6.2",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-strnum-2.5.1",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xml-naming-0.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.1",
+      "relatedSpdxElement": "SPDXRef-Package-fast-xml-parser-5.12.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-selderee.plugin-htmlparser2-0.12.0",
-      "relatedSpdxElement": "SPDXRef-Package-html-to-text-10.0.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-deepmerge-ts-8.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-html-to-text-10.0.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-htmlparser2-10.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-html-to-text-10.0.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-selderee-0.12.0",
-      "relatedSpdxElement": "SPDXRef-Package-html-to-text-10.0.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-entities-7.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-htmlparser2-10.1.0",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-encoding-japanese-2.5.0",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-pino-10.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-socks-2.8.11",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.1",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5547,38 +5394,28 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.32",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
+      "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-html-to-text-10.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-htmlparser2-10.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.9",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5609,16 +5446,6 @@
     {
       "spdxElementId": "SPDXRef-Package-boolbase-2.0.0",
       "relatedSpdxElement": "SPDXRef-Package-nth-check-3.0.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-leac-0.7.0",
-      "relatedSpdxElement": "SPDXRef-Package-parseley-0.13.1",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-peberminta-0.10.0",
-      "relatedSpdxElement": "SPDXRef-Package-parseley-0.13.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5669,11 +5496,6 @@
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
       "relatedSpdxElement": "SPDXRef-Package-pvtsutils-1.3.6",
-      "relationshipType": "DEPENDENCY_OF"
-    },
-    {
-      "spdxElementId": "SPDXRef-Package-parseley-0.13.1",
-      "relatedSpdxElement": "SPDXRef-Package-selderee-0.12.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
