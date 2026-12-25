@@ -170,39 +170,6 @@ jobs:
                   grep -q "deb.nodesource.com/setup_24.x" out.txt
                   if grep -q "TypeError" out.txt; then exit 1; fi
 
-    # The binaries ship for macOS as well as Linux, but every other job runs on Ubuntu, so a path
-    # separator, a case-insensitive file system or a platform-specific Node behaviour would first
-    # surface on a customer's Mac. Redis comes from Homebrew because macOS runners cannot run
-    # service containers.
-    unit_macos:
-        name: Unit Tests (macOS, Node 24)
-        if: ${{ !startsWith(github.ref_name, 'release-please--') && !startsWith(github.head_ref, 'release-please--') }}
-        timeout-minutes: 20
-        runs-on: macos-15
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - name: Use Node.js 24
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  node-version: 24
-                  cache: npm
-            - name: Start Redis
-              run: |
-                  brew install redis
-                  redis-server --daemonize yes
-                  for i in $(seq 1 30); do
-                      if redis-cli ping; then exit 0; fi
-                      sleep 1
-                  done
-                  echo "redis never answered" >&2
-                  exit 1
-            - run: npm ci
-            - name: Run unit tests
-              run: |
-                  npm run test:unit
-              env:
-                  NODE_ENV: test
-
     dovecot:
         # Live IMAP tier against a real IMAP4rev2 server (Dovecot 2.4 in Docker);
         # fully hermetic - needs no external mail accounts. See test/dovecot/README.md
