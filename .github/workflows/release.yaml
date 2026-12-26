@@ -16,8 +16,9 @@ name: Manage Release
 # same commit, and the npm and Docker jobs need it, so a release whose tests are red or were
 # cancelled never reaches a registry. When the tests fail, fix or re-run them and then use
 # "Re-run failed jobs" here: the tests job reads the latest attempt of the test run, so the
-# publish jobs go ahead once it is green. The release stays a draft until upload.sh publishes it,
-# as before.
+# publish jobs go ahead once it is green. binaries.yml then builds, signs and boot-tests the binaries
+# and uploads them to the draft, and the last job publishes the release. When any of them fails the
+# release stays a draft, which nobody else sees, and "Re-run failed jobs" continues it.
 #
 # Waiting in a job, rather than triggering this workflow with workflow_run, keeps the release
 # PR updated on every push and keeps the npm job in a push-triggered run of this file, which is
@@ -40,8 +41,8 @@ jobs:
             # `release-type` input here - the two are mutually exclusive, and only the config
             # file can set `draft`, which the action exposes no input for. The release is drafted
             # so users never see a version whose binaries do not exist yet, and `force-tag-creation`
-            # makes the tag anyway: GitHub withholds the tag for a draft, and upload.sh builds
-            # from the tag (falling back to HEAD behind an interactive prompt without it).
+            # makes the tag anyway: GitHub withholds the tag for a draft, and the npm and Docker
+            # versions are out before the draft is published.
             - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
               id: release
 
@@ -75,11 +76,8 @@ jobs:
         # release is a draft - `release_created` reports the release object, not its visibility.
         #
         # Deliberately NOT deferred until the draft is published. Doing that would mean waiting
-        # on a `release` event, and that event only exists because upload.sh publishes with a
-        # real user's credentials: draft releases raise no event, and one raised inside Actions
-        # by GITHUB_TOKEN never triggers a workflow. Several conditions all having to hold for a
-        # publish to happen makes the failure mode a silent non-publication, discovered late.
-        # Publishing here is one workflow run with nothing to choreograph.
+        # on a `release` event, which does not exist: draft releases raise no event, and one raised
+        # inside Actions by GITHUB_TOKEN, as the publish_release job does, never triggers a workflow.
         #
         # Publishing before the binaries exist is not shipping something broken: the npm package
         # is the Node source and works on its own - it does not carry the pkg binaries, so it
@@ -96,7 +94,7 @@ jobs:
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: 24
-                  registry-url: "https://registry.npmjs.org"
+                  registry-url: 'https://registry.npmjs.org'
                   # No dependency cache in the job that holds the publishing identity: a poisoned
                   # cache entry would run next to it
                   package-manager-cache: false
@@ -266,3 +264,42 @@ jobs:
                           -t "${image}:v${MAJOR}" \
                           $(printf "${image}@sha256:%s " *)
                   done
+
+    binaries:
+        name: Binaries
+        needs: [release_please, tests]
+        if: needs.release_please.outputs.release_created
+        uses: ./.github/workflows/binaries.yml
+        permissions:
+            # uploading to the draft release
+            contents: write
+            # the identity Azure signs the Windows binary for
+            id-token: write
+        # Without this the secrets of the release-signing environment are empty in there
+        secrets: inherit
+        with:
+            sign: true
+            release: v${{ needs.release_please.outputs.major }}.${{ needs.release_please.outputs.minor }}.${{ needs.release_please.outputs.patch }}
+
+    # Last, so that "latest" never names a version that is missing from npm, Docker or the downloads
+    publish_release:
+        name: Publish the release
+        runs-on: ubuntu-24.04
+        needs: [release_please, publish, publish_docker_manifest, binaries]
+        if: needs.release_please.outputs.release_created
+        timeout-minutes: 10
+        permissions:
+            contents: write
+        steps:
+            - name: Check the uploaded files and publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  TAG: v${{ needs.release_please.outputs.major }}.${{ needs.release_please.outputs.minor }}.${{ needs.release_please.outputs.patch }}
+              run: |
+                  gh release download "$TAG" --pattern hashes.txt
+                  sed -n 's/^SHA2-256(\(.*\))= \([0-9a-f]*\)$/\1 sha256:\2/p' hashes.txt | sort >signed.txt
+                  gh release view "$TAG" --json assets --jq '.assets[] | select(.name != "hashes.txt") | "\(.name) \(.digest)"' | sort >uploaded.txt
+                  [ -s signed.txt ]
+                  diff signed.txt uploaded.txt || { echo "::error::The files on the release are not the ones in hashes.txt"; exit 1; }
+                  gh release edit "$TAG" --draft=false --latest

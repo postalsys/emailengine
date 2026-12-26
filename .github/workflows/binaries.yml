@@ -1,0 +1,297 @@
+name: Release Binaries
+
+# Builds, signs and boot-tests the release assets that are not npm or Docker: the macOS installer,
+# the Windows and Linux binaries, the bundled source, swagger.json and the signed hashes.txt.
+#
+# The jobs are split by what they may touch. The build jobs run code from npm and see no secret.
+# The signing jobs see the credentials of the "release-signing" environment, each only its own, and
+# run nothing from npm. The upload job is the only one that can write to the repository and has
+# neither. `sign: false` builds and boot-tests without needing any credential.
+#
+# A caller has to say `secrets: inherit`, or the environment's secrets are empty here. Each job still
+# gets only the ones it names.
+on:
+    workflow_call:
+        inputs:
+            sign:
+                description: Sign and notarize, needs the release-signing environment
+                type: boolean
+                default: false
+            release:
+                description: Tag of the existing draft release to upload to, empty uploads nothing
+                type: string
+                default: ''
+    workflow_dispatch:
+        inputs:
+            sign:
+                description: Sign and notarize
+                type: boolean
+                default: false
+            release:
+                description: Tag of the existing draft release to upload to, empty uploads nothing
+                type: string
+                default: ''
+
+permissions: {}
+
+env:
+    # The installed command, which the release files are named after
+    APP: emailengine
+    # Move it together with the pkg version in test.yml
+    PKG_VERSION: 6.27.0
+
+jobs:
+    source:
+        name: Source and API document
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        services:
+            redis:
+                image: redis:8.2.10-alpine
+                options: >-
+                    --health-cmd "redis-cli ping"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+                ports:
+                    - 6379:6379
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            # No dependency cache in any job here: a poisoned entry would end up in a release
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - run: .github/release/build-source.sh
+              env:
+                  EENGINE_REDIS: redis://127.0.0.1:6379/15
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: source
+                  path: out/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    build:
+        name: Build ${{ matrix.target }}
+        needs: source
+        runs-on: ${{ matrix.runner }}
+        timeout-minutes: 40
+        permissions:
+            contents: read
+        strategy:
+            matrix:
+                include:
+                    - target: linux-x64
+                      runner: ubuntu-24.04
+                    - target: win-x64
+                      runner: ubuntu-24.04
+                    # Blacksmith is for building only. GitHub's own arm64 Macs are often all
+                    # taken, and it drops a job that no runner takes in 15 minutes
+                    - target: macos-arm64
+                      runner: blacksmith-6vcpu-macos-26
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  sparse-checkout: .github/release
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: source
+                  path: source
+            - run: .github/release/build-binary.sh "$TARGET"
+              env:
+                  TARGET: ${{ matrix.target }}
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: unsigned-${{ matrix.target }}
+                  path: out/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    sign_macos:
+        name: Sign and notarize macOS arm64
+        needs: build
+        if: inputs.sign
+        # Signing works on either architecture, and GitHub has more Intel Macs free. The jobs that see
+        # a credential stay on GitHub's own runners
+        runs-on: macos-26-intel
+        timeout-minutes: 50
+        environment: release-signing
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: unsigned-macos-arm64
+                  path: in
+            - run: .github/release/sign-macos.sh "in/$APP-macos-arm64" "out/$APP-arm.pkg"
+              env:
+                  MAC_APP_P12: ${{ secrets.MAC_APP_P12 }}
+                  MAC_APP_P12_PASSWORD: ${{ secrets.MAC_APP_P12_PASSWORD }}
+                  MAC_INSTALLER_P12: ${{ secrets.MAC_INSTALLER_P12 }}
+                  MAC_INSTALLER_P12_PASSWORD: ${{ secrets.MAC_INSTALLER_P12_PASSWORD }}
+                  NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+                  NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+                  NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: signed-macos-arm64
+                  path: out/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    sign_windows:
+        name: Sign Windows x64
+        needs: build
+        if: inputs.sign
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        environment: release-signing
+        permissions:
+            contents: read
+            # Azure trusts this job's GitHub identity, there is no stored Azure secret
+            id-token: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: unsigned-win-x64
+                  path: in
+            - run: .github/release/sign-windows.sh "in/$APP-win-x64.exe" "out/$APP.exe"
+              env:
+                  AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+                  AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+                  SIGN_WIN_ACCOUNT: ${{ vars.SIGN_WIN_ACCOUNT }}
+                  SIGN_WIN_PROFILE: ${{ vars.SIGN_WIN_PROFILE }}
+                  SIGN_WIN_ENDPOINT: ${{ vars.SIGN_WIN_ENDPOINT }}
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: signed-win-x64
+                  path: out/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    # What users get is what is started here: the signed files when there are any
+    boot_test:
+        name: Boot test ${{ matrix.target }}
+        needs: [build, sign_macos, sign_windows]
+        # Spelled out because the signing jobs may be skipped, but a dropped one counts as cancelled,
+        # which !failure() lets through
+        if: >-
+            ${{ !cancelled() && needs.build.result == 'success' &&
+            (!inputs.sign || (needs.sign_macos.result == 'success' && needs.sign_windows.result == 'success')) }}
+        runs-on: ${{ matrix.runner }}
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - target: linux-x64
+                      runner: ubuntu-24.04
+                    - target: win-x64
+                      runner: windows-2025
+                    - target: macos-arm64
+                      runner: macos-26
+        defaults:
+            run:
+                shell: bash
+        env:
+            SIGNED: ${{ inputs.sign && matrix.target != 'linux-x64' }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: ${{ env.SIGNED == 'true' && 'signed' || 'unsigned' }}-${{ matrix.target }}
+                  path: in
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: source
+                  path: source
+            - name: Check the Windows signature
+              if: env.SIGNED == 'true' && matrix.target == 'win-x64'
+              shell: pwsh
+              run: |
+                  $sig = Get-AuthenticodeSignature "in/$env:APP.exe"
+                  $sig | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+                  if ($sig.Status -ne 'Valid') { throw 'The signature is not valid' }
+                  if ($sig.SignerCertificate.Subject -notmatch 'Postal Systems') { throw 'Signed by somebody else' }
+                  if (-not $sig.TimeStamperCertificate) { throw 'The signature has no timestamp' }
+            - run: .github/release/boot-test.sh "$TARGET"
+              env:
+                  TARGET: ${{ matrix.target }}
+
+    hashes:
+        name: Sign hashes.txt
+        needs: [source, build, sign_macos, sign_windows, boot_test]
+        if: inputs.sign
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        environment: release-signing
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  sparse-checkout: .github/release
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  path: artifacts
+            - run: .github/release/sign-hashes.sh artifacts out
+              env:
+                  GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+                  GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: release
+                  path: out/
+                  if-no-files-found: error
+                  retention-days: 7
+
+    upload:
+        name: Upload to the draft release
+        needs: hashes
+        if: inputs.sign && inputs.release != ''
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: release
+                  path: release
+            - name: Upload
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  TAG: ${{ inputs.release }}
+              run: |
+                  version=$(cat release/version.txt)
+                  case "$TAG" in
+                      v*) [ "$TAG" = "v$version" ] || { echo "::error::Built $version, not $TAG"; exit 1; } ;;
+                  esac
+                  # Only a draft: the files of a published release are never replaced
+                  if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != true ]; then
+                      echo "::error::$TAG is not a draft release"
+                      exit 1
+                  fi
+                  gh release upload "$TAG" release/* --clobber

@@ -52,15 +52,17 @@ Which new emails go to the AI provider is decided by the code-free `openAiPrePro
 
 ## Releases
 
-Releases are drafted, not published, by `release-please` (`release-please-config.json`, manifest mode - the `draft` option has no action input, which is why the config file exists). The binaries are built, signed and notarized outside CI by `upload.sh` (in the separate `../emailengine-api` checkout), which uploads them to the draft and then publishes it. Nobody can reach a version whose binaries do not exist yet.
+Releases are drafted, not published, by `release-please` (`release-please-config.json`, manifest mode - the `draft` option has no action input, which is why the config file exists). Merging the release PR is the only manual step: `release.yaml` publishes npm and Docker, `binaries.yml` builds, signs, notarizes and boot-tests the binaries and uploads them to the draft, and the `publish_release` job publishes it once all of that passed. Nobody can reach a version whose binaries do not exist yet. When a job fails the release stays a draft, and "Re-run failed jobs" continues it. `upload.sh` in the separate `../emailengine-api` checkout does the same from the release Mac and is the fallback for when Actions can not.
+
+In `binaries.yml` the jobs are split by what they may touch, and this must stay so: a job that names a secret of the `release-signing` environment, or asks for `id-token`, runs nothing from npm and stays on a GitHub-hosted runner, and the jobs that run npm code see no secret. `test/release-workflow-guardrail-test.js` checks it. The environment admits only `master`; `setup-github-signing.sh` in `../emailengine-api` fills it. The scripts in `.github/release/` are shared with the other repositories that ship pkg binaries (mailauth, pubface, eml-lint, pending-dns): apart from `boot-test.sh` they are the same files, so change them together.
 
 Three settings in that config are load-bearing, and none of them are cosmetic:
 
-- `include-component-in-tag: false` - it defaults to TRUE, which would tag releases `emailengine-app-v2.77.0` instead of `v2.77.0` and break `upload.sh`, every download URL and the whole tag history.
-- `force-tag-creation: true` - GitHub withholds the tag for a draft release, and `upload.sh` builds from the tag (falling back to HEAD behind an interactive prompt without it).
+- `include-component-in-tag: false` - it defaults to TRUE, which would tag releases `emailengine-app-v2.77.0` instead of `v2.77.0` and break the upload to the release, every download URL and the whole tag history.
+- `force-tag-creation: true` - GitHub withholds the tag for a draft release, while npm and Docker already have the version, and `upload.sh` builds from the tag.
 - `draft: true` - what makes the whole flow work.
 
-npm publishes when release-please creates the release, not when the draft is later published - `release_created` reports the release object regardless of its visibility. Deferring it to a `release` event was considered and rejected: draft releases raise no event, and one raised inside Actions by `GITHUB_TOKEN` never triggers a workflow, so such a job would fire only because `upload.sh` publishes with a real user's credentials. Too many conditions, and the failure mode is a silent non-publication. Publishing early is safe because the npm package is the Node source and does not carry the binaries.
+npm publishes when release-please creates the release, not when the draft is later published - `release_created` reports the release object regardless of its visibility. Deferring it to a `release` event was considered and rejected: draft releases raise no event, and one raised inside Actions by `GITHUB_TOKEN` never triggers a workflow, so such a job would never fire. Publishing early is safe because the npm package is the Node source and does not carry the binaries.
 
 The npm job must stay in `.github/workflows/release.yaml`: npm trusted publishing (OIDC, which is why no npm token secret exists) is bound to the repository AND the workflow filename.
 
@@ -172,7 +174,7 @@ A license signed with `limits-key-1` (the fourth key in `LICENSE_VERIFY_KEYS` an
 
 ## Pure JavaScript only
 
-EmailEngine ships as a single-file binary for Linux x64, macOS (x64 and arm64) and Windows x64 - the `pkg.targets` list in `package.json`, which the release assets match - and it also runs from npm on whatever Node the operator already has. Two rules follow from that, and neither has an exception:
+EmailEngine ships as a single-file binary for Linux x64, macOS arm64 and Windows x64 - the `pkg.targets` list in `package.json`, which the release assets match - and it also runs from npm on whatever Node the operator already has. Two rules follow from that, and neither has an exception:
 
 - **No compiled dependencies.** Never add a package with a native addon, a `node-gyp` build step, prebuilt binaries or a WASM blob, and never write one. Everything must be pure JavaScript that `pkg` can bundle and that runs unchanged on every target. When a task seems to need one (cryptography, image handling, parsing), it is done with Node's own built-in modules instead: `crypto` generates keys and signs, and `lib/tls/self-signed.js` builds an X.509 certificate out of `crypto` plus a small DER writer for exactly this reason. The one form of WASM that is fine is WASM inlined into a package's JavaScript that runs on every target unchanged, as undici does with its llhttp parser (the same parser Node.js core embeds): nothing is compiled at install time and no separate `.wasm` or `.node` file has to ship. A separately shipped `.wasm`/`.node` artifact or a platform-specific optional package is still out.
 - **No shelling out.** Never invoke a CLI tool at runtime (`openssl`, `dig`, `curl`, `sh`, ...). None of them is guaranteed to exist on a customer's machine, several do not exist on Windows at all, and a `pkg` binary carries no shell of its own. Do the work in JavaScript. This applies to tests as well: a test that shells out to `openssl` fails on the platforms that matter most.

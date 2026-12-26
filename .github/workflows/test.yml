@@ -275,9 +275,9 @@ jobs:
                   cache: npm
 
             # Pinned, so a bundler release cannot turn this job red without a diff to look at. Move
-            # it together with the pkg the release machine builds with.
+            # it together with PKG_VERSION in binaries.yml, which builds the releases.
             - name: Install pkg
-              run: npm install -g @yao-pkg/pkg@6.23.0
+              run: npm install -g @yao-pkg/pkg@6.27.0
 
             # The real production tree rather than a dev install. That distinction matters: the
             # empty-ESM-file failure only exists under `npm ci --omit=dev`, and
@@ -343,7 +343,7 @@ jobs:
                   cache: npm
 
             - name: Install pkg
-              run: npm install -g @yao-pkg/pkg@6.23.0
+              run: npm install -g @yao-pkg/pkg@6.27.0
 
             - name: Build the production source tree
               run: |
