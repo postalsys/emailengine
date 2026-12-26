@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.98.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-861a2e51-853b-40ce-8e69-210797d370fa",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-381d64f3-984e-4391-a13b-972ce52aa62b",
   "creationInfo": {
-    "created": "2026-12-25T12:10:10.635Z",
+    "created": "2026-12-26T02:00:53.034Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -2002,11 +2002,11 @@
     },
     {
       "name": "bullmq",
-      "SPDXID": "SPDXRef-Package-bullmq-6.9.1",
-      "versionInfo": "6.9.1",
+      "SPDXID": "SPDXRef-Package-bullmq-6.9.2",
+      "versionInfo": "6.9.2",
       "packageFileName": "node_modules/bullmq",
       "description": "Queue for messages and jobs based on Redis",
-      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.2.tgz",
       "filesAnalyzed": false,
       "homepage": "https://bullmq.io/",
       "licenseDeclared": "MIT",
@@ -2014,13 +2014,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/bullmq@6.9.1"
+          "referenceLocator": "pkg:npm/bullmq@6.9.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "9ece87311256b288a819bf8c019dc1f075f1652bf58e91e199fe1f1c8c887c53e8b219366e8dfaaace94a8833b24a2becb2b1c8c747144e2f92a23f95465980b"
+          "checksumValue": "8d97a03c14137db9783aa16a69c3b4abb16429bf64a0f82d77878048064517c9099d607dff69692fa90a7d966f91a82a529e8c08677a5b56cd73a86fb3044f52"
         }
       ]
     },
@@ -2746,11 +2746,11 @@
     },
     {
       "name": "mailparser",
-      "SPDXID": "SPDXRef-Package-mailparser-3.15.12",
-      "versionInfo": "3.15.12",
+      "SPDXID": "SPDXRef-Package-mailparser-3.15.13",
+      "versionInfo": "3.15.13",
       "packageFileName": "node_modules/mailparser",
       "description": "Parse e-mails",
-      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.12.tgz",
+      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.13.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2758,13 +2758,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/mailparser@3.15.12"
+          "referenceLocator": "pkg:npm/mailparser@3.15.13"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "230cb664af430d19e1cefab4cead06da42b2782bac17b0887fcfb7e77eaba81ccbf35675061777c8551f12034f42d44fb4d1a9c78d90bec71f080f5126d112a7"
+          "checksumValue": "da5f3ccdaaa83f9ab251a22026ca9168285f4c06ef0aa0ea51baf4fc92eb1f78e6dbf9b46700ce694a5c69b76109231858066d53f8509af537abfa4bc3161369"
         }
       ]
     },
@@ -3851,7 +3851,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-bullmq-6.9.1",
+      "spdxElementId": "SPDXRef-Package-bullmq-6.9.2",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -3911,7 +3911,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-mailparser-3.15.12",
+      "spdxElementId": "SPDXRef-Package-mailparser-3.15.13",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5047,32 +5047,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cron-parser-5.10.7",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpackr-2.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-abort-controller-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.1",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5302,27 +5302,27 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.12",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
