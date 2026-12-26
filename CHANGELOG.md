@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.99.0](https://github.com/postalsys/emailengine/compare/v2.98.0...v2.99.0) (2026-12-26)
+
+
+### Features
+
+* check what a webhook route filter or the AI processing filter selects ([8c9ebee](https://github.com/postalsys/emailengine/commit/8c9ebee1cf9e29bd69de0aaf56344678d2d131a7))
+* let an access token move the global webhook target to an allowed host ([e4ba851](https://github.com/postalsys/emailengine/commit/e4ba8513d1bdb33c0a52810f49f8ed86a84de87b))
+* list queued webhook deliveries, and test the global webhook target over MCP ([260ff7d](https://github.com/postalsys/emailengine/commit/260ff7df57690c0dcf7dac7e71cb780decf54d77))
+* report the health of the instance ([7c773fd](https://github.com/postalsys/emailengine/commit/7c773fd207ab2f2ea102f14d93f8c83a43183f81))
+
+
+### Bug Fixes
+
+* correct the MCP tool descriptions and tell agents where a person does the rest ([be7f21e](https://github.com/postalsys/emailengine/commit/be7f21e5ea155f220e044b1fc15af9ba19e88047))
+* detect new mail reliably on Coremail servers (126.com, 163.com, 188.com) ([d617993](https://github.com/postalsys/emailengine/commit/d617993cf958f3c7f403746db8542ef20ddf65c5))
+* hosted form tells which password more mail providers want ([f4094a7](https://github.com/postalsys/emailengine/commit/f4094a7e98868b2dd36b3b72fbb8a515109ced71))
+* plainer wording on the hosted account setup form, in every language ([04b6462](https://github.com/postalsys/emailengine/commit/04b6462e3cc419981a07a9b0f3ce79fa7daa7088))
+* stop shipping a binary for Intel Macs ([a80ca7b](https://github.com/postalsys/emailengine/commit/a80ca7b072ead332676c8d81c447f53002852e4d))
+* update dependencies ([583162d](https://github.com/postalsys/emailengine/commit/583162d8183fe03d9feb0e9ede801dc5ae454a74))
+* update dependencies, with the domutils fix for CVE-2026-145164 and CVE-2026-145165 ([209dddc](https://github.com/postalsys/emailengine/commit/209dddcdf1afddfa4f0537737a8264dc5f878779))
+* update dependencies, with the nodemailer fix for GHSA-6jq5-7362-344c ([1b2cfd1](https://github.com/postalsys/emailengine/commit/1b2cfd1574d548bf710e6f5950b9939788c3ba1f))
+* update dependencies, with the nodemailer fixes for GHSA-7pv9-32cg-2c45 and GHSA-hx48-g5f7-gf47 ([2f0eec7](https://github.com/postalsys/emailengine/commit/2f0eec743ef00e8b3f3a3e1402fc7c3df496922b))
+* update dependencies, with the parse5 fix for CVE-2026-133245 ([bdf9ea8](https://github.com/postalsys/emailengine/commit/bdf9ea8265d99679196009fd953a3c3dd76d4525))
+* update nodemailer to 11 and refuse addresses that can not be used ([c8b963e](https://github.com/postalsys/emailengine/commit/c8b963e76ee28a8c968cd3e62d9a24059c731801))
+
 ## [2.98.0](https://github.com/postalsys/emailengine/compare/v2.97.0...v2.98.0) (2026-12-21)
 
 
