@@ -45,6 +45,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 ## Requirements
 
 -   **Node.js** - 22.19 or newer (only when running from source or from npm; the prebuilt binaries and the Docker image bundle their own runtime)
+-   **Platform** - prebuilt binaries are published for Linux x64, Windows x64 and macOS on Apple silicon. Everywhere else, run EmailEngine from npm or with Docker
 -   **Redis** - any version
 
 > [!IMPORTANT]
