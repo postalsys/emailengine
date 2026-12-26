@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app@2.98.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-381d64f3-984e-4391-a13b-972ce52aa62b",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-2.98.0-8b43458d-436e-4bb0-b283-73e2d9568e9a",
   "creationInfo": {
-    "created": "2026-12-26T02:00:53.034Z",
+    "created": "2026-12-26T10:34:20.338Z",
     "creators": [
       "Tool: npm/cli-11.19.0"
     ]
@@ -2746,11 +2746,11 @@
     },
     {
       "name": "mailparser",
-      "SPDXID": "SPDXRef-Package-mailparser-3.15.13",
-      "versionInfo": "3.15.13",
+      "SPDXID": "SPDXRef-Package-mailparser-3.15.14",
+      "versionInfo": "3.15.14",
       "packageFileName": "node_modules/mailparser",
       "description": "Parse e-mails",
-      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.13.tgz",
+      "downloadLocation": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.14.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2758,13 +2758,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/mailparser@3.15.13"
+          "referenceLocator": "pkg:npm/mailparser@3.15.14"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "da5f3ccdaaa83f9ab251a22026ca9168285f4c06ef0aa0ea51baf4fc92eb1f78e6dbf9b46700ce694a5c69b76109231858066d53f8509af537abfa4bc3161369"
+          "checksumValue": "1e2a8dd1b65d87e7528dc3ce30898b3069505b96303d3d9a5d3019ceb635a49ceefb54b955ac07124ba79f0cf78735b40717eb4f1ade71b8f90609e98724363a"
         }
       ]
     },
@@ -3911,7 +3911,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-mailparser-3.15.13",
+      "spdxElementId": "SPDXRef-Package-mailparser-3.15.14",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app-2.98.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5302,27 +5302,27 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.33",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.14",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.14",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.5",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.14",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-linkify-it-6.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.14",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
-      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.13",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.14",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
