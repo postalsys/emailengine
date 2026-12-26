@@ -68,6 +68,10 @@ plutil -create xml1 "$work/product.plist"
 plutil -insert arch -json '["arm64"]' "$work/product.plist"
 productbuild --synthesize --product "$work/product.plist" --package "$work/$APP.pkg" "$work/distribution.xml"
 grep -q 'hostArchitectures="arm64"' "$work/distribution.xml" || fail "The installer does not name its architecture"
+# The name in the window and the messages of the installer, which are blank without it
+title=$(jq -r '.productTitle // .name' package.json)
+sed -i '' "s|<options |<title>${title##*/}</title><options |" "$work/distribution.xml"
+grep -qF "<title>${title##*/}</title>" "$work/distribution.xml" || fail "The installer has no title"
 productbuild --distribution "$work/distribution.xml" --package-path "$work" --version "$version" \
     --keychain "$keychain" --sign "$installer" --timestamp "$pkg"
 
