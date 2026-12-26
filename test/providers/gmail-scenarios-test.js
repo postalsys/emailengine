@@ -11,11 +11,11 @@
 require('../../lib/load-env').loadEnvFile();
 
 const config = require('@zone-eu/wild-config');
-const testConfig = require('./test-config');
+const testConfig = require('../integration/test-config');
 const supertest = require('supertest');
 const test = require('node:test');
 const assert = require('node:assert').strict;
-const { skipUnlessEnv } = require('./helpers');
+const { skipUnlessEnv } = require('../integration/helpers');
 const { steps } = require('./pim-scenarios');
 
 const accessToken = '2aa97ad0456d6624a55d30780aa2ff61bfb7edc6fa00935b40814b271e718660';

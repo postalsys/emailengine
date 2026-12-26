@@ -6,6 +6,8 @@
 //   node test/run-tests.js unit         flush Redis, then run test/*-test.js in parallel
 //   node test/run-tests.js integration  flush Redis, boot a live server, then run
 //                                       test/integration/*-test.js serially against it
+//   node test/run-tests.js providers    the same for test/providers/*-test.js, against live Gmail and
+//                                       Microsoft 365 accounts whose credentials only CI has
 //   node test/run-tests.js dovecot      the same for test/dovecot/*-test.js, with the SMTP server
 //                                       and IMAP proxy enabled; called by
 //                                       test/dovecot/run-dovecot-tests.sh once the container is up
@@ -79,13 +81,23 @@ const TIERS = {
         // last failed whenever the live providers were slow. This halves the time on one server
         restartBefore: 'mcp-test.js',
         // Presence of this field is what makes the tier boot a server
+        serverEnv: {}
+    },
+    providers: {
+        dir: 'test/providers',
+        // Serial for the same reason, and because the files share the provider mailboxes
+        args: ['--test-concurrency=1'],
+        stallTimeout: TEST_TIMEOUT + 60000,
+        // As for the integration tier: half of it on each server, well below ten minutes even when a
+        // provider is slow
+        restartBefore: 'outlook-account-test.js',
         serverEnv: {
             // Short Gmail fallback-poll interval so gmail-polling-test can exercise the poller
-            // quickly. Harmless for push-based Gmail accounts in api-test: notifications keep
+            // quickly. Harmless for the push-based accounts of gmail-accounts-test: notifications keep
             // resetting the timer, and a stray fallback sync is coalesced/idempotent.
             EENGINE_GMAIL_FALLBACK_POLL_INTERVAL: '15000',
             // The same for the Graph periodic recovery pass and outlook-polling-test. A pass that
-            // finds a message api-test's Outlook account already saw does not announce it again
+            // finds a message outlook-account-test's account already saw does not announce it again
             EENGINE_OUTLOOK_FALLBACK_POLL_INTERVAL: '15000'
         }
     },

@@ -45,7 +45,8 @@ async function waitForCondition(checkFn, { interval = 1000, timeout = 90000, mes
         }
         await new Promise(r => setTimeout(r, interval));
     }
-    throw new Error(`Timeout: ${message}`);
+    // a function is called at the timeout, for a message that reports the last state seen
+    throw new Error(`Timeout: ${typeof message === 'function' ? message() : message}`);
 }
 
 // The POST /v1/account body fragment for an Ethereal account (as returned by

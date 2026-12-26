@@ -1,7 +1,7 @@
 'use strict';
 
 // Microsoft 365 accounts signed in with delegated permissions, each through its own app
-// registration of the test tenant (the application-permission setup is covered by api-test.js):
+// registration of the test tenant (the application-permission setup is covered by outlook-account-test.js):
 //   - full access (OUTLOOK_FULL_*): mail plus read-write calendars, contacts and tasks over MS Graph;
 //     the same registration also signs in over IMAP and SMTP (OUTLOOK_IMAP_ACCOUNT_REFRESH, a token
 //     issued for the outlook.office.com scopes, since a refresh renews the resource it was issued for)
@@ -18,12 +18,12 @@
 require('../../lib/load-env').loadEnvFile();
 
 const config = require('@zone-eu/wild-config');
-const testConfig = require('./test-config');
+const testConfig = require('../integration/test-config');
 const supertest = require('supertest');
 const test = require('node:test');
 const assert = require('node:assert').strict;
-const webhooksServer = require('./webhooks-server');
-const { skipUnlessEnv, waitForMessageSent } = require('./helpers');
+const webhooksServer = require('../integration/webhooks-server');
+const { skipUnlessEnv, waitForMessageSent } = require('../integration/helpers');
 const { steps, RUN } = require('./pim-scenarios');
 
 const accessToken = '2aa97ad0456d6624a55d30780aa2ff61bfb7edc6fa00935b40814b271e718660';

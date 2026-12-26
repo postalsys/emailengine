@@ -361,10 +361,11 @@ jobs:
                   ./ee-dist/emailengine-ci.exe --version
                   ./ee-dist/emailengine-ci.exe help > /dev/null
 
+    # Needs the internet for its Ethereal mailboxes, but no secrets
     integration:
         name: Integration Tests
         if: ${{ !startsWith(github.ref_name, 'release-please--') && !startsWith(github.head_ref, 'release-please--') }}
-        timeout-minutes: 15 # Increased timeout for Gmail API tests
+        timeout-minutes: 15
         runs-on: ubuntu-24.04
         # Service containers to run with `container-job`
         services:
@@ -393,6 +394,53 @@ jobs:
                   npm run test:integration
               env:
                   NODE_ENV: test
+
+    # Live Gmail and Microsoft 365 accounts, on Linux only: the tests cover the providers' behaviour,
+    # which is the same on every platform. A job of its own, so an outage there does not hide a failure
+    # of ours and "Re-run failed jobs" repeats only this. It is part of this workflow because a release
+    # waits for the whole run (wait-for-tests). Pushes only: a branch of this repository is pushed
+    # before it is a pull request, and forks and Dependabot have no secrets
+    providers:
+        name: Provider Tests (Gmail, Microsoft 365)
+        if: >-
+            ${{ github.repository == 'postalsys/emailengine' && github.event_name == 'push' &&
+            !startsWith(github.ref_name, 'release-please--') && !startsWith(github.ref_name, 'dependabot/') }}
+        timeout-minutes: 20
+        runs-on: ubuntu-24.04
+        # Every run uses the same mailboxes, so one at a time. queue: max keeps the waiting ones; by
+        # default a third run would cancel the second, and a cancelled job on master blocks its release
+        concurrency:
+            group: provider-mailboxes
+            queue: max
+        # Service containers to run with `container-job`
+        services:
+            # Label used to access the service container
+            redis:
+                # Docker Hub image
+                image: redis:8.2.10-alpine
+                # Set health checks to wait until redis has started
+                options: >-
+                    --health-cmd "redis-cli ping"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+                ports:
+                    - 6379:6379
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Use Node.js 24
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - name: Run provider tests
+              run: |
+                  npm run test:providers
+              env:
+                  NODE_ENV: test
+                  # A missing secret fails the job instead of skipping its tests
+                  EE_REQUIRE_PROVIDER_CREDENTIALS: 'true'
                   GMAIL_API_PROJECT_ID: ${{ secrets.TEST_GMAIL_API_PROJECT_ID }}
                   GMAIL_API_CLIENT_ID: ${{ secrets.TEST_GMAIL_API_CLIENT_ID }}
                   GMAIL_API_CLIENT_SECRET: ${{ secrets.TEST_GMAIL_API_CLIENT_SECRET }}

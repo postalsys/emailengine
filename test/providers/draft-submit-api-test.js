@@ -1,7 +1,7 @@
 'use strict';
 
 // Integration tests for POST /v1/account/{account}/message/{message}/submit on the API-backed
-// account types, against live providers (same credentials as api-test.js):
+// account types, against live providers (same credentials as gmail-accounts-test.js and outlook-account-test.js):
 //
 //  - Gmail: every DRAFT-labeled Gmail message is wrapped in a draft resource (even
 //    messages.insert uploads get one, and Gmail backfills a Message-ID when the raw has none),
@@ -14,9 +14,7 @@
 //    /messages/{id}/send call and Graph itself files the message into Sent Items and removes
 //    the draft.
 //
-// Standalone on purpose: api-test.js runs its whole suite inside one 180s parent-test budget,
-// so these provider round-trips live in their own file (the sendonly-test.js pattern). All
-// messages are self-addressed; Gmail delivery is verified against the Sent Mail listing because
+// All messages are self-addressed; Gmail delivery is verified against the Sent Mail listing because
 // Gmail dedupes a self-addressed delivery that reuses the Message-ID of the already-stored sent
 // copy, so the message may never surface in INBOX. Message listings for API accounts query the
 // provider live, so no Gmail push/Graph push is needed. Subtests are skipped when the
@@ -25,12 +23,12 @@
 require('../../lib/load-env').loadEnvFile();
 
 const config = require('@zone-eu/wild-config');
-const testConfig = require('./test-config');
+const testConfig = require('../integration/test-config');
 const supertest = require('supertest');
 const test = require('node:test');
 const assert = require('node:assert').strict;
-const webhooksServer = require('./webhooks-server');
-const { waitForAccountConnected, waitForMessageSent, waitForListing, ACCESS_TOKEN: accessToken } = require('./helpers');
+const webhooksServer = require('../integration/webhooks-server');
+const { skipUnlessEnv, waitForAccountConnected, waitForMessageSent, waitForListing, ACCESS_TOKEN: accessToken } = require('../integration/helpers');
 
 const { fetch: fetchCmd } = require('undici');
 
@@ -39,18 +37,8 @@ const server = supertest.agent(`http://127.0.0.1:${config.api.port}`).auth(acces
 const gmailAccountId = 'draft-api-gmail';
 const outlookAccountId = 'draft-api-outlook';
 
-const gmailSkip =
-    process.env.GMAIL_API_CLIENT_ID && process.env.GMAIL_API_CLIENT_SECRET && process.env.GMAIL_API_ACCOUNT_EMAIL_2 && process.env.GMAIL_API_ACCOUNT_REFRESH_2
-        ? false
-        : 'GMAIL_API_* environment variables are not set';
-
-const outlookSkip =
-    process.env.OUTLOOK_SERVICE_CLIENT_ID &&
-    process.env.OUTLOOK_SERVICE_CLIENT_SECRET &&
-    process.env.OUTLOOK_SERVICE_TENANT_ID &&
-    process.env.OUTLOOK_SERVICE_ACCOUNT_EMAIL
-        ? false
-        : 'OUTLOOK_SERVICE_* environment variables are not set';
+const gmailSkip = skipUnlessEnv('GMAIL_API_CLIENT_ID', 'GMAIL_API_CLIENT_SECRET', 'GMAIL_API_ACCOUNT_EMAIL_2', 'GMAIL_API_ACCOUNT_REFRESH_2');
+const outlookSkip = skipUnlessEnv('OUTLOOK_SERVICE_CLIENT_ID', 'OUTLOOK_SERVICE_CLIENT_SECRET', 'OUTLOOK_SERVICE_TENANT_ID', 'OUTLOOK_SERVICE_ACCOUNT_EMAIL');
 
 // Mint a Gmail access token for direct Gmail API calls (drafts.create/drafts.get have no
 // EmailEngine API equivalent)

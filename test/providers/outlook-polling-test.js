@@ -11,12 +11,12 @@
 require('../../lib/load-env').loadEnvFile();
 
 const config = require('@zone-eu/wild-config');
-const testConfig = require('./test-config');
+const testConfig = require('../integration/test-config');
 const supertest = require('supertest');
 const test = require('node:test');
 const assert = require('node:assert').strict;
-const webhooksServer = require('./webhooks-server');
-const { skipUnlessEnv, ACCESS_TOKEN, waitForCondition, waitForAccountConnected } = require('./helpers');
+const webhooksServer = require('../integration/webhooks-server');
+const { skipUnlessEnv, ACCESS_TOKEN, waitForCondition, waitForAccountConnected } = require('../integration/helpers');
 
 const server = supertest.agent(`http://127.0.0.1:${config.api.port}`).auth(ACCESS_TOKEN, { type: 'bearer' });
 

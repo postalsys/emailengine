@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared helpers for the live-server integration tier (test/integration/*-test.js). Kept in one
+// Shared helpers for the live-server tiers (test/integration, test/providers). Kept in one
 // place so the tracking / unsubscribe-events specs do not each re-declare them. api-test.js and
 // sendonly-test.js predate this module and keep their own inline copies on purpose (they run as
 // standalone files and are left untouched). The Ethereal/polling implementations live in the
@@ -59,6 +59,24 @@ async function waitForMessageSent(account, queueId, timeout, message) {
             return webhooks.find(wh => wh.event === 'messageSent' && wh.data.queueId === queueId);
         },
         { timeout, message }
+    );
+}
+
+// Poll until all expected account-lifecycle webhooks have been delivered to the shared receiver.
+// Webhooks are delivered ASYNCHRONOUSLY via the notify queue, so they lag the account reaching
+// 'connected' state by a few ms (accountInitialized in particular fires right around the state
+// change). Reading webhooksServer.webhooks.get(account) synchronously the instant the account
+// connects therefore raced that delivery and flaked. Poll instead, the same way every other webhook
+// assertion of the tier does. (.get() can also be undefined before the first webhook lands, hence
+// the `|| []`.)
+async function waitForAccountWebhooks(account, events = ['accountAdded', 'authenticationSuccess', 'accountInitialized']) {
+    const webhooksServer = require('./webhooks-server');
+    await waitForCondition(
+        async () => {
+            const webhooks = webhooksServer.webhooks.get(account) || [];
+            return events.every(event => webhooks.some(wh => wh.event === event));
+        },
+        { timeout: testConfig.WEBHOOK_TIMEOUT, message: `expected account webhooks [${events.join(', ')}] not received for ${account}` }
     );
 }
 
@@ -270,12 +288,20 @@ function startMockImapServer({ capabilities = 'IMAP4rev1 IDLE ID UIDPLUS', onCom
 }
 
 // Skip value for a test that needs provider credentials: false when every named environment
-// variable is set, otherwise a reason naming the missing ones. Secrets are absent on Dependabot and
-// fork pull requests (`${{ secrets.X }}` expands to an empty string there) and in a fresh checkout,
-// and a provider section that fails for that reason teaches people to ignore a red integration job.
+// variable is set, otherwise a reason naming the missing ones, so that a checkout without the
+// credentials can run the tier. With EE_REQUIRE_PROVIDER_CREDENTIALS=true a missing one is an error
+// instead: the CI job sets it, because a lost secret would otherwise skip its tests and leave the
+// job green.
 function skipUnlessEnv(...names) {
     const missing = names.filter(name => !process.env[name]);
-    return missing.length ? `provider credentials not set (${missing.join(', ')})` : false;
+    if (!missing.length) {
+        return false;
+    }
+    const reason = `provider credentials not set (${missing.join(', ')})`;
+    if (process.env.EE_REQUIRE_PROVIDER_CREDENTIALS === 'true') {
+        throw new Error(reason);
+    }
+    return reason;
 }
 
 module.exports = {
@@ -284,6 +310,7 @@ module.exports = {
     createUsableTestAccount,
     waitForCondition,
     waitForAccountConnected,
+    waitForAccountWebhooks,
     waitForMessageSent,
     waitForListing,
     etherealAccountPayload,

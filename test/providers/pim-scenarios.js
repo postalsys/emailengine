@@ -5,7 +5,7 @@
 // should or should not allow. Not a test file itself (the runner only picks up *-test.js).
 
 const assert = require('node:assert').strict;
-const { waitForAccountConnected } = require('./helpers');
+const { waitForAccountConnected } = require('../integration/helpers');
 
 const FEATURES = ['calendar', 'contacts', 'tasks'];
 
