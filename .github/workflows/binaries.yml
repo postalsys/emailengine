@@ -90,7 +90,7 @@ jobs:
                       runner: ubuntu-24.04
                     - target: win-x64
                       runner: ubuntu-24.04
-                    # Blacksmith is for building only. GitHub's own arm64 Macs are often all
+                    # Blacksmith builds and starts the Mac app, it never signs. GitHub's own arm64 Macs are often all
                     # taken, and it drops a job that no runner takes in 15 minutes
                     - target: macos-arm64
                       runner: blacksmith-6vcpu-macos-26
@@ -207,7 +207,7 @@ jobs:
                     - target: win-x64
                       runner: windows-2025
                     - target: macos-arm64
-                      runner: macos-26
+                      runner: blacksmith-6vcpu-macos-26
         defaults:
             run:
                 shell: bash
