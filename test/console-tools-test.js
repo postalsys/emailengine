@@ -204,6 +204,14 @@ test('browsing: values are decoded, and secrets decrypted and marked', async () 
 test('browsing: every type of key', async () => {
     assert.equal(await tools.readKey({ redis, key: key('nothing') }), null);
     await redis.rpush(key('list'), ...Array.from({ length: 5 }, (_, i) => `entry ${i}`));
+    // The long value makes Redis store the hash as a table, which has no order
+    await redis.hset(key('hash'), { c: 'x'.repeat(200), a: '1', d: '2', b: '3' });
+    const hash = await tools.readKey({ redis, key: key('hash') });
+    assert.deepEqual(
+        hash.entries.map(entry => entry.field),
+        ['a', 'b', 'c', 'd']
+    );
+
     const first = await tools.readKey({ redis, key: key('list'), limit: 3 });
     assert.deepEqual(
         [first.size, first.cursor, first.entries.map(({ index, value }) => [index, value.value])],
