@@ -91,7 +91,7 @@ EmailEngine uses a single `docker-compose.yml` that adapts based on environment 
 ```bash
 # Generate secure credentials
 EENGINE_SECRET=$(openssl rand -hex 32)
-REDIS_PASSWORD=$(openssl rand -base64 32)
+REDIS_PASSWORD=$(openssl rand -hex 24)  # hex, because the password is part of the Redis URL
 
 # Configure in .env
 EENGINE_SECRET=<generated-secret>
@@ -149,6 +149,7 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
 
         # Long timeouts for email operations
@@ -159,8 +160,9 @@ server {
     # No extra location is needed for the live updates. EmailEngine streams account state changes as
     # Server-Sent Events over the ordinary path (/v1/changes and the admin UI's own stream) and sends
     # `X-Accel-Buffering: no` with them, which nginx honours, so the events are not held in a buffer.
-    # The read timeout above does apply to them: an idle feed is cut after 600s. A browser EventSource
-    # reconnects on its own; a /v1/changes consumer written by hand has to do the same.
+    # A quiet stream carries a keep-alive every 90 seconds, so the read timeout above does not cut it. It
+    # still ends when EmailEngine restarts: a browser EventSource reconnects on its own, a /v1/changes
+    # consumer written by hand has to do the same.
 }
 
 server {

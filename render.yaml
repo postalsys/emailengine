@@ -18,7 +18,7 @@ services:
       envVars:
           - key: EENGINE_REDIS
             fromService:
-                type: redis
+                type: keyvalue
                 name: ee-redis
                 property: connectionString
           - key: EENGINE_SECRET
@@ -36,7 +36,7 @@ services:
       autoDeploy: false # optional
 
     # The Redis instance
-    - type: redis
+    - type: keyvalue
       name: ee-redis
       ipAllowList: []
       maxmemoryPolicy: noeviction # optional (defaults to allkeys-lru)

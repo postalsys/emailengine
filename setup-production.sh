@@ -201,9 +201,8 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         print_message $GREEN "SMTP server available at: localhost:2525"
         print_message $GREEN "IMAP proxy available at: localhost:9993"
         echo
-        print_message $YELLOW "Default admin credentials:"
-        echo "Username: admin"
-        echo "Password: (not set - you'll be prompted to create one on first login)"
+        print_message $YELLOW "The admin interface has no password yet and opens to anyone who can reach it."
+        echo "Set one on the Account Security page before you expose it."
     else
         print_message $RED "Warning: Some services may not have started correctly"
         print_message $YELLOW "Check logs with: $COMPOSE logs"

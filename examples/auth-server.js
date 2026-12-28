@@ -13,7 +13,8 @@
  *   For password auth: { "user": "username", "pass": "password" }
  *   For OAuth2:        { "user": "email@example.com", "accessToken": "..." }
  *
- * Configure in EmailEngine: Settings -> Configuration -> Authentication Server URL
+ * Configure in EmailEngine with the authServer setting:
+ *   POST /v1/settings { "authServer": "http://localhost:3080" }
  */
 
 const Hapi = require('@hapi/hapi');
