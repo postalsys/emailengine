@@ -75,6 +75,7 @@ const IMAP_CASES = {
     AUTHENTICATIONFAILED: 'T(Invalid username or password)',
     ETIMEDOUT: 'T(Connection timed out)',
     ETIMEOUT: 'T(Connection timed out)',
+    CONNECT_TIMEOUT: 'T(Connection timed out)',
     GREETING_TIMEOUT: 'T(Connection timed out)',
     ECONNREFUSED: 'T(Could not connect to server)',
     ECONNRESET: 'T(Could not connect to server)',

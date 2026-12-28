@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 21:28+0000\n"
+"POT-Creation-Date: 2026-12-28 10:39+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -43,20 +43,20 @@ msgstr ""
 "provenant de l'ordinateur sur lequel il fonctionne. Il est donc possible que "
 "vous ne puissiez pas connecter votre compte de messagerie ici."
 
-#: lib/core-routes.js:857 workers/api.js:1689
+#: lib/core-routes.js:860 workers/api.js:1696
 msgid "Requested page not found"
 msgstr "La page demandée n'a pas été trouvée"
 
-#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1783 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Données saisies invalides"
 
-#: lib/tools.js:2759
+#: lib/tools.js:2762
 msgid "Signature validation failed"
 msgstr "La validation de la signature a échoué"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
+#: lib/tools.js:2785 lib/tools.js:2791 lib/tools.js:2798
 #: lib/ui-routes/account-setup.js:82
 msgid ""
 "This setup link isn't valid or has expired. Ask for a new link to continue."
@@ -64,51 +64,52 @@ msgstr ""
 "Ce lien de configuration n'est pas valide ou a expiré. Demandez un nouveau "
 "lien pour continuer."
 
-#: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
-#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/account-page.js:171 lib/ui-routes/account-page.js:172
+#: lib/ui-routes/account-page.js:195
 #: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr "Le nom d'hôte du serveur est introuvable"
 
-#: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
+#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:196
 #: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr "Nom d'utilisateur ou mot de passe invalide"
 
-#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
-#: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:174 lib/ui-routes/account-page.js:175
+#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
+#: lib/ui-routes/account-page.js:200
 #: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr "Le délai de connexion est dépassé"
 
-#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
-#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:180 lib/ui-routes/account-page.js:181
+#: lib/ui-routes/account-page.js:201
 #: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr "Impossible de se connecter au serveur"
 
-#: lib/ui-routes/account-page.js:182 lib/ui-routes/account-page.js:183
 #: lib/ui-routes/account-page.js:184 lib/ui-routes/account-page.js:185
 #: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
-#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
-#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:189
+#: lib/ui-routes/account-page.js:190 lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:211
 #: lib/ui-routes/admin-entities-routes.js:1245
 #: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr "Erreur de protocole TLS"
 
-#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr "Les identifiants de connexion n'ont pas été fournis"
 
-#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/account-page.js:198
 #: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr "Échec de l'authentification OAuth2"
 
-#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/account-page.js:202
 #: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr "Réponse inattendue du serveur"
@@ -117,8 +118,8 @@ msgstr "Réponse inattendue du serveur"
 #: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
 #: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
 #: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
-#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:357
+#: lib/ui-routes/route-helpers.js:380 workers/api.js:1133
 msgid "Email Account Setup"
 msgstr "Configuration du compte de messagerie"
 
@@ -144,7 +145,7 @@ msgstr "Impossible de configurer le compte. Veuillez réessayer."
 msgid "We ran into a temporary problem. Try again."
 msgstr "Un problème temporaire est survenu. Veuillez réessayer."
 
-#: lib/ui-routes/ai-config-routes.js:53
+#: lib/ui-routes/ai-config-routes.js:48
 msgid "Invalid API key for OpenAI"
 msgstr "Clé API invalide pour OpenAI"
 
@@ -178,7 +179,7 @@ msgstr ""
 "généralement que le port utilisé nécessite TLS dès le début de la connexion. "
 "Vérifiez le numéro de port et les paramètres TLS."
 
-#: lib/ui-routes/route-helpers.js:130
+#: lib/ui-routes/route-helpers.js:131
 msgid ""
 "The server took too long to respond. A firewall may be blocking the "
 "connection, or the port number may be wrong."
@@ -186,7 +187,7 @@ msgstr ""
 "Le serveur a mis trop de temps à répondre. Un pare-feu bloque peut-être la "
 "connexion, ou le numéro de port est incorrect."
 
-#: lib/ui-routes/route-helpers.js:139
+#: lib/ui-routes/route-helpers.js:140
 msgid ""
 "The server refused the connection. It may be offline or too busy. Check that "
 "the server address and port number are correct."
@@ -194,11 +195,11 @@ msgstr ""
 "Le serveur a refusé la connexion. Il est peut-être hors ligne ou surchargé. "
 "Vérifiez que l'adresse du serveur et le numéro de port sont corrects."
 
-#: lib/ui-routes/route-helpers.js:193
+#: lib/ui-routes/route-helpers.js:194
 msgid "Delegated"
 msgstr "Délégué"
 
-#: lib/ui-routes/route-helpers.js:194
+#: lib/ui-routes/route-helpers.js:195
 msgid "Using credentials from \"%s\""
 msgstr "Utilisation des identifiants du compte \"%s\""
 
@@ -385,11 +386,12 @@ msgstr "Sécurité de la connexion IMAP"
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Turn this on for encryption from the start, usually on port 993. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Activez cette option pour chiffrer la connexion dès le début, généralement "
-"sur le port 993. Sinon, EmailEngine chiffre la connexion avec STARTTLS si le "
-"serveur le prend en charge."
+"sur le port 993. Sinon, EmailEngine chiffre la connexion avec STARTTLS, que "
+"le serveur doit prendre en charge."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
@@ -407,11 +409,12 @@ msgstr "Sécurité de la connexion SMTP"
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Turn this on for encryption from the start, usually on port 465. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Activez cette option pour chiffrer la connexion dès le début, généralement "
-"sur le port 465. Sinon, EmailEngine chiffre la connexion avec STARTTLS si le "
-"serveur le prend en charge."
+"sur le port 465. Sinon, EmailEngine chiffre la connexion avec STARTTLS, que "
+"le serveur doit prendre en charge."
 
 #: views/accounts/register/imap-server.hbs:214
 msgid "Test connection"
@@ -592,7 +595,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d certificat"
 msgstr[1] "%d certificats"
 
-#: views/error.hbs:6 workers/api.js:1690
+#: views/error.hbs:6 workers/api.js:1697
 msgid "Something went wrong"
 msgstr "Un problème est survenu"
 
@@ -747,7 +750,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1042
+#: workers/api.js:1049
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -755,24 +758,24 @@ msgstr ""
 "La connexion a été annulée ou l'accès demandé n'a pas été accordé. Ouvrez à "
 "nouveau le lien de configuration du compte pour réessayer."
 
-#: workers/api.js:1051
+#: workers/api.js:1058
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Échec de la connexion via le fournisseur de messagerie : %s"
 
-#: workers/api.js:1055
+#: workers/api.js:1062
 msgid ""
 "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Échec de la connexion via le fournisseur de messagerie : aucun code "
 "d'autorisation n'a été reçu"
 
-#: workers/api.js:1059
+#: workers/api.js:1066
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Échec de la connexion via le fournisseur de messagerie : l'état de la "
 "requête n'est pas valide"
 
-#: workers/api.js:1068
+#: workers/api.js:1075
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -780,7 +783,7 @@ msgstr ""
 "La session de configuration du compte a expiré ou a déjà été utilisée. "
 "Ouvrez à nouveau le lien de configuration du compte pour réessayer."
 
-#: workers/api.js:1074
+#: workers/api.js:1081
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""

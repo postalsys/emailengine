@@ -9,7 +9,7 @@
  *
  * Customizing the look
  * --------------------
- * The pages support two injection points (Configuration -> Service):
+ * The pages support two injection points (Configuration -> Branding):
  *   - "HTML code for the head" is inserted at the end of <head>, AFTER this
  *     stylesheet, so any CSS you add there wins the cascade.
  *   - "Header HTML" is inserted at the top of the page card (inside
@@ -927,9 +927,21 @@ dialog.ee-modal.ee-modal-wide {
  * ------------------------------------------------------------------------- */
 
 .ee-providers {
-    width: 270px;
+    width: 20rem;
     max-width: 100%;
     margin: 0 auto;
+}
+
+/* a label that is longer in another language takes a second line instead of losing its ends */
+.ee-providers .ee-btn {
+    height: auto;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    white-space: normal;
+}
+
+.ee-providers .ee-btn-xl {
+    min-height: 3.5rem;
 }
 
 .ee-provider {

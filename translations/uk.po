@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 21:28+0000\n"
+"POT-Creation-Date: 2026-12-28 10:39+0000\n"
 "PO-Revision-Date: 2026-12-21 07:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -42,20 +42,20 @@ msgstr ""
 "і платний тариф. Зазвичай Bridge приймає підключення лише з комп'ютера, на "
 "якому працює, тому підключити обліковий запис тут може не вдатися."
 
-#: lib/core-routes.js:857 workers/api.js:1689
+#: lib/core-routes.js:860 workers/api.js:1696
 msgid "Requested page not found"
 msgstr "Запитану сторінку не знайдено"
 
-#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1783 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Некоректні дані"
 
-#: lib/tools.js:2759
+#: lib/tools.js:2762
 msgid "Signature validation failed"
 msgstr "Не вдалося перевірити підпис"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
+#: lib/tools.js:2785 lib/tools.js:2791 lib/tools.js:2798
 #: lib/ui-routes/account-setup.js:82
 msgid ""
 "This setup link isn't valid or has expired. Ask for a new link to continue."
@@ -63,51 +63,52 @@ msgstr ""
 "Це посилання для налаштування недійсне або термін його дії минув. Щоб "
 "продовжити, попросіть надіслати нове посилання."
 
-#: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
-#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/account-page.js:171 lib/ui-routes/account-page.js:172
+#: lib/ui-routes/account-page.js:195
 #: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr "Не вдалося знайти сервер із вказаним іменем"
 
-#: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
+#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:196
 #: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr "Неправильне ім'я користувача або пароль"
 
-#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
-#: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:174 lib/ui-routes/account-page.js:175
+#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
+#: lib/ui-routes/account-page.js:200
 #: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr "Час очікування підключення минув"
 
-#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
-#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:180 lib/ui-routes/account-page.js:181
+#: lib/ui-routes/account-page.js:201
 #: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr "Не вдалося підключитися до сервера"
 
-#: lib/ui-routes/account-page.js:182 lib/ui-routes/account-page.js:183
 #: lib/ui-routes/account-page.js:184 lib/ui-routes/account-page.js:185
 #: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
-#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
-#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:189
+#: lib/ui-routes/account-page.js:190 lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:211
 #: lib/ui-routes/admin-entities-routes.js:1245
 #: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr "Помилка протоколу TLS"
 
-#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr "Не вказано дані для входу"
 
-#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/account-page.js:198
 #: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr "Помилка автентифікації OAuth2"
 
-#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/account-page.js:202
 #: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr "Неочікувана відповідь сервера"
@@ -116,8 +117,8 @@ msgstr "Неочікувана відповідь сервера"
 #: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
 #: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
 #: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
-#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:357
+#: lib/ui-routes/route-helpers.js:380 workers/api.js:1133
 msgid "Email Account Setup"
 msgstr "Налаштування поштового облікового запису"
 
@@ -143,7 +144,7 @@ msgstr "Не вдалося налаштувати обліковий запис
 msgid "We ran into a temporary problem. Try again."
 msgstr "Сталася тимчасова помилка. Повторіть спробу."
 
-#: lib/ui-routes/ai-config-routes.js:53
+#: lib/ui-routes/ai-config-routes.js:48
 msgid "Invalid API key for OpenAI"
 msgstr "Недійсний API-ключ OpenAI"
 
@@ -177,7 +178,7 @@ msgstr ""
 "Сервер неочікувано закрив з'єднання. Зазвичай це означає, що для цього порту "
 "потрібен TLS від початку з'єднання. Перевірте налаштування порту та TLS."
 
-#: lib/ui-routes/route-helpers.js:130
+#: lib/ui-routes/route-helpers.js:131
 msgid ""
 "The server took too long to respond. A firewall may be blocking the "
 "connection, or the port number may be wrong."
@@ -185,7 +186,7 @@ msgstr ""
 "Сервер не відповів вчасно. Можливо, з'єднання блокує брандмауер або вказано "
 "неправильний номер порту."
 
-#: lib/ui-routes/route-helpers.js:139
+#: lib/ui-routes/route-helpers.js:140
 msgid ""
 "The server refused the connection. It may be offline or too busy. Check that "
 "the server address and port number are correct."
@@ -193,11 +194,11 @@ msgstr ""
 "Сервер відхилив підключення. Можливо, він не працює або перевантажений. "
 "Перевірте, чи правильно вказано адресу сервера та номер порту."
 
-#: lib/ui-routes/route-helpers.js:193
+#: lib/ui-routes/route-helpers.js:194
 msgid "Delegated"
 msgstr "Делегований доступ"
 
-#: lib/ui-routes/route-helpers.js:194
+#: lib/ui-routes/route-helpers.js:195
 msgid "Using credentials from \"%s\""
 msgstr "Використовуються облікові дані облікового запису «%s»"
 
@@ -383,11 +384,12 @@ msgstr "Захист з'єднання IMAP"
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Turn this on for encryption from the start, usually on port 993. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Увімкніть цей параметр, щоб шифрувати з'єднання від самого початку, зазвичай "
 "через порт 993. Інакше EmailEngine шифрує з'єднання за допомогою STARTTLS, "
-"якщо сервер це підтримує."
+"який сервер має підтримувати."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
@@ -405,11 +407,12 @@ msgstr "Захист з'єднання SMTP"
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Turn this on for encryption from the start, usually on port 465. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Увімкніть цей параметр, щоб шифрувати з'єднання від самого початку, зазвичай "
 "через порт 465. Інакше EmailEngine шифрує з'єднання за допомогою STARTTLS, "
-"якщо сервер це підтримує."
+"який сервер має підтримувати."
 
 #: views/accounts/register/imap-server.hbs:214
 msgid "Test connection"
@@ -588,7 +591,7 @@ msgstr[0] "%d сертифікат"
 msgstr[1] "%d сертифікати"
 msgstr[2] "%d сертифікатів"
 
-#: views/error.hbs:6 workers/api.js:1690
+#: views/error.hbs:6 workers/api.js:1697
 msgid "Something went wrong"
 msgstr "Щось пішло не так"
 
@@ -743,7 +746,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: workers/api.js:1042
+#: workers/api.js:1049
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -751,21 +754,21 @@ msgstr ""
 "Вхід скасовано або запитаний доступ не надано. Щоб повторити спробу, знову "
 "відкрийте посилання для налаштування облікового запису."
 
-#: workers/api.js:1051
+#: workers/api.js:1058
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Не вдалося увійти через поштового провайдера: %s"
 
-#: workers/api.js:1055
+#: workers/api.js:1062
 msgid ""
 "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Не вдалося увійти через поштового провайдера: код авторизації не отримано"
 
-#: workers/api.js:1059
+#: workers/api.js:1066
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr "Не вдалося увійти через поштового провайдера: некоректний стан запиту"
 
-#: workers/api.js:1068
+#: workers/api.js:1075
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -774,7 +777,7 @@ msgstr ""
 "використано. Щоб повторити спробу, знову відкрийте посилання для "
 "налаштування облікового запису."
 
-#: workers/api.js:1074
+#: workers/api.js:1081
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""

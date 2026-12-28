@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 21:28+0000\n"
+"POT-Creation-Date: 2026-12-28 10:39+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -42,20 +42,20 @@ msgstr ""
 "programmet körs på. Därför kanske det inte går att ansluta ditt e-postkonto "
 "här."
 
-#: lib/core-routes.js:857 workers/api.js:1689
+#: lib/core-routes.js:860 workers/api.js:1696
 msgid "Requested page not found"
 msgstr "Sidan kunde inte hittas"
 
-#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1783 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Ogiltig inmatning"
 
-#: lib/tools.js:2759
+#: lib/tools.js:2762
 msgid "Signature validation failed"
 msgstr "Signaturen kunde inte verifieras"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
+#: lib/tools.js:2785 lib/tools.js:2791 lib/tools.js:2798
 #: lib/ui-routes/account-setup.js:82
 msgid ""
 "This setup link isn't valid or has expired. Ask for a new link to continue."
@@ -63,51 +63,52 @@ msgstr ""
 "Länken för att ansluta kontot är ogiltig eller har gått ut. Be om en ny länk "
 "för att fortsätta."
 
-#: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
-#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/account-page.js:171 lib/ui-routes/account-page.js:172
+#: lib/ui-routes/account-page.js:195
 #: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr "Servernamnet kunde inte hittas"
 
-#: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
+#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:196
 #: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr "Fel användarnamn eller lösenord"
 
-#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
-#: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:174 lib/ui-routes/account-page.js:175
+#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
+#: lib/ui-routes/account-page.js:200
 #: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr "Det tog för lång tid att ansluta"
 
-#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
-#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:180 lib/ui-routes/account-page.js:181
+#: lib/ui-routes/account-page.js:201
 #: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr "Kunde inte ansluta till servern"
 
-#: lib/ui-routes/account-page.js:182 lib/ui-routes/account-page.js:183
 #: lib/ui-routes/account-page.js:184 lib/ui-routes/account-page.js:185
 #: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
-#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
-#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:189
+#: lib/ui-routes/account-page.js:190 lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:211
 #: lib/ui-routes/admin-entities-routes.js:1245
 #: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr "TLS-protokollfel"
 
-#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr "Inloggningsuppgifter saknas"
 
-#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/account-page.js:198
 #: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr "Inloggningen med OAuth2 misslyckades"
 
-#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/account-page.js:202
 #: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr "Oväntat svar från servern"
@@ -116,8 +117,8 @@ msgstr "Oväntat svar från servern"
 #: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
 #: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
 #: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
-#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:357
+#: lib/ui-routes/route-helpers.js:380 workers/api.js:1133
 msgid "Email Account Setup"
 msgstr "Anslut e-postkonto"
 
@@ -143,7 +144,7 @@ msgstr "Det gick inte att ansluta kontot. Försök igen."
 msgid "We ran into a temporary problem. Try again."
 msgstr "Ett tillfälligt fel uppstod. Försök igen."
 
-#: lib/ui-routes/ai-config-routes.js:53
+#: lib/ui-routes/ai-config-routes.js:48
 msgid "Invalid API key for OpenAI"
 msgstr "Ogiltig API-nyckel för OpenAI"
 
@@ -176,7 +177,7 @@ msgstr ""
 "Servern stängde anslutningen oväntat. Det betyder oftast att porten kräver "
 "TLS från början. Kontrollera portnumret och TLS-inställningarna."
 
-#: lib/ui-routes/route-helpers.js:130
+#: lib/ui-routes/route-helpers.js:131
 msgid ""
 "The server took too long to respond. A firewall may be blocking the "
 "connection, or the port number may be wrong."
@@ -184,7 +185,7 @@ msgstr ""
 "Servern svarade inte i tid. En brandvägg kan blockera anslutningen, eller så "
 "kan portnumret vara fel."
 
-#: lib/ui-routes/route-helpers.js:139
+#: lib/ui-routes/route-helpers.js:140
 msgid ""
 "The server refused the connection. It may be offline or too busy. Check that "
 "the server address and port number are correct."
@@ -192,11 +193,11 @@ msgstr ""
 "Servern nekade anslutningen. Den kan vara avstängd eller överbelastad. "
 "Kontrollera att serveradressen och portnumret stämmer."
 
-#: lib/ui-routes/route-helpers.js:193
+#: lib/ui-routes/route-helpers.js:194
 msgid "Delegated"
 msgstr "Delegerat"
 
-#: lib/ui-routes/route-helpers.js:194
+#: lib/ui-routes/route-helpers.js:195
 msgid "Using credentials from \"%s\""
 msgstr "Använder inloggningsuppgifterna för kontot \"%s\""
 
@@ -380,11 +381,12 @@ msgstr "Anslutningssäkerhet för IMAP"
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Turn this on for encryption from the start, usually on port 993. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Aktivera det här alternativet för att kryptera anslutningen från början, "
 "vanligtvis på port 993. Annars krypterar EmailEngine anslutningen med "
-"STARTTLS om servern stöder det."
+"STARTTLS, som servern måste stödja."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
@@ -402,11 +404,12 @@ msgstr "Anslutningssäkerhet för SMTP"
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Turn this on for encryption from the start, usually on port 465. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Aktivera det här alternativet för att kryptera anslutningen från början, "
 "vanligtvis på port 465. Annars krypterar EmailEngine anslutningen med "
-"STARTTLS om servern stöder det."
+"STARTTLS, som servern måste stödja."
 
 #: views/accounts/register/imap-server.hbs:214
 msgid "Test connection"
@@ -581,7 +584,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d certifikat"
 msgstr[1] "%d certifikat"
 
-#: views/error.hbs:6 workers/api.js:1690
+#: views/error.hbs:6 workers/api.js:1697
 msgid "Something went wrong"
 msgstr "Något gick fel"
 
@@ -734,7 +737,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1042
+#: workers/api.js:1049
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -742,24 +745,24 @@ msgstr ""
 "Inloggningen avbröts eller så fick tjänsten inte den begärda åtkomsten. "
 "Öppna länken för att ansluta kontot igen och försök på nytt."
 
-#: workers/api.js:1051
+#: workers/api.js:1058
 msgid "Sign-in with the email provider failed: %s"
 msgstr "Inloggningen hos e-postleverantören misslyckades: %s"
 
-#: workers/api.js:1055
+#: workers/api.js:1062
 msgid ""
 "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "Inloggningen hos e-postleverantören misslyckades: ingen auktoriseringskod "
 "togs emot"
 
-#: workers/api.js:1059
+#: workers/api.js:1066
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "Inloggningen hos e-postleverantören misslyckades: begärans state-värde är "
 "ogiltigt"
 
-#: workers/api.js:1068
+#: workers/api.js:1075
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -767,7 +770,7 @@ msgstr ""
 "Sessionen för att ansluta kontot har gått ut eller har redan använts. Öppna "
 "länken för att ansluta kontot igen och försök på nytt."
 
-#: workers/api.js:1074
+#: workers/api.js:1081
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""

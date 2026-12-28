@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-22 21:28+0000\n"
+"POT-Creation-Date: 2026-12-28 10:39+0000\n"
 "PO-Revision-Date: 2026-11-24 12:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -42,20 +42,20 @@ msgstr ""
 "gelen bağlantıları kabul eder. Bu nedenle hesabınızı buradan "
 "bağlayamayabilirsiniz."
 
-#: lib/core-routes.js:857 workers/api.js:1689
+#: lib/core-routes.js:860 workers/api.js:1696
 msgid "Requested page not found"
 msgstr "İstenen sayfa bulunamadı"
 
-#: lib/tools.js:1780 lib/ui-routes/unsubscribe-routes.js:34
+#: lib/tools.js:1783 lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr "Girilen bilgiler geçersiz"
 
-#: lib/tools.js:2759
+#: lib/tools.js:2762
 msgid "Signature validation failed"
 msgstr "İmza doğrulanamadı"
 
-#: lib/tools.js:2782 lib/tools.js:2788 lib/tools.js:2795
+#: lib/tools.js:2785 lib/tools.js:2791 lib/tools.js:2798
 #: lib/ui-routes/account-setup.js:82
 msgid ""
 "This setup link isn't valid or has expired. Ask for a new link to continue."
@@ -63,51 +63,52 @@ msgstr ""
 "Bu kurulum bağlantısı geçersiz veya süresi dolmuş. Devam etmek için yeni bir "
 "bağlantı isteyin."
 
-#: lib/ui-routes/account-page.js:170 lib/ui-routes/account-page.js:171
-#: lib/ui-routes/account-page.js:193
+#: lib/ui-routes/account-page.js:171 lib/ui-routes/account-page.js:172
+#: lib/ui-routes/account-page.js:195
 #: lib/ui-routes/admin-entities-routes.js:1233
 msgid "Server hostname was not found"
 msgstr "Bu adda bir sunucu bulunamadı"
 
-#: lib/ui-routes/account-page.js:172 lib/ui-routes/account-page.js:194
+#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:196
 #: lib/ui-routes/admin-entities-routes.js:1236
 msgid "Invalid username or password"
 msgstr "Kullanıcı adı veya parola hatalı"
 
-#: lib/ui-routes/account-page.js:173 lib/ui-routes/account-page.js:174
-#: lib/ui-routes/account-page.js:175 lib/ui-routes/account-page.js:198
+#: lib/ui-routes/account-page.js:174 lib/ui-routes/account-page.js:175
+#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
+#: lib/ui-routes/account-page.js:200
 #: lib/ui-routes/admin-entities-routes.js:1253
 msgid "Connection timed out"
 msgstr "Bağlantı zaman aşımına uğradı"
 
-#: lib/ui-routes/account-page.js:176 lib/ui-routes/account-page.js:177
 #: lib/ui-routes/account-page.js:178 lib/ui-routes/account-page.js:179
-#: lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:180 lib/ui-routes/account-page.js:181
+#: lib/ui-routes/account-page.js:201
 #: lib/ui-routes/admin-entities-routes.js:1256
 msgid "Could not connect to server"
 msgstr "Sunucuya bağlanılamadı"
 
-#: lib/ui-routes/account-page.js:182 lib/ui-routes/account-page.js:183
 #: lib/ui-routes/account-page.js:184 lib/ui-routes/account-page.js:185
 #: lib/ui-routes/account-page.js:186 lib/ui-routes/account-page.js:187
-#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:197
-#: lib/ui-routes/account-page.js:209
+#: lib/ui-routes/account-page.js:188 lib/ui-routes/account-page.js:189
+#: lib/ui-routes/account-page.js:190 lib/ui-routes/account-page.js:199
+#: lib/ui-routes/account-page.js:211
 #: lib/ui-routes/admin-entities-routes.js:1245
 #: lib/ui-routes/admin-entities-routes.js:1249
 msgid "TLS protocol error"
 msgstr "TLS protokol hatası"
 
-#: lib/ui-routes/account-page.js:195
+#: lib/ui-routes/account-page.js:197
 #: lib/ui-routes/admin-entities-routes.js:1239
 msgid "Authentication credentials were not provided"
 msgstr "Oturum açma bilgileri eksik"
 
-#: lib/ui-routes/account-page.js:196
+#: lib/ui-routes/account-page.js:198
 #: lib/ui-routes/admin-entities-routes.js:1242
 msgid "OAuth2 authentication failed"
 msgstr "OAuth2 ile kimlik doğrulanamadı"
 
-#: lib/ui-routes/account-page.js:200
+#: lib/ui-routes/account-page.js:202
 #: lib/ui-routes/admin-entities-routes.js:1259
 msgid "Unexpected server response"
 msgstr "Sunucudan beklenmeyen yanıt"
@@ -116,8 +117,8 @@ msgstr "Sunucudan beklenmeyen yanıt"
 #: lib/ui-routes/account-routes.js:871 lib/ui-routes/account-routes.js:884
 #: lib/ui-routes/account-routes.js:932 lib/ui-routes/account-routes.js:1062
 #: lib/ui-routes/account-routes.js:1170 lib/ui-routes/account-routes.js:1228
-#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:356
-#: lib/ui-routes/route-helpers.js:379 workers/api.js:1126
+#: lib/ui-routes/provider-signin.js:160 lib/ui-routes/route-helpers.js:357
+#: lib/ui-routes/route-helpers.js:380 workers/api.js:1133
 msgid "Email Account Setup"
 msgstr "E-posta hesabı kurulumu"
 
@@ -142,7 +143,7 @@ msgstr "Hesap kurulumu tamamlanamadı. Tekrar deneyin."
 msgid "We ran into a temporary problem. Try again."
 msgstr "Geçici bir sorun oluştu. Tekrar deneyin."
 
-#: lib/ui-routes/ai-config-routes.js:53
+#: lib/ui-routes/ai-config-routes.js:48
 msgid "Invalid API key for OpenAI"
 msgstr "OpenAI API anahtarı geçersiz"
 
@@ -176,7 +177,7 @@ msgstr ""
 "başından itibaren TLS gerektiren bir port kullanıldığını gösterir. Port ve "
 "TLS ayarlarını kontrol edin."
 
-#: lib/ui-routes/route-helpers.js:130
+#: lib/ui-routes/route-helpers.js:131
 msgid ""
 "The server took too long to respond. A firewall may be blocking the "
 "connection, or the port number may be wrong."
@@ -184,7 +185,7 @@ msgstr ""
 "Sunucu zamanında yanıt vermedi. Bir güvenlik duvarı bağlantıyı engelliyor "
 "olabilir veya port numarası yanlış olabilir."
 
-#: lib/ui-routes/route-helpers.js:139
+#: lib/ui-routes/route-helpers.js:140
 msgid ""
 "The server refused the connection. It may be offline or too busy. Check that "
 "the server address and port number are correct."
@@ -192,11 +193,11 @@ msgstr ""
 "Sunucu bağlantıyı reddetti. Sunucu kapalı veya çok yoğun olabilir. Sunucu "
 "adresinin ve port numarasının doğru olduğundan emin olun."
 
-#: lib/ui-routes/route-helpers.js:193
+#: lib/ui-routes/route-helpers.js:194
 msgid "Delegated"
 msgstr "Yetki devriyle erişim"
 
-#: lib/ui-routes/route-helpers.js:194
+#: lib/ui-routes/route-helpers.js:195
 msgid "Using credentials from \"%s\""
 msgstr "\"%s\" hesabının oturum açma bilgileri kullanılıyor"
 
@@ -379,11 +380,12 @@ msgstr "IMAP bağlantı güvenliği"
 #: views/accounts/register/imap-server.hbs:127
 msgid ""
 "Turn this on for encryption from the start, usually on port 993. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Bağlantıyı en baştan şifrelemek için bu seçeneği açın. Genellikle 993 "
-"numaralı port kullanılır. Bu seçenek kapalıysa ve sunucu destekliyorsa "
-"EmailEngine bağlantıyı STARTTLS ile şifreler."
+"numaralı port kullanılır. Bu seçenek kapalıysa EmailEngine bağlantıyı "
+"STARTTLS ile şifreler; sunucunun bunu desteklemesi gerekir."
 
 #: views/accounts/register/imap-server.hbs:134
 #: views/accounts/register/imap-server.hbs:201
@@ -401,11 +403,12 @@ msgstr "SMTP bağlantı güvenliği"
 #: views/accounts/register/imap-server.hbs:194
 msgid ""
 "Turn this on for encryption from the start, usually on port 465. Otherwise, "
-"EmailEngine encrypts the connection using STARTTLS if the server supports it."
+"EmailEngine encrypts the connection using STARTTLS, which the server has to "
+"support."
 msgstr ""
 "Bağlantıyı en baştan şifrelemek için bu seçeneği açın. Genellikle 465 "
-"numaralı port kullanılır. Bu seçenek kapalıysa ve sunucu destekliyorsa "
-"EmailEngine bağlantıyı STARTTLS ile şifreler."
+"numaralı port kullanılır. Bu seçenek kapalıysa EmailEngine bağlantıyı "
+"STARTTLS ile şifreler; sunucunun bunu desteklemesi gerekir."
 
 #: views/accounts/register/imap-server.hbs:214
 msgid "Test connection"
@@ -577,7 +580,7 @@ msgid_plural "%d certificates"
 msgstr[0] "%d sertifika"
 msgstr[1] "%d sertifika"
 
-#: views/error.hbs:6 workers/api.js:1690
+#: views/error.hbs:6 workers/api.js:1697
 msgid "Something went wrong"
 msgstr "Bir şeyler ters gitti"
 
@@ -727,7 +730,7 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1042
+#: workers/api.js:1049
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
@@ -735,23 +738,23 @@ msgstr ""
 "Oturum açma işlemi iptal edildi veya istenen erişim izni verilmedi. Tekrar "
 "denemek için hesap kurulum bağlantısını yeniden açın."
 
-#: workers/api.js:1051
+#: workers/api.js:1058
 msgid "Sign-in with the email provider failed: %s"
 msgstr "E-posta sağlayıcısı üzerinden oturum açılamadı: %s"
 
-#: workers/api.js:1055
+#: workers/api.js:1062
 msgid ""
 "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 "E-posta sağlayıcısı üzerinden oturum açılamadı: yetkilendirme kodu alınmadı"
 
-#: workers/api.js:1059
+#: workers/api.js:1066
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 "E-posta sağlayıcısı üzerinden oturum açılamadı: isteğin durum bilgisi "
 "geçersiz"
 
-#: workers/api.js:1068
+#: workers/api.js:1075
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
@@ -759,7 +762,7 @@ msgstr ""
 "Hesap kurulumu için açılan oturumun süresi dolmuş veya oturum zaten "
 "kullanılmış. Tekrar denemek için hesap kurulum bağlantısını yeniden açın."
 
-#: workers/api.js:1074
+#: workers/api.js:1081
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not valid"
 msgstr ""
