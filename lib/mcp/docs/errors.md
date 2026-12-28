@@ -100,6 +100,7 @@ Read the message's current state with `get_queued_message` before deciding anyth
 | `AuthenticationFails` | `authenticationError` | Credentials rejected | Needs re-authentication by a person; report it |
 | `ConnectionError` | `connectError` | Server unreachable | Retried automatically; try later |
 | `NotSyncing` | `unset` | Syncing is switched off or not configured | Report it |
+| `AccountPaused` | `paused` | The operator paused the account, for example after an import | Report it |
 | `NoAvailable` | other | Not available right now | Retry later |
 | `WorkerNotAvailable` | | No worker is handling the account at the moment | Retry after a short wait |
 | `IMAPUnavailable` | | The IMAP connection is not available right now | Retry after a short wait |
