@@ -83,7 +83,7 @@ test('nothing but setAdminPassword() replaces the admin password', () => {
     const root = pathlib.join(__dirname, '..');
     // the sign-in rehash stores the same password at stronger hash settings, so sessions and
     // passkeys rightly stay
-    const allowed = new Set(['lib/admin-password.js', 'lib/ui-routes/sign-in-helpers.js']);
+    const allowed = new Set(['lib/admin-password.js']);
     const files = [];
     const walk = dir => {
         for (const entry of fs.readdirSync(pathlib.join(root, dir), { withFileTypes: true })) {

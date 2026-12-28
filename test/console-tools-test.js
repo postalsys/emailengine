@@ -8,6 +8,7 @@ isolate('tools');
 
 const test = require('node:test');
 const assert = require('node:assert').strict;
+const crypto = require('node:crypto');
 
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -18,7 +19,8 @@ const { holdChannel } = require('../lib/account-hold');
 const { writeIf } = require('../lib/console/guarded-write');
 const { reencryptRecord } = require('../lib/console/encryption');
 const { readSecretRecord } = require('../lib/console/secrets');
-const { verifyAdminPassword } = require('../lib/admin-password');
+const { verifyAdminPassword, upgradePasswordHash } = require('../lib/admin-password');
+const pbkdf2 = require('../lib/pbkdf2-phc');
 const { decrypt } = require('../lib/encrypt');
 const settings = require('../lib/settings');
 const { isEndedSession } = require('../lib/tools');
@@ -310,12 +312,52 @@ test('status: with nothing encrypted yet, the secret is judged by what the serve
     assert.equal(await readInstanceRecord(redis), null);
 });
 
+test('status: what the server says goes before a credential left under another secret', async () => {
+    const start = async (run, opts) => {
+        await redis.hset(key('settings'), 'run', run);
+        await writeInstanceRecord(redis, { version: '1.2.3', run, ...opts });
+    };
+    // the stored accounts are under `secret`
+    await start(1, { secret: 'the next one' });
+    assert.deepEqual([await tools.checkSecret({ redis, secret: 'the next one' }), await tools.checkSecret({ redis, secret })], ['opens', 'wrong']);
+    await start(2, {});
+    assert.deepEqual([await tools.checkSecret({ redis, secret }), await tools.checkSecret({ redis })], ['extra', 'missing']);
+});
+
 test('status: the record of the server does not outlive a change of the secret', async () => {
     await redis.hset(key('settings'), 'run', 1);
     await writeInstanceRecord(redis, { version: '1.2.3', run: 1, secret });
     await tools.reencryptAll({ redis, decryptSecrets: [secret], encryptSecret: 'next' });
     assert.equal(await readInstanceRecord(redis), null);
     assert.equal(await tools.checkSecret({ redis, secret: 'next' }), 'opens');
+});
+
+test('admin: a hash that is upgraded while the sessions end does not bring them back', async () => {
+    const old = crypto.pbkdf2Sync('admin password', 'salt', 1000, 32, 'sha512').toString('base64');
+    const authData = {
+        user: 'admin',
+        password: `$pbkdf2-sha512$i=1000$${Buffer.from('salt').toString('base64').replace(/=/g, '')}$${old.replace(/=/g, '')}`,
+        passwordVersion: 1
+    };
+    assert.ok(pbkdf2.needsRehash(authData.password));
+    await settings.set('authData', authData);
+    const logger = { info() {} };
+    const during = change => ({
+        async get(name) {
+            await change();
+            return await settings.get(name);
+        },
+        set: (name, value) => settings.set(name, value)
+    });
+
+    assert.equal(await upgradePasswordHash({ ...authData }, 'admin password', { logger, settings: during(() => tools.endAdminSessions()) }), true);
+    const upgraded = await settings.get('authData');
+    assert.ok(upgraded.passwordVersion > 1 && !pbkdf2.needsRehash(upgraded.password));
+
+    await settings.set('authData', authData);
+    const reset = during(() => settings.set('authData', { ...authData, password: 'another hash' }));
+    assert.equal(await upgradePasswordHash({ ...authData }, 'admin password', { logger, settings: reset }), false);
+    assert.equal((await settings.get('authData')).password, 'another hash');
 });
 
 test('admin: ending the sessions ends every kind, and nothing else changes', async () => {

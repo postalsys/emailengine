@@ -330,35 +330,39 @@ const PASSWORD_ALTERNATIVES = {
     },
     'end-sessions': {
         run: admin => admin.endAdminSessions(),
-        done: ({ ended }) => (ended ? 'Every admin session was ended, the password is unchanged' : 'No admin password is set, so there are no sessions to end'),
+        done: ({ ended }) =>
+            ended
+                ? 'Every admin session was ended, the password is unchanged'
+                : 'No admin password is set. Without one, sessions from single sign-on can not be ended',
         failed: 'Failed to end the admin sessions',
         covered: 'ends every session as well'
     }
 };
 
-function runPasswordAlternative(name) {
-    const { run, done, failed, covered } = PASSWORD_ALTERNATIVES[name];
-    if (argv.password || argv.p) {
-        console.error(`--${name} keeps the password. Setting a new one ${covered}`);
-        return process.exit(1);
-    }
-
-    run(require('../lib/console/admin'))
-        .then(result => {
-            console.error(done(result));
-            return process.exit(0);
-        })
-        .catch(err => {
+async function runPasswordAlternatives(names) {
+    const admin = require('../lib/console/admin');
+    for (const name of names) {
+        const { run, done, failed } = PASSWORD_ALTERNATIVES[name];
+        try {
+            console.error(done(await run(admin)));
+        } catch (err) {
             console.error(failed);
             console.error(err);
             return process.exit(1);
-        });
+        }
+    }
+    return process.exit(0);
 }
 
 function runPassword() {
-    const alternative = Object.keys(PASSWORD_ALTERNATIVES).find(name => argv[name]);
-    if (alternative) {
-        return runPasswordAlternative(alternative);
+    const alternatives = Object.keys(PASSWORD_ALTERNATIVES).filter(name => argv[name]);
+    if (alternatives.length) {
+        if (argv.password || argv.p) {
+            const [name] = alternatives;
+            console.error(`--${name} keeps the password. Setting a new one ${PASSWORD_ALTERNATIVES[name].covered}`);
+            return process.exit(1);
+        }
+        return runPasswordAlternatives(alternatives);
     }
 
     // Update admin password

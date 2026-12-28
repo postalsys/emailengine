@@ -258,6 +258,8 @@ test('password --end-sessions keeps the password', async () => {
     const after = await settings.get('authData');
     assert.equal(after.password, before.password);
     assert.ok(after.passwordVersion > before.passwordVersion);
+    const both = run(['password', '--end-sessions', '--disable-2fa']);
+    assert.match(both.stderr, /Two-factor authentication was disabled[^]*Every admin session was ended/);
 });
 
 test('password --disable-2fa keeps the password', async () => {

@@ -223,8 +223,14 @@ test('Console', async t => {
         await context.redis.hset(`${REDIS_PREFIX}settings`, 'run', 3);
         await writeInstanceRecord(context.redis, { version: '9.8.7', run: 3 });
         const driver = await open();
-        assert.ok(driver.shows('9.8.7, stopped') && driver.shows('no secret, credentials are stored readable'));
-        assert.equal(driver.app.context.secret, undefined, 'a secret the server does not have is not used');
+        assert.ok(driver.shows('9.8.7, stopped') && driver.shows('EmailEngine runs without the secret given here'));
+        await task(driver, 'import');
+        await shown(driver, 'could not read what is encrypted');
+        await driver.press('Enter');
+        assert.equal(driver.app.desktop.windows.length, 0, 'nothing is imported that the server could not read');
+        driver.app.context.secret = undefined;
+        await driver.app.refresh();
+        await shown(driver, 'no secret, credentials are stored readable');
         await writeInstanceRecord(context.redis, { version: '9.8.7', run: 4, secret: 'of the server' });
         await context.redis.hset(`${REDIS_PREFIX}settings`, 'run', 4);
         await driver.app.refresh();
