@@ -256,17 +256,52 @@ test('Console', async t => {
         instance = await seed();
     });
 
-    await t.test('marks another machine, and shown secrets until they are hidden again', async () => {
+    await t.test('marks another machine', async () => {
         const connection = tools.describeConnection({ host: 'redis.example.com', port: 6380 });
         const driver = await open(undefined, { connection });
         assert.ok(driver.shows('redis.example.com:6380/0, on another machine'));
         assert.equal(driver.app.menu.badges[0].tone, 'accent');
-        driver.app.execute('unlock');
-        await confirm(driver, 'SHOW');
-        await shown(driver, 'secrets shown');
-        driver.app.execute('unlock');
-        await gone(driver, 'secrets shown');
-        assert.equal(driver.app.unlocked, false);
+        await driver.stop();
+    });
+
+    await t.test('shows secrets where there are some, until they are hidden or the window is closed', async () => {
+        const driver = await open();
+        const browse = async () => {
+            await task(driver, 'browse');
+            await shown(driver, 'iad:');
+            await driver.press('F3');
+            await driver.type('imap1');
+            await driver.press('Enter');
+            await shown(driver, texts.hidden);
+        };
+        const reveal = async () => {
+            await driver.press('F4');
+            await confirm(driver, 'SHOW');
+            await shown(driver, 'imap-pass');
+            assert.ok(driver.shows('secrets shown'));
+        };
+        await browse();
+        await reveal();
+        await driver.press('F4');
+        await gone(driver, 'imap-pass');
+        assert.ok(!driver.shows('secrets shown'));
+        await reveal();
+        await driver.press('Esc');
+        assert.ok(!driver.shows('secrets shown'));
+        await browse();
+        assert.ok(!driver.shows('imap-pass'), 'hidden again in the next window');
+        await driver.press('Esc');
+
+        // in the dialog for the secret, a checkbox shows what is in its fields
+        await task(driver, 'secret');
+        await shown(driver, 'Show these three as text');
+        await driver.press('Alt+G');
+        const made = field(driver, 'secret').value;
+        assert.ok(!driver.shows(made));
+        await driver.press('Alt+S');
+        assert.ok(driver.shows(made));
+        await driver.press('Alt+S');
+        assert.ok(!driver.shows(made));
         await driver.stop();
     });
 
@@ -450,6 +485,50 @@ test('Console', async t => {
         await driver.stop();
     });
 
+    await t.test('removes the encryption, and finishes when it was interrupted', async () => {
+        const keep = context.secret;
+        const encrypted = async () => {
+            const { values, formats } = await tools.countSecrets({ redis: context.redis });
+            return values - formats.cleartext;
+        };
+        const before = await encrypted();
+        assert.ok(before > 5);
+        const driver = await open();
+        const { reencryptAll } = driver.app.tools;
+        driver.app.tools = {
+            ...driver.app.tools,
+            reencryptAll: async opts => {
+                let updated = 0;
+                const controller = new AbortController();
+                const onEvent = ({ type }) => type === 'updated' && ++updated === 2 && controller.abort();
+                await reencryptAll({ ...opts, signal: controller.signal, onEvent }).catch(() => {});
+                throw new Error('READONLY');
+            }
+        };
+        await task(driver, 'removeSecret');
+        await confirm(driver, 'REMOVE');
+        await shown(driver, 'This stopped halfway: READONLY');
+        const left = await encrypted();
+        assert.ok(left > 0 && left < before);
+        await driver.press('Enter');
+        driver.app.tools = { ...driver.app.tools, reencryptAll };
+
+        await task(driver, 'removeSecret');
+        await confirm(driver, 'REMOVE');
+        await shown(driver, 'are stored readable');
+        assert.equal(await encrypted(), 0);
+        await driver.press('Enter');
+        await shown(driver, 'no credentials are encrypted');
+        assert.equal(driver.app.context.secret, undefined);
+        await task(driver, 'removeSecret');
+        await shown(driver, 'there is nothing to do');
+        await driver.stop();
+
+        // and back, for the steps that follow
+        await tools.reencryptAll({ redis: context.redis, encryptSecret: keep });
+        assert.equal(await encrypted(), before);
+    });
+
     await t.test('exports to an encrypted file and imports it into an empty database, with the accounts paused', async () => {
         const file = path.join(folder, 'move.eedata');
         const exporter = await open();
@@ -477,6 +556,12 @@ test('Console', async t => {
         await shown(importer, 'serviceUrl');
         assert.ok(importer.shows('https://old.example.com') && importer.shows('https://new.example.com'));
         assert.ok(importer.shows('Skip'));
+        const plain = importer.app.desktop.windows.at(-1);
+        await importer.press('F4');
+        await confirm(importer, 'SHOW');
+        assert.equal(importer.app.unlocked, true, 'the comparison can show secrets too');
+        await importer.press('F4');
+        assert.equal(importer.app.desktop.windows.at(-1), plain);
         await importer.press('Space');
         assert.ok(importer.shows('Replace'));
         await importer.press('Space', 'Ctrl+A');
