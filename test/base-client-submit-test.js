@@ -127,6 +127,25 @@ test('BaseClient.submitMessage() after the server accepted the message', async t
         assert.deepEqual(notifications, [EMAIL_DELIVERY_ERROR_NOTIFY]);
     });
 
+    await t.test('an attempt that fails before the connection is reported like any other', async () => {
+        const failing = t.mock.method(SmtpConfigBuilder.prototype, 'buildConnectionConfig', async () => {
+            throw Object.assign(new Error('Token request failed'), { code: 'EOAUTH2' });
+        });
+        const { ctx, notifications } = createSubmitClient();
+        const stored = {};
+        ctx.redis.hSetExists = async (key, field, value) => {
+            stored[field] = JSON.parse(value);
+        };
+
+        await assert.rejects(() => ctx.submitMessage(submission()), /Token request failed/);
+        failing.mock.restore();
+
+        assert.deepEqual(notifications, [EMAIL_DELIVERY_ERROR_NOTIFY]);
+        assert.equal(stored.smtpStatus.status, 'error');
+        assert.equal(stored.smtpStatus.code, 'EOAUTH2');
+        assert.equal(sent.length, 0);
+    });
+
     // The job's nextAttempt is set before the send, so a failure the worker will not retry used to
     // report a retry time in messageDeliveryError and never mark the feedback key failed
     await t.test('a permanent failure reports no next attempt and fails the feedback key', async () => {
@@ -295,6 +314,25 @@ test('BaseClient.getDelegatedAccount()', async t => {
         const { ctx } = withAccounts({ B: delegating('B', 'A'), A: delegating('A', 'B') });
 
         await assert.rejects(() => ctx.getDelegatedAccount(delegating('A', 'B')), /Delegation looping detected/);
+        t.mock.restoreAll();
+    });
+
+    await t.test('a delegated account that does not exist is named, a failed lookup is not blamed on it', async () => {
+        const { ctx } = withAccounts({});
+        const loadError = Object.assign(new Error('Account record was not found for requested ID'), { output: { statusCode: 404 } });
+        t.mock.method(Account.prototype, 'loadAccountData', async () => {
+            throw loadError;
+        });
+        await assert.rejects(
+            () => ctx.getDelegatedAccount(delegating('A', 'B')),
+            err => err.delegationFailed && err.code === 'DelegatedAccountNotFound' && err.statusCode === 404 && /: B$/.test(err.message)
+        );
+
+        loadError.output.statusCode = 500;
+        await assert.rejects(
+            () => ctx.getDelegatedAccount(delegating('A', 'B')),
+            err => err === loadError && !err.delegationFailed
+        );
         t.mock.restoreAll();
     });
 

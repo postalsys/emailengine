@@ -120,6 +120,50 @@ test('queueMessageEntry', async t => {
         assert.deepStrictEqual(queued[0].envelope, { from: 'sender@example.com', to: ['rcpt@example.com'] });
     });
 
+    await t.test('a reference replaces the threading headers of the request, whatever their letter case', async () => {
+        const { queued, run } = createClient();
+        await run({
+            text: 'x',
+            reference: { message: 'MSG1', action: 'reply' },
+            headers: { References: '<mine@example.com>', 'In-reply-to': '<mine@example.com>', 'X-Other': 'kept' }
+        });
+        const raw = rawOf(queued);
+        assert.deepStrictEqual(raw.match(/^References:.*$/gim), ['References: <older@example.com> <original@example.com>']);
+        assert.deepStrictEqual(raw.match(/^In-Reply-To:.*$/gim), ['In-Reply-To: <original@example.com>']);
+        assert.match(raw, /^X-Other: kept$/m);
+    });
+
+    await t.test('the generated list headers replace the ones of the request, whatever their letter case', async () => {
+        const { queued, run } = createClient();
+        await run({
+            to: [{ address: 'rcpt@example.com' }],
+            text: 'x',
+            listId: 'news',
+            headers: { 'list-id': '<mine>', 'list-unsubscribe': '<mailto:mine@example.com>', 'LIST-UNSUBSCRIBE-POST': 'x' }
+        });
+        const listHeaders = rawOf(queued).match(/^List-.*$/gim);
+        assert.strictEqual(listHeaders.length, 3);
+        assert.ok(!listHeaders.some(line => /mine|: x$/.test(line)), listHeaders.join());
+    });
+
+    await t.test('refuses a message nobody would receive', async () => {
+        const noRecipients = err => err.code === 'NoRecipients' && err.statusCode === 400;
+        const { queued, run } = createClient();
+        await assert.rejects(run({ subject: 'x', text: 'y' }), noRecipients);
+        await assert.rejects(run({ text: 'x', reference: { message: 'MSG1', action: 'forward' } }), noRecipients);
+        await assert.rejects(run({ raw: Buffer.from('Subject: x\r\n\r\ny').toString('base64') }), noRecipients);
+        assert.strictEqual(queued.length, 0);
+
+        // any one of these is enough
+        await run({ text: 'x', bcc: [{ address: 'hidden@example.com' }] });
+        await run({ text: 'x', envelope: { from: 'sender@example.com', to: ['rcpt@example.com'] } });
+        await run({ text: 'x', reference: { message: 'MSG1', action: 'reply' } });
+        assert.strictEqual(queued.length, 3);
+
+        // a dry run only renders the message
+        assert.ok((await run({ text: 'x', dryRun: true })).preview);
+    });
+
     await t.test('refuses an account that has no way to send', async () => {
         const { queued, run } = createClient({ accountData: { smtp: null } });
         await assert.rejects(

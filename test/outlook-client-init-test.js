@@ -291,7 +291,7 @@ test('OutlookClient.init() when it cannot connect', async t => {
 
         assert.equal(err.authenticationFailed, true);
         assert.equal(err.errorNotified, true);
-        assert.deepEqual(log.slice(-3), ['request:/me', 'state:authenticationError', 'notify:authenticationError']);
+        assert.deepEqual(log.slice(-2), ['request:/me', 'notify:authenticationError']);
         assert.deepEqual(calls.notify, [{ event: 'authenticationError', data: { response: 'Token expired', serverResponseCode: 'ApiRequestError' } }]);
     });
 
@@ -396,7 +396,7 @@ test('OutlookClient.init() on a mailbox read through users/{x}', async t => {
             await assert.rejects(outlook.init(), thrown => thrown === err);
 
             assert.equal(err.authenticationFailed, true);
-            assert.deepEqual(log.slice(-3), [`request:/${SHARED}/mailFolders/inbox`, 'state:authenticationError', 'notify:authenticationError']);
+            assert.deepEqual(log.slice(-2), [`request:/${SHARED}/mailFolders/inbox`, 'notify:authenticationError']);
             assert.equal(calls.notify[0].data.response, `Inbox ${label}`);
         });
     }

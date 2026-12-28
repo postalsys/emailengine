@@ -174,6 +174,22 @@ test('resolveFolders', async t => {
 });
 
 test('indexMessages', async t => {
+    await t.test('a failed folder listing keeps the code and status the webhook reports', async () => {
+        const { jobs, job } = createHarness({
+            account: {
+                async listMailboxes() {
+                    throw Object.assign(new Error('No active handler'), { code: 'IMAPUnavailable', statusCode: 503 });
+                }
+            }
+        });
+        await assert.rejects(jobs.indexMessages(job, exportData()), err => {
+            assert.match(err.message, /^Failed to list mailboxes: No active handler$/);
+            assert.strictEqual(err.code, 'IMAPUnavailable');
+            assert.strictEqual(err.statusCode, 503);
+            return true;
+        });
+    });
+
     function pagedAccount(pages) {
         return {
             calls: [],

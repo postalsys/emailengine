@@ -21,17 +21,29 @@ function createMailbox(opts) {
             if (opts.moveError) {
                 throw opts.moveError;
             }
+            if (opts.refused) {
+                return false;
+            }
             return { destination, uidMap: new Map([[5, 50]]) };
         },
-        messageDelete: async () => true
+        messageDelete: async () => true,
+        search: async () => opts.matches || []
     };
     const ctx = Object.assign(Object.create(Mailbox.prototype), {
         path: 'INBOX',
+        logger: { warn() {} },
         listingEntry: { path: 'INBOX', specialUse: '\\Inbox' },
         connection: {
             getImapConnection: async () => client,
             packUid: async (folder, uid) => `${folder}:${uid}`,
-            getSpecialUseMailbox: async () => ({ path: 'Trash' })
+            getSpecialUseMailbox: async () => ({ path: 'Trash' }),
+            listMailboxes: async () => {
+                if (opts.listError) {
+                    throw opts.listError;
+                }
+                return [{ path: 'INBOX' }, { path: 'Archive' }, { path: 'Trash' }];
+            },
+            unknownPathError: () => Object.assign(new Error('Unknown path'), { code: 'NotFound', statusCode: 404 })
         },
         getMailboxLock: async (connectionClient, options) => {
             const lock = { description: options.description, released: 0, release: () => lock.released++ };
@@ -97,6 +109,34 @@ test('the API methods release their lock on every path', async t => {
         const { ctx, locks } = createMailbox({ moveError: new Error('NO [TRYCREATE]') });
         await assert.rejects(ctx.moveMessage({ uid: 5, uidValidity: 7n }, { path: 'Archive' }), /TRYCREATE/);
         assert.strictEqual(locks[0].released, 1);
+    });
+
+    // ImapFlow resolves a refused move with false, which used to be answered as a success
+    await t.test('a move the server refused is an error, 404 when the target does not exist', async () => {
+        const message = { uid: 5, uidValidity: 7n };
+        const notFound = { code: 'NotFound', statusCode: 404 };
+        const refused = { code: 'MoveFail', statusCode: 502 };
+
+        const { ctx, locks } = createMailbox({ refused: true, matches: [5] });
+        await assert.rejects(ctx.moveMessage(message, { path: 'Missing' }), notFound);
+        await assert.rejects(ctx.moveMessage(message, { path: 'Archive' }), refused);
+        await assert.rejects(ctx.moveMessages({ from: 'x' }, { path: 'Missing' }), notFound);
+        await assert.rejects(ctx.moveMessages({ from: 'x' }, { path: 'Archive' }), refused);
+        // a delete that moves to Trash used to answer { deleted: false }, which reads as moved
+        await assert.rejects(ctx.deleteMessage(message, false), refused);
+        await assert.rejects(ctx.deleteMessages({ from: 'x' }, false), refused);
+        assert.ok(locks.every(lock => lock.released === 1));
+
+        // the reason stays the refusal when the folder list can not be read
+        const { ctx: unlisted } = createMailbox({ refused: true, listError: new Error('gone') });
+        await assert.rejects(unlisted.moveMessage(message, { path: 'Missing' }), refused);
+    });
+
+    // which ImapFlow resolves with the same false
+    await t.test('a search that matches nothing is not a refused move', async () => {
+        const { ctx } = createMailbox({ refused: true });
+        assert.deepStrictEqual(await ctx.moveMessages({ from: 'x' }, { path: 'Archive' }), { path: 'Archive' });
+        assert.deepStrictEqual(await ctx.deleteMessages({ from: 'x' }, false), { deleted: false });
     });
 
     await t.test('moveMessage() for a stale reference', async () => {

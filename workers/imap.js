@@ -7,7 +7,7 @@ const config = require('@zone-eu/wild-config');
 require('../lib/extra-ca').applyExtraCa();
 const logger = require('../lib/logger');
 
-const { REDIS_PREFIX } = require('../lib/consts');
+const { REDIS_PREFIX, CONNECT_ERROR_NOTIFY } = require('../lib/consts');
 const { assignRelayStatus } = require('../lib/email-client/imap/connection-errors');
 
 const { getDuration, getBoolean, emitChangeEvent, readEnvValue, hasEnvValue, threadStats } = require('../lib/tools');
@@ -285,6 +285,25 @@ class ConnectionHandler {
     }
 
     /**
+     * Stores why an account that delegates to another one can not be assigned. It has no client yet
+     * that would report an error, so it used to stay in `init` with the reason only in the log. The
+     * main thread keeps retrying the assignment, and the first one that works clears the error
+     * @param {BaseClient} baseClient - Client of the delegating account
+     * @param {Error} err - What getDelegatedAccount() threw
+     */
+    async reportDelegationFailure(baseClient, err) {
+        if (!err.delegationFailed) {
+            // the lookup itself failed, which says nothing about the account
+            return;
+        }
+        try {
+            await baseClient.notify(false, CONNECT_ERROR_NOTIFY, { response: err.message, serverResponseCode: err.code });
+        } catch (notifyErr) {
+            logger.error({ msg: 'Failed to store the delegation error', account: baseClient.account, err: notifyErr });
+        }
+    }
+
+    /**
      * Loads the account and builds its client, without starting it
      * @param {string} account - Account ID
      * @param {Object} accountObject - The entry assignConnection() registered
@@ -306,7 +325,13 @@ class ConnectionHandler {
                     accountLogger,
                     secret
                 });
-                let delegatedAccountData = await baseClient.getDelegatedAccount(accountData);
+                let delegatedAccountData;
+                try {
+                    delegatedAccountData = await baseClient.getDelegatedAccount(accountData);
+                } catch (err) {
+                    await this.reportDelegationFailure(baseClient, err);
+                    throw err;
+                }
                 oauth2App = await oauth2Apps.get(delegatedAccountData.oauth2.provider);
             } else {
                 oauth2App = await oauth2Apps.get(accountData.oauth2.provider);

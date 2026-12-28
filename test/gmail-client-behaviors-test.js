@@ -313,6 +313,23 @@ test('GmailClient.processHistoryEntry() label names', async t => {
         );
     });
 
+    await t.test('a change of labels that are not reported sends no event', async () => {
+        const gmail = makeClient();
+        const updates = [];
+        gmail.notify = async (mailbox, event, data) => updates.push(data);
+        const context = { labels: [], newMessageOptions: {} };
+
+        for (const labelIds of [['IMPORTANT'], ['CHAT'], ['CATEGORY_PROMOTIONS'], ['IMPORTANT', 'CATEGORY_UPDATES']]) {
+            await gmail.processHistoryEntry(labelEntry(labelIds), context);
+        }
+        assert.deepEqual(updates, []);
+
+        // and does not hide one that is, in the same entry
+        await gmail.processHistoryEntry(labelEntry(['IMPORTANT', 'STARRED']), context);
+        assert.deepEqual(updates[0].changes.flags.added, ['\\Flagged']);
+        assert.equal(updates.length, 1);
+    });
+
     await t.test('a label still unknown after the refresh is reported by its id', async () => {
         const gmail = makeClient();
         const updates = [];

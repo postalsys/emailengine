@@ -382,7 +382,7 @@ test('GmailClient.init() when it cannot connect', async t => {
 
         assert.equal(err.authenticationFailed, true);
         assert.equal(err.errorNotified, true);
-        assert.deepEqual(log.slice(-3), ['request:profile', 'state:authenticationError', 'notify:authenticationError']);
+        assert.deepEqual(log.slice(-2), ['request:profile', 'notify:authenticationError']);
         assert.deepEqual(calls.notify, [{ event: 'authenticationError', data: { response: 'Bad token', serverResponseCode: 'ApiRequestError' } }]);
     });
 

@@ -189,6 +189,20 @@ test('IMAP4rev2 account against live Dovecot', async t => {
         assert.equal(response.body.messages[0].subject, message.subject);
     });
 
+    await t.test('a folder that does not exist is a 404 for a move and for an upload', async () => {
+        const move = await server.put(`/v1/account/${account}/message/${message.id}/move`).send({ path: 'No such folder' }).expect(404);
+        assert.equal(move.body.code, 'NotFound');
+        await server
+            .put(`/v1/account/${account}/messages/move?path=INBOX`)
+            .send({ search: { subject: message.token }, path: 'No such folder' })
+            .expect(404);
+        // and the message is still where it was
+        await server.get(`/v1/account/${account}/message/${message.id}`).expect(200);
+
+        const upload = await server.post(`/v1/account/${account}/message`).send({ path: 'No such folder', subject: 'x', text: 'y' }).expect(404);
+        assert.equal(upload.body.code, 'NotFound');
+    });
+
     await t.test('updates flags, moves to Trash (COPYUID), deletes', async () => {
         const flagResponse = await server
             .put(`/v1/account/${account}/message/${message.id}`)

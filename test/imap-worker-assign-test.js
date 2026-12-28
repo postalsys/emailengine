@@ -31,6 +31,26 @@ test('IMAP worker assignment bookkeeping', async t => {
         assert.equal(counts.response.learnedIdle, 0, 'and the learned IDLE interval count rides along for the gauge');
     });
 
+    await t.test('an account that delegates to a missing one gets the reason as its error', async () => {
+        const account = `assign-delegated-${process.pid}`;
+        const accountObject = new Account({ redis, account, secret: await getSecret(), call: async () => 0 });
+        await accountObject.create({
+            account,
+            name: 'Delegated',
+            email: 'shared@example.com',
+            oauth2: { auth: { delegatedUser: 'shared@example.com', delegatedAccount: `missing-${process.pid}-owner` } }
+        });
+        t.after(() => redis.del(`${REDIS_PREFIX}iad:${account}`).then(() => redis.srem(`${REDIS_PREFIX}ia:accounts`, account)));
+
+        const resp = await call({ cmd: 'assign', account, runIndex: 1 });
+        assert.match(resp.error, /Delegated account was not found/, 'the main thread still sees a failed assign, and retries it');
+
+        const stored = await accountObject.loadAccountData();
+        assert.equal(stored.state, 'connectError');
+        assert.equal(stored.lastErrorState.serverResponseCode, 'DelegatedAccountNotFound');
+        assert.match(stored.lastErrorState.response, new RegExp(`missing-${process.pid}-owner`));
+    });
+
     await t.test('an unassign that lands while the assign is being set up cancels it (WORK-3)', async () => {
         // The main thread sends unassign after an assign it timed out on, then gives the account
         // to another worker. The original assign must not go on to connect it here as well.
