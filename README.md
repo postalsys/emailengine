@@ -2,12 +2,21 @@
 
 # EmailEngine Email API
 
-A headless email client application that provides access to IMAP, SMTP, Gmail API, and MS Graph API resources via a unified REST API. Easily integrate email accounts with your service!
+Self-hosted API for the email, calendars and contacts in Gmail, Microsoft 365 and IMAP accounts. Connect the mailboxes your users already have, and read, send and sync their email through one REST API with webhooks, on your own server. AI agents get the same access, with limits you set, through a built-in MCP server.
 
--   Full documentation: [learn.emailengine.app](https://learn.emailengine.app/)
+-   Website: [emailengine.app](https://emailengine.app/)
+-   Documentation: [learn.emailengine.app](https://learn.emailengine.app/)
+-   Plans and prices: [emailengine.app/pricing](https://emailengine.app/pricing)
 
-> [!WARNING]
-> EmailEngine is not free open-source software. It is "source available" software, meaning you can view and copy the source code, but you need a <a href="https://postalsys.com/plans">paid subscription</a> to run it beyond the free 14-day trial. Each EmailEngine instance comes with this trial, so you can test EmailEngine without any commitment.
+Start EmailEngine and Redis with Docker Compose, then open <http://127.0.0.1:3000> and start the free 14-day trial. It needs no sign-up or credit card:
+
+```bash
+$ curl -LO https://go.emailengine.app/docker-compose.yml
+$ docker compose up -d
+```
+
+> [!NOTE]
+> EmailEngine is source available, not open source. You can read and build the code, and running it needs a license key. Every instance includes a 14-day trial. After that, the [Developer plan](https://postalsys.com/developer) is free for development and testing, and production use needs a [paid plan](https://emailengine.app/pricing).
 
 ## Use Cases
 
@@ -30,7 +39,7 @@ A headless email client application that provides access to IMAP, SMTP, Gmail AP
 -   **Admin interface.** Server-rendered dashboard with light and dark themes, an embedded API reference, queue inspection, and logs.
 -   **Admin authentication.** Password, passkeys (WebAuthn), TOTP two-factor, and SSO through Okta or any OpenID Connect provider (Keycloak, Authentik, Entra ID, Google).
 -   **Operations.** Prometheus metrics, health and readiness probes, a queue browser, and structured logging.
--   **Localized public pages.** The hosted authentication form, sign-in, error and unsubscribe pages, and API validation messages in 14 languages.
+-   **Localized public pages.** The hosted authentication form, sign-in, error and unsubscribe pages, and API validation messages in 16 languages.
 
 ## Quickstart
 
@@ -97,7 +106,7 @@ EmailEngine serves the [Model Context Protocol](https://modelcontextprotocol.io/
 -   **Documentation and prompts.** Every agent gets built-in documentation resources and ready-made prompts for common workflows, so it can look up how EmailEngine behaves instead of guessing.
 -   **Event-driven agents.** With the Administer level an agent can create its own [webhook routes](https://learn.emailengine.app/docs/webhooks/webhook-routing) that wake it up when matching email arrives. Agents write only code-free filters, and only to target hosts you allow.
 
-The endpoint is off by default. Turn it on under Configuration > MCP in the admin interface, where you can also generate access tokens with ready-to-paste client configuration, or enable OAuth sign-in for web connectors. See the [MCP documentation](https://learn.emailengine.app/docs/mcp) for details, and the [EmailEngine agent skills](https://github.com/postalsys/emailengine-skills) for coding agents that build on the EmailEngine API.
+The endpoint is off by default. Turn it on under Configuration > MCP in the admin interface, where you can also generate access tokens with ready-to-paste client configuration, or enable OAuth sign-in for web connectors. See the [email MCP server](https://emailengine.app/email-mcp-server) overview and the [MCP documentation](https://learn.emailengine.app/docs/mcp) for details, and the [EmailEngine agent skills](https://github.com/postalsys/emailengine-skills) for coding agents that build on the EmailEngine API.
 
 ## Configuring EmailEngine
 

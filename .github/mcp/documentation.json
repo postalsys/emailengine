@@ -1,0 +1,14 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "app.emailengine/docs",
+    "title": "EmailEngine Documentation",
+    "description": "Search the EmailEngine documentation, API reference, changelog and source code. No account needed",
+    "websiteUrl": "https://learn.emailengine.app/docs/mcp/documentation-server",
+    "version": "1.0.0",
+    "remotes": [
+        {
+            "type": "streamable-http",
+            "url": "https://mcp.emailengine.app"
+        }
+    ]
+}
