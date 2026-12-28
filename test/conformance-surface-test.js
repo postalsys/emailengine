@@ -59,6 +59,7 @@ test('conformance surface', async t => {
     await t.test('the CLI dispatches exactly the commands it lists, and the internal ones', () => {
         assert.deepEqual(dispatchedNames('COMMAND_HANDLERS'), [...Object.keys(COMMANDS), ...INTERNAL_COMMANDS].sort());
         assert.deepEqual(dispatchedNames('TOKENS_COMMANDS'), Object.keys(COMMANDS.tokens.subcommands).sort());
+        assert.deepEqual(dispatchedNames('ACCOUNTS_COMMANDS'), Object.keys(COMMANDS.accounts.subcommands).sort());
     });
 
     await t.test('every event has a name and a description', () => {

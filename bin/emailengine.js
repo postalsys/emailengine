@@ -6,6 +6,15 @@
 // lib/db below, off its optional node-gyp decoder. server.js sets the same for a direct start.
 process.env.MSGPACKR_NATIVE_ACCELERATION_DISABLED = 'true';
 
+// Where the command was started: a relative path on the command line is from here. Not known when the
+// directory was deleted meanwhile
+let startDirectory;
+try {
+    startDirectory = process.cwd();
+} catch (err) {
+    startDirectory = require('path').join(__dirname, '..');
+}
+
 // The application root is the working directory, as for server.js: the `config/` directory
 // wild-config loads below (executable `.js` configuration files included, run with the real
 // require) and the `.env` file are resolved against it, and the directory a subcommand happened to
@@ -17,8 +26,6 @@ const fs = require('fs');
 const pathlib = require('path');
 const settings = require('../lib/settings');
 const { checkLicense } = require('../lib/tools');
-const pbkdf2 = require('../lib/pbkdf2-phc');
-const { setAdminPassword } = require('../lib/admin-password');
 const { generateWebhookTable } = require('../lib/consts');
 const { Account } = require('../lib/account');
 const getSecret = require('../lib/get-secret');
@@ -26,7 +33,6 @@ const { redis } = require('../lib/db');
 
 const argv = require('minimist')(process.argv.slice(2));
 const msgpack = require('../lib/msgpack');
-const crypto = require('crypto');
 
 // Command definitions for dynamic help generation
 const { COMMANDS } = require('../lib/cli-commands');
@@ -305,31 +311,49 @@ function runScan() {
     require('../scan');
 }
 
-function runPassword() {
-    // Update admin password
-    let password = argv.password || argv.p || crypto.randomBytes(16).toString('hex');
+// The commands that work through lib/console, see lib/cli
+function runConsole(command) {
+    require('../lib/cli/output').runCommand(command, { argv: process.argv.slice(2), startDirectory });
+}
 
-    if (!password || typeof password !== 'string' || password.length < 8) {
+function runDisableTwoFactor() {
+    if (argv.password || argv.p) {
+        console.error('--disable-2fa keeps the password. Setting a new one disables two-factor authentication as well');
+        return process.exit(1);
+    }
+
+    require('../lib/console/admin')
+        .disableTwoFactor()
+        .then(({ wasEnabled }) => {
+            console.error(wasEnabled ? 'Two-factor authentication was disabled, the password is unchanged' : 'Two-factor authentication was not enabled');
+            return process.exit(0);
+        })
+        .catch(err => {
+            console.error('Failed to disable two-factor authentication');
+            console.error(err);
+            return process.exit(1);
+        });
+}
+
+function runPassword() {
+    if (argv['disable-2fa']) {
+        return runDisableTwoFactor();
+    }
+
+    // Update admin password
+    let password = argv.password || argv.p;
+
+    if (password && (typeof password !== 'string' || password.length < 8)) {
         console.error('Password must be at least 8 characters');
         return process.exit(1);
     }
 
-    let updatePassword = async () => {
-        let passwordHash = await pbkdf2.hash(password);
-
-        // Stores the hash, ends every session and removes the passkeys
-        await setAdminPassword(passwordHash, {
-            settings,
-            passkeys: require('../lib/passkeys'),
+    require('../lib/console/admin')
+        // Stores the hash, ends every session, removes the passkeys and disables two-factor authentication
+        .resetAdminPassword({
+            password,
             logger: { info() {}, error: entry => console.error(entry.msg, entry.err ? entry.err.message : '') }
-        });
-        await settings.set('totpEnabled', false);
-        await settings.set('totpSeed', false);
-
-        return { password, passwordHash };
-    };
-
-    updatePassword()
+        })
         .then(res => {
             let returnValue = argv.hash || argv.r ? Buffer.from(res.passwordHash).toString('base64url') : res.password;
             process.stdout.write(returnValue);
@@ -625,6 +649,11 @@ function runWebhooks() {
 }
 
 function runExport() {
+    const { isFileExport, exportCommand } = require('../lib/cli/export');
+    if (isFileExport(argv)) {
+        return runConsole(exportCommand);
+    }
+
     getSecret()
         .then(secret => {
             let account = (argv.account || argv.a || '').toString();
@@ -643,6 +672,38 @@ function runExport() {
             console.error(err);
             process.exit(1);
         });
+}
+
+function runImport() {
+    runConsole(require('../lib/cli/import').importCommand);
+}
+
+function runDoctor() {
+    runConsole(require('../lib/cli/doctor').doctorCommand);
+}
+
+const runAccountsCommand = name => runConsole(require('../lib/cli/accounts')[name]);
+const runAccountsPaused = () => runAccountsCommand('pausedCommand');
+const runAccountsPause = () => runAccountsCommand('pauseCommand');
+const runAccountsStart = () => runAccountsCommand('startCommand');
+
+const ACCOUNTS_COMMANDS = new Map([
+    ['paused', runAccountsPaused],
+    ['pause', runAccountsPause],
+    ['start', runAccountsStart]
+]);
+
+function runAccounts() {
+    let accountsCmd = ((argv._ && argv._[1]) || '').toLowerCase();
+    let handler = ACCOUNTS_COMMANDS.get(accountsCmd);
+    if (handler) {
+        return handler();
+    }
+
+    console.error(accountsCmd ? `Unknown accounts command: ${accountsCmd}` : 'An accounts command is required');
+    console.error('');
+    console.error(generateCommandHelp('accounts'));
+    return process.exit(1);
 }
 
 function runCheckBounce() {
@@ -729,6 +790,9 @@ const COMMAND_HANDLERS = new Map([
     ['tokens', runTokens],
     ['webhooks', runWebhooks],
     ['export', runExport],
+    ['import', runImport],
+    ['accounts', runAccounts],
+    ['doctor', runDoctor],
     ['check-bounce', runCheckBounce],
     ['', runServer]
 ]);
