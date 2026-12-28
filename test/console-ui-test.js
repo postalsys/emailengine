@@ -1,0 +1,372 @@
+'use strict';
+
+// Drives the terminal console (lib/console-ui) as a user does: keys go in, the screen comes out as
+// text. The tools behind it and the database are the real ones.
+
+const { isolate, seed, flush } = require('./helpers/console-instance');
+isolate('console-ui', 'the first secret');
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert').strict;
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { startApp, TestTerminal } = require('textdesk/testing');
+
+require('../lib/logger').level = 'silent';
+
+const tools = require('../lib/console');
+const { Console } = require('../lib/console-ui/console');
+const texts = require('../lib/console-ui/texts');
+const { flattenValue, duration, fileSize } = require('../lib/console-ui/format');
+const settings = require('../lib/settings');
+const tokens = require('../lib/tokens');
+const pbkdf2 = require('../lib/pbkdf2-phc');
+const { REDIS_PREFIX } = require('../lib/consts');
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
+
+registerRedisTeardown(redis, () => flush(redis));
+
+let context;
+let instance;
+let folder;
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** Waits until a text is on the screen, because the tools take their time */
+async function shown(driver, text) {
+    for (let i = 0; i < 300; i++) {
+        if (driver.shows(text)) {
+            return;
+        }
+        await wait(20);
+    }
+    assert.fail(`Not on the screen: ${text}\n${driver.screen()}`);
+}
+
+async function gone(driver, text) {
+    for (let i = 0; i < 300 && driver.shows(text); i++) {
+        await wait(20);
+    }
+    assert.ok(!driver.shows(text), `Still on the screen: ${text}`);
+}
+
+async function open(size = [130, 40]) {
+    const driver = await startApp(new Console({ tools, context: { ...context }, terminal: new TestTerminal(...size) }));
+    await shown(driver, 'Accounts: ');
+    await shown(driver, 'EmailEngine');
+    return driver;
+}
+
+/** Runs a task by its name in the list */
+async function task(driver, name) {
+    driver.app.board.view('tasks').value = name;
+    driver.app.board.view('tasks').focus();
+    await driver.press('Enter');
+}
+
+/** Types the word a dangerous action asks for, and goes on */
+async function confirm(driver, word) {
+    await shown(driver, `Type ${word} to continue`);
+    await driver.type(word);
+    await driver.press('Tab', 'Enter');
+}
+
+const field = (driver, name) => driver.app.desktop.modal.field(name);
+
+before(async () => {
+    const setup = await tools.getContext();
+    await flush(setup.redis);
+    instance = await seed();
+    context = setup;
+    folder = await fs.mkdtemp(path.join(os.tmpdir(), 'ee-console-'));
+});
+
+after(async () => {
+    await fs.rm(folder, { recursive: true, force: true });
+});
+
+test('Console', async t => {
+    await t.test('shows the overview at every size, and never a secret', async () => {
+        const driver = await open([217, 48]);
+        for (const text of [
+            'Reset admin password',
+            'Accounts: 5',
+            'Queues',
+            'Redis',
+            'Needs attention',
+            'Longest without a connection',
+            'notify',
+            'Instance'
+        ]) {
+            assert.ok(driver.shows(text), text);
+        }
+        for (const size of [
+            [40, 15],
+            [62, 20],
+            [80, 25],
+            [120, 34],
+            [300, 80]
+        ]) {
+            await driver.resize(...size);
+            assert.ok(driver.shows('Accounts'));
+        }
+        assert.doesNotMatch(driver.terminal.output, /imap-pass|the first secret/);
+        await driver.press('Alt+X');
+        await driver.done;
+    });
+
+    await t.test('keeps the last values and says so when Redis can not be read', async () => {
+        const failing = { ...tools, getOverview: async () => Promise.reject(new Error('Connection is closed.')) };
+        const driver = await startApp(new Console({ tools: failing, context, terminal: new TestTerminal(120, 34) }));
+        await shown(driver, 'Redis can not be read: Connection is closed.');
+        await driver.stop();
+    });
+
+    await t.test('every task has a function, a label and a place in the menu', async () => {
+        const driver = await open();
+        const inMenu = JSON.stringify(driver.app.menu.menu.items, (key, value) => (typeof value === 'function' ? undefined : value));
+        for (const name of Object.keys(texts.tasks)) {
+            assert.equal(typeof driver.app.commands[name], 'function', name);
+            assert.equal(typeof require('../lib/console-ui/tasks')[name], 'function', name);
+            assert.ok(inMenu.includes(`"command":"${name}"`), name);
+        }
+        await driver.stop();
+    });
+
+    await t.test('turns off two-factor sign-in only after the word is typed, and keeps the password', async () => {
+        const driver = await open();
+        const { password } = await settings.get('authData');
+        await task(driver, 'twoFactor');
+        await shown(driver, 'Type OFF to continue');
+        await driver.press('Enter');
+        assert.equal(await settings.get('totpEnabled'), true, 'Enter alone cancels');
+        await task(driver, 'twoFactor');
+        await confirm(driver, 'OFF');
+        await shown(driver, 'Two-factor sign-in is off');
+        assert.ok(!(await settings.get('totpEnabled')));
+        assert.equal((await settings.get('authData')).password, password);
+        await driver.press('Enter');
+        await task(driver, 'twoFactor');
+        await shown(driver, 'is not turned on');
+        await driver.stop();
+    });
+
+    await t.test('resets the admin password to a random or a given one', async () => {
+        const driver = await open();
+        await task(driver, 'password');
+        await shown(driver, 'ends every session');
+        await driver.press('Alt+R');
+        await confirm(driver, 'RESET');
+        await shown(driver, 'The new admin password is');
+        await driver.press('p');
+        const [copied] = driver.terminal.copied;
+        assert.ok(await pbkdf2.verify((await settings.get('authData')).password, copied));
+
+        await task(driver, 'password');
+        await driver.type('a longer password');
+        await driver.press('Tab');
+        await driver.type('another password');
+        await driver.press('Alt+R');
+        await shown(driver, texts.password.differ);
+        await driver.press('Enter');
+        field(driver, 'repeat').value = 'a longer password';
+        await driver.press('Alt+R');
+        await confirm(driver, 'RESET');
+        await shown(driver, texts.password.changed);
+        assert.ok(await pbkdf2.verify((await settings.get('authData')).password, 'a longer password'));
+        await driver.stop();
+    });
+
+    await t.test('creates and revokes access tokens', async () => {
+        const driver = await open();
+        await task(driver, 'tokens');
+        await shown(driver, 'bound');
+        await driver.press('F4');
+        await driver.type('from the console');
+        await driver.press('Enter');
+        await shown(driver, 'The new token is');
+        await driver.press('p');
+        const token = driver.terminal.copied.at(-1);
+        const data = await tokens.get(token);
+        assert.deepEqual([data.description, data.scopes], ['from the console', ['api']]);
+        await shown(driver, 'from the console');
+        await driver.clickText('from the console');
+        await driver.press('F8', 'y');
+        await gone(driver, 'from the console');
+        await assert.rejects(tokens.get(token));
+        await driver.press('Esc');
+        assert.equal(driver.app.desktop.windows.length, 0);
+        await driver.stop();
+    });
+
+    await t.test('browses the database with secrets hidden until they are unlocked', async () => {
+        const driver = await open();
+        await task(driver, 'browse');
+        await shown(driver, 'iad:');
+        await driver.press('F3');
+        await driver.type('imap1');
+        await driver.press('Enter');
+        await shown(driver, '127.0.0.1');
+        assert.ok(driver.shows(texts.hidden) && !driver.shows('imap-pass'));
+        await driver.press('F4');
+        await confirm(driver, 'SHOW');
+        await shown(driver, 'imap-pass');
+        await driver.stop();
+    });
+
+    await t.test('finds and repairs what the doctor knows, after showing every change', async () => {
+        await redis.srem(`${REDIS_PREFIX}ia:accounts`, 'tenant:x');
+        await redis.hset(`${REDIS_PREFIX}ial:deleted`, 'INBOX', 'x');
+        const driver = await open();
+        await task(driver, 'doctor');
+        await shown(driver, 'left from deleted accounts');
+        for (const id of ['account-index', 'account-leftovers']) {
+            const window = driver.app.desktop.windows.at(-1);
+            window.results.focus();
+            await driver.press('Home');
+            while (window.results.selected.id !== id) {
+                await driver.press('Down');
+            }
+            await driver.press('F8');
+            await confirm(driver, 'REPAIR');
+            await shown(driver, 'changes made');
+            await driver.press('Enter');
+            await gone(driver, texts.doctor.progress);
+        }
+        assert.equal(await redis.sismember(`${REDIS_PREFIX}ia:accounts`, 'tenant:x'), 1);
+        assert.equal(await redis.exists(`${REDIS_PREFIX}ial:deleted`), 0);
+        await driver.stop();
+    });
+
+    await t.test('changes the encryption secret, and refuses a wrong current one', async () => {
+        const driver = await open();
+        await task(driver, 'secret');
+        await shown(driver, 'This will be encrypted again');
+        field(driver, 'current').value = 'not the secret';
+        field(driver, 'secret').value = 'the second secret';
+        field(driver, 'repeat').value = 'the second secret';
+        await driver.press('Alt+H');
+        await shown(driver, 'cannot be read with this secret');
+        await driver.press('Enter');
+
+        await task(driver, 'secret');
+        await shown(driver, 'This will be encrypted again');
+        await driver.press('Alt+G');
+        const next = field(driver, 'secret').value;
+        assert.ok(next.length >= 32 && next === field(driver, 'repeat').value);
+        await driver.press('Alt+H');
+        await confirm(driver, 'CHANGE');
+        await shown(driver, 'are encrypted with the new secret');
+        assert.equal((await tools.verifySecret({ redis: context.redis, secret: next })).ok, true);
+        assert.equal(driver.app.context.secret, next);
+        context.secret = next;
+        await driver.stop();
+    });
+
+    await t.test('exports to an encrypted file and imports it into an empty database, with the accounts paused', async () => {
+        const file = path.join(folder, 'move.eedata');
+        const exporter = await open();
+        await task(exporter, 'export');
+        await shown(exporter, 'Export Data');
+        await exporter.press('Alt+X');
+        await shown(exporter, texts.export.needed);
+        await exporter.press('Enter');
+        field(exporter, 'passphrase').value = 'correct horse';
+        field(exporter, 'repeat').value = 'correct horse';
+        field(exporter, 'file').value = file;
+        await exporter.press('Alt+X');
+        await shown(exporter, 'has been written');
+        assert.ok(exporter.shows('Accounts: 5'));
+        await exporter.stop();
+        assert.equal((await fs.stat(file)).mode & 0o777, 0o600);
+        assert.ok(!(await fs.readFile(file)).includes('imap-pass'));
+
+        await flush(context.redis);
+        await settings.set('serviceUrl', 'https://new.example.com');
+        const importer = await open();
+        const plan = await tools.planImport({ ...context, file, passphrase: 'correct horse' });
+        const { ImportWindow } = require('../lib/console-ui/import-window');
+        await new ImportWindow(file, plan).show(importer.app);
+        await shown(importer, 'serviceUrl');
+        assert.ok(importer.shows('https://old.example.com') && importer.shows('https://new.example.com'));
+        assert.ok(importer.shows('Skip'));
+        await importer.press('Space');
+        assert.ok(importer.shows('Replace'));
+        await importer.press('Space', 'F8');
+        assert.equal(importer.app.desktop.windows.at(-1).replace.has('settings:serviceUrl'), false, '"all" leaves the address alone');
+        await importer.press('F9');
+        await confirm(importer, 'IMPORT');
+        await shown(importer, 'accounts are paused');
+        await importer.press('Enter');
+        assert.equal(await settings.get('serviceUrl'), 'https://new.example.com');
+        assert.equal(await tools.countHeldAccounts(context.redis), 5);
+        assert.ok(await tokens.get(instance.tokens.root));
+
+        await task(importer, 'paused');
+        await shown(importer, 'arrived with an import');
+        await importer.press('F9', 'y');
+        await shown(importer, '5 released');
+        assert.equal(await tools.countHeldAccounts(context.redis), 0);
+        await importer.stop();
+    });
+
+    await t.test('asks for the passphrase of a file until it is right', async () => {
+        const driver = await open();
+        const home = os.homedir;
+        os.homedir = () => folder;
+        try {
+            await task(driver, 'import');
+            await shown(driver, 'move.eedata');
+            await driver.clickText('move.eedata', { clicks: 2 });
+            await shown(driver, texts.import.passphrase);
+            await driver.type('wrong');
+            await driver.press('Enter');
+            await shown(driver, texts.import.wrong);
+            await driver.press('Enter');
+            await driver.type('correct horse');
+            await driver.press('Enter');
+            await shown(driver, 'Import: move.eedata');
+        } finally {
+            os.homedir = home;
+        }
+        await driver.stop();
+    });
+
+    await t.test('shows the error of a task and goes on', async () => {
+        const broken = { ...tools, getAdminStatus: async () => Promise.reject(new Error('READONLY You can not write')) };
+        const driver = await startApp(new Console({ tools: broken, context, terminal: new TestTerminal(120, 34) }));
+        await task(driver, 'twoFactor');
+        await shown(driver, 'READONLY You can not write');
+        await driver.press('Enter');
+        assert.equal(driver.app.desktop.windows.length, 0);
+        await driver.stop();
+    });
+});
+
+test('Console formats', () => {
+    const decoded = { value: { user: 'u', pass: 'p', nested: { a: [1, 2] }, hidden: { token: 't' } }, secretPaths: ['pass', 'hidden'], unreadable: false };
+    const masked = flattenValue('auth', decoded, false);
+    assert.deepEqual(
+        masked.map(row => [row.field.trim(), row.value]),
+        [
+            ['auth', ''],
+            ['user', 'u'],
+            ['pass', texts.hidden],
+            ['nested', ''],
+            ['a', ''],
+            ['0', '1'],
+            ['1', '2'],
+            ['hidden', texts.hidden]
+        ]
+    );
+    assert.ok(flattenValue('auth', decoded, true).some(row => row.value === 't'));
+    assert.equal(flattenValue('secret', { value: 'x', secretPaths: [''] }, false)[0].value, texts.hidden);
+    const now = Date.UTC(2026, 11, 28, 12);
+    assert.deepEqual(
+        [now - 5 * 60000, now - 5 * 3600000, now - 5 * 86400000, null, 'nonsense'].map(since => duration(since, now)),
+        ['5 min', '5 h', '5 d', '', '']
+    );
+    assert.deepEqual([0, 2048, 3.5e9].map(fileSize), ['0 B', '2.0 KB', '3.3 GB']);
+});

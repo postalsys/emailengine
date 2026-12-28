@@ -1,0 +1,14 @@
+{
+    "form": "Token",
+    "title": "New Access Token",
+    "size": [60, 17],
+    "controls": [
+        { "type": "input", "name": "description", "label": "~D~escription", "at": [16, 2], "width": 40, "required": true, "maxLength": 1024 },
+        { "type": "input", "name": "account", "label": "~A~ccount", "at": [16, 4], "width": 40, "help": "Account ID. Leave it empty for a token that works for all accounts" },
+        { "type": "checks", "name": "scopes", "label": "~S~copes", "at": [16, 6], "width": 40, "options": [{ "label": "A~l~l", "value": "*" }, { "label": "A~P~I", "value": "api" }, { "label": "~M~etrics", "value": "metrics" }, { "label": "SM~T~P", "value": "smtp" }, { "label": "~I~MAP proxy", "value": "imap-proxy" }], "value": ["api"], "required": true },
+        { "type": "input", "name": "days", "label": "E~x~pires after", "at": [16, 12], "width": 8, "kind": "integer", "min": 1, "max": 36500, "help": "Number of days. Leave it empty for a token that does not expire" },
+        { "type": "text", "text": "days", "at": [26, 12], "width": 6 },
+        { "type": "button", "label": "~C~reate", "at": [15, 14], "width": 14, "command": "ok", "default": true },
+        { "type": "button", "label": "Cancel", "at": [32, 14], "width": 14, "command": "cancel" }
+    ]
+}

@@ -175,14 +175,60 @@ Run `emailengine help` for the full list, or `emailengine help <command>` for a 
 | `emailengine`              | Start the EmailEngine server                         |
 | `emailengine version`      | Show the version number                              |
 | `emailengine license`      | Show the license terms, or import and export a key   |
-| `emailengine password`     | Set or reset the admin password                      |
+| `emailengine password`     | Set or reset the admin password, or disable 2FA      |
 | `emailengine tokens`       | Issue, export, and import API access tokens          |
 | `emailengine encrypt`      | Manage field-level encryption for stored credentials |
 | `emailengine export`       | Export account data, including credentials           |
+| `emailengine import`       | Import an export file                                |
+| `emailengine accounts`     | Pause accounts and start them again                  |
+| `emailengine console`      | Open a control panel in the terminal                 |
+| `emailengine doctor`       | Check the database and repair what can be repaired   |
 | `emailengine scan`         | Scan the Redis keyspace and output a CSV report      |
 | `emailengine check-bounce` | Analyze a bounce email and classify it               |
 
 The license terms of the bundled third-party modules are not part of `emailengine license` - a running instance serves them at [http://127.0.0.1:3000/licenses.html](http://127.0.0.1:3000/licenses.html).
+
+### Console
+
+`emailengine console` opens a control panel in the terminal, on Linux, macOS and WSL. It works on the Redis database directly: it needs no sign-in and no running server, so it also helps when nobody can sign in. Anyone who can run it has full access to the instance.
+
+It shows account states, queues, Redis and what needs attention, and offers what the commands below do: resetting the admin password, turning off two-factor sign-in, changing the encryption secret, access tokens, the license, export and import, paused accounts and the doctor. It can also browse the database, with secrets hidden until you unlock them. Before anything dangerous it shows what would change and asks for a typed word.
+
+```bash
+$ emailengine console
+$ docker exec -it <container> node bin/emailengine.js console
+```
+
+### Moving to another server
+
+An export file holds the accounts, OAuth2 apps, settings, gateways, webhook routes, templates and access tokens with their credentials in full, so it is encrypted with a passphrase. The new server can use another `EENGINE_SECRET`.
+
+1. Export on the old server, then stop it. Both servers would otherwise use the same mailboxes and OAuth2 tokens:
+
+    ```bash
+    $ emailengine export --file backup.eedata
+    ```
+
+2. On the new server, see what the import would change, then import:
+
+    ```bash
+    $ emailengine import --file backup.eedata
+    $ emailengine import --file backup.eedata --yes
+    ```
+
+    Records that exist with other values are kept unless `--replace` names them. The service URL of the new server is always kept.
+
+3. Imported accounts are paused. Start them when the old server is stopped:
+
+    ```bash
+    $ emailengine accounts start --all
+    ```
+
+Messages are not part of the export. The accounts sync again and announce the messages received since the export was made. IDs of messages in IMAP accounts can be different on the new server.
+
+### Checking the database
+
+`emailengine doctor` looks for keys left from deleted accounts, credentials that can not be decrypted, broken references and indexes, and Redis settings EmailEngine can not work with. It only reads, and ends with exit code 1 when it finds an error. `emailengine doctor --repair <check>` lists what a repair would change, and changes it with `--yes`.
 
 ## Resolving Issues with Redis
 

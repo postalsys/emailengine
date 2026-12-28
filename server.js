@@ -193,6 +193,7 @@ const {
 } = require('./lib/license-subscription');
 const { accountCap, isSingleWorkers, hasDeveloperNotice, poolSize, heldAccountRefusal, UPGRADE_URL } = require('./lib/license-limits');
 const { applyAccountCap } = require('./lib/account-cap');
+const { AccountHoldFollower } = require('./lib/account-hold-follower');
 const tokens = require('./lib/tokens');
 
 const { checkRateLimit } = require('./lib/rate-limit');
@@ -1776,6 +1777,33 @@ async function holdAccount(account) {
     capHeld.add(account);
 }
 
+// The accounts held through lib/account-hold.js (imported accounts, `emailengine accounts pause`):
+// registered and listed as paused, not assigned until they are released
+const accountHolds = new AccountHoldFollower({
+    redis,
+    logger,
+    getRunIndex: () => runIndex,
+    disconnect: async account => {
+        let worker = assigned.get(account);
+        if (worker && !(await unassignFromWorker(worker, account))) {
+            return false;
+        }
+        forgetAccount({ workerAssigned, assigned, unassigned }, account);
+        return true;
+    },
+    connect: async accounts => {
+        if (!unassigned) {
+            // the first assignment pass has not run yet and reads every account itself
+            return;
+        }
+        for (let account of accounts) {
+            unassigned.add(account);
+        }
+        await assignAccounts();
+    },
+    stateChanged: (account, state) => forwardStateChange({ cmd: 'change', account, type: 'state', key: state, payload: null })
+});
+
 /**
  * Applies the account cap of a limited license (lib/account-cap.js): the oldest accounts keep
  * syncing, the rest are disconnected and held until the cap allows them again (a larger license,
@@ -1848,6 +1876,8 @@ async function assignAccounts() {
         if (!unassigned) {
             // First run - load all accounts from Redis
             let accounts = await redis.smembers(`${REDIS_PREFIX}ia:accounts`);
+            // after the read: an account imported in between is held from the write that added it
+            await accountHolds.sync();
             unassigned = new Set(accounts);
         }
 
@@ -1881,8 +1911,8 @@ async function assignAccounts() {
                 break;
             }
 
-            if (capHeld.has(account)) {
-                // above the account cap of a limited license: kept, listed, not connected
+            if (capHeld.has(account) || accountHolds.has(account)) {
+                // above the account cap of a limited license, or paused: kept, listed, not connected
                 unassigned.delete(account);
                 continue;
             }
@@ -2027,10 +2057,14 @@ async function sweepOrphanedAccounts() {
         }
     } while (cursor !== '0' && !isClosing);
 
+    // An imported account is held from the write that added it, so reading the holds after the scan
+    // covers every account the scan returned
+    await accountHolds.sync();
+
     // Settled after the scan: a create has queued the account and an assignment pass may have
     // picked some up. An account deleted during the scan is dropped by the pass's membership check
     // after its assign fails, before anything is announced
-    let orphaned = findUntrackedAccounts(candidates, { assigned, unassigned }).filter(account => !capHeld.has(account));
+    let orphaned = findUntrackedAccounts(candidates, { assigned, unassigned }).filter(account => !capHeld.has(account) && !accountHolds.has(account));
     if (!orphaned.length || isClosing) {
         return;
     }
@@ -3121,6 +3155,8 @@ async function commandDeleteAccount(worker, message) {
     // already gone from Redis by the time this message was sent.
     let assignedWorker = forgetAccount({ workerAssigned, assigned, unassigned }, message.account);
     announceOnAssign.delete(message.account);
+    // the stored hold went with the record; an account added under this id later is a new one
+    accountHolds.forget(message.account);
     if (capHeld.delete(message.account) || capHeld.size) {
         // a place under the account cap opened up: the oldest held account takes it
         enforceAccountCap().catch(err => logger.error({ msg: 'Unable to apply the account cap', err }));
@@ -3186,7 +3222,8 @@ async function commandReloadCertificates(worker, message) {
 async function commandAccountOperation(worker, message) {
     // an account above the account cap of a limited license is not connected: it does not send or
     // answer mailbox operations either, and says why rather than to try again later
-    let refusal = heldAccountRefusal(message.account, capHeld, accountCapState.limit);
+    // The same for a paused account
+    let refusal = heldAccountRefusal(message.account, capHeld, accountCapState.limit) || accountHolds.refusal(message.account);
     if (refusal) {
         throw refusal;
     }
@@ -4123,6 +4160,10 @@ const startApplication = async () => {
     await importPreparedCredentials();
 
     await ensureInstanceSecrets();
+
+    // Before the API starts, so a paused account is never listed as one waiting for its worker
+    await accountHolds.start();
+    await accountHolds.sync();
 
     // Redis reconnection is now handled by workers themselves
     // Workers will exit when Redis reconnects after disconnection,
