@@ -169,18 +169,19 @@ test('A Microsoft 365 account can be paused and started', { skip: outlookSkip, t
         await cleanUp(['outlook-hold-1', 'outlook-hold-2'], apps);
     });
 
-    // There is one mailbox, so it is registered twice: one of the two is paused, the other one sends
+    // There is one mailbox, so it is registered twice: one of the two is paused, the other one sends.
+    // One app takes a mailbox only once, hence an app for each
     await t.test('register the mailbox twice', { timeout: testConfig.OUTLOOK_TIMEOUT * 2 }, async () => {
-        const app = await createApp({
-            name: 'Account hold Outlook',
-            provider: 'outlookService',
-            baseScopes: 'api',
-            clientId: process.env.OUTLOOK_SERVICE_CLIENT_ID,
-            clientSecret: process.env.OUTLOOK_SERVICE_CLIENT_SECRET,
-            authority: process.env.OUTLOOK_SERVICE_TENANT_ID
-        });
-        apps.push(app);
         for (const account of ['outlook-hold-1', 'outlook-hold-2']) {
+            const app = await createApp({
+                name: `Account hold ${account}`,
+                provider: 'outlookService',
+                baseScopes: 'api',
+                clientId: process.env.OUTLOOK_SERVICE_CLIENT_ID,
+                clientSecret: process.env.OUTLOOK_SERVICE_CLIENT_SECRET,
+                authority: process.env.OUTLOOK_SERVICE_TENANT_ID
+            });
+            apps.push(app);
             await register(account, app, process.env.OUTLOOK_SERVICE_ACCOUNT_EMAIL);
             await waitForAccountConnected(server, account, testConfig.OUTLOOK_TIMEOUT);
         }

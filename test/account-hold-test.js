@@ -83,6 +83,19 @@ test('a paused account gets no live credential', async () => {
     await assert.rejects(account.assertNotHeld(), err => err.output.statusCode === 503 && err.output.payload.code === 'AccountPaused');
 });
 
+test('a request to a paused account is told that it is paused', async () => {
+    const load = () => new Account({ redis, account: 'imap1', secret: process.env.EENGINE_SECRET, call }).loadAccountData('imap1', true);
+    const refusal = code => err => err.output.statusCode === 503 && err.output.payload.code === code;
+    await hold.holdAccounts(redis, ['imap1']);
+    await assert.rejects(load(), refusal('AccountPaused'));
+    await hold.releaseAccounts(redis, ['imap1']);
+    await assert.rejects(load(), refusal('NotYetConnected'));
+
+    // The pause button of the admin UI stores the state only, and the command line can not start such an account
+    await redis.hset(`${REDIS_PREFIX}iad:imap1`, 'state', 'paused');
+    await assert.rejects(load(), refusal('NoAvailable'));
+});
+
 test('the main thread disconnects what is held and connects what is released', async () => {
     const { instance, events } = createFollower();
     await hold.holdAccounts(redis, ['imap1']);
