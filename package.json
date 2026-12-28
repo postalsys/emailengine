@@ -119,7 +119,7 @@
         "qrcode-generator": "2.0.4",
         "smtp-server": "3.23.5",
         "socks": "2.8.11",
-        "textdesk": "1.0.0",
+        "textdesk": "1.1.0",
         "tldts": "7.6.10",
         "undici": "8.14.1"
     },
