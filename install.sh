@@ -17,6 +17,36 @@ else
     APP_URL="https://github.com/postalsys/emailengine/releases/download/v${VERSION}/emailengine.tar.gz"
 fi
 
+UNIT_FILE=/etc/systemd/system/emailengine.service
+ENV_FILE=/etc/emailengine.env
+# Home directory of the service user. The binary unpacks files into ~/.cache while it runs
+SERVICE_HOME=/var/lib/emailengine
+
+# What is on this server: "none", "existing" (set up by this script) or "foreign" (a service somebody
+# created another way). Decided by the files and not by whether the service runs: a stopped or crashed
+# service still owns the encryption secret, and treating it as a new installation would replace the
+# only key that opens the stored credentials
+detect_installation () {
+    if [ -e "$UNIT_FILE" ]; then
+        if grep -qE '^ExecStart=/opt/emailengine([[:space:]]|$)' "$UNIT_FILE"; then
+            echo "existing"
+        else
+            echo "foreign"
+        fi
+    elif [ -e "$ENV_FILE" ]; then
+        # an installation that was interrupted, or whose unit file was removed
+        echo "existing"
+    else
+        echo "none"
+    fi
+}
+
+# The Redis password of an existing installation. Installers before v2.84.2 kept the Redis URL in the
+# unit file instead of the environment file
+read_redis_password () {
+    cat "$ENV_FILE" "$UNIT_FILE" 2>/dev/null | sed -nE 's/.*EENGINE_REDIS=redis:\/\/[^:@]*:([^@]*)@.*/\1/p' | head -n 1
+}
+
 IS_UPGRADE=false
 
 show_info () {
@@ -44,7 +74,15 @@ if [ "$DOMAIN_NAME" = "-h" ]; then
 fi
 
 # Check for existing installation
-if systemctl is-active emailengine >/dev/null 2>&1; then
+INSTALLATION=$(detect_installation)
+
+if [ "$INSTALLATION" = "foreign" ]; then
+    echo "$UNIT_FILE exists, but it was not created by this script." 1>&2
+    echo "Upgrade EmailEngine the way it was installed: https://learn.emailengine.app/docs/deployment#updating-emailengine" 1>&2
+    exit 1
+fi
+
+if [ "$INSTALLATION" = "existing" ]; then
     # Get current version
     CURRENT_VERSION=$(/opt/emailengine -v 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//' || echo "unknown")
     
@@ -57,7 +95,12 @@ if systemctl is-active emailengine >/dev/null 2>&1; then
         VERSION_DISPLAY="$VERSION"
     fi
     
-    echo "EmailEngine is already installed and running."
+    if systemctl is-active emailengine >/dev/null 2>&1; then
+        echo "EmailEngine is already installed and running."
+    else
+        echo "EmailEngine is already installed, but the service is not running."
+    fi
+    echo "The configuration, the encryption secret and the data are kept."
     echo "  Current version: $CURRENT_VERSION"
     echo "  Target version:  $VERSION_DISPLAY"
     echo
@@ -144,12 +187,12 @@ fi
 apt-get update
 apt-get install redis-server caddy wget openssl -q -y
 
-# Generate secure credentials
-REDIS_PASSWORD=$(openssl rand -hex 32)
-EENGINE_SECRET=$(openssl rand -hex 32)
-
 # Configure Redis for production use (skip if upgrading)
 if [ "$IS_UPGRADE" = false ]; then
+    # Generate secure credentials
+    REDIS_PASSWORD=$(openssl rand -hex 32)
+    EENGINE_SECRET=$(openssl rand -hex 32)
+
     systemctl stop redis-server
 
     # Backup original Redis config
@@ -169,9 +212,7 @@ rdbcompression yes
 rdbchecksum yes
 EOF
 else
-    # For upgrades, read existing Redis password from service file
-    REDIS_PASSWORD=$(systemctl show -p Environment emailengine | grep EENGINE_REDIS | sed 's/.*redis:\/\/:\([^@]*\)@.*/\1/')
-    EENGINE_SECRET=$(systemctl show -p Environment emailengine | grep EENGINE_SECRET | cut -d'=' -f3 | cut -d'"' -f1)
+    REDIS_PASSWORD=$(read_redis_password)
     echo "Using existing Redis configuration"
 fi
 
@@ -211,8 +252,14 @@ rm -rf $TMPDIR
 
 # Create dedicated user for EmailEngine
 if ! id -u emailengine >/dev/null 2>&1; then
-    useradd -r -s /bin/false -d /opt/emailengine -m emailengine
+    useradd -r -s /bin/false -d "$SERVICE_HOME" emailengine
+elif [ "$(getent passwd emailengine | cut -d: -f6)" = "/opt/emailengine" ]; then
+    # Earlier versions of this script named the binary itself as the home directory, and EmailEngine
+    # v2.87.0 and newer do not start with that. usermod refuses while the user has a process
+    systemctl stop emailengine 2>/dev/null || true
+    usermod -d "$SERVICE_HOME" emailengine
 fi
+install -d -o emailengine -g emailengine -m 700 "$SERVICE_HOME"
 
 # The binary stays root's: root runs it (/opt/emailengine -v) during installs and upgrades, so a
 # binary the service user could replace would run its code as root at the next upgrade. The
@@ -220,7 +267,7 @@ fi
 chown root:root /opt/emailengine
 chmod 755 /opt/emailengine
 
-# Create unit file for EmailEngine (skip if upgrading)
+# Write the secrets (skip if upgrading)
 if [ "$IS_UPGRADE" = false ]; then
     # The secrets live in a root-only file rather than in the unit: a unit file is world readable
     # and `systemctl show` hands its Environment= lines to any local user over the bus, which is
@@ -229,7 +276,10 @@ if [ "$IS_UPGRADE" = false ]; then
 EENGINE_SECRET=${EENGINE_SECRET}" > /etc/emailengine.env)
     chown root:root /etc/emailengine.env
     chmod 600 /etc/emailengine.env
+fi
 
+# Create unit file for EmailEngine, unless there is one already
+if [ ! -e "$UNIT_FILE" ]; then
     echo "[Unit]
 Description=EmailEngine
 After=redis-server

@@ -12,8 +12,11 @@ Start EmailEngine and Redis with Docker Compose, then open <http://127.0.0.1:300
 
 ```bash
 $ curl -LO https://go.emailengine.app/docker-compose.yml
+$ echo "EENGINE_SECRET=$(openssl rand -hex 32)" > .env
 $ docker compose up -d
 ```
+
+`EENGINE_SECRET` encrypts the stored credentials, and Compose does not start without it. Keep a copy of the `.env` file.
 
 > [!NOTE]
 > EmailEngine is source available, not open source. You can read and build the code, and running it needs a license key. Every instance includes a 14-day trial. After that, the [Developer plan](https://postalsys.com/developer) is free for development and testing, and production use needs a [paid plan](https://emailengine.app/pricing).
@@ -140,7 +143,7 @@ $ chmod +x install.sh
 $ sudo ./install.sh example.com
 ```
 
-Pass a version as the optional second argument to install a specific release instead of the latest one. Re-running the script on an existing installation upgrades it in place, and it also installs `/opt/upgrade-emailengine.sh` for later upgrades.
+Pass a version as the optional second argument to install a specific release instead of the latest one. Re-running the script on an existing installation, running or stopped, upgrades it in place and keeps its configuration and encryption secret. It also installs `/opt/upgrade-emailengine.sh` for later upgrades.
 
 ### SystemD
 
