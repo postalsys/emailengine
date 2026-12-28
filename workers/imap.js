@@ -193,6 +193,8 @@ class ConnectionHandler {
             return;
         }
         accountObject.connection.stopPim();
+        // The account is paused or another worker's now, and its state is theirs to write
+        accountObject.connection.released = true;
         try {
             await accountObject.connection.close();
         } catch (err) {

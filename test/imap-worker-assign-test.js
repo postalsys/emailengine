@@ -13,6 +13,7 @@ const getSecret = require('../lib/get-secret');
 const { REDIS_PREFIX } = require('../lib/consts');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { startWorker } = require('./helpers/worker-rpc');
+const { startMockImapServer, mockImapConnection, waitForCondition } = require('./integration/helpers');
 
 registerRedisTeardown(redis);
 
@@ -49,6 +50,28 @@ test('IMAP worker assignment bookkeeping', async t => {
         assert.equal(stored.state, 'connectError');
         assert.equal(stored.lastErrorState.serverResponseCode, 'DelegatedAccountNotFound');
         assert.match(stored.lastErrorState.response, new RegExp(`missing-${process.pid}-owner`));
+    });
+
+    await t.test('a connection closed by an unassign does not write its state over the one of a paused account', async () => {
+        const account = `assign-paused-${process.pid}`;
+        const imapServer = await startMockImapServer({ inbox: true });
+        t.after(() => imapServer.close());
+        await new Account({ redis, account, secret: await getSecret(), call: async () => 0 }).create({
+            account,
+            name: 'Paused',
+            email: 'paused@example.com',
+            imap: mockImapConnection(imapServer.port),
+            smtp: false
+        });
+        t.after(() => redis.del(`${REDIS_PREFIX}iad:${account}`).then(() => redis.srem(`${REDIS_PREFIX}ia:accounts`, account)));
+        const state = () => redis.hget(`${REDIS_PREFIX}iad:${account}`, 'state');
+
+        assert.equal((await call({ cmd: 'assign', account, runIndex: 1 })).error, undefined);
+        await waitForCondition(async () => (await state()) === 'connected', { interval: 50, timeout: 20000, message: 'not connected' });
+        await redis.hset(`${REDIS_PREFIX}iad:${account}`, 'state', 'paused');
+        await call({ cmd: 'unassign', account });
+        await new Promise(resolve => setTimeout(resolve, 500));
+        assert.equal(await state(), 'paused');
     });
 
     await t.test('an unassign that lands while the assign is being set up cancels it (WORK-3)', async () => {
