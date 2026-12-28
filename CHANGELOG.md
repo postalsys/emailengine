@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.99.1](https://github.com/postalsys/emailengine/compare/v2.99.0...v2.99.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* decide the license and the admin sign-in before the first request ([813035f](https://github.com/postalsys/emailengine/commit/813035fd39ac4871c470762f2d1e652c4e618554))
+* describe EmailEngine the same way on npm and in the Docker image ([f5b7262](https://github.com/postalsys/emailengine/commit/f5b7262787742fecbdd27992f288592713f7930f))
+* encrypt CalDAV and CardDAV passwords, and warn about a .env that is not loaded ([124aa93](https://github.com/postalsys/emailengine/commit/124aa9388233c27b821f680bbf58b9ed28e2a34a))
+* hosted form shows its whole button label and keeps the sub-connections of the link ([54ebf28](https://github.com/postalsys/emailengine/commit/54ebf2853e2ce6c000c9342673ffdc18fdc6eb8d))
+* make the API, webhook tests, MCP and admin texts match what EmailEngine does ([3e29c70](https://github.com/postalsys/emailengine/commit/3e29c7016d1912c88f2efbbc15c7136ff7fdf1af))
+* name the released version in the SBOM ([544a87f](https://github.com/postalsys/emailengine/commit/544a87f6cf1fe6d8386d51aa03a2ab7873152419))
+* report failed moves, deliveries, exports and delegated accounts as what they are ([7b65ecb](https://github.com/postalsys/emailengine/commit/7b65ecb0c832fa76dec2386c390b75ec614db66f))
+* update dependencies ([2f4b3be](https://github.com/postalsys/emailengine/commit/2f4b3be2d6279292df98871a4f3940d1817a8457))
+* update dependencies ([7b8f558](https://github.com/postalsys/emailengine/commit/7b8f558398824757d329606d4be739a3e01bb5a3))
+* use the brand indigo behind the hosted sign-in, unsubscribe and error pages ([3517b02](https://github.com/postalsys/emailengine/commit/3517b02c53bd6b9c93602af5bd13c612ac721644))
+
 ## [2.99.0](https://github.com/postalsys/emailengine/compare/v2.98.0...v2.99.0) (2026-12-26)
 
 
