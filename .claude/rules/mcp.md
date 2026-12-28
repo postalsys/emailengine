@@ -1,5 +1,5 @@
 ---
-description: The MCP endpoint: protocol modules, tool registry, token scopes and surfaces, the consent page, grantable groups and privileged settings.
+description: 'The MCP endpoint: protocol modules, tool registry, token scopes and surfaces, the consent page, grantable groups and privileged settings.'
 paths:
   - "lib/mcp/**"
   - "lib/token-permission-view.js"

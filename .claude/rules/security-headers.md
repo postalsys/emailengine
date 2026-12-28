@@ -1,5 +1,5 @@
 ---
-description: Security headers and the nonce-based Content-Security-Policy: profiles, per-route directive overrides, nonce authoring rules.
+description: 'Security headers and the nonce-based Content-Security-Policy: profiles, per-route directive overrides, nonce authoring rules.'
 paths:
   - "lib/security-headers.js"
   - "workers/api.js"

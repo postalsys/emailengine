@@ -1,5 +1,5 @@
 ---
-description: Device Bound Session Credentials for admin sessions: bindings, refresh semantics, and the deliberate behaviors that must not be reverted.
+description: 'Device Bound Session Credentials for admin sessions: bindings, refresh semantics, and the deliberate behaviors that must not be reverted.'
 paths:
   - "lib/dbsc/**"
   - "lib/ui-routes/dbsc-routes.js"

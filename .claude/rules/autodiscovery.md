@@ -1,5 +1,5 @@
 ---
-description: IMAP/SMTP autodiscovery: the resolver race, the fallback stage and its TLS probe, the Exchange POX/SOAP requirements, when credentials may be sent, and the hosted form skipping the server settings step.
+description: 'IMAP/SMTP autodiscovery: the resolver race, the fallback stage and its TLS probe, the Exchange POX/SOAP requirements, when credentials may be sent, and the hosted form skipping the server settings step.'
 paths:
   - "lib/autodetect-imap-settings.js"
   - "lib/app-password-providers.js"
