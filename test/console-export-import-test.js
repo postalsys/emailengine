@@ -17,7 +17,7 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 const { Account } = require('../lib/account');
 const { decrypt } = require('../lib/encrypt');
 const { listHeldAccounts } = require('../lib/account-hold');
-const { collectExport, writeExportFile, readExportFile, planImport, applyImport } = require('../lib/console');
+const { collectExport, writeExportFile, readExportFile, planImport, applyImport, listExportable, findGaps, checkSelection } = require('../lib/console');
 const { validateDocument } = require('../lib/console/import');
 const { KIND_NAMES } = require('../lib/console/record-kinds');
 const { REDIS_PREFIX } = require('../lib/consts');
@@ -83,6 +83,79 @@ test('selected accounts take along what belongs to them', async () => {
     assert.deepEqual(document.counts, { oauth2: 1, accounts: 2, templates: 1, webhooks: 1, tokens: 1 });
     assert.equal(document.records.oauth2[0].id, instance.apps.gmail);
     await assert.rejects(collectExport({ redis, accounts: ['nope'] }), { code: 'AccountNotFound' });
+});
+
+test('single records are exported exactly as chosen', async () => {
+    const only = [`oauth2:${instance.apps.gmail}`, 'accounts:tenant:x', 'accounts:shared1', 'accounts:shared1', 'admin:admin'];
+    const { document, failures } = await collectExport({ redis, secret: SECRET_A, only });
+    assert.deepEqual(document.counts, { oauth2: 1, accounts: 2, admin: 1 }, 'nothing is added, an id may hold a colon');
+    assert.deepEqual(document.include, ['oauth2', 'accounts', 'admin']);
+    assert.deepEqual(failures, []);
+
+    const gone = await collectExport({ redis, secret: SECRET_A, only: ['accounts:imap1', 'accounts:nope', 'settings:nonsense'] });
+    assert.deepEqual(gone.document.counts, { settings: 0, accounts: 1 });
+    assert.deepEqual(gone.failures.map(({ kind, id }) => `${kind}:${id}`).sort(), ['accounts:nope', 'settings:nonsense']);
+
+    await assert.rejects(collectExport({ redis, only: ['imap1'] }), { code: 'InvalidRecord' });
+    await assert.rejects(collectExport({ redis, only: ['constructor:x'] }), { code: 'UnknownKind' });
+    await assert.rejects(collectExport({ redis, only: [] }), { code: 'NothingChosen' }, 'an empty choice is not everything');
+});
+
+test('what chosen records need is named, and never added', async t => {
+    const list = await listExportable({ redis, secret: SECRET_A });
+    const known = new Map(list.flatMap(({ records }) => records.map(record => [record.key, record])));
+    const gapsOf = (...keys) =>
+        findGaps(
+            keys.map(key => known.get(key)),
+            known
+        ).map(({ key, why, neededBy }) => [why, key, neededBy.map(({ id }) => id)]);
+    const gmail = `oauth2:${instance.apps.gmail}`;
+
+    await t.test('the list holds what an export would, and no credentials', () => {
+        const byDefault = list.filter(kind => kind.byDefault);
+        assert.deepEqual(Object.fromEntries(list.map(({ id, records }) => [id, records.length])), { ...source.counts, license: 0 });
+        assert.deepEqual(byDefault.map(({ id }) => id).includes('admin'), false);
+        assert.doesNotMatch(JSON.stringify(list), /imap-pass|gmail-secret|g-refresh|gw-pass|Bearer|pbkdf2/);
+        assert.equal(known.get(gmail).name, 'Gmail');
+    });
+
+    await t.test('OAuth2 app, shared mailbox and owner', () => {
+        assert.deepEqual(gapsOf('accounts:imap1'), []);
+        assert.deepEqual(gapsOf('accounts:gmail1', 'accounts:shared1'), [['app', gmail, ['gmail1']]]);
+        assert.deepEqual(gapsOf('accounts:shared1'), [['login', 'accounts:gmail1', ['shared1']]]);
+        assert.deepEqual(gapsOf('accounts:gmail1', gmail), []);
+        const [token] = list.find(({ id }) => id === 'tokens').records.filter(({ needs }) => needs.length);
+        assert.deepEqual(gapsOf(token.key), [['owner', `accounts:${token.needs[0].id}`, [token.id]]]);
+        assert.deepEqual(gapsOf(...known.keys()), [], 'nothing is missing in a full export');
+    });
+
+    await t.test('a Gmail app and its Pub/Sub app, and nothing that does not exist here', () => {
+        const app = (id, pubSubApp) => ({
+            key: `oauth2:${id}`,
+            kind: 'oauth2',
+            id,
+            name: id,
+            needs: pubSubApp ? [{ kind: 'oauth2', id: pubSubApp, why: 'notifications' }] : []
+        });
+        const apps = new Map([app('a', 'b'), app('b'), app('c', 'deleted')].map(entry => [entry.key, entry]));
+        assert.deepEqual(
+            findGaps(
+                [...apps.values()].filter(({ id }) => id !== 'b'),
+                apps
+            ).map(({ key, why }) => [key, why]),
+            [['oauth2:b', 'notifications']]
+        );
+    });
+
+    await t.test('for records named by hand, which have to exist', async () => {
+        const gaps = await checkSelection({ redis, secret: SECRET_A, only: ['accounts:gmail1', 'accounts:tenant:x'] });
+        assert.deepEqual(
+            gaps.map(({ key, name }) => [key, name]),
+            [[gmail, 'Gmail']]
+        );
+        await assert.rejects(checkSelection({ redis, secret: SECRET_A, only: ['accounts:nope'] }), { code: 'RecordNotFound' });
+        await assert.rejects(checkSelection({ redis, secret: SECRET_A, only: ['settings:nonsense'] }), { code: 'RecordNotFound' });
+    });
 });
 
 test('a record the secret does not open is left out and reported', async () => {
@@ -460,6 +533,24 @@ test('an app that is another application under the same id is pointed out', asyn
         plan.warnings.map(({ code, id }) => [code, id]),
         [['AppDiffers', instance.apps.gmail]]
     );
+});
+
+test('an account without its app needs the app under the same id on the other server', async () => {
+    await flush(redis);
+    const app = `oauth2:${(await seed()).apps.gmail}`;
+    const pick = async (...only) => (await collectExport({ redis, secret: SECRET_A, only })).document;
+    const [account, both, onlyApp] = [await pick('accounts:gmail1'), await pick('accounts:gmail1', app), await pick(app)];
+
+    await flush(redis);
+    const refused = await planImport({ redis, secret: SECRET_B, document: clone(account) });
+    assert.deepEqual([refused.new.length, refused.invalid.length], [0, 1]);
+    assert.match(refused.invalid[0].reason, /neither in the file nor on this server/);
+
+    await importTo(onlyApp, SECRET_B);
+    const { result } = await importTo(account, SECRET_B);
+    assert.deepEqual([result.added, result.failures.length], [1, 0], 'the app came with an earlier export');
+    const again = await planImport({ redis, secret: SECRET_B, document: both });
+    assert.deepEqual([again.new.length, again.kinds.oauth2.same], [0, 1], 'an app that is there already is left as it is');
 });
 
 test('only a plan of this process can be applied', async () => {
