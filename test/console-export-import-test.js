@@ -98,7 +98,7 @@ test('a record the secret does not open is left out and reported', async () => {
 });
 
 test('an export file', async t => {
-    const file = path.join(directory, 'export.eee');
+    const file = path.join(directory, 'export.eedata');
     const options = { redis, secret: SECRET_A, file, passphrase: 'open sesame' };
 
     await t.test('is encrypted, and private to its owner', async () => {
@@ -122,7 +122,7 @@ test('an export file', async t => {
         assert.deepEqual(fs.readFileSync(file), before);
         await writeExportFile({ ...options, force: true });
         assert.notDeepEqual(fs.readFileSync(file), before);
-        assert.deepEqual(fs.readdirSync(directory), ['export.eee'], 'no partial file is left');
+        assert.deepEqual(fs.readdirSync(directory), ['export.eedata'], 'no partial file is left');
     });
 
     await t.test('needs a passphrase, or an explicit choice of readable JSON', async () => {
@@ -136,7 +136,7 @@ test('an export file', async t => {
     });
 
     await t.test('leaves nothing behind when it is stopped', async () => {
-        const stopped = path.join(directory, 'stopped.eee');
+        const stopped = path.join(directory, 'stopped.eedata');
         const controller = new AbortController();
         controller.abort();
         await assert.rejects(writeExportFile({ ...options, file: stopped, signal: controller.signal }), { code: 'Aborted' });
@@ -149,7 +149,7 @@ test('an export file', async t => {
     await t.test('is only opened with its passphrase, and complete', async () => {
         await assert.rejects(readExportFile({ file }), { code: 'PassphraseRequired' });
         await assert.rejects(readExportFile({ file, passphrase: 'wrong' }), { code: 'PassphraseWrong' });
-        const cut = path.join(directory, 'cut.eee');
+        const cut = path.join(directory, 'cut.eedata');
         fs.writeFileSync(cut, fs.readFileSync(file).subarray(0, -20));
         await assert.rejects(readExportFile({ file: cut, passphrase: 'open sesame' }), { code: 'InvalidFile' });
     });

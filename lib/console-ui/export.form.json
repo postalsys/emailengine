@@ -1,0 +1,18 @@
+{
+    "form": "Export",
+    "title": "Export Data",
+    "size": [74, 22],
+    "controls": [
+        { "type": "checks", "name": "include", "label": "~I~nclude", "labelAt": [3, 2], "at": [3, 3], "width": 32, "required": true, "options": ["..."] },
+        { "type": "radio", "name": "which", "label": "Accou~n~ts to include", "labelAt": [40, 2], "at": [40, 3], "width": 30, "options": [{ "label": "A~l~l", "value": "all" }, { "label": "Onl~y~ these:", "value": "some" }] },
+        { "type": "input", "name": "accounts", "at": [40, 5], "width": 30, "help": "Account IDs, separated by commas" },
+        { "type": "radio", "name": "format", "label": "File ty~p~e", "labelAt": [40, 7], "at": [40, 8], "width": 30, "options": [{ "label": "Encrypted", "value": "encrypted" }, { "label": "~R~eadable JSON", "value": "plain" }] },
+        { "type": "text", "text": "Messages are not included.", "at": [40, 11], "width": 30 },
+        { "type": "password", "name": "passphrase", "label": "Passp~h~rase", "at": [15, 13], "width": 21 },
+        { "type": "password", "name": "repeat", "label": "Repeat", "labelAt": [40, 13], "at": [49, 13], "width": 21 },
+        { "type": "input", "name": "file", "label": "~F~ile", "at": [15, 15], "width": 55, "required": true },
+        { "type": "text", "text": "The file holds every password, token and secret in full.", "tone": "problem", "at": [3, 17], "width": 67 },
+        { "type": "button", "label": "E~x~port", "at": [20, 19], "width": 15, "command": "ok" },
+        { "type": "button", "label": "Cancel", "at": [39, 19], "width": 15, "command": "cancel", "default": true }
+    ]
+}

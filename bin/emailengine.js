@@ -706,10 +706,20 @@ function runAccounts() {
     return process.exit(1);
 }
 
+function runControlPanel() {
+    process.title = 'emailengine-console';
+    require('../lib/cli/console')
+        .consoleCommand()
+        .then(code => process.exit(code))
+        .catch(err => {
+            console.error(err);
+            process.exit(1);
+        });
+}
+
 function runCheckBounce() {
     process.title = 'emailengine-check-bounce';
-    const { bounceDetect } = require('../lib/bounce-detect');
-    const bounceClassifier = require('@postalsys/bounce-classifier');
+    const { checkBounce } = require('../lib/console/bounce');
 
     let emlPath = argv._[1] || argv.file || argv.f;
 
@@ -729,38 +739,7 @@ function runCheckBounce() {
         return process.exit(1);
     }
 
-    const checkBounce = async () => {
-        // Initialize the bounce classifier
-        await bounceClassifier.initialize();
-
-        // Read the EML file
-        const emlStream = fs.createReadStream(emlPath);
-
-        // Detect bounce information
-        const bounce = await bounceDetect(emlStream);
-
-        // Classify the bounce if we have a response message
-        if (bounce?.response?.message) {
-            const classification = await bounceClassifier.classify(bounce.response.message);
-
-            if (classification?.label) {
-                bounce.response.category = classification.label;
-            }
-            if (classification?.action) {
-                bounce.response.recommendedAction = classification.action;
-            }
-            if (classification?.blocklist) {
-                bounce.response.blocklist = classification.blocklist;
-            }
-            if (classification?.retryAfter) {
-                bounce.response.retryAfter = classification.retryAfter;
-            }
-        }
-
-        return bounce;
-    };
-
-    checkBounce()
+    checkBounce({ file: emlPath })
         .then(result => {
             process.stdout.write(JSON.stringify(result, null, 2));
             process.stdout.write('\n');
@@ -793,6 +772,7 @@ const COMMAND_HANDLERS = new Map([
     ['import', runImport],
     ['accounts', runAccounts],
     ['doctor', runDoctor],
+    ['console', runControlPanel],
     ['check-bounce', runCheckBounce],
     ['', runServer]
 ]);

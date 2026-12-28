@@ -3038,6 +3038,7 @@
         "accounts paused",
         "accounts start",
         "check-bounce",
+        "console",
         "doctor",
         "encrypt",
         "export",

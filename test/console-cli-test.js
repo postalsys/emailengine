@@ -70,30 +70,30 @@ test('export -a prints one account as it always did', async () => {
 
 test('export --file', async t => {
     await t.test('asks for a passphrase or the choice of readable JSON', () => {
-        const { status, stderr } = run(['export', '--file', 'refused.eee']);
+        const { status, stderr } = run(['export', '--file', 'refused.eedata']);
         assert.equal(status, 1);
         assert.match(stderr, /--passphrase or EENGINE_EXPORT_PASSPHRASE/);
         assert.match(stderr, /--plain/);
-        assert.equal(fs.existsSync(file('refused.eee')), false);
+        assert.equal(fs.existsSync(file('refused.eedata')), false);
         assert.match(run(['export', '--all']).stderr, /--file PATH/);
     });
 
     await t.test('writes an encrypted file next to where the command was started', () => {
-        const { status, stdout, stderr } = run(['export', '--file', 'all.eee', '--passphrase', '0123']);
+        const { status, stdout, stderr } = run(['export', '--file', 'all.eedata', '--passphrase', '0123']);
         assert.deepEqual([status, stderr], [0, '']);
         assert.match(stdout, /Accounts +5/);
-        assert.equal(fs.readFileSync(file('all.eee')).subarray(0, 4).toString(), 'EE01');
-        const again = run(['export', '--file', 'all.eee', '--passphrase', '0123']);
+        assert.equal(fs.readFileSync(file('all.eedata')).subarray(0, 4).toString(), 'EE01');
+        const again = run(['export', '--file', 'all.eedata', '--passphrase', '0123']);
         assert.equal(again.status, 1);
         assert.match(again.stderr, /already exists/);
-        assert.equal(run(['export', '--file', 'all.eee', '--passphrase', '0123', '--force']).status, 0);
+        assert.equal(run(['export', '--file', 'all.eedata', '--passphrase', '0123', '--force']).status, 0);
     });
 
     await t.test('takes the passphrase from the environment or standard input', () => {
-        assert.equal(run(['export', '--file', 'env.eee'], { env: { EENGINE_EXPORT_PASSPHRASE: 'from env' } }).status, 0);
-        assert.equal(run(['export', '--file', 'stdin.eee', '--passphrase', '-'], { input: 'from stdin\n' }).status, 0);
-        assert.equal(run(['import', '--file', 'stdin.eee', '--passphrase', 'from stdin']).status, 0);
-        assert.equal(run(['import', '--file', 'env.eee', '--passphrase', '-'], { input: 'from env\n' }).status, 0);
+        assert.equal(run(['export', '--file', 'env.eedata'], { env: { EENGINE_EXPORT_PASSPHRASE: 'from env' } }).status, 0);
+        assert.equal(run(['export', '--file', 'stdin.eedata', '--passphrase', '-'], { input: 'from stdin\n' }).status, 0);
+        assert.equal(run(['import', '--file', 'stdin.eedata', '--passphrase', 'from stdin']).status, 0);
+        assert.equal(run(['import', '--file', 'env.eedata', '--passphrase', '-'], { input: 'from env\n' }).status, 0);
     });
 
     await t.test('warns about a readable file, and exports what is asked for', () => {
@@ -115,7 +115,7 @@ test('import', async t => {
     await flush(redis);
 
     await t.test('shows the plan and changes nothing without --yes', async () => {
-        const { status, stdout, stderr } = run(['import', '--file', 'all.eee', '--passphrase', '0123'], { env: NEW_SERVER });
+        const { status, stdout, stderr } = run(['import', '--file', 'all.eedata', '--passphrase', '0123'], { env: NEW_SERVER });
         assert.equal(status, 0);
         assert.match(stdout, /Accounts +5 +5 +0 +0 +0/);
         assert.match(stderr, /Nothing was changed. Run the command again with --yes/);
@@ -123,15 +123,17 @@ test('import', async t => {
     });
 
     await t.test('refuses a wrong passphrase, and credentials this server could not encrypt', () => {
-        assert.match(run(['import', '--file', 'all.eee', '--passphrase', '123']).stderr, /The passphrase is wrong/);
+        assert.match(run(['import', '--file', 'all.eedata', '--passphrase', '123']).stderr, /The passphrase is wrong/);
         // the test configuration has a secret of its own, which the option clears
-        const { status, stderr } = run(['import', '--file', 'all.eee', '--passphrase', '0123', '--yes', '--service.secret='], { env: { EENGINE_SECRET: '' } });
+        const { status, stderr } = run(['import', '--file', 'all.eedata', '--passphrase', '0123', '--yes', '--service.secret='], {
+            env: { EENGINE_SECRET: '' }
+        });
         assert.equal(status, 1);
         assert.match(stderr, /no secret set/);
     });
 
     await t.test('imports with --yes, and lists the accounts as paused', async () => {
-        const { status, stdout, stderr } = run(['import', '--file', 'all.eee', '--passphrase', '0123', '--yes'], { env: NEW_SERVER });
+        const { status, stdout, stderr } = run(['import', '--file', 'all.eedata', '--passphrase', '0123', '--yes'], { env: NEW_SERVER });
         assert.deepEqual([status, stderr], [0, '']);
         assert.match(stdout, /5 accounts imported as paused/);
         assert.match(stdout, /emailengine accounts start --all/);
@@ -144,7 +146,7 @@ test('import', async t => {
         stored.auth.pass = 'changed-here';
         await redis.hset(`${REDIS_PREFIX}iad:imap1`, 'imap', JSON.stringify(stored), 'name', 'Changed');
         for (const args of [[], ['--json']]) {
-            const { stdout } = run(['import', '--file', 'all.eee', '--passphrase', '0123', ...args], { env: NEW_SERVER });
+            const { stdout } = run(['import', '--file', 'all.eedata', '--passphrase', '0123', ...args], { env: NEW_SERVER });
             assert.match(stdout, /imap\.auth\.pass/);
             assert.match(stdout, /Changed/);
             assert.doesNotMatch(stdout, /changed-here|imap-pass/);
@@ -153,10 +155,10 @@ test('import', async t => {
 
     await t.test('replaces what is chosen', async () => {
         await redis.hset(`${REDIS_PREFIX}iad:imap1`, 'name', 'Bad\x1b[2J\nname');
-        const plan = run(['import', '--file', 'all.eee', '--passphrase', '0123'], { env: NEW_SERVER });
+        const plan = run(['import', '--file', 'all.eedata', '--passphrase', '0123'], { env: NEW_SERVER });
         assert.match(plan.stdout, /name: Bad\?\[2J\?name -> Imap One/, 'a name can not write to the terminal on its own');
 
-        const { status, stdout } = run(['import', '--file', 'all.eee', '--passphrase', '0123', '--yes', '--replace', 'accounts:imap1'], { env: NEW_SERVER });
+        const { status, stdout } = run(['import', '--file', 'all.eedata', '--passphrase', '0123', '--yes', '--replace', 'accounts:imap1'], { env: NEW_SERVER });
         assert.equal(status, 0);
         assert.match(stdout, /Accounts +0 +1 +0 +0/);
         assert.equal(await redis.hget(`${REDIS_PREFIX}iad:imap1`, 'name'), 'Imap One');
