@@ -18,7 +18,8 @@ test('sbom.json names the version being released, in the field release-please up
     assert.equal(sbom.packages[0].name, packageData.name);
     assert.equal(sbom.packages[0].versionInfo, packageData.version);
     assert.equal(sbom.name, packageData.name, 'no second copy of the version, which nothing would update');
-    assert.deepEqual(releaseConfig.packages['.']['extra-files'], [{ type: 'json', path: 'sbom.json', jsonpath: '$.packages[0].versionInfo' }]);
+    const entry = releaseConfig.packages['.']['extra-files'].find(file => file.path === 'sbom.json');
+    assert.deepEqual(entry, { type: 'json', path: 'sbom.json', jsonpath: '$.packages[0].versionInfo' });
 });
 
 test('scripts/app-sbom.js leaves the version only there', () => {

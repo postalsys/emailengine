@@ -11,10 +11,10 @@ Listings in the [official MCP registry](https://registry.modelcontextprotocol.io
 
 ## When to publish
 
-A published version cannot be edited, only hidden or followed by a newer one. Publish again only when the text or the link changes, not for every EmailEngine release. Raise `version` each time:
+A published version cannot be edited, only hidden or followed by a newer one, and the registry refuses the same version twice.
 
-- `emailengine.json`: the EmailEngine release that is current that day
-- `documentation.json`: the next version of its own (1.0.1, 1.1.0)
+- `emailengine.json`: after a release. Its `version` is the EmailEngine version, set by release-please in the release pull request (`extra-files` in `release-please-config.json`), so do not edit it by hand. Nothing publishes it automatically, because the key is not in GitHub. A release that is not published only leaves the older version number in the listing
+- `documentation.json`: when its text or address changes. It has a version of its own (1.0.1, 1.1.0), which is raised by hand
 
 ## Publish
 

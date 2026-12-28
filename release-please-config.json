@@ -6,7 +6,10 @@
             "draft": true,
             "force-tag-creation": true,
             "include-component-in-tag": false,
-            "extra-files": [{ "type": "json", "path": "sbom.json", "jsonpath": "$.packages[0].versionInfo" }]
+            "extra-files": [
+                { "type": "json", "path": "sbom.json", "jsonpath": "$.packages[0].versionInfo" },
+                { "type": "json", "path": ".github/mcp/emailengine.json", "jsonpath": "$.version" }
+            ]
         }
     }
 }
