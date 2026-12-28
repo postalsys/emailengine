@@ -33,6 +33,26 @@ test('notifyTextSize applies to the web-safe copy that replaces the HTML', async
     assert.equal('_generatedHtml' in payload.data.text, false);
 });
 
+test('notifyTextSize counts bytes and covers every kind of text part', async () => {
+    Object.assign(settingsValues, { notifyText: true, notifyTextSize: 100 });
+    const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, {
+        data: { text: { id: 't'.repeat(200), encodedSize: { plain: 500 }, plain: '\u00f5'.repeat(500), html: '\u4f60'.repeat(500), rfc822: 'r'.repeat(500) } }
+    });
+    const { text } = payload.data;
+    assert.equal(text.plain, '\u00f5'.repeat(50));
+    assert.equal(text.html, '\u4f60'.repeat(33), 'cut on a whole character');
+    assert.equal(text.rfc822.length, 100);
+    assert.equal(text.id.length, 200, 'the text id is not text');
+    assert.equal(text.hasMore, true);
+});
+
+test('header names stored with capitals still select their header', async () => {
+    Object.assign(settingsValues, { notifyHeaders: ['List-ID'] });
+    const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, { data: { headers: { 'list-id': ['<a.example.com>'], subject: ['x'] } } });
+    delete settingsValues.notifyHeaders;
+    assert.deepEqual(payload.data.headers, { 'list-id': ['<a.example.com>'] });
+});
+
 test('without a size limit the web-safe copy is delivered whole', async () => {
     Object.assign(settingsValues, { notifyText: true, notifyTextSize: 0 });
     const payload = await Webhooks.formatPayload(MESSAGE_NEW_NOTIFY, message());

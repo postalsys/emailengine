@@ -1751,6 +1751,18 @@
           }
         }
       },
+      "AccountWebhookErrorFlag": {
+        "type": "object",
+        "description": "The last failed delivery to the account's own webhook URL. Null when there is none, and cleared by the next successful one",
+        "nullable": true,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Error message from the last failed delivery",
+            "example": "Request failed with status 500"
+          }
+        }
+      },
       "AccountType": {
         "type": "string",
         "description": "How the account connects to its mailbox",
@@ -2220,6 +2232,9 @@
           },
           "webhooksCustomHeaders": {
             "$ref": "#/components/schemas/AccountWebhooksCustomHeaders"
+          },
+          "webhookErrorFlag": {
+            "$ref": "#/components/schemas/AccountWebhookErrorFlag"
           },
           "calendarSync": {
             "type": "boolean",
@@ -4916,7 +4931,8 @@
           },
           "error": {
             "type": "string",
-            "example": "MailboxNotFound"
+            "description": "Why the busy times of this address are not available, as the provider reports it",
+            "example": "notFound"
           },
           "busy": {
             "$ref": "#/components/schemas/BusySlots"
@@ -5183,7 +5199,7 @@
           },
           "noInferiors": {
             "type": "boolean",
-            "description": "Whether this mailbox can contain child mailboxes",
+            "description": "True when this mailbox can not contain child mailboxes",
             "example": false
           },
           "messages": {
@@ -5751,7 +5767,7 @@
           },
           "embedded": {
             "type": "boolean",
-            "description": "Whether the attachment is embedded in the HTML content",
+            "description": "Whether the attachment belongs to the HTML content. IMAP and Gmail API accounts report whether it is inside a multipart/related part. MS Graph accounts report whether the HTML refers to it, and leave the field out unless the HTML was fetched as well",
             "example": true
           },
           "inline": {
@@ -5761,7 +5777,7 @@
           },
           "encodedInMessage": {
             "type": "boolean",
-            "description": "Whether the attachment is part of an enclosed message/rfc822 attachment rather than the message itself",
+            "description": "Whether the attachment is part of an enclosed message/rfc822 attachment rather than the message itself. Not returned for MS Graph accounts",
             "example": false
           },
           "contentId": {
@@ -7120,7 +7136,7 @@
           },
           "path": {
             "type": "string",
-            "description": "Mailbox folder path that contains this message. Returned when listing a virtual folder like \"\\\\All\" or when extended info is requested",
+            "description": "Mailbox folder path that contains this message. Returned with the message details, and by the Gmail API and MS Graph when listing a virtual folder like \"\\\\All\". IMAP listings do not carry it",
             "example": "INBOX"
           },
           "date": {
@@ -13517,7 +13533,7 @@
       },
       "SettingWebhookRouteTargetHosts": {
         "type": "array",
-        "description": "Hosts that webhook routes created or changed with a restricted token may target, over https only. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes. Unrestricted tokens and the admin interface are not limited by it",
+        "description": "Hosts that a restricted token may target, over https only, with the webhook routes it creates or changes and with the global webhook target. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes or set the global target. Unrestricted tokens and the admin interface are not limited by it",
         "example": [
           "hooks.example.com",
           "*.example.net",
@@ -13539,12 +13555,16 @@
       },
       "SettingNotifyHeaders": {
         "type": "array",
-        "description": "Email headers to include in webhook payloads for additional context. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
+        "description": "Message headers to include in webhooks. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
         "nullable": true,
         "items": {
           "type": "string",
           "example": "List-ID",
-          "maxLength": 256
+          "maxLength": 256,
+          "x-convert": {
+            "case": "lower",
+            "trim": true
+          }
         }
       },
       "SettingImapIndexer": {
@@ -13598,13 +13618,13 @@
             "example": 10000,
             "default": 10000,
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 10000000
           }
         }
       },
       "SettingImapStrategy": {
         "type": "string",
-        "description": "IP address selection strategy for mailbox access when multiple local addresses are available: IMAP sessions, Gmail API and MS Graph requests, and the OAuth2 token requests of every account. The key keeps its historical name",
+        "description": "How the local IP address is picked for mailbox access when there are several: IMAP sessions, Gmail API and MS Graph requests, and the OAuth2 token requests of every account",
         "x-meta": {
           "enumDescriptions": {
             "default": "Let the operating system pick the source address",
@@ -13621,7 +13641,7 @@
       },
       "SettingSmtpStrategy": {
         "type": "string",
-        "description": "IP address selection strategy for sending over SMTP when multiple local addresses are available",
+        "description": "How the local IP address is picked for sending over SMTP when there are several",
         "x-meta": {
           "enumDescriptions": {
             "default": "Let the operating system pick the source address",
@@ -13963,7 +13983,7 @@
           },
           "resolveGmailCategories": {
             "type": "boolean",
-            "description": "Automatically detect and categorize Gmail tabs (Primary, Social, Promotions, etc.) for IMAP connections",
+            "description": "Detect the Gmail tab (Primary, Social, Promotions, etc.) of messages on IMAP connections",
             "nullable": true
           },
           "ignoreMailCertErrors": {
@@ -14079,7 +14099,7 @@
           },
           "tokenLogEntries": {
             "type": "integer",
-            "description": "Requests retained per access token in the audit log (default 1000). A full log of typical entries is roughly 170KB of Redis per token. EENGINE_TOKEN_LOG_ENTRIES overrides this setting when set; null clears it",
+            "description": "Requests retained per access token in the audit log (default 1000). A full log of typical entries is roughly 170KB of Redis per token. EENGINE_TOKEN_LOG_ENTRIES overrides it",
             "example": 1000,
             "nullable": true,
             "minimum": 1,
@@ -14087,7 +14107,7 @@
           },
           "tokenLogAge": {
             "type": "integer",
-            "description": "How long a token's audit log survives its last use, in seconds (default 604800, 7 days). EENGINE_TOKEN_LOG_AGE overrides this setting when set; null clears it",
+            "description": "How long a token's audit log survives its last use, in seconds (default 604800, 7 days). EENGINE_TOKEN_LOG_AGE overrides it",
             "example": 604800,
             "nullable": true,
             "minimum": 1
@@ -14156,12 +14176,12 @@
           },
           "notifyWebSafeHtml": {
             "type": "boolean",
-            "description": "Sanitize HTML content to remove potentially dangerous elements before including in webhooks, and fold quoted thread history into a collapsed block",
+            "description": "Send sanitized HTML in webhooks, with quoted thread history folded into a collapsed block",
             "nullable": true
           },
           "disableThreadCollapse": {
             "type": "boolean",
-            "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides this setting when set; null clears it",
+            "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides it",
             "nullable": true
           },
           "notifyMarkdown": {
@@ -14417,35 +14437,35 @@
           },
           "queueKeepFailed": {
             "type": "integer",
-            "description": "Failed queue entries retained per queue, at least (default 500); a higher queueKeep raises it. EENGINE_QUEUE_KEEP_FAILED overrides this setting when set; null clears it",
+            "description": "Failed queue entries retained per queue, at least (default 500); a higher queueKeep raises it. EENGINE_QUEUE_KEEP_FAILED overrides it",
             "example": 500,
             "nullable": true,
             "minimum": 1
           },
           "queueKeepFailedAge": {
             "type": "integer",
-            "description": "How long failed queue entries are retained, in seconds (default 604800, 7 days). EENGINE_QUEUE_KEEP_FAILED_AGE overrides this setting when set; null clears it",
+            "description": "How long failed queue entries are retained, in seconds (default 604800, 7 days). EENGINE_QUEUE_KEEP_FAILED_AGE overrides it",
             "example": 604800,
             "nullable": true,
             "minimum": 1
           },
           "queueKeepFailedContent": {
             "type": "integer",
-            "description": "How many of the most recent failed messages keep their content so they can be retried (default 100, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT overrides this setting when set; null clears it",
+            "description": "How many of the most recent failed messages keep their content so they can be retried (default 100, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT overrides it",
             "example": 100,
             "nullable": true,
             "minimum": 0
           },
           "queueKeepFailedContentSize": {
             "type": "integer",
-            "description": "Total size of the retained failed-message content, in bytes (default 104857600, 100MB, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT_SIZE overrides this setting when set; null clears it",
+            "description": "Total size of the retained failed-message content, in bytes (default 100MB, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT_SIZE overrides it",
             "example": 104857600,
             "nullable": true,
             "minimum": 0
           },
           "deliveryAttempts": {
             "type": "integer",
-            "description": "Maximum number of delivery attempts before marking a message as permanently failed",
+            "description": "Maximum number of delivery attempts before marking a message as permanently failed, at most 100",
             "example": 10,
             "nullable": true,
             "minimum": 0
@@ -14583,7 +14603,7 @@
           },
           "outlookExportBatchSize": {
             "type": "integer",
-            "description": "Number of messages per batch request for Outlook export operations (default: 20, max: 20 - MS Graph API limit)",
+            "description": "Messages per batch request of an Outlook export (default: 20, max: 20 - MS Graph API limit)",
             "example": 20,
             "nullable": true,
             "minimum": 1,
@@ -14626,6 +14646,7 @@
       "WebhookEvents": {
         "type": "array",
         "description": "List of event types that will trigger webhook notifications",
+        "nullable": true,
         "items": {
           "type": "string",
           "example": "messageNew",
@@ -14635,18 +14656,20 @@
       "WebhooksCustomHeaders": {
         "type": "array",
         "description": "Additional HTTP headers to include with webhook requests for authentication or tracking. The global list is sent to the global webhook URL only, an account-level list accompanies that account's deliveries",
+        "nullable": true,
         "items": {
           "$ref": "#/components/schemas/WebhooksCustomHeader"
         }
       },
       "WebhookRouteTargetHosts": {
         "type": "array",
-        "description": "Hosts that webhook routes created or changed with a restricted token may target, over https only. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes. Unrestricted tokens and the admin interface are not limited by it",
+        "description": "Hosts that a restricted token may target, over https only, with the webhook routes it creates or changes and with the global webhook target. An entry is a host, a host:port, or *.example.com for every subdomain. Empty means restricted tokens can not create routes or set the global target. Unrestricted tokens and the admin interface are not limited by it",
         "example": [
           "hooks.example.com",
           "*.example.net",
           "crm.example.org:8443"
         ],
+        "nullable": true,
         "maxItems": 100,
         "x-constraint": {
           "unique": true
@@ -14662,11 +14685,16 @@
       },
       "NotifyHeaders": {
         "type": "array",
-        "description": "Email headers to include in webhook payloads for additional context. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
+        "description": "Message headers to include in webhooks. Listing OTP-Token also adds the otp field (the one-time passcode) to messageNew payloads",
+        "nullable": true,
         "items": {
           "type": "string",
           "example": "List-ID",
-          "maxLength": 256
+          "maxLength": 256,
+          "x-convert": {
+            "case": "lower",
+            "trim": true
+          }
         }
       },
       "ImapIndexer": {
@@ -14684,6 +14712,7 @@
           "full",
           "fast"
         ],
+        "nullable": true,
         "x-convert": {
           "trim": true
         }
@@ -14700,10 +14729,12 @@
           "high",
           "xhigh",
           "max"
-        ]
+        ],
+        "nullable": true
       },
       "LogSettings": {
         "type": "object",
+        "nullable": true,
         "properties": {
           "all": {
             "type": "boolean",
@@ -14717,13 +14748,13 @@
             "example": 10000,
             "default": 10000,
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 10000000
           }
         }
       },
       "ImapStrategy": {
         "type": "string",
-        "description": "IP address selection strategy for mailbox access when multiple local addresses are available: IMAP sessions, Gmail API and MS Graph requests, and the OAuth2 token requests of every account. The key keeps its historical name",
+        "description": "How the local IP address is picked for mailbox access when there are several: IMAP sessions, Gmail API and MS Graph requests, and the OAuth2 token requests of every account",
         "x-meta": {
           "enumDescriptions": {
             "default": "Let the operating system pick the source address",
@@ -14735,11 +14766,12 @@
           "default",
           "dedicated",
           "random"
-        ]
+        ],
+        "nullable": true
       },
       "SmtpStrategy": {
         "type": "string",
-        "description": "IP address selection strategy for sending over SMTP when multiple local addresses are available",
+        "description": "How the local IP address is picked for sending over SMTP when there are several",
         "x-meta": {
           "enumDescriptions": {
             "default": "Let the operating system pick the source address",
@@ -14751,11 +14783,13 @@
           "default",
           "dedicated",
           "random"
-        ]
+        ],
+        "nullable": true
       },
       "LocalAddresses": {
         "type": "array",
         "description": "List of local IP addresses to use for outbound connections (requires appropriate network configuration)",
+        "nullable": true,
         "x-constraint": {
           "single": true
         },
@@ -14781,11 +14815,13 @@
           "acme",
           "manual",
           "self-signed"
-        ]
+        ],
+        "nullable": true
       },
       "TlsHostnames": {
         "type": "array",
         "description": "Additional hostnames to hold certificates for, beyond the Service URL hostname. Each one is ordered separately and served over SNI, so a mail client connecting to smtp.example.com is offered a certificate for that name",
+        "nullable": true,
         "x-constraint": {
           "single": true
         },
@@ -14821,6 +14857,7 @@
           "ru",
           "uk"
         ],
+        "nullable": true,
         "maxLength": 100
       },
       "AiPreProcessingFilter": {
@@ -14858,12 +14895,14 @@
         "properties": {
           "webhooksEnabled": {
             "type": "boolean",
-            "description": "Enable or disable webhook delivery for all accounts"
+            "description": "Enable or disable webhook delivery for all accounts",
+            "nullable": true
           },
           "webhooks": {
             "type": "string",
             "description": "Target URL that will receive webhook notifications via POST requests",
             "example": "https://api.example.com/email/webhooks",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -14906,6 +14945,7 @@
             "type": "string",
             "description": "Base URL of this EmailEngine instance (used for generating public URLs, path component is ignored)",
             "example": "https://emailengine.example.com",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -14933,36 +14973,43 @@
           },
           "trackClicks": {
             "type": "boolean",
-            "description": "Rewrite links in outgoing HTML emails to track click-through rates"
+            "description": "Rewrite links in outgoing HTML emails to track click-through rates",
+            "nullable": true
           },
           "trackOpens": {
             "type": "boolean",
-            "description": "Insert a tracking pixel in outgoing HTML emails to detect when messages are opened"
+            "description": "Insert a tracking pixel in outgoing HTML emails to detect when messages are opened",
+            "nullable": true
           },
           "imapIndexer": {
             "$ref": "#/components/schemas/ImapIndexer"
           },
           "resolveGmailCategories": {
             "type": "boolean",
-            "description": "Automatically detect and categorize Gmail tabs (Primary, Social, Promotions, etc.) for IMAP connections"
+            "description": "Detect the Gmail tab (Primary, Social, Promotions, etc.) of messages on IMAP connections",
+            "nullable": true
           },
           "ignoreMailCertErrors": {
             "type": "boolean",
-            "description": "Allow connections to mail servers with self-signed or invalid TLS certificates (not recommended for production)"
+            "description": "Allow connections to mail servers with self-signed or invalid TLS certificates (not recommended for production)",
+            "nullable": true
           },
           "generateEmailSummary": {
             "type": "boolean",
-            "description": "Generate AI-powered summaries for incoming emails using OpenAI"
+            "description": "Generate AI-powered summaries for incoming emails using OpenAI",
+            "nullable": true
           },
           "openAiAPIKey": {
             "type": "string",
             "description": "Your OpenAI API key for AI features",
-            "example": "sk-…"
+            "example": "sk-…",
+            "nullable": true
           },
           "openAiModel": {
             "type": "string",
             "description": "Model name for AI processing. Empty means the built-in default, gpt-6-luna",
-            "example": "gpt-6-luna"
+            "example": "gpt-6-luna",
+            "nullable": true
           },
           "openAiAPIUrl": {
             "type": "string",
@@ -14971,6 +15018,7 @@
             "x-meta": {
               "usage": "Set this only for an OpenAI-compatible service that is not OpenAI itself, and include whatever path prefix that service mounts its API under. For Azure OpenAI that means `https://<your-resource>.openai.azure.com/openai/v1`, not the bare host."
             },
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -14985,6 +15033,7 @@
             "type": "number",
             "description": "Controls randomness in AI responses (0 = deterministic, 2 = very creative). Not sent to a reasoning model while it reasons",
             "example": 0.8,
+            "nullable": true,
             "minimum": 0,
             "maximum": 2
           },
@@ -14992,6 +15041,7 @@
             "type": "number",
             "description": "Nucleus sampling parameter for AI text generation (0-1, lower = more focused). Not sent to a reasoning model while it reasons",
             "example": 0.1,
+            "nullable": true,
             "minimum": 0,
             "maximum": 1
           },
@@ -15002,17 +15052,20 @@
             "type": "number",
             "description": "Token budget for the prompt sent to the model, the instructions and the email together. The email text is cut to fit. Defaults to 30000",
             "example": 30000,
+            "nullable": true,
             "minimum": 0
           },
           "openAiPrompt": {
             "type": "string",
             "description": "Instructions for the AI, sent as the system message ahead of the email. They say which JSON properties to return. Empty means the built-in instructions",
             "example": "Return a JSON object with the property \"language\", the ISO 639-1 code of the language the email is written in.",
+            "nullable": true,
             "maxLength": 1048576
           },
           "inboxNewOnly": {
             "type": "boolean",
-            "description": "Trigger \"messageNew\" webhooks only for messages arriving in the Inbox folder"
+            "description": "Trigger \"messageNew\" webhooks only for messages arriving in the Inbox folder",
+            "nullable": true
           },
           "serviceSecret": {
             "type": "string",
@@ -15023,6 +15076,7 @@
             "type": "string",
             "description": "External authentication service URL for retrieving mailbox credentials dynamically",
             "example": "https://api.example.com/email/auth",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -15036,16 +15090,18 @@
           "dbscEnabled": {
             "type": "boolean",
             "description": "Bind admin sessions to a key kept in the signed-in device's security hardware (Device Bound Session Credentials), in browsers that support it, so a copied session cookie stops working within minutes. Requires an https serviceUrl. Disabled by default",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "tokenAuditLog": {
             "type": "boolean",
             "description": "Record which requests each access token makes, readable at GET /v1/tokens/{token}/log. Disabled by default, and entries only exist from the point it is enabled",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "tokenLogEntries": {
             "type": "integer",
-            "description": "Requests retained per access token in the audit log (default 1000). A full log of typical entries is roughly 170KB of Redis per token. EENGINE_TOKEN_LOG_ENTRIES overrides this setting when set; null clears it",
+            "description": "Requests retained per access token in the audit log (default 1000). A full log of typical entries is roughly 170KB of Redis per token. EENGINE_TOKEN_LOG_ENTRIES overrides it",
             "example": 1000,
             "nullable": true,
             "minimum": 1,
@@ -15053,19 +15109,21 @@
           },
           "tokenLogAge": {
             "type": "integer",
-            "description": "How long a token's audit log survives its last use, in seconds (default 604800, 7 days). EENGINE_TOKEN_LOG_AGE overrides this setting when set; null clears it",
+            "description": "How long a token's audit log survives its last use, in seconds (default 604800, 7 days). EENGINE_TOKEN_LOG_AGE overrides it",
             "example": 604800,
             "nullable": true,
             "minimum": 1
           },
           "proxyEnabled": {
             "type": "boolean",
-            "description": "Route all outbound connections through a proxy server: IMAP and SMTP sessions as well as HTTP/HTTPS requests (Gmail API, Microsoft Graph, OAuth2 token exchange, webhooks, license validation) unless a dedicated HTTP proxy is configured"
+            "description": "Route all outbound connections through a proxy server: IMAP and SMTP sessions as well as HTTP/HTTPS requests (Gmail API, Microsoft Graph, OAuth2 token exchange, webhooks, license validation) unless a dedicated HTTP proxy is configured",
+            "nullable": true
           },
           "proxyUrl": {
             "type": "string",
             "description": "Proxy server URL for outbound connections",
             "example": "socks5://proxy.example.com:1080",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -15082,12 +15140,14 @@
           },
           "httpProxyEnabled": {
             "type": "boolean",
-            "description": "Route outbound HTTP/HTTPS requests (webhooks, OAuth2 token exchange, Gmail API and Microsoft Graph calls, license validation) through a dedicated proxy instead of the global proxy"
+            "description": "Route outbound HTTP/HTTPS requests (webhooks, OAuth2 token exchange, Gmail API and Microsoft Graph calls, license validation) through a dedicated proxy instead of the global proxy",
+            "nullable": true
           },
           "httpProxyUrl": {
             "type": "string",
             "description": "Dedicated proxy URL for outbound HTTP/HTTPS requests. When not set, HTTP/HTTPS requests use the global proxy",
             "example": "http://proxy.example.com:8080",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -15113,64 +15173,76 @@
           },
           "notifyText": {
             "type": "boolean",
-            "description": "Include plain text message content in webhook payloads"
+            "description": "Include plain text message content in webhook payloads",
+            "nullable": true
           },
           "notifyWebSafeHtml": {
             "type": "boolean",
-            "description": "Sanitize HTML content to remove potentially dangerous elements before including in webhooks, and fold quoted thread history into a collapsed block"
+            "description": "Send sanitized HTML in webhooks, with quoted thread history folded into a collapsed block",
+            "nullable": true
           },
           "disableThreadCollapse": {
             "type": "boolean",
-            "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides this setting when set; null clears it",
+            "description": "Stop web-safe HTML (in webhooks and in message responses that ask for it) from folding quoted thread history into a collapsed block. EENGINE_DISABLE_THREAD_COLLAPSE overrides it",
             "nullable": true
           },
           "notifyMarkdown": {
             "type": "boolean",
-            "description": "Include a Markdown rendering of the message body (text.markdown) in messageNew webhooks, made from the web-safe HTML. Needs notifyText"
+            "description": "Include a Markdown rendering of the message body (text.markdown) in messageNew webhooks, made from the web-safe HTML. Needs notifyText",
+            "nullable": true
           },
           "notifyNewContentOnly": {
             "type": "boolean",
-            "description": "Remove quoted thread history, signatures and disclaimers from the web-safe HTML and the Markdown in messageNew webhooks, and report what was removed in text.removed. The raw text and HTML parts are not changed. Needs notifyText"
+            "description": "Remove quoted thread history, signatures and disclaimers from the web-safe HTML and the Markdown in messageNew webhooks, and report what was removed in text.removed. The raw text and HTML parts are not changed. Needs notifyText",
+            "nullable": true
           },
           "notifyTextSize": {
             "type": "integer",
             "description": "Maximum size (in bytes) of text content to include in webhook payloads",
             "example": 1048576,
+            "nullable": true,
             "minimum": 0
           },
           "notifyAttachments": {
             "type": "boolean",
-            "description": "Include attachment data in webhook payloads"
+            "description": "Include attachment data in webhook payloads",
+            "nullable": true
           },
           "notifyAttachmentSize": {
             "type": "integer",
             "description": "Maximum size (in bytes) per attachment to include in webhook payloads",
             "example": 5242880,
+            "nullable": true,
             "minimum": 0
           },
           "notifyCalendarEvents": {
             "type": "boolean",
-            "description": "Include parsed calendar event data in webhook payloads"
+            "description": "Include parsed calendar event data in webhook payloads",
+            "nullable": true
           },
           "calendarSyncDefault": {
             "type": "boolean",
             "description": "Sync calendars of a new account that does not say itself (its calendarSync). Default false",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "contactSyncDefault": {
             "type": "boolean",
             "description": "Sync contacts of a new account that does not say itself (its contactSync). Default false",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "taskSyncDefault": {
             "type": "boolean",
             "description": "Sync tasks of a new account that does not say itself (its taskSync). Default false",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "calendarSyncInterval": {
             "type": "integer",
             "description": "Seconds between calendar sync rounds of an account whose calendars have no push notifications (default 300)",
             "example": 300,
+            "nullable": true,
             "minimum": 60,
             "maximum": 86400
           },
@@ -15178,6 +15250,7 @@
             "type": "integer",
             "description": "Seconds between contacts sync rounds (default 900). Google and CardDAV contacts have no push notifications",
             "example": 900,
+            "nullable": true,
             "minimum": 60,
             "maximum": 86400
           },
@@ -15185,18 +15258,21 @@
             "type": "integer",
             "description": "The most events, or contacts, the sync index of one account may hold (default 50000). Past it, that feature stops syncing for the account",
             "example": 50000,
+            "nullable": true,
             "minimum": 100,
             "maximum": 10000000
           },
           "mcpEnabled": {
             "type": "boolean",
             "description": "Enable the MCP (Model Context Protocol) endpoint at /mcp, which lets AI agents work with the connected email accounts using access tokens. Disabled by default",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "mcpOAuthEnabled": {
             "type": "boolean",
             "description": "Enable the built-in OAuth2 authorization server for the MCP endpoint, used by MCP clients that cannot be configured with a static access token. Requires mcpEnabled and a configured serviceUrl. Disabled by default",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "logs": {
             "$ref": "#/components/schemas/LogSettings"
@@ -15204,7 +15280,8 @@
           "sentryEnabled": {
             "type": "boolean",
             "description": "Send unhandled error reports to a Sentry server. Applied at runtime, no restart needed. Ignored when the SENTRY_DSN environment variable is set",
-            "example": false
+            "example": false,
+            "nullable": true
           },
           "sentryDsn": {
             "type": "string",
@@ -15232,12 +15309,14 @@
           },
           "smtpServerEnabled": {
             "type": "boolean",
-            "description": "Enable the built-in SMTP server for receiving emails"
+            "description": "Enable the built-in SMTP server for receiving emails",
+            "nullable": true
           },
           "smtpServerPort": {
             "type": "integer",
             "description": "Port number for the built-in SMTP server",
             "example": 2525,
+            "nullable": true,
             "minimum": 0,
             "maximum": 65535
           },
@@ -15245,6 +15324,7 @@
             "type": "string",
             "description": "IP address to bind the SMTP server to (empty = all interfaces)",
             "example": "0.0.0.0",
+            "nullable": true,
             "x-format": {
               "ip": {
                 "cidr": "forbidden",
@@ -15257,22 +15337,25 @@
           },
           "smtpServerProxy": {
             "type": "boolean",
-            "description": "Enable PROXY protocol support for the SMTP server. The PROXY header is accepted from any peer, so the port must only be reachable through the proxy"
+            "description": "Enable PROXY protocol support for the SMTP server. The PROXY header is accepted from any peer, so the port must only be reachable through the proxy",
+            "nullable": true
           },
           "smtpServerAuthEnabled": {
             "type": "boolean",
-            "description": "Require SMTP authentication for incoming connections"
+            "description": "Require SMTP authentication for incoming connections",
+            "nullable": true
           },
           "smtpServerPassword": {
             "type": "string",
-            "description": "Password for SMTP authentication (null = disable authentication)",
+            "description": "Password that signs in to any account over SMTP (null = no shared password, access tokens still work). See smtpServerAuthEnabled for turning authentication off",
             "example": "verysecret",
             "nullable": true,
             "maxLength": 1024
           },
           "smtpServerTLSEnabled": {
             "type": "boolean",
-            "description": "Serve the SMTP submission server over implicit TLS. STARTTLS is never offered"
+            "description": "Serve the SMTP submission server over implicit TLS. STARTTLS is never offered",
+            "nullable": true
           },
           "tlsProvisioning": {
             "$ref": "#/components/schemas/TlsProvisioning"
@@ -15306,12 +15389,14 @@
           },
           "imapProxyServerEnabled": {
             "type": "boolean",
-            "description": "Enable the IMAP proxy server"
+            "description": "Enable the IMAP proxy server",
+            "nullable": true
           },
           "imapProxyServerPort": {
             "type": "integer",
             "description": "Port number for the IMAP proxy server",
             "example": 9993,
+            "nullable": true,
             "minimum": 0,
             "maximum": 65535
           },
@@ -15319,6 +15404,7 @@
             "type": "string",
             "description": "IP address to bind the IMAP proxy to (empty = all interfaces)",
             "example": "0.0.0.0",
+            "nullable": true,
             "x-format": {
               "ip": {
                 "cidr": "forbidden",
@@ -15331,63 +15417,68 @@
           },
           "imapProxyServerProxy": {
             "type": "boolean",
-            "description": "Enable PROXY protocol support for the IMAP proxy. The PROXY header is accepted from any peer, so the port must only be reachable through the proxy"
+            "description": "Enable PROXY protocol support for the IMAP proxy. The PROXY header is accepted from any peer, so the port must only be reachable through the proxy",
+            "nullable": true
           },
           "imapProxyServerPassword": {
             "type": "string",
-            "description": "Password for IMAP proxy authentication (null = disable authentication)",
+            "description": "Password that signs in to any account over the IMAP proxy (null = no shared password, access tokens still work)",
             "example": "verysecret",
             "nullable": true,
             "maxLength": 1024
           },
           "imapProxyServerTLSEnabled": {
             "type": "boolean",
-            "description": "Enable TLS support for the IMAP proxy"
+            "description": "Enable TLS support for the IMAP proxy",
+            "nullable": true
           },
           "queueKeep": {
             "type": "integer",
             "description": "Number of completed and failed queue entries to retain for debugging",
             "example": 50,
+            "nullable": true,
             "minimum": 0
           },
           "queueKeepFailed": {
             "type": "integer",
-            "description": "Failed queue entries retained per queue, at least (default 500); a higher queueKeep raises it. EENGINE_QUEUE_KEEP_FAILED overrides this setting when set; null clears it",
+            "description": "Failed queue entries retained per queue, at least (default 500); a higher queueKeep raises it. EENGINE_QUEUE_KEEP_FAILED overrides it",
             "example": 500,
             "nullable": true,
             "minimum": 1
           },
           "queueKeepFailedAge": {
             "type": "integer",
-            "description": "How long failed queue entries are retained, in seconds (default 604800, 7 days). EENGINE_QUEUE_KEEP_FAILED_AGE overrides this setting when set; null clears it",
+            "description": "How long failed queue entries are retained, in seconds (default 604800, 7 days). EENGINE_QUEUE_KEEP_FAILED_AGE overrides it",
             "example": 604800,
             "nullable": true,
             "minimum": 1
           },
           "queueKeepFailedContent": {
             "type": "integer",
-            "description": "How many of the most recent failed messages keep their content so they can be retried (default 100, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT overrides this setting when set; null clears it",
+            "description": "How many of the most recent failed messages keep their content so they can be retried (default 100, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT overrides it",
             "example": 100,
             "nullable": true,
             "minimum": 0
           },
           "queueKeepFailedContentSize": {
             "type": "integer",
-            "description": "Total size of the retained failed-message content, in bytes (default 104857600, 100MB, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT_SIZE overrides this setting when set; null clears it",
+            "description": "Total size of the retained failed-message content, in bytes (default 100MB, 0 keeps none). EENGINE_QUEUE_KEEP_FAILED_CONTENT_SIZE overrides it",
             "example": 104857600,
             "nullable": true,
             "minimum": 0
           },
           "deliveryAttempts": {
             "type": "integer",
-            "description": "Maximum number of delivery attempts before marking a message as permanently failed",
+            "description": "Maximum number of delivery attempts before marking a message as permanently failed, at most 100",
             "example": 10,
+            "nullable": true,
             "minimum": 0
           },
           "gmailSubscriptionTtl": {
             "type": "integer",
             "description": "Gmail Pub/Sub subscription inactivity expiration in days. Empty for Google default (31 days), 0 for no expiration.",
             "example": 31,
+            "nullable": true,
             "minimum": 0,
             "maximum": 365
           },
@@ -15395,6 +15486,7 @@
             "type": "string",
             "description": "Custom HTML to inject at the top of hosted pages (e.g., for branding)",
             "example": "<div class=\"brand-bar\">Acme Mail</div>",
+            "nullable": true,
             "maxLength": 1048576,
             "x-convert": {
               "trim": true
@@ -15404,6 +15496,7 @@
             "type": "string",
             "description": "Custom HTML to inject into the <head> section of hosted pages (e.g., for analytics)",
             "example": "<link rel=\"stylesheet\" href=\"https://example.com/brand.css\">",
+            "nullable": true,
             "maxLength": 1048576,
             "x-convert": {
               "trim": true
@@ -15413,6 +15506,7 @@
             "type": "string",
             "description": "JSON object containing environment variables available to pre-processing scripts",
             "example": "{\"key\":\"value\"}",
+            "nullable": true,
             "maxLength": 1048576,
             "x-convert": {
               "trim": true
@@ -15420,7 +15514,8 @@
           },
           "enableApiProxy": {
             "type": "boolean",
-            "description": "Trust X-Forwarded-* headers when behind a reverse proxy"
+            "description": "Trust X-Forwarded-* headers when behind a reverse proxy",
+            "nullable": true
           },
           "locale": {
             "$ref": "#/components/schemas/SettingsLocale"
@@ -15429,6 +15524,7 @@
             "type": "string",
             "description": "Default timezone for date/time display (IANA timezone identifier)",
             "example": "Europe/Tallinn",
+            "nullable": true,
             "maxLength": 100
           },
           "pageBrandName": {
@@ -15445,30 +15541,35 @@
             "type": "string",
             "description": "Deprecated: the script stops running after 2027-07-01. Use openAiPreProcessingFilter, whose accounts, folders and conditions replace it; while that is set, this script is not run. JavaScript function to filter emails before AI processing (return true to process, false to skip)",
             "example": "return true; // pass every email",
+            "nullable": true,
             "maxLength": 524288
           },
           "imapClientName": {
             "type": "string",
             "description": "Client name advertised via IMAP ID extension",
             "example": "EmailEngine",
+            "nullable": true,
             "maxLength": 1024
           },
           "imapClientVersion": {
             "type": "string",
             "description": "Client version advertised via IMAP ID extension",
             "example": "1.3.45",
+            "nullable": true,
             "maxLength": 1024
           },
           "imapClientVendor": {
             "type": "string",
             "description": "Vendor name advertised via IMAP ID extension",
             "example": "Postal Systems",
+            "nullable": true,
             "maxLength": 1024
           },
           "imapClientSupportUrl": {
             "type": "string",
             "description": "Support URL advertised via IMAP ID extension",
             "example": "https://emailengine.app/support",
+            "nullable": true,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -15484,6 +15585,7 @@
             "type": "integer",
             "description": "Maximum concurrent exports per account",
             "example": 2,
+            "nullable": true,
             "minimum": 1,
             "maximum": 100
           },
@@ -15491,6 +15593,7 @@
             "type": "integer",
             "description": "Maximum concurrent exports system-wide across all accounts",
             "example": 8,
+            "nullable": true,
             "minimum": 1,
             "maximum": 100
           },
@@ -15498,13 +15601,15 @@
             "type": "integer",
             "description": "Number of parallel message fetch requests for Gmail export operations (default: 10, max: 50)",
             "example": 10,
+            "nullable": true,
             "minimum": 1,
             "maximum": 50
           },
           "outlookExportBatchSize": {
             "type": "integer",
-            "description": "Number of messages per batch request for Outlook export operations (default: 20, max: 20 - MS Graph API limit)",
+            "description": "Messages per batch request of an Outlook export (default: 20, max: 20 - MS Graph API limit)",
             "example": 20,
+            "nullable": true,
             "minimum": 1,
             "maximum": 20
           },
@@ -15512,6 +15617,7 @@
             "type": "integer",
             "description": "Maximum number of messages per export (default: 500000)",
             "example": 500000,
+            "nullable": true,
             "minimum": 1,
             "maximum": 10000000
           },
@@ -15519,18 +15625,21 @@
             "type": "integer",
             "description": "Maximum export file size in bytes (default: 10GB)",
             "example": 10737418240,
+            "nullable": true,
             "minimum": 1
           },
           "exportMaxMessageSize": {
             "type": "integer",
             "description": "Maximum size of a single message included in an export, in bytes. Larger messages are skipped (default: 50MB)",
             "example": 52428800,
+            "nullable": true,
             "minimum": 1
           },
           "exportMaxAge": {
             "type": "integer",
             "description": "How long a finished export is kept before it is deleted, in milliseconds (default: 24 hours)",
             "example": 86400000,
+            "nullable": true,
             "minimum": 60000
           }
         }
@@ -15846,9 +15955,10 @@
             "$ref": "#/components/schemas/RedisWarnings"
           },
           "redisPing": {
-            "type": "number",
-            "description": "Redis latency in milliseconds",
-            "example": 1.2
+            "type": "integer",
+            "description": "Average Redis round trip in nanoseconds, null before the first measurement",
+            "example": 178690,
+            "nullable": true
           },
           "imapflow": {
             "type": "string",
@@ -17309,7 +17419,7 @@
           },
           "noInferiors": {
             "type": "boolean",
-            "description": "Whether this mailbox can contain child mailboxes",
+            "description": "True when this mailbox can not contain child mailboxes",
             "example": false
           }
         },
@@ -37541,7 +37651,7 @@
       "post": {
         "summary": "Set setting values",
         "operationId": "postV1Settings",
-        "description": "Set setting values for specific keys. Masked credential values (\"******\") read from GET /v1/settings are not accepted: a masked value that matches the stored one is skipped as unchanged, any other value carrying the mask is refused. Send the real credential, or leave the key out to keep the stored value.",
+        "description": "Set setting values for specific keys. Masked credential values (\"******\") read from GET /v1/settings are not accepted: a masked value that matches the stored one is skipped as unchanged, any other value carrying the mask is refused. Send the real credential, or leave the key out to keep the stored value. Set a key to null to clear it, so that its default applies again.",
         "parameters": [
           {
             "name": "x-ee-timeout",

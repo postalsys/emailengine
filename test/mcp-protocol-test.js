@@ -23,6 +23,9 @@ const {
 } = require('../lib/mcp/protocol');
 const { COLLAPSE_CLASS } = require('../lib/consts');
 
+// What the mail instructions say about message bodies
+const BODY_FORM = /returned as Markdown.*quote blocks.*newContentOnly/;
+
 const TOOLS = [{ name: 'demo_tool', description: 'demo', inputSchema: { type: 'object', properties: {} } }];
 
 function ctx(overrides) {
@@ -198,10 +201,11 @@ test('MCP protocol', async t => {
         assert.match(bound, /acct-1/);
         assert.match(bound, /no account argument/);
 
-        // Both tell the model where an email client would put its "show more" control, which is
-        // the only way it can tell this message apart from the thread quoted under it
+        // Both tell the model the form of a body and how to tell this message apart from the thread
+        // quoted under it. The tools return Markdown, which has no collapsed-thread element
         for (const instructions of [SERVER_INSTRUCTIONS, bound]) {
-            assert.match(instructions, new RegExp(COLLAPSE_CLASS));
+            assert.match(instructions, BODY_FORM);
+            assert.doesNotMatch(instructions, new RegExp(COLLAPSE_CLASS));
         }
     });
 
@@ -257,19 +261,19 @@ test('MCP protocol', async t => {
 
     await t.test('the instructions cover the tool sets the credential holds, and no other', () => {
         // A management credential is told where to start and what to confirm; the mail lines
-        // (message shape, the collapse marker, the send warning) describe tools it does not have
+        // (message shape, the send warning) describe tools it does not have
         const manage = serverInstructions({ surfaces: ['mcp-manage'] });
         assert.match(manage, /get_instance_stats/);
         assert.match(manage, /before anything destructive/);
         assert.match(manage, /create_account_setup_link/);
-        assert.doesNotMatch(manage, new RegExp(COLLAPSE_CLASS));
+        assert.doesNotMatch(manage, BODY_FORM);
         assert.doesNotMatch(manage, /send_message/);
         assert.doesNotMatch(manage, /written by the sender/);
 
         // and the other way round
         const mail = serverInstructions({ surfaces: ['mcp'] });
         assert.match(mail, /list_accounts/);
-        assert.match(mail, new RegExp(COLLAPSE_CLASS));
+        assert.match(mail, BODY_FORM);
         assert.doesNotMatch(mail, /get_instance_stats/);
         assert.doesNotMatch(mail, /before anything destructive/);
         // message content is the one input an outsider writes, and the credential can act on it
@@ -278,7 +282,7 @@ test('MCP protocol', async t => {
         // both hear both, once each
         const both = serverInstructions({ surfaces: ['mcp', 'mcp-manage'] });
         assert.match(both, /get_instance_stats/);
-        assert.match(both, new RegExp(COLLAPSE_CLASS));
+        assert.match(both, BODY_FORM);
         assert.equal(both.split('list_accounts').length, 3, 'list_accounts is named as the start and as the source of ids, not more');
 
         // a bound management credential is told it operates that one account

@@ -15,7 +15,7 @@
                 <input type="number" min="0" class="input{{#if errors.deliveryAttempts}} is-invalid{{/if}}"
                     id="settingsDeliveryAttempts" name="deliveryAttempts" value="{{values.deliveryAttempts}}"
                     data-lpignore="true" autocomplete="off" />
-                <span class="helper-text">Maximum delivery attempts per email, including the first attempt.</span>
+                <span class="helper-text">Maximum delivery attempts per email, including the first attempt. Values above 100 count as 100.</span>
                 {{/ui/form-field}}
             </div>
 

@@ -462,7 +462,7 @@
             {{/if}}
 
             <dt>TLS</dt>
-            <dd>{{#if account.imap.secure}}Yes{{else}}Uses STARTTLS if possible{{/if}}
+            <dd>{{#if account.imap.secure}}Yes{{else}}{{#equals account.imap.requireTLS false}}STARTTLS when available, otherwise not encrypted{{else}}STARTTLS required{{/equals}}{{/if}}
             </dd>
 
             {{else}}
@@ -479,8 +479,7 @@
             {{/if}}
 
             <dt>TLS</dt>
-            <dd>{{#if account.oauth2.providerData.imap.secure}}Yes{{else}}Uses STARTTLS if
-                possible{{/if}}
+            <dd>{{#if account.oauth2.providerData.imap.secure}}Yes{{else}}STARTTLS required{{/if}}
             </dd>
 
             {{/unless}}
@@ -646,7 +645,7 @@
             {{/if}}
 
             <dt>TLS</dt>
-            <dd>{{#if account.smtp.secure}}Yes{{else}}Uses STARTTLS if possible{{/if}}
+            <dd>{{#if account.smtp.secure}}Yes{{else}}{{#equals account.smtp.requireTLS false}}STARTTLS when available, otherwise not encrypted{{else}}STARTTLS required{{/equals}}{{/if}}
             </dd>
 
             {{else}}
@@ -663,8 +662,7 @@
             {{/if}}
 
             <dt>TLS</dt>
-            <dd>{{#if account.oauth2.providerData.smtp.secure}}Yes{{else}}Uses STARTTLS if
-                possible{{/if}}
+            <dd>{{#if account.oauth2.providerData.smtp.secure}}Yes{{else}}STARTTLS required{{/if}}
             </dd>
 
             {{/unless}}

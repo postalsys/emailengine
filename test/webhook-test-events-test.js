@@ -7,9 +7,9 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 
 const {
-    testEventBody,
+    sendTestWebhook,
     testEventPayload,
-    routeTestBody,
+    routeTestPayload,
     samplePayloads,
     sampleOptions,
     testEventSchema,
@@ -22,6 +22,7 @@ const consts = require('../lib/consts');
 
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
+const { withCapturingServer } = require('./helpers/capture-http-server');
 
 // lib/webhook-test.js loads lib/tools.js, which opens the Redis client
 registerRedisTeardown(redis);
@@ -30,14 +31,14 @@ const SERVICE_URL = 'https://ee.example.com';
 
 test('the plain probe is the default and keeps its shape', () => {
     for (const event of [undefined, null, '', 'test']) {
-        const payload = JSON.parse(testEventBody(SERVICE_URL, 'acc1', event));
+        const payload = testEventPayload(SERVICE_URL, 'acc1', event);
         assert.deepStrictEqual(Object.keys(payload), ['serviceUrl', 'account', 'date', 'event', 'data']);
         assert.strictEqual(payload.event, 'test');
         assert.strictEqual(payload.account, 'acc1');
         assert.ok(payload.data.nonce);
         assert.ok(!('test' in payload));
     }
-    assert.strictEqual(JSON.parse(testEventBody(SERVICE_URL)).account, null);
+    assert.strictEqual(testEventPayload(SERVICE_URL).account, null);
 });
 
 test('every sample is a real event of this build, sent as from this instance now, and marked as a test', () => {
@@ -91,24 +92,24 @@ test('a route sends a sample through its own output, and the plain probe as it i
     const sample = () => testEventPayload(SERVICE_URL, null, 'messageNew');
 
     // no output of its own: the event as it is
-    assert.deepStrictEqual(JSON.parse(await routeTestBody(null, sample())).event, 'messageNew');
-    assert.deepStrictEqual(JSON.parse(await routeTestBody({}, sample())).test, true);
+    assert.deepStrictEqual((await routeTestPayload(null, sample())).event, 'messageNew');
+    assert.deepStrictEqual((await routeTestPayload({}, sample())).test, true);
 
     // a template, as a chat webhook needs. The filter is not asked: it selects another event here
     const compiled = compileFilter({ events: ['messageDeleted'], template: { text: 'New: {{data.subject}}' } });
     const handler = { filterFn: async payload => compiled.matches(payload), mapFn: async payload => compiled.project(payload) };
-    const body = JSON.parse(await routeTestBody(handler, sample()));
+    const body = await routeTestPayload(handler, sample());
     assert.deepStrictEqual(Object.keys(body), ['text']);
     assert.match(body.text, /^New: .+/);
 
     // a map that opts out leaves nothing to send
     for (const nothing of [null, undefined, false]) {
-        assert.strictEqual(await routeTestBody({ mapFn: async () => nothing }, sample()), null);
+        assert.strictEqual(await routeTestPayload({ mapFn: async () => nothing }, sample()), null);
     }
 
     // the probe is not an event the route's output was written for
     const probe = testEventPayload(SERVICE_URL, 'acc1');
-    assert.deepStrictEqual(JSON.parse(await routeTestBody(handler, probe)), probe);
+    assert.deepStrictEqual(await routeTestPayload(handler, probe), probe);
 });
 
 test('the dates of a sample move with it', () => {
@@ -167,4 +168,22 @@ test('the sample choices are grouped like the event pickers, variants only where
     );
     assert.strictEqual(values(true)[0], 'messageNew', 'the plain new email is what the form opens with');
     assert.ok(!('summary' in testEventPayload(SERVICE_URL, null, 'messageNew').data));
+});
+
+test('a sample carries an event id, in the header and not in the body, as a real delivery does', async () => {
+    await withCapturingServer(null, async ({ baseUrl, getCaptured }) => {
+        const send = payload => sendTestWebhook({ url: baseUrl, payload, logger: { warn() {} } });
+
+        assert.strictEqual((await send(testEventPayload(SERVICE_URL, null, 'messageNew'))).success, true);
+        assert.match(getCaptured().headers['x-ee-wh-event-id'], /^[0-9a-f-]{36}$/);
+        assert.ok(!('eventId' in JSON.parse(getCaptured().body)));
+
+        // through a template that asks for it
+        const compiled = compileFilter({ events: ['*'], template: { eventId: '{{eventId}}', text: '{{data.subject}}' } });
+        const sample = testEventPayload(SERVICE_URL, null, 'messageNew');
+        const { eventId } = sample;
+        await send(await routeTestPayload({ mapFn: async payload => compiled.project(payload) }, sample));
+        assert.strictEqual(getCaptured().headers['x-ee-wh-event-id'], eventId);
+        assert.deepStrictEqual(Object.keys(JSON.parse(getCaptured().body)), ['text']);
+    });
 });

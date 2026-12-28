@@ -89,4 +89,4 @@ Each route records `createdBy` and `updatedBy`: the id of the access token that 
 
 ## Testing a route
 
-`test_webhook_route` posts a signed `test` event to the route's target with its custom headers and reports `success`, the `statusCode` and the `error`, without failing the call. Verify signatures as described in `emailengine://docs/webhooks`.
+`test_webhook_route` posts a signed `test` event to the route's target with its custom headers and reports `success`, the `statusCode` and the `error`, without failing the call. Set `event` (for example `messageNew`) to send a sample of that event instead: it carries `test: true` and a placeholder account, and goes through the route's own output (`template` or `fields`) whether or not the filter would match. Verify signatures as described in `emailengine://docs/webhooks`.

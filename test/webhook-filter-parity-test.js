@@ -43,6 +43,7 @@ function corpus() {
                     payload.path = folder.path;
                     payload.specialUse = folder.specialUse;
                     payload.data.path = folder.path;
+                    payload.data.specialUse = folder.specialUse;
                     payload.data.from = { name: sender.startsWith('friend') ? '' : 'The Boss', address: sender };
                     if (subject === null) {
                         delete payload.data.subject;

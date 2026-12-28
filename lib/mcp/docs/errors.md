@@ -34,6 +34,7 @@ Over MCP:
 | `UnsupportedOperation` | Not possible on this backend (for example replacing the whole Gmail label set) | Use `add`/`delete` instead of `set` |
 | `MessageNotDraft` | `send_draft` on a message that is not a draft | Use `send_message`, or create a draft first |
 | `EENVELOPE` | An address of the request can not be used; the message names it, invisible characters written as `\u200b` | Fix the address |
+| `NoRecipients` | The message has no `to`, `cc` or `bcc`; only a reply takes its recipients from the referenced message | Add a recipient |
 | `EOTP` | The `otp` value cannot be written as an OTP-Token header | Fix `otp.code` / `otp.origin` |
 | `InvalidMessageId`, `InvalidRecipients` | Graph rejected the id or the recipients | Re-read the id; check addresses |
 
@@ -58,7 +59,7 @@ Provider refusals also arrive as 403: Graph `AccessDenied`, `SendAsDenied` (no r
 
 | `code` / `message` | Meaning | Next step |
 | --- | --- | --- |
-| `Account record was not found for requested ID` (no code) | No such account id | Call `list_accounts` and use an exact id |
+| `Account record was not found for requested ID` (`code: NotFound`) | No such account id | Call `list_accounts` and use an exact id |
 | `MessageNotFound` | The message id does not exist (any more) | It may have been moved or deleted; IMAP and Graph ids change on move. List or search again |
 | `FolderNotFound`, or `NotFound` with `info.response` naming the path | Unknown folder | Take paths from `list_mailboxes` |
 | `AllMailNotAvailable` | `"\\All"` on an IMAP account with no All Mail folder | Read or search one folder at a time |

@@ -75,6 +75,30 @@ test('POST /v1/settings', async t => {
         assert.deepEqual(broadcasts, [{ cmd: 'settings', data: { serviceUrl: 'https://ee.example.com', notifyText: true } }]);
     });
 
+    await t.test('null clears any setting a client can read back as null', async () => {
+        const { settingsSchema } = require('../lib/schemas');
+        const route = await captureSettingsPost(async () => {});
+        const refused = Object.keys(settingsSchema).filter(key => route.options.validate.payload.validate({ [key]: null }).error);
+        assert.deepEqual(refused, ['serviceSecret'], 'the service secret always has a value');
+
+        const values = {};
+        settings.set = async (key, value) => {
+            values[key] = value;
+        };
+        await route.handler({ payload: { webhooks: null, notifyAttachmentSize: null }, logger });
+        assert.deepEqual(values, { webhooks: null, notifyAttachmentSize: null });
+        // every setting is stored in a form that reads back as unset
+        for (const key of ['serviceUrl', 'scriptEnv', 'webhooks']) {
+            assert.equal(settings.encodeSettingValue(key, settings.formatSettingValue(key, null)), 'null');
+        }
+    });
+
+    await t.test('header names are stored in the lower case they are compared in', async () => {
+        const route = await captureSettingsPost(async () => {});
+        const { value } = route.options.validate.payload.validate({ notifyHeaders: ['List-ID', ' X-Mailer ', '*'] });
+        assert.deepEqual(value.notifyHeaders, ['list-id', 'x-mailer', '*']);
+    });
+
     await t.test('a changed certificate source reloads every TLS listener', async () => {
         // Which certificate a listener serves is resolved from the source mode and the hostname
         // list, and the `settings` broadcast carries neither to anything that acts on it. Nothing

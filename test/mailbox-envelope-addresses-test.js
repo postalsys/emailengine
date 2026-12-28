@@ -276,7 +276,7 @@ test('notificationHeaderFields()', async t => {
 test('narrowHeaders()', async t => {
     await t.test('keeps the headers the caller asked for', () => {
         const message = { headers: { to: ['a@example.com'], 'authentication-results': ['spf=pass'], subject: ['Hi'] } };
-        narrowHeaders(message, ['subject', 'to']);
+        narrowHeaders(message, ['Subject', 'to']);
 
         assert.deepEqual(message.headers, { to: ['a@example.com'], subject: ['Hi'] });
     });

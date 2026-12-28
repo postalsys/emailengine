@@ -151,7 +151,7 @@
             authField: 'smtpServerAuthEnabled',
             replacements: {
                 NODEMAILER_TLS: () => document.getElementById('smtpServerTLSEnabled').checked ? 'true' : 'false',
-                PHPMAILER_TLS: () => document.getElementById('smtpServerTLSEnabled').checked ? 'tls' : ''
+                PHPMAILER_TLS: () => document.getElementById('smtpServerTLSEnabled').checked ? 'ssl' : ''
             },
             templates: {
                 nodemailer: {

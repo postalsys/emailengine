@@ -60,7 +60,7 @@
             {{/if}}
 
             <dt>Encryption</dt>
-            <dd>{{#if gateway.secure}}Direct TLS{{else}}STARTTLS (when available){{/if}}
+            <dd>{{#if gateway.secure}}Direct TLS{{else}}{{#equals gateway.requireTLS false}}STARTTLS when available, otherwise not encrypted{{else}}STARTTLS required{{/equals}}{{/if}}
             </dd>
         </dl>
 

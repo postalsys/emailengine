@@ -12,6 +12,7 @@
                 "id": "AAAADAAABy4",
                 "uid": 1838,
                 "path": "INBOX",
+                "specialUse": "\\Inbox",
                 "date": "2026-12-15T10:24:07.000Z",
                 "flags": [],
                 "unseen": true,
@@ -48,9 +49,11 @@
                         "id": "AAAADAAABy4y",
                         "contentType": "application/pdf",
                         "encodedSize": 82940,
-                        "filename": "quote-10482.pdf",
+                        "size": 60610,
                         "embedded": false,
-                        "inline": false
+                        "inline": false,
+                        "encodedInMessage": false,
+                        "filename": "quote-10482.pdf"
                     }
                 ],
                 "messageId": "<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>",
@@ -73,7 +76,8 @@
                     },
                     "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn\n",
                     "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n",
-                    "markdown": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn"
+                    "markdown": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn",
+                    "hasMore": false
                 },
                 "seemsLikeNew": true,
                 "messageSpecialUse": "\\Inbox"
@@ -96,7 +100,7 @@
                 "threadId": "1942f0c6a7b3d851",
                 "date": "2026-12-15T10:24:07.000Z",
                 "flags": [],
-                "labels": ["\\Important", "\\Inbox"],
+                "labels": ["\\Inbox"],
                 "category": "primary",
                 "unseen": true,
                 "size": 4187,
@@ -142,6 +146,7 @@
                 "id": "AAAADAAABy4",
                 "uid": 1838,
                 "path": "INBOX",
+                "specialUse": "\\Inbox",
                 "date": "2026-12-15T10:24:07.000Z",
                 "flags": [],
                 "unseen": true,
@@ -178,9 +183,11 @@
                         "id": "AAAADAAABy4y",
                         "contentType": "application/pdf",
                         "encodedSize": 82940,
-                        "filename": "quote-10482.pdf",
+                        "size": 60610,
                         "embedded": false,
-                        "inline": false
+                        "inline": false,
+                        "encodedInMessage": false,
+                        "filename": "quote-10482.pdf"
                     }
                 ],
                 "messageId": "<d1f7c3a2-6b0e-4c55-9f3e-2a8b7c90e411@example.net>",
@@ -202,7 +209,8 @@
                         "html": 128
                     },
                     "plain": "Hi Jane,\n\nCould you confirm the delivery date for order #10482? The signed quote is attached.\n\nThanks,\nJohn\n",
-                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n"
+                    "html": "<p>Hi Jane,</p><p>Could you confirm the delivery date for order #10482? The signed quote is attached.</p><p>Thanks,<br>John</p>\n",
+                    "hasMore": false
                 },
                 "seemsLikeNew": true,
                 "messageSpecialUse": "\\Inbox",
@@ -347,7 +355,8 @@
                 "envelope": {
                     "from": "jane.doe@example.com",
                     "to": ["john.smith@example.net"]
-                }
+                },
+                "networkRouting": null
             }
         }
     },
@@ -370,8 +379,9 @@
                 "smtpResponse": "450 4.2.0 Greylisted, try again later",
                 "smtpResponseCode": 450,
                 "smtpCommand": "RCPT TO",
+                "networkRouting": null,
                 "job": {
-                    "id": "42",
+                    "id": "19b2104c1c5a7e3f0d2",
                     "attemptsMade": 1,
                     "attempts": 10,
                     "nextAttempt": "2026-12-15T10:24:28.412Z"
@@ -497,7 +507,7 @@
             "date": "2026-12-15T10:24:18.412Z",
             "event": "authenticationError",
             "data": {
-                "response": "Invalid credentials (Failure)",
+                "response": "3 NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)",
                 "serverResponseCode": "AUTHENTICATIONFAILED"
             }
         }

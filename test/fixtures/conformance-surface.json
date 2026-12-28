@@ -1323,7 +1323,7 @@
         {
             "method": "*",
             "path": "/v1/{any*}",
-            "auth": "inherited",
+            "auth": "false",
             "surface": "core"
         },
         {
@@ -2452,8 +2452,8 @@
         },
         {
             "event": "messageFailed",
-            "name": "Message bounced",
-            "description": "EmailEngine fails to deliver a queued email to the MTA server (message bounced)"
+            "name": "Message failed",
+            "description": "EmailEngine gave up on delivering a queued email (message failed)"
         },
         {
             "event": "messageMissing",
