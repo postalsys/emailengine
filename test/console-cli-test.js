@@ -245,6 +245,21 @@ test('doctor', async t => {
     });
 });
 
+test('password --end-sessions keeps the password', async () => {
+    await flush(redis);
+    await seed();
+    const before = await settings.get('authData');
+    const refused = run(['password', '--end-sessions', '--password', 'another password']);
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /ends every session as well/);
+    const { status, stdout, stderr } = run(['password', '--end-sessions']);
+    assert.deepEqual([status, stdout], [0, '']);
+    assert.match(stderr, /Every admin session was ended/);
+    const after = await settings.get('authData');
+    assert.equal(after.password, before.password);
+    assert.ok(after.passwordVersion > before.passwordVersion);
+});
+
 test('password --disable-2fa keeps the password', async () => {
     await flush(redis);
     await seed();

@@ -21,6 +21,7 @@ const { readSecretRecord } = require('../lib/console/secrets');
 const { verifyAdminPassword } = require('../lib/admin-password');
 const { decrypt } = require('../lib/encrypt');
 const settings = require('../lib/settings');
+const { isEndedSession } = require('../lib/tools');
 const tokenStore = require('../lib/tokens');
 const { REDIS_PREFIX } = require('../lib/consts');
 const msgpack = require('../lib/msgpack');
@@ -315,6 +316,21 @@ test('status: the record of the server does not outlive a change of the secret',
     await tools.reencryptAll({ redis, decryptSecrets: [secret], encryptSecret: 'next' });
     assert.equal(await readInstanceRecord(redis), null);
     assert.equal(await tools.checkSecret({ redis, secret: 'next' }), 'opens');
+});
+
+test('admin: ending the sessions ends every kind, and nothing else changes', async () => {
+    const { passwordVersion } = await settings.get('authData');
+    const session = { passwordVersion, issuedAt: Date.now() };
+    const single = { ...session, provider: 'oidc' };
+    const isOver = async entry => isEndedSession((await settings.get('authData')).passwordVersion, entry);
+    assert.deepEqual([await isOver(session), await isOver(single)], [false, false]);
+    assert.deepEqual(await tools.endAdminSessions(), { ended: true });
+    assert.deepEqual([await isOver(session), await isOver(single)], [true, true]);
+    assert.deepEqual(await tools.getAdminStatus(), { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 });
+
+    await settings.clear('authData');
+    assert.deepEqual(await tools.endAdminSessions(), { ended: false });
+    assert.equal(await settings.get('authData'), null, 'none is made up, which would lock an open instance');
 });
 
 test('admin: two-factor authentication is disabled and nothing else', async () => {

@@ -266,6 +266,23 @@ test('Console', async t => {
         await driver.stop();
     });
 
+    await t.test('ends all sessions after a question, and keeps the password', async () => {
+        const driver = await open();
+        const before = await settings.get('authData');
+        await task(driver, 'sessions');
+        await shown(driver, 'End every session');
+        await driver.press('Esc');
+        assert.deepEqual(await settings.get('authData'), before);
+        await task(driver, 'sessions');
+        await shown(driver, 'End every session');
+        await driver.press('y');
+        await shown(driver, 'All sessions are ended');
+        const { passwordVersion, ...rest } = await settings.get('authData');
+        assert.ok(passwordVersion > before.passwordVersion);
+        assert.deepEqual({ ...rest, passwordVersion: before.passwordVersion }, before);
+        await driver.stop();
+    });
+
     await t.test('resets the admin password to a random or a given one', async () => {
         const driver = await open();
         await task(driver, 'password');
