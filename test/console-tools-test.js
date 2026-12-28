@@ -254,6 +254,7 @@ test('status: what the console shows about the instance', async () => {
     await tools.holdAccounts(redis, ['imap1']);
     const { queues } = await tools.getContext();
     assert.deepEqual(await tools.getStatus({ redis, queues }), {
+        found: true,
         running: false,
         admin: { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 },
         accounts: 5,
@@ -265,6 +266,8 @@ test('status: what the console shows about the instance', async () => {
     await server.subscribe(holdChannel(redis));
     assert.equal((await tools.getStatus({ redis, queues })).running, true);
     server.disconnect();
+    await flush(redis);
+    assert.equal((await tools.getStatus({ redis, queues })).found, false);
 });
 
 test('status: a connection is described without its credentials, and another machine is told apart', () => {

@@ -218,6 +218,22 @@ test('Console', async t => {
         await driver.stop();
     });
 
+    await t.test('warns when the database holds no EmailEngine, and lets a new server go on', async () => {
+        await flush(context.redis);
+        const driver = await startApp(new Console({ tools, context: { ...context }, connection: LOCAL, terminal: new TestTerminal(100, 34) }));
+        await shown(driver, texts.emptyDatabase.title);
+        assert.ok(driver.shows(LOCAL.address) && driver.shows('EENGINE_REDIS="redis://..." emailengine console'));
+        await driver.press('Enter');
+        await gone(driver, texts.emptyDatabase.title);
+        await driver.app.refresh();
+        assert.ok(!driver.shows(texts.emptyDatabase.title), 'said once');
+        assert.ok(driver.shows('no data in this database') && !driver.shows('stopped '));
+        await task(driver, 'export');
+        await shown(driver, 'Export Data');
+        await driver.stop();
+        instance = await seed();
+    });
+
     await t.test('goes by what the server says about its secret while nothing is encrypted', async () => {
         await flush(context.redis);
         await context.redis.hset(`${REDIS_PREFIX}settings`, 'run', 3);
