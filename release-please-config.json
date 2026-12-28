@@ -5,7 +5,8 @@
             "release-type": "node",
             "draft": true,
             "force-tag-creation": true,
-            "include-component-in-tag": false
+            "include-component-in-tag": false,
+            "extra-files": [{ "type": "json", "path": "sbom.json", "jsonpath": "$.packages[0].versionInfo" }]
         }
     }
 }

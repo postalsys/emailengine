@@ -98,4 +98,9 @@ node -e 'console.log("Google crawlers updated: "+require("./data/google-crawlers
 # from GitHub's dependency graph (gh sbom), which only knows a lockfile once it has been pushed, so
 # every dependency bump needed a second update after the push to catch up. npm stamps each run with
 # a new creation time and document namespace, so a copy that differs in nothing else is not taken.
-fetch_checked sbom.json 'const fs=require("fs");const strip=f=>{const d=JSON.parse(fs.readFileSync(f,"utf8"));delete d.documentNamespace;delete d.creationInfo.created;return JSON.stringify(d)};const next=strip(process.argv[1]);let prev=null;try{prev=strip(process.argv[2])}catch{}if(next===prev)process.exit(3)' npm sbom --sbom-format spdx --omit dev
+# scripts/app-sbom.js keeps EmailEngine's own version out of it but for the one field a release sets.
+app_sbom() (
+    set -o pipefail
+    npm sbom --sbom-format spdx --omit dev | node scripts/app-sbom.js
+)
+fetch_checked sbom.json 'const fs=require("fs");const strip=f=>{const d=JSON.parse(fs.readFileSync(f,"utf8"));delete d.documentNamespace;delete d.creationInfo.created;return JSON.stringify(d)};const next=strip(process.argv[1]);let prev=null;try{prev=strip(process.argv[2])}catch{}if(next===prev)process.exit(3)' app_sbom
