@@ -1,36 +1,30 @@
 # MCP registry entries
 
-Listings for the [official MCP registry](https://registry.modelcontextprotocol.io/), which other MCP directories copy from.
+Listings in the [official MCP registry](https://registry.modelcontextprotocol.io/), which other MCP directories copy from. Only the text of these files is published.
 
-| File | Listing |
-| --- | --- |
-| `emailengine.json` | EmailEngine itself, as the Docker image people run |
-| `documentation.json` | The public documentation server at `mcp.emailengine.app` |
+| File | Listing | What it offers |
+| --- | --- | --- |
+| `emailengine.json` | EmailEngine | A link to <https://emailengine.app/email-mcp-server>, which explains the setup |
+| `documentation.json` | The documentation server | The address `mcp.emailengine.app`, which works at once and needs no account |
 
-Both names start with `app.emailengine/`, which the registry gives only to whoever controls the emailengine.app domain. The Docker image carries the label `io.modelcontextprotocol.server.name` with the same name, so `emailengine.json` can be published only for a release whose image has the label.
+**Do not add a `packages` or `remotes` section to `emailengine.json`.** They tell an MCP client that it can start or reach the server by itself. EmailEngine needs Redis, a license or trial, a connected mailbox and the MCP endpoint switched on first, so an install button could only fail. The registry has the link-only form for software like this.
+
+## When to publish
+
+A published version cannot be edited, only hidden or followed by a newer one. Publish again only when the text or the link changes, not for every EmailEngine release. Raise `version` each time:
+
+- `emailengine.json`: the EmailEngine release that is current that day
+- `documentation.json`: the next version of its own (1.0.1, 1.1.0)
 
 ## Publish
 
-1. Install the [`mcp-publisher`](https://github.com/modelcontextprotocol/registry/releases) command.
-2. Once: create a key, and add the TXT record the second command prints to emailengine.app itself, not to a subdomain. Keep `key.pem` out of the repository.
+Both names start with `app.emailengine/`, which belongs to whoever controls the emailengine.app domain. The proof is a TXT record on emailengine.app that starts with `v=MCPv1`, and Andris has the private key for it. Never store the key in this repository.
 
-    ```bash
-    openssl genpkey -algorithm Ed25519 -out key.pem
-    echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64)"
-    ```
+On macOS, use OpenSSL 3 from Homebrew (`$(brew --prefix openssl@3)/bin/openssl`), because the built-in `openssl` cannot read an Ed25519 key.
 
-3. Sign in, and publish the documentation server. Raise its `version` when the entry changes.
-
-    ```bash
-    MCP_PRIVATE_KEY="$(openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')" \
-        mcp-publisher login dns --domain emailengine.app
-    mcp-publisher publish .github/mcp/documentation.json
-    ```
-
-4. Publish EmailEngine for the current release. The version in the file is a placeholder.
-
-    ```bash
-    V=$(node -p "require('./package.json').version")
-    sed "s/0\.0\.0/$V/g" .github/mcp/emailengine.json > /tmp/server.json
-    mcp-publisher publish /tmp/server.json
-    ```
+```bash
+MCP_PRIVATE_KEY="$(openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')" \
+    mcp-publisher login dns --domain emailengine.app
+mcp-publisher validate .github/mcp/emailengine.json
+mcp-publisher publish .github/mcp/emailengine.json
+```

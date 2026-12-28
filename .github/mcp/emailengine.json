@@ -2,43 +2,11 @@
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     "name": "app.emailengine/emailengine",
     "title": "EmailEngine",
-    "description": "Self-hosted email MCP server for Gmail, Microsoft 365 and IMAP, with drafts-only and send limits",
+    "description": "Self-hosted: read, draft and send email in Gmail, Microsoft 365 and IMAP, within limits you set",
     "websiteUrl": "https://emailengine.app/email-mcp-server",
     "repository": {
         "url": "https://github.com/postalsys/emailengine",
         "source": "github"
     },
-    "version": "0.0.0",
-    "packages": [
-        {
-            "registryType": "oci",
-            "identifier": "docker.io/postalsys/emailengine:v0.0.0",
-            "transport": {
-                "type": "streamable-http",
-                "url": "http://127.0.0.1:3000/mcp",
-                "headers": [
-                    {
-                        "name": "Authorization",
-                        "description": "Bearer and an access token from Configuration > MCP > Connect an agent. Turn the MCP endpoint on there first, it is off by default",
-                        "isRequired": true,
-                        "isSecret": true
-                    }
-                ]
-            },
-            "environmentVariables": [
-                {
-                    "name": "EENGINE_REDIS",
-                    "description": "Redis connection URL. EmailEngine keeps its data in Redis, for example redis://host.docker.internal:6379/8",
-                    "format": "string",
-                    "isRequired": true
-                },
-                {
-                    "name": "EENGINE_SECRET",
-                    "description": "Encryption key for the stored mailbox credentials",
-                    "format": "string",
-                    "isSecret": true
-                }
-            ]
-        }
-    ]
+    "version": "2.99.0"
 }
