@@ -1159,8 +1159,8 @@ export class EmailEngineClient {
     }
 
     // Tells the host a request failed: action names what the client was doing ('loadFolders',
-    // 'loadMessages', 'loadMessage', 'markAsRead', 'delete', 'move', 'send', 'saveDraft' or
-    // 'download'), and description says it in words
+    // 'loadMessages', 'loadMessage', 'loadMessageBodyView', 'markAsRead', 'delete', 'move', 'send',
+    // 'saveDraft' or 'download'), and description says it in words
     _reportError(error, action, description) {
         this._emit('onError', error, { action, description });
     }
