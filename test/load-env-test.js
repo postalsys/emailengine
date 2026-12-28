@@ -120,3 +120,34 @@ test('does nothing on a Node.js release without process.loadEnvFile', () => {
     });
     assert.deepEqual(result, [false, null]);
 });
+
+test('enterAppDirectory() names the variables of a start directory .env that is not loaded', async t => {
+    const appDir = fs.mkdtempSync(pathlib.join(os.tmpdir(), 'load-env-app-'));
+    t.after(() => fs.rmSync(appDir, { recursive: true, force: true }));
+
+    // what is written to stderr on the way into the application directory
+    const warning = options =>
+        run(
+            `let out = ''; process.stderr.write = text => (out += text); loadEnv.enterAppDirectory(${JSON.stringify(appDir)});` +
+                `loadEnv.loadEnvOnce(); console.log(JSON.stringify([out, process.cwd() === require('fs').realpathSync(${JSON.stringify(appDir)})]))`,
+            options
+        );
+
+    const files = { '.env': 'EENGINE_SECRET=hidden-value\nREDIS_URL=redis://127.0.0.1/3\nOTHER=1' };
+
+    const [message, entered] = warning({ files });
+    assert.equal(entered, true);
+    assert.match(message, /^WARNING: .*\.env is not loaded.*EENGINE_SECRET, REDIS_URL\./);
+    assert.doesNotMatch(message, /OTHER|hidden-value/, 'only variable names of EmailEngine, and no value');
+
+    // nothing is lost in these: the operator loads the file another way, it belongs to another
+    // application, there is none, or a parent process has been here
+    assert.equal(warning({ files, env: { EENGINE_SECRET: 'a', REDIS_URL: 'b' } })[0], '');
+    assert.equal(warning({ files: { '.env': 'DATABASE_URL=x' } })[0], '');
+    assert.equal(warning({})[0], '');
+    assert.equal(warning({ files, env: { EE_ENV_LOADED: 'true' } })[0], '');
+
+    // the file has been moved to where it is read, the old copy does not matter
+    fs.writeFileSync(pathlib.join(appDir, '.env'), 'EENGINE_SECRET=x');
+    assert.equal(warning({ files })[0], '');
+});

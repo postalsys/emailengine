@@ -24,14 +24,11 @@ process.env.MSGPACKR_NATIVE_ACCELERATION_DISABLED = 'true';
 // `.js` configuration files, run with the real require) are both resolved against the working
 // directory, and the directory the operator happened to start from is not where this instance's
 // configuration lives
-try {
-    process.chdir(__dirname);
-} catch (err) {
-    // ignore - may fail in some containerized environments
-}
+const { enterAppDirectory, loadEnvOnce } = require('./lib/load-env');
+enterAppDirectory(__dirname);
 
 // Load .env into process.env, if not already loaded
-require('./lib/load-env').loadEnvOnce();
+loadEnvOnce();
 
 // Set process title for easier identification in process lists
 process.title = 'emailengine';

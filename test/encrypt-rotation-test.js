@@ -70,7 +70,9 @@ test('emailengine encrypt rotates every encrypted record type', async t => {
             auth: { user: 'user@example.com' },
             accessToken: encrypt(cleartextFor('oauth2.accessToken'), OLD_SECRET),
             refreshToken: encrypt(cleartextFor('oauth2.refreshToken'), OLD_SECRET)
-        })
+        }),
+        // the CalDAV and CardDAV login, which the tool used to leave behind
+        dav: JSON.stringify({ caldavUrl: 'https://dav.example.com', auth: { user: 'user@example.com', pass: encrypt(cleartextFor('dav.pass'), OLD_SECRET) } })
     });
 
     // --- Settings: every encryptedKeys entry is a JSON encoding, encrypted as a whole
@@ -133,6 +135,7 @@ test('emailengine encrypt rotates every encrypted record type', async t => {
 
     const rotatedAccount = await redis.hgetall(`${TEST_PREFIX}:iad:${accountId}`);
     rotatedTo(JSON.parse(rotatedAccount.imap).auth.pass, 'imap.pass');
+    rotatedTo(JSON.parse(rotatedAccount.dav).auth.pass, 'dav.pass');
     rotatedTo(JSON.parse(rotatedAccount.oauth2).accessToken, 'oauth2.accessToken');
     rotatedTo(JSON.parse(rotatedAccount.oauth2).refreshToken, 'oauth2.refreshToken');
     rotatedTo(rotatedAccount.webhooks, 'account.webhooks');

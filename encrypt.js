@@ -12,7 +12,7 @@ const { redis } = require('./lib/db');
 const config = require('@zone-eu/wild-config');
 const { reencrypt } = require('./lib/encrypt');
 const { encryptedKeys } = require('./lib/settings');
-const { ENCRYPTED_ACCOUNT_FIELDS } = require('./lib/account');
+const { ENCRYPTED_ACCOUNT_FIELDS, CREDENTIAL_SECTIONS } = require('./lib/account');
 const { ENCRYPTED_ROUTE_FIELDS } = require('./lib/webhooks');
 const getSecret = require('./lib/get-secret');
 const msgpack = require('./lib/msgpack');
@@ -69,7 +69,7 @@ async function main() {
 
         let updates = {};
         let updated = false;
-        for (let key of ['imap', 'smtp', 'oauth2']) {
+        for (let key of CREDENTIAL_SECTIONS) {
             if (!accountData[key]) {
                 continue;
             }

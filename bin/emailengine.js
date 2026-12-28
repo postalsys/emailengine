@@ -10,11 +10,7 @@ process.env.MSGPACKR_NATIVE_ACCELERATION_DISABLED = 'true';
 // wild-config loads below (executable `.js` configuration files included, run with the real
 // require) and the `.env` file are resolved against it, and the directory a subcommand happened to
 // be started from is not where this instance's configuration lives
-try {
-    process.chdir(require('path').join(__dirname, '..'));
-} catch (err) {
-    // ignore - may fail in a packaged binary or a containerized environment
-}
+require('../lib/load-env').enterAppDirectory(require('path').join(__dirname, '..'));
 
 const packageData = require('../package.json');
 const fs = require('fs');
