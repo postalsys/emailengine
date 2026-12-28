@@ -14,6 +14,7 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 const { Account } = require('../lib/account');
 const hold = require('../lib/account-hold');
 const { AccountHoldFollower } = require('../lib/account-hold-follower');
+const { REVOCATION_CHANNEL } = require('../lib/revocation-events');
 const { REDIS_PREFIX } = require('../lib/consts');
 
 let follower;
@@ -116,6 +117,17 @@ test('the main thread disconnects what is held and connects what is released', a
     await instance.sync();
     assert.deepEqual(events, [['connect', 'imap1']]);
     assert.equal(instance.has('imap1'), false);
+});
+
+test('open sessions are checked again when an account is paused', async () => {
+    const listener = redis.duplicate();
+    const announced = new Promise(resolve => listener.on('message', (channel, message) => resolve(JSON.parse(message))));
+    await listener.subscribe(REVOCATION_CHANNEL);
+    const { instance } = createFollower();
+    await hold.holdAccounts(redis, ['imap1']);
+    await instance.sync();
+    assert.equal((await announced).type, 'hold');
+    listener.disconnect();
 });
 
 test('the main thread tries again when a worker does not let go of an account', async () => {

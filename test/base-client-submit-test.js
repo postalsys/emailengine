@@ -281,7 +281,7 @@ test('BaseClient.submitMessage() around the send', async t => {
 });
 
 test('BaseClient.getDelegatedAccount()', async t => {
-    function withAccounts(records) {
+    function withAccounts(records, held = []) {
         const loads = [];
         t.mock.method(Account.prototype, 'loadAccountData', async function () {
             loads.push(this.account);
@@ -292,7 +292,7 @@ test('BaseClient.getDelegatedAccount()', async t => {
             return record;
         });
         const ctx = Object.assign(Object.create(BaseClient.prototype), {
-            accountObject: { redis: {}, call: async () => {}, secret: null, timeout: 1000 }
+            accountObject: { redis: { hexists: async (key, account) => Number(held.includes(account)) }, call: async () => {}, secret: null, timeout: 1000 }
         });
         return { ctx, loads };
     }
@@ -307,6 +307,15 @@ test('BaseClient.getDelegatedAccount()', async t => {
 
         assert.equal(resolved.account, 'C');
         assert.deepEqual(loads, ['B', 'C']);
+        t.mock.restoreAll();
+    });
+
+    await t.test('does not use the credentials of a paused account', async () => {
+        const { ctx } = withAccounts({ B: delegating('B', 'C'), C: owner('C') }, ['C']);
+        await assert.rejects(
+            () => ctx.getDelegatedAccount(delegating('A', 'B')),
+            err => err.delegationFailed && err.code === 'DelegatedAccountPaused' && err.statusCode === 503 && /: C$/.test(err.message)
+        );
         t.mock.restoreAll();
     });
 

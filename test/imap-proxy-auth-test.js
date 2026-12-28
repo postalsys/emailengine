@@ -13,6 +13,7 @@ const { createImapProxyAuthHandler, classifyCredentialFailure, isImapResponseErr
 const { AUTH_FAILURE_LIMIT, AUTH_FAILURE_ADDRESS_LIMIT, authFailureAddressKey, AUTH_FAILURE_WINDOW } = require('../lib/auth-token');
 const { rateLimitWindowKey } = require('../lib/rate-limit');
 const { trackedWindow, trackedAddressWindow, exhaustBudget } = require('./helpers/auth-throttle');
+const { holdAccounts, releaseAccounts } = require('../lib/account-hold');
 const { oauth2Apps } = require('../lib/oauth2-apps');
 const tokens = require('../lib/tokens');
 const settings = require('../lib/settings');
@@ -456,6 +457,7 @@ test('IMAP proxy session recheck', async t => {
     await t.test('a session ends when the account has IMAP switched off or is deleted', async () => {
         const account = 'imap-proxy-recheck-acct';
         await seedAccount(account, { imap: JSON.stringify({ host: 'imap.test', port: 993, secure: true }) });
+        await redis.sadd(`${REDIS_PREFIX}ia:accounts`, account);
         const token = await tokens.provision({ account, scopes: ['imap-proxy'], description: 'recheck account', nolog: true });
         const auth = { username: account, password: token };
         try {
@@ -467,9 +469,15 @@ test('IMAP proxy session recheck', async t => {
             await redis.hset(`${REDIS_PREFIX}iad:${account}`, 'imap', JSON.stringify({ host: 'imap.test', port: 993, secure: true }));
             assert.strictEqual(await authenticate.recheck(auth, session()), true);
 
+            await holdAccounts(redis, [account]);
+            assert.strictEqual(await authenticate.recheck(auth, session()), false, 'paused');
+            await releaseAccounts(redis, [account]);
+            assert.strictEqual(await authenticate.recheck(auth, session()), true);
+
             await redis.del(`${REDIS_PREFIX}iad:${account}`);
             assert.strictEqual(await authenticate.recheck(auth, session()), false);
         } finally {
+            await redis.srem(`${REDIS_PREFIX}ia:accounts`, account);
             await tokens.delete(token).catch(() => false);
         }
     });

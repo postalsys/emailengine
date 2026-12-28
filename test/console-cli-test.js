@@ -18,7 +18,7 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 const { Account } = require('../lib/account');
 const settings = require('../lib/settings');
 const { REDIS_PREFIX } = require('../lib/consts');
-const { typeKeys } = require('../lib/cli/output');
+const { typeKeys, stoppable } = require('../lib/cli/output');
 
 const CLI = path.join(__dirname, '..', 'bin', 'emailengine.js');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ee-cli-'));
@@ -52,6 +52,30 @@ test('a passphrase typed on a terminal can be corrected, finished and cancelled'
     assert.deepEqual(typeKeys('ab', '\x7f\x7f\x7fc'), { typed: 'c', done: false, cancelled: false });
     assert.deepEqual(typeKeys('pass', 'word\rrest'), { typed: 'password', done: true, cancelled: false });
     assert.deepEqual(typeKeys('pass', '\x03'), { typed: 'pass', done: true, cancelled: true });
+});
+
+test('a file can not send control characters to the terminal through an error', () => {
+    const sequence = '\x1b]52;c;ZXZpbA==\x07';
+    fs.writeFileSync(
+        file('crafted.json'),
+        JSON.stringify({ format: 'emailengine-export', version: 1, created: new Date(), counts: {}, records: { [sequence]: [] }, emailengine: sequence })
+    );
+    const { status, stdout, stderr } = run(['import', '--file', 'crafted.json']);
+    assert.equal(status, 1);
+    assert.match(stderr, /unknown kind of data: \?\]52/);
+    assert.ok(!['\x1b', '\x07'].some(character => (stdout + stderr).includes(character)));
+});
+
+test('a signal to stop lets a command clean up', async () => {
+    const seen = await stoppable(
+        signal =>
+            new Promise(resolve => {
+                signal.addEventListener('abort', () => resolve('cleaned up'));
+                process.emit('SIGTERM');
+            })
+    );
+    assert.equal(seen, 'cleaned up');
+    assert.equal(process.listeners('SIGHUP').length, 0);
 });
 
 test('export -a prints one account as it always did', async () => {

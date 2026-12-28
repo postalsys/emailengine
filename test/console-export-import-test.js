@@ -420,6 +420,36 @@ test('hostile files', async t => {
     });
 });
 
+test('what gives access or runs code is named before it is imported', async () => {
+    await flush(redis);
+    const document = clone(source);
+    document.records.settings.push({ id: 'disableTokens', data: { value: true } }, { id: 'openAiPreProcessingFn', data: { value: 'return true' } });
+    document.counts.settings += 2;
+    const { notices } = await planImport({ redis, secret: SECRET_B, document });
+    const messageOf = code => (notices.find(entry => entry.code === code) || {}).message;
+    assert.match(messageOf('OpensApi'), /disableTokens/);
+    assert.match(messageOf('Scripts'), /openAiPreProcessingFn/);
+    assert.ok(messageOf('InstanceTokens'));
+
+    const harmless = clone(source);
+    for (const kind of ['tokens', 'webhooks', 'admin']) {
+        harmless.records[kind] = [];
+        harmless.counts[kind] = 0;
+    }
+    assert.deepEqual((await planImport({ redis, secret: SECRET_B, document: harmless })).notices, []);
+});
+
+test('an account whose record can not be read keeps its login, and does not stop the import', async () => {
+    await flush(redis);
+    await importTo(source, SECRET_B);
+    await redis.hset(`${REDIS_PREFIX}iad:gmail1`, 'oauth2', '{broken');
+    const document = clone(source);
+    const record = recordOf(document, 'accounts', 'gmail1');
+    record.id = 'gmail-other';
+    const { invalid } = await planImport({ redis, secret: SECRET_B, document });
+    assert.ok(invalid.some(({ id, reason }) => id === 'gmail-other' && /belongs to the account "gmail1"/.test(reason)));
+});
+
 test('an app that is another application under the same id is pointed out', async () => {
     await flush(redis);
     await importTo(source, SECRET_B);
