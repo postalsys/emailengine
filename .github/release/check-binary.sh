@@ -38,7 +38,12 @@ case "$(uname -s)" in
         ;;
 esac
 
-"$binary" >server.log 2>&1 &
+# On Linux with a home directory it can not write to, which is what a service user can have: the binary
+# unpacks files there and did not start without one from v2.87.0 to v2.99.1. macOS and Windows cover
+# the usual case
+home=${HOME:-}
+[ "$(uname -s)" != Linux ] || home=$binary
+HOME=$home "$binary" >server.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 

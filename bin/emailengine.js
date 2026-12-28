@@ -6,6 +6,9 @@
 // lib/db below, off its optional node-gyp decoder. server.js sets the same for a direct start.
 process.env.MSGPACKR_NATIVE_ACCELERATION_DISABLED = 'true';
 
+// The packaged binary unpacks files while it runs. Before anything below can read one
+require('../lib/pkg-cache-dir').ensurePkgCacheDir();
+
 // Where the command was started: a relative path on the command line is from here. Not known when the
 // directory was deleted meanwhile
 let startDirectory;
