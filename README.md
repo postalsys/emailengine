@@ -195,7 +195,7 @@ The license terms of the bundled third-party modules are not part of `emailengin
 
 `emailengine console` opens a control panel in the terminal, on Linux, macOS and WSL. It works on the Redis database directly: it needs no sign-in and no running server, so it also helps when nobody can sign in. Anyone who can run it has full access to the instance.
 
-It is for what the web interface can not do: a lost sign-in, a new encryption secret, moving an instance with all credentials to another server, starting the accounts that arrived with an import, and checking or browsing the database. It explains every action before it starts, also whether EmailEngine may keep running meanwhile, and asks for a typed word before anything dangerous. If EmailEngine encrypts its credentials, the console asks for `EENGINE_SECRET` when an action needs it.
+It is for what the web interface can not do: a lost sign-in, ending all sessions, changing or removing the encryption secret, moving an instance with all credentials to another server, starting the accounts that arrived with an import, and checking or browsing the database. It explains every action before it starts, also whether EmailEngine may keep running meanwhile, and asks for a typed word before anything dangerous. If EmailEngine encrypts its credentials, the console asks for `EENGINE_SECRET` when an action needs it.
 
 ```bash
 $ emailengine console
