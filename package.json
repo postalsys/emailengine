@@ -3,7 +3,7 @@
     "version": "2.99.0",
     "private": false,
     "productTitle": "EmailEngine",
-    "description": "Email Sync Engine",
+    "description": "Self-hosted API for the email, calendars and contacts in Gmail, Microsoft 365 and IMAP accounts",
     "main": "server.js",
     "scripts": {
         "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
@@ -37,9 +37,24 @@
         "format:check": "prettier --check 'lib/**/*.js' 'workers/**/*.js' 'test/**/*.js' '*.js'"
     },
     "keywords": [
-        "IMAP",
-        "SMTP",
-        "MIME"
+        "email-api",
+        "email",
+        "imap",
+        "smtp",
+        "gmail",
+        "gmail-api",
+        "outlook",
+        "microsoft-365",
+        "microsoft-graph",
+        "oauth2",
+        "webhooks",
+        "mcp",
+        "mcp-server",
+        "ai-agents",
+        "calendar",
+        "contacts",
+        "caldav",
+        "self-hosted"
     ],
     "author": "Postal Systems OU",
     "license": "LICENSE_EMAILENGINE",

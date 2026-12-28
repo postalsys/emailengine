@@ -87,6 +87,14 @@ RUN apk add --no-cache dumb-init \
     && apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
+# The MCP registry (registry.modelcontextprotocol.io) accepts a listing for this image only while the
+# label names the same server as .github/mcp/emailengine.json
+LABEL io.modelcontextprotocol.server.name="app.emailengine/emailengine" \
+    org.opencontainers.image.title="EmailEngine" \
+    org.opencontainers.image.description="Self-hosted API for the email, calendars and contacts in Gmail, Microsoft 365 and IMAP accounts" \
+    org.opencontainers.image.url="https://emailengine.app/" \
+    org.opencontainers.image.documentation="https://learn.emailengine.app/"
+
 # Create a non-root user and group
 RUN addgroup -S emailenginegroup && adduser -S emailengineuser -G emailenginegroup
 
