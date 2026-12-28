@@ -81,6 +81,9 @@ async function confirm(driver, word) {
     await driver.press('Tab', 'Enter');
 }
 
+// The question itself is wrapped, so the label of its first button stands for it
+const EXPORT_QUESTION = 'Everything...';
+
 const field = (driver, name) => driver.app.desktop.modal.field(name);
 
 before(async () => {
@@ -203,14 +206,14 @@ test('Console', async t => {
         await shown(driver, texts.needSecret.title);
         await driver.press('Esc');
         await gone(driver, texts.needSecret.title);
-        assert.ok(!driver.shows('Export Data'), 'nothing starts without it');
+        assert.ok(!driver.shows(EXPORT_QUESTION), 'nothing starts without it');
 
         await task(driver, 'export');
         await shown(driver, texts.needSecret.title);
         await driver.type(context.secret);
         assert.ok(!driver.shows(context.secret));
         await driver.press('Enter');
-        await shown(driver, 'Export Data');
+        await shown(driver, EXPORT_QUESTION);
         await driver.press('Esc');
         await shown(driver, 'the secret opens the credentials');
         await task(driver, 'doctor');
@@ -229,7 +232,7 @@ test('Console', async t => {
         assert.ok(!driver.shows(texts.emptyDatabase.title), 'said once');
         assert.ok(driver.shows('no data in this database') && !driver.shows('stopped '));
         await task(driver, 'export');
-        await shown(driver, 'Export Data');
+        await shown(driver, EXPORT_QUESTION);
         await driver.stop();
         instance = await seed();
     });
@@ -529,10 +532,99 @@ test('Console', async t => {
         assert.equal(await encrypted(), before);
     });
 
+    await t.test('exports chosen records, and warns about what they need without adding it', async () => {
+        const file = path.join(folder, 'part.json');
+        const driver = await open();
+        await task(driver, 'export');
+        await shown(driver, EXPORT_QUESTION);
+        await driver.press('Tab', 'Enter');
+        await shown(driver, 'Accounts: 0 of 5');
+        const picker = driver.app.desktop.windows.at(-1);
+        const mark = id => picker.records.rows.find(({ key }) => key === id)?.mark;
+        const row = async text => {
+            await driver.press('F3');
+            await driver.type(text);
+            await driver.press('Enter');
+        };
+        await driver.press('F9');
+        await shown(driver, texts.export.picker.nothing);
+        await driver.press('Enter');
+
+        await row('shared@');
+        await driver.press('Space', 'Esc');
+        assert.equal(picker.chosen.size, 1);
+        assert.equal(mark('accounts:shared1'), '[X]');
+        assert.equal(mark('accounts:gmail1'), '[!]');
+        await shown(driver, 'shared1 signs in through it');
+        await shown(driver, 'shared1 signs in through the account gmail1');
+
+        await row('g1@');
+        assert.ok(driver.shows('Otherwise the shared mailbox arrives'), 'the marked record explains itself');
+        await driver.press('Space', 'Esc');
+        assert.equal(mark('accounts:gmail1'), '[X]');
+        assert.ok(driver.shows(`gmail1 signs in with the OAuth2 app Gmail (${instance.apps.gmail})`), 'the ID to compare is shown');
+        assert.ok(driver.shows('1 of 2') === false && driver.shows('none !'));
+
+        // it can be saved like this, with the warning once more
+        await driver.press('F9');
+        await shown(driver, 'Not in the file, but needed: the OAuth2 app Gmail');
+        assert.ok(driver.shows('Accounts 2. Messages are not included'));
+        field(driver, 'format').value = 'plain';
+        field(driver, 'file').value = file;
+        await driver.press('Alt+X');
+        await confirm(driver, 'READABLE');
+        await shown(driver, 'has been written');
+        await driver.press('Enter');
+        await gone(driver, texts.export.picker.title);
+        const { counts, records } = JSON.parse(await fs.readFile(file, 'utf8'));
+        assert.deepEqual(counts, { accounts: 2 });
+        assert.deepEqual(records.accounts.map(({ id }) => id).sort(), ['gmail1', 'shared1']);
+        await driver.stop();
+    });
+
+    await t.test('adds what is needed on request, and chooses whole lists', async () => {
+        const driver = await open([80, 25]);
+        await task(driver, 'export');
+        await shown(driver, EXPORT_QUESTION);
+        await driver.press('Tab', 'Enter');
+        await shown(driver, 'Accounts: 0 of 5');
+        const picker = driver.app.desktop.windows.at(-1);
+        picker.choose([picker.known.get('accounts:shared1')]);
+        await driver.press('F7');
+        assert.deepEqual([...picker.chosen].sort(), ['accounts:gmail1', 'accounts:shared1', `oauth2:${instance.apps.gmail}`].sort(), 'and what that needs');
+        await driver.press('F7');
+        await shown(driver, 'Nothing is missing');
+        await driver.press('Enter');
+
+        await driver.press('Ctrl+A');
+        assert.ok(driver.shows('Accounts: 5 of 5'));
+        await driver.press('/');
+        await driver.type('imap');
+        await driver.press('Enter', 'Ctrl+A');
+        const left = [...picker.chosen].filter(key => key.startsWith('accounts:')).length;
+        assert.ok(left > 0 && left < 5, 'only what the filter lists');
+
+        picker.kinds.focus();
+        await driver.press('Ctrl+A');
+        const inKind = kind => [...picker.chosen].filter(key => key.startsWith(`${kind}:`)).length;
+        assert.deepEqual([inKind('accounts'), inKind('admin'), picker.gaps.length], [5, 0, 0]);
+        await driver.press('Ctrl+A');
+        assert.equal(picker.chosen.size, 0);
+        picker.kinds.value = 'admin';
+        await driver.press('Space');
+        assert.deepEqual([...picker.chosen], ['admin:admin']);
+        assert.doesNotMatch(driver.terminal.output, /imap-pass|gmail-secret|pbkdf2/);
+        await driver.press('Esc');
+        await gone(driver, 'Admin password:');
+        await driver.stop();
+    });
+
     await t.test('exports to an encrypted file and imports it into an empty database, with the accounts paused', async () => {
         const file = path.join(folder, 'move.eedata');
         const exporter = await open();
         await task(exporter, 'export');
+        await shown(exporter, EXPORT_QUESTION);
+        await exporter.press('Enter');
         await shown(exporter, 'Export Data');
         await exporter.press('Alt+X');
         await shown(exporter, texts.export.needed);

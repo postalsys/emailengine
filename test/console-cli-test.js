@@ -137,6 +137,35 @@ test('export --file', async t => {
         assert.deepEqual(document.counts, { gateways: 1, accounts: 2 });
     });
 
+    await t.test('exports single records, and warns about what they need', () => {
+        const { status, stdout, stderr } = run(['export', '--file', 'some.json', '--plain', '--only', 'accounts:shared1', '--only', 'accounts:tenant:x']);
+        assert.equal(status, 0, stderr);
+        assert.match(stdout, /Accounts +2/);
+        assert.match(stderr, /Warning: accounts:shared1 needs accounts:gmail1 \(g1@example\.com\), which is not in the file/);
+        assert.match(stderr, /^ {2}--only accounts:gmail1$/m);
+        assert.deepEqual(JSON.parse(fs.readFileSync(file('some.json'), 'utf8')).counts, { accounts: 2 });
+
+        const complete = run(['export', '--file', 'one.json', '--plain', '--only', 'accounts:imap1']);
+        assert.equal(complete.status, 0);
+        assert.doesNotMatch(complete.stderr, /needs/);
+    });
+
+    await t.test('refuses a record that does not exist, and options that contradict each other', () => {
+        for (const [args, message] of [
+            [['--only', 'accounts:nope'], /"accounts:nope" was not found/],
+            [['--only', 'imap1'], /Use KIND:ID/],
+            [['--only', 'nonsense:1'], /Unknown kind/],
+            [['--only', ''], /--only names single records/],
+            [['--only', 'accounts:imap1', '--all'], /can not be combined/],
+            [['--only', 'accounts:imap1', '-a', 'imap1'], /can not be combined/]
+        ]) {
+            const { status, stderr } = run(['export', '--file', 'none.json', '--plain', ...args]);
+            assert.equal(status, 1, args.join(' '));
+            assert.match(stderr, message);
+        }
+        assert.equal(fs.existsSync(file('none.json')), false);
+    });
+
     await t.test('fails when a record had to be left out', () => {
         const { status, stderr } = run(['export', '--file', 'wrong.json', '--plain'], { env: { EENGINE_SECRET: 'wrong' } });
         assert.equal(status, 1);

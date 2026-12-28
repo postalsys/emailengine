@@ -218,6 +218,14 @@ An export file holds the accounts, OAuth2 apps, settings, gateways, webhook rout
     $ emailengine export --file backup.eedata
     ```
 
+    To move only some records, choose them in the console, or name each one with `--only`:
+
+    ```bash
+    $ emailengine export --file part.eedata --only accounts:support --only oauth2:AAABkw
+    ```
+
+    Only these are written. The command warns when an account needs an OAuth2 app or another account that is not in the file. That is fine if the new server has it already under the same ID, for example from an earlier export.
+
 2. On the new server, see what the import would change, then import:
 
     ```bash
