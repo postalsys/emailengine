@@ -54,6 +54,15 @@ test('a passphrase typed on a terminal can be corrected, finished and cancelled'
     assert.deepEqual(typeKeys('pass', '\x03'), { typed: 'pass', done: true, cancelled: true });
 });
 
+test('import refuses to write with a secret that is not the one of the server', () => {
+    // Empty in both places: the variable falls back to the configuration
+    const importWith = EENGINE_SECRET => run(['import', '--file', 'none.json', `--service.secret=${EENGINE_SECRET}`], { env: { EENGINE_SECRET } });
+    const other = importWith('another secret');
+    assert.deepEqual([other.status, /not the secret that EmailEngine uses/.test(other.stderr)], [1, true]);
+    const none = importWith('');
+    assert.deepEqual([none.status, /encrypts its credentials/.test(none.stderr)], [1, true]);
+});
+
 test('a file can not send control characters to the terminal through an error', () => {
     const sequence = '\x1b]52;c;ZXZpbA==\x07';
     fs.writeFileSync(

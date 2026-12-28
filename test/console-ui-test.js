@@ -18,10 +18,11 @@ require('../lib/logger').level = 'silent';
 const tools = require('../lib/console');
 const { Console } = require('../lib/console-ui/console');
 const texts = require('../lib/console-ui/texts');
-const { flattenValue, duration, fileSize } = require('../lib/console-ui/format');
+const { flattenValue } = require('../lib/console-ui/format');
 const settings = require('../lib/settings');
 const tokens = require('../lib/tokens');
 const pbkdf2 = require('../lib/pbkdf2-phc');
+const { writeInstanceRecord } = require('../lib/instance-record');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -52,18 +53,25 @@ async function gone(driver, text) {
     assert.ok(!driver.shows(text), `Still on the screen: ${text}`);
 }
 
-async function open(size = [130, 40]) {
-    const driver = await startApp(new Console({ tools, context: { ...context }, terminal: new TestTerminal(...size) }));
-    await shown(driver, 'Accounts: ');
-    await shown(driver, 'EmailEngine');
+const LOCAL = tools.describeConnection({ port: 6379, db: 8 });
+
+async function open(size = [130, 40], options = {}) {
+    const driver = await startApp(new Console({ tools, context: { ...context }, connection: LOCAL, terminal: new TestTerminal(...size), ...options }));
+    await shown(driver, 'What it does');
     return driver;
 }
 
-/** Runs a task by its name in the list */
+/** Runs an action by its name, from the list or, for the rare ones, as the menu does */
 async function task(driver, name) {
-    driver.app.board.view('tasks').value = name;
-    driver.app.board.view('tasks').focus();
-    await driver.press('Enter');
+    const { actions } = driver.app;
+    actions.value = name;
+    if (actions.value === name) {
+        actions.focus();
+        await driver.press('Enter');
+    } else {
+        driver.app.execute(name);
+        await driver.settle();
+    }
 }
 
 /** Types the word a dangerous action asks for, and goes on */
@@ -88,20 +96,26 @@ after(async () => {
 });
 
 test('Console', async t => {
-    await t.test('shows the overview at every size, and never a secret', async () => {
+    await t.test('explains every action at every size, and never shows a secret', async () => {
         const driver = await open([217, 48]);
+        for (const [name, { label }] of Object.entries(texts.actions).filter(([, words]) => words && words.label)) {
+            driver.app.actions.value = name;
+            await driver.settle();
+            assert.equal(driver.app.page.title, label);
+            assert.ok(driver.app.page.content.length >= 2, name);
+        }
         for (const text of [
-            'Reset admin password',
-            'Accounts: 5',
-            'Queues',
-            'Redis',
-            'Needs attention',
-            'Longest without a connection',
-            'notify',
-            'Instance'
+            'Sign-in',
+            'Encryption',
+            'Move to another server',
+            'Database',
+            'This server',
+            'password, two-factor',
+            'the secret opens the credentials'
         ]) {
             assert.ok(driver.shows(text), text);
         }
+        driver.app.actions.value = 'password';
         for (const size of [
             [40, 15],
             [62, 20],
@@ -110,17 +124,55 @@ test('Console', async t => {
             [300, 80]
         ]) {
             await driver.resize(...size);
-            assert.ok(driver.shows('Accounts'));
+            assert.ok(driver.shows('Reset admin password') && driver.shows('What it does'), size.join(' x '));
         }
         assert.doesNotMatch(driver.terminal.output, /imap-pass|the first secret/);
-        await driver.press('Alt+X');
+        await driver.press('F1');
+        await shown(driver, 'emailengine console');
+        await driver.press('Esc', 'Alt+X');
         await driver.done;
     });
 
-    await t.test('keeps the last values and says so when Redis can not be read', async () => {
-        const failing = { ...tools, getOverview: async () => Promise.reject(new Error('Connection is closed.')) };
-        const driver = await startApp(new Console({ tools: failing, context, terminal: new TestTerminal(120, 34) }));
-        await shown(driver, 'Redis can not be read: Connection is closed.');
+    await t.test('advises by whether EmailEngine is running', async () => {
+        const state = running => ({ tools: { ...tools, getStatus: async opts => ({ ...(await tools.getStatus(opts)), running }) } });
+        for (const [running, badge, advice, tone] of [
+            [true, '● running', 'Stop it first', 'problem'],
+            [false, '■ stopped', 'which is right for this', 'good'],
+            [null, LOCAL.address, 'does not tell whether', 'strong']
+        ]) {
+            const driver = await open(undefined, state(running));
+            driver.app.actions.value = 'secret';
+            await driver.settle();
+            assert.ok(driver.shows(badge) && driver.shows(advice), advice);
+            assert.equal(driver.app.page.content.find(({ text }) => text.includes(advice)).tone, tone);
+            await driver.stop();
+        }
+    });
+
+    await t.test('says so when Redis does not answer, starts nothing meanwhile, and goes on when it is back', async () => {
+        let answer = true;
+        const hanging = { ...tools, getStatus: opts => (answer ? tools.getStatus(opts) : new Promise(() => {})) };
+        const driver = await open(undefined, { tools: hanging });
+        answer = false;
+        driver.app.refresh();
+        driver.app.lastAnswer -= 60000;
+        await shown(driver, 'Redis does not answer');
+        assert.match(driver.screen(), /no answer for 6\d s/);
+        await driver.press('Enter');
+        assert.equal(driver.app.desktop.windows.length, 0, 'no action starts');
+        assert.ok(driver.shows('EENGINE_REDIS="redis://..." emailengine console'));
+        answer = true;
+        driver.app.reading = null;
+        await driver.app.refresh();
+        assert.ok(!driver.shows('Redis does not answer') && driver.shows('What it does'));
+        await driver.stop();
+    });
+
+    await t.test('does not send commands to a client that has lost its connection', async () => {
+        const driver = await open();
+        driver.app.context.redis = { status: 'reconnecting' };
+        await driver.app.refresh();
+        await shown(driver, 'Redis does not answer');
         await driver.stop();
     });
 
@@ -132,6 +184,67 @@ test('Console', async t => {
             assert.equal(typeof require('../lib/console-ui/tasks')[name], 'function', name);
             assert.ok(inMenu.includes(`"command":"${name}"`), name);
         }
+        await driver.stop();
+    });
+
+    await t.test('asks for the secret when an action needs it, and only then', async () => {
+        const driver = await open(undefined, { context: { ...context, secret: undefined } });
+        assert.ok(driver.shows('you are asked for the secret when needed'));
+        await task(driver, 'tokens');
+        await shown(driver, 'Access Tokens');
+        await driver.press('Esc');
+
+        await task(driver, 'export');
+        await shown(driver, texts.needSecret.title);
+        await driver.type('not the secret');
+        await driver.press('Enter');
+        await shown(driver, texts.needSecret.wrong);
+        await driver.press('Enter');
+        await shown(driver, texts.needSecret.title);
+        await driver.press('Esc');
+        await gone(driver, texts.needSecret.title);
+        assert.ok(!driver.shows('Export Data'), 'nothing starts without it');
+
+        await task(driver, 'export');
+        await shown(driver, texts.needSecret.title);
+        await driver.type(context.secret);
+        assert.ok(!driver.shows(context.secret));
+        await driver.press('Enter');
+        await shown(driver, 'Export Data');
+        await driver.press('Esc');
+        await shown(driver, 'the secret opens the credentials');
+        await task(driver, 'doctor');
+        await shown(driver, 'What was checked');
+        await driver.stop();
+    });
+
+    await t.test('goes by what the server says about its secret while nothing is encrypted', async () => {
+        await flush(context.redis);
+        await context.redis.hset(`${REDIS_PREFIX}settings`, 'run', 3);
+        await writeInstanceRecord(context.redis, { version: '9.8.7', run: 3 });
+        const driver = await open();
+        assert.ok(driver.shows('9.8.7, stopped') && driver.shows('no secret, credentials are stored readable'));
+        assert.equal(driver.app.context.secret, undefined, 'a secret the server does not have is not used');
+        await writeInstanceRecord(context.redis, { version: '9.8.7', run: 4, secret: 'of the server' });
+        await context.redis.hset(`${REDIS_PREFIX}settings`, 'run', 4);
+        await driver.app.refresh();
+        await shown(driver, 'you are asked for the secret when needed');
+        await driver.stop();
+        await flush(context.redis);
+        instance = await seed();
+    });
+
+    await t.test('marks another machine, and shown secrets until they are hidden again', async () => {
+        const connection = tools.describeConnection({ host: 'redis.example.com', port: 6380 });
+        const driver = await open(undefined, { connection });
+        assert.ok(driver.shows('redis.example.com:6380/0, on another machine'));
+        assert.equal(driver.app.menu.badges[0].tone, 'accent');
+        driver.app.execute('unlock');
+        await confirm(driver, 'SHOW');
+        await shown(driver, 'secrets shown');
+        driver.app.execute('unlock');
+        await gone(driver, 'secrets shown');
+        assert.equal(driver.app.unlocked, false);
         await driver.stop();
     });
 
@@ -208,8 +321,8 @@ test('Console', async t => {
         await driver.press('F3');
         await driver.type('imap1');
         await driver.press('Enter');
-        await shown(driver, '127.0.0.1');
-        assert.ok(driver.shows(texts.hidden) && !driver.shows('imap-pass'));
+        await shown(driver, texts.hidden);
+        assert.ok(!driver.shows('imap-pass'));
         await driver.press('F4');
         await confirm(driver, 'SHOW');
         await shown(driver, 'imap-pass');
@@ -229,7 +342,7 @@ test('Console', async t => {
             while (window.results.selected.id !== id) {
                 await driver.press('Down');
             }
-            await driver.press('F8');
+            await driver.press('F9');
             await confirm(driver, 'REPAIR');
             await shown(driver, 'changes made');
             await driver.press('Enter');
@@ -327,7 +440,7 @@ test('Console', async t => {
         assert.ok(importer.shows('Skip'));
         await importer.press('Space');
         assert.ok(importer.shows('Replace'));
-        await importer.press('Space', 'F8');
+        await importer.press('Space', 'Ctrl+A');
         assert.equal(importer.app.desktop.windows.at(-1).replace.has('settings:serviceUrl'), false, '"all" leaves the address alone');
         await importer.press('F9');
         await confirm(importer, 'IMPORT');
@@ -369,7 +482,8 @@ test('Console', async t => {
 
     await t.test('shows the error of a task and goes on', async () => {
         const broken = { ...tools, getAdminStatus: async () => Promise.reject(new Error('READONLY You can not write')) };
-        const driver = await startApp(new Console({ tools: broken, context, terminal: new TestTerminal(120, 34) }));
+        const driver = await startApp(new Console({ tools: broken, context, connection: LOCAL, terminal: new TestTerminal(120, 34) }));
+        await shown(driver, 'What it does');
         await task(driver, 'twoFactor');
         await shown(driver, 'READONLY You can not write');
         await driver.press('Enter');
@@ -396,10 +510,4 @@ test('Console formats', () => {
     );
     assert.ok(flattenValue('auth', decoded, true).some(row => row.value === 't'));
     assert.equal(flattenValue('secret', { value: 'x', secretPaths: [''] }, false)[0].value, texts.hidden);
-    const now = Date.UTC(2026, 11, 28, 12);
-    assert.deepEqual(
-        [now - 5 * 60000, now - 5 * 3600000, now - 5 * 86400000, null, 'nonsense'].map(since => duration(since, now)),
-        ['5 min', '5 h', '5 d', '', '']
-    );
-    assert.deepEqual([0, 2048, 3.5e9].map(fileSize), ['0 B', '2.0 KB', '3.3 GB']);
 });

@@ -194,6 +194,7 @@ const {
 const { accountCap, isSingleWorkers, hasDeveloperNotice, poolSize, heldAccountRefusal, UPGRADE_URL } = require('./lib/license-limits');
 const { applyAccountCap } = require('./lib/account-cap');
 const { AccountHoldFollower } = require('./lib/account-hold-follower');
+const { writeInstanceRecord } = require('./lib/instance-record');
 const tokens = require('./lib/tokens');
 
 const { checkRateLimit } = require('./lib/rate-limit');
@@ -4160,6 +4161,9 @@ const startApplication = async () => {
     await importPreparedCredentials();
 
     await ensureInstanceSecrets();
+
+    // For the console and the commands, which can not see how this process is configured
+    await writeInstanceRecord(redis, { version: packageData.version, run: runIndex, secret: await getSecret() });
 
     // Before the API starts, so a paused account is never listed as one waiting for its worker
     await accountHolds.start();
