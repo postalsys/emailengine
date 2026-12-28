@@ -336,7 +336,7 @@ test('admin: a hash that is upgraded while the sessions end does not bring them 
     const old = crypto.pbkdf2Sync('admin password', 'salt', 1000, 32, 'sha512').toString('base64');
     const authData = {
         user: 'admin',
-        password: `$pbkdf2-sha512$i=1000$${Buffer.from('salt').toString('base64').replace(/=/g, '')}$${old.replace(/=/g, '')}`,
+        password: `$pbkdf2-sha512$i=1000$${Buffer.from('salt').toString('base64').replaceAll('=', '')}$${old.replaceAll('=', '')}`,
         passwordVersion: 1
     };
     assert.ok(pbkdf2.needsRehash(authData.password));
