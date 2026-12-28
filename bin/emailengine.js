@@ -319,28 +319,50 @@ function runConsole(command) {
     require('../lib/cli/output').runCommand(command, { argv: process.argv.slice(2), startDirectory });
 }
 
-function runDisableTwoFactor() {
-    if (argv.password || argv.p) {
-        console.error('--disable-2fa keeps the password. Setting a new one disables two-factor authentication as well');
-        return process.exit(1);
+// Options of `password` that change something else about signing in and keep the password
+const PASSWORD_ALTERNATIVES = {
+    'disable-2fa': {
+        run: admin => admin.disableTwoFactor(),
+        done: ({ wasEnabled }) =>
+            wasEnabled ? 'Two-factor authentication was disabled, the password is unchanged' : 'Two-factor authentication was not enabled',
+        failed: 'Failed to disable two-factor authentication',
+        covered: 'disables two-factor authentication as well'
+    },
+    'end-sessions': {
+        run: admin => admin.endAdminSessions(),
+        done: ({ ended }) =>
+            ended
+                ? 'Every admin session was ended, the password is unchanged'
+                : 'No admin password is set. Without one, sessions from single sign-on can not be ended',
+        failed: 'Failed to end the admin sessions',
+        covered: 'ends every session as well'
     }
+};
 
-    require('../lib/console/admin')
-        .disableTwoFactor()
-        .then(({ wasEnabled }) => {
-            console.error(wasEnabled ? 'Two-factor authentication was disabled, the password is unchanged' : 'Two-factor authentication was not enabled');
-            return process.exit(0);
-        })
-        .catch(err => {
-            console.error('Failed to disable two-factor authentication');
+async function runPasswordAlternatives(names) {
+    const admin = require('../lib/console/admin');
+    for (const name of names) {
+        const { run, done, failed } = PASSWORD_ALTERNATIVES[name];
+        try {
+            console.error(done(await run(admin)));
+        } catch (err) {
+            console.error(failed);
             console.error(err);
             return process.exit(1);
-        });
+        }
+    }
+    return process.exit(0);
 }
 
 function runPassword() {
-    if (argv['disable-2fa']) {
-        return runDisableTwoFactor();
+    const alternatives = Object.keys(PASSWORD_ALTERNATIVES).filter(name => argv[name]);
+    if (alternatives.length) {
+        if (argv.password || argv.p) {
+            const [name] = alternatives;
+            console.error(`--${name} keeps the password. Setting a new one ${PASSWORD_ALTERNATIVES[name].covered}`);
+            return process.exit(1);
+        }
+        return runPasswordAlternatives(alternatives);
     }
 
     // Update admin password

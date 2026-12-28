@@ -8,18 +8,22 @@ isolate('tools');
 
 const test = require('node:test');
 const assert = require('node:assert').strict;
+const crypto = require('node:crypto');
 
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const tools = require('../lib/console');
-const { overviewAlerts } = require('../lib/console/overview');
 const { READ_COMMANDS, readOnlyClient } = require('../lib/console/browse');
+const { writeInstanceRecord, readInstanceRecord } = require('../lib/instance-record');
+const { holdChannel } = require('../lib/account-hold');
 const { writeIf } = require('../lib/console/guarded-write');
 const { reencryptRecord } = require('../lib/console/encryption');
 const { readSecretRecord } = require('../lib/console/secrets');
-const { verifyAdminPassword } = require('../lib/admin-password');
+const { verifyAdminPassword, upgradePasswordHash } = require('../lib/admin-password');
+const pbkdf2 = require('../lib/pbkdf2-phc');
 const { decrypt } = require('../lib/encrypt');
 const settings = require('../lib/settings');
+const { isEndedSession } = require('../lib/tools');
 const tokenStore = require('../lib/tokens');
 const { REDIS_PREFIX } = require('../lib/consts');
 const msgpack = require('../lib/msgpack');
@@ -246,99 +250,132 @@ test('browsing: every type of key', async () => {
     assert.deepEqual([long.value.truncated, long.value.secret], [true, true], 'a value that is cut can not be searched for secrets');
 });
 
-test('overview: accounts by state and type, the longest failing first', async () => {
-    const failing = (account, since) =>
-        redis.hset(
-            key(`iad:${account}`),
-            'state',
-            'authenticationError',
-            'runIndex',
-            '1',
-            'lastErrorState',
-            '{"response":"Invalid login"}',
-            'lastError:first',
-            since
-        );
-    await failing('imap1', '2026-01-02T00:00:00.000Z');
-    await failing('tenant:x', '2026-01-01T00:00:00.000Z');
-    await redis.hset(key('iad:gmail1'), 'state', 'connected');
-    await tools.holdAccounts(redis, ['other1']);
-
-    const stopped = await tools.getAccountOverview({ redis, serverRunning: false });
-    assert.deepEqual([stopped.total, stopped.paused, stopped.failing], [5, 1, 2]);
-    assert.deepEqual(stopped.byState, { authenticationError: 2, connected: 1, paused: 1, init: 1 });
-    assert.deepEqual(stopped.byType, { imap: 2, gmail: 1, mailRu: 1, delegated: 1 });
-    assert.deepEqual(stopped.longestFailing[0], {
-        account: 'tenant:x',
-        email: 'colon@example.com',
-        name: 'Colon',
-        type: 'imap',
-        state: 'authenticationError',
-        since: '2026-01-01T00:00:00.000Z',
-        error: 'Invalid login'
+test('status: what the console shows about the instance', async () => {
+    await tools.holdAccounts(redis, ['imap1']);
+    const { queues } = await tools.getContext();
+    assert.deepEqual(await tools.getStatus({ redis, queues }), {
+        found: true,
+        running: false,
+        admin: { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 },
+        accounts: 5,
+        paused: 1,
+        version: null,
+        run: null
     });
-    assert.equal((await tools.getAccountOverview({ redis, limit: 1 })).longestFailing.length, 1);
-
-    // a running server has not processed these accounts yet, as the account listing reports it
-    await redis.hset(key('settings'), 'run', '2');
-    const running = await tools.getAccountOverview({ redis, serverRunning: true });
-    assert.deepEqual([running.failing, running.byState.connected], [0, 1]);
+    const server = redis.duplicate();
+    await server.subscribe(holdChannel(redis));
+    assert.equal((await tools.getStatus({ redis, queues })).running, true);
+    server.disconnect();
+    await flush(redis);
+    assert.equal((await tools.getStatus({ redis, queues })).found, false);
 });
 
-test('overview: new messages per hour', async () => {
-    const now = Date.now();
-    const count = async (time, value) => {
-        const minute = new Date(time).toISOString().slice(0, 16).replace(/\D/g, '');
-        await redis.hset(key(`stats:events:messageNew:${minute.slice(0, 8)}`), minute, value);
+test('status: a connection is described without its credentials, and another machine is told apart', () => {
+    assert.deepEqual(tools.describeConnection({ host: 'h.example', port: 6380, db: 2, username: 'u', password: 'p' }), {
+        address: 'h.example:6380/2',
+        remote: true
+    });
+    for (const local of [{}, { host: 'localhost' }, { host: '127.0.0.5' }, { host: '::1' }, { path: '/run/redis.sock' }]) {
+        assert.equal(tools.describeConnection(local).remote, false, JSON.stringify(local));
+    }
+    assert.equal(tools.describeConnection({ host: '::1' }).address, '[::1]:6379/0');
+});
+
+test('status: whether the secret fits', async () => {
+    assert.equal(await tools.checkSecret({ redis, secret }), 'opens');
+    assert.equal(await tools.checkSecret({ redis, secret: 'another' }), 'wrong');
+    assert.equal(await tools.checkSecret({ redis }), 'missing');
+    await flush(redis);
+    assert.equal(await tools.checkSecret({ redis, secret }), 'unused');
+});
+
+test('status: with nothing encrypted yet, the secret is judged by what the server has said', async () => {
+    await flush(redis);
+    const start = async (run, opts) => {
+        await redis.hset(key('settings'), 'run', run);
+        await writeInstanceRecord(redis, { version: '1.2.3', run, ...opts });
     };
-    await count(now, 3);
-    await count(now - 3 * 3600 * 1000, 4);
-    await count(now - 30 * 3600 * 1000, 100);
-    const { total, hours } = await tools.getMessageCounts({ redis, now });
-    assert.deepEqual([total, hours.length, hours.at(-1).count, hours.at(-4).count], [7, 24, 3, 4]);
-});
-
-test('overview: everything together, without a server', async () => {
-    const { redis: client, queues } = await tools.getContext();
-    const overview = await tools.getOverview({ redis: client, secret, queues });
-    assert.equal(overview.server.running, false);
-    assert.equal(overview.version, require('../package.json').version);
-    assert.deepEqual(overview.admin, { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 });
-    assert.deepEqual(Object.keys(overview.queues), ['notify', 'submit', 'export']);
-    assert.equal(overview.queues.notify.failed, 0);
-    assert.ok(overview.redis.ping > 0 && overview.redis.usedMemory > 0);
-    assert.equal(overview.license.status, 'none');
+    await start(1, { secret });
+    const stored = await redis.hget(key('settings'), 'instance');
+    assert.ok(!stored.includes(secret));
     assert.deepEqual(
-        overview.alerts
-            .map(({ id }) => id)
-            .filter(id => !id.startsWith('redis'))
-            .sort(),
-        ['license', 'server']
+        [await tools.checkSecret({ redis, secret }), await tools.checkSecret({ redis, secret: 'x' }), await tools.checkSecret({ redis })],
+        ['opens', 'wrong', 'missing']
     );
+    await start(2, {});
+    assert.deepEqual([await tools.checkSecret({ redis, secret }), await tools.checkSecret({ redis })], ['extra', 'none']);
+
+    const { version, encrypted } = await readInstanceRecord(redis);
+    assert.deepEqual([version, encrypted], ['1.2.3', false]);
+    // a version that does not write the record has started since
+    await redis.hset(key('settings'), 'run', 3);
+    assert.equal(await readInstanceRecord(redis), null);
+    assert.equal(await tools.checkSecret({ redis, secret }), 'unused');
+    await redis.hset(key('settings'), 'instance', 'not json');
+    assert.equal(await readInstanceRecord(redis), null);
 });
 
-test('overview: alerts name what needs attention, the worst first', () => {
-    const alerts = overviewAlerts({
-        server: { running: null },
-        secretSet: false,
-        admin: { passwordSet: false },
-        accounts: { failing: 1, paused: 2 },
-        queues: { notify: { failed: 3 }, submit: { failed: 0 } },
-        redis: { warnings: [{ key: 'evicted-keys', title: 'Redis eviction detected', danger: true }] },
-        license: { status: 'expired', subscription: null }
+test('status: what the server says goes before a credential left under another secret', async () => {
+    const start = async (run, opts) => {
+        await redis.hset(key('settings'), 'run', run);
+        await writeInstanceRecord(redis, { version: '1.2.3', run, ...opts });
+    };
+    // the stored accounts are under `secret`
+    await start(1, { secret: 'the next one' });
+    assert.deepEqual([await tools.checkSecret({ redis, secret: 'the next one' }), await tools.checkSecret({ redis, secret })], ['opens', 'wrong']);
+    await start(2, {});
+    assert.deepEqual([await tools.checkSecret({ redis, secret }), await tools.checkSecret({ redis })], ['extra', 'missing']);
+});
+
+test('status: the record of the server does not outlive a change of the secret', async () => {
+    await redis.hset(key('settings'), 'run', 1);
+    await writeInstanceRecord(redis, { version: '1.2.3', run: 1, secret });
+    await tools.reencryptAll({ redis, decryptSecrets: [secret], encryptSecret: 'next' });
+    assert.equal(await readInstanceRecord(redis), null);
+    assert.equal(await tools.checkSecret({ redis, secret: 'next' }), 'opens');
+});
+
+test('admin: a hash that is upgraded while the sessions end does not bring them back', async () => {
+    const old = crypto.pbkdf2Sync('admin password', 'salt', 1000, 32, 'sha512').toString('base64');
+    const authData = {
+        user: 'admin',
+        password: `$pbkdf2-sha512$i=1000$${Buffer.from('salt').toString('base64').replaceAll('=', '')}$${old.replaceAll('=', '')}`,
+        passwordVersion: 1
+    };
+    assert.ok(pbkdf2.needsRehash(authData.password));
+    await settings.set('authData', authData);
+    const logger = { info() {} };
+    const during = change => ({
+        async get(name) {
+            await change();
+            return await settings.get(name);
+        },
+        set: (name, value) => settings.set(name, value)
     });
-    assert.deepEqual(
-        alerts.map(({ level, id }) => [level, id]),
-        [
-            ['error', 'redis-evicted-keys'],
-            ['error', 'license'],
-            ['warn', 'queue-notify'],
-            ['warn', 'secret'],
-            ['warn', 'admin-password'],
-            ['warn', 'accounts'],
-            ['info', 'paused']
-        ]
-    );
+
+    assert.equal(await upgradePasswordHash({ ...authData }, 'admin password', { logger, settings: during(() => tools.endAdminSessions()) }), true);
+    const upgraded = await settings.get('authData');
+    assert.ok(upgraded.passwordVersion > 1 && !pbkdf2.needsRehash(upgraded.password));
+
+    await settings.set('authData', authData);
+    const reset = during(() => settings.set('authData', { ...authData, password: 'another hash' }));
+    assert.equal(await upgradePasswordHash({ ...authData }, 'admin password', { logger, settings: reset }), false);
+    assert.equal((await settings.get('authData')).password, 'another hash');
+});
+
+test('admin: ending the sessions ends every kind, and nothing else changes', async () => {
+    const { passwordVersion } = await settings.get('authData');
+    const session = { passwordVersion, issuedAt: Date.now() };
+    const single = { ...session, provider: 'oidc' };
+    const isOver = async entry => isEndedSession((await settings.get('authData')).passwordVersion, entry);
+    assert.deepEqual([await isOver(session), await isOver(single)], [false, false]);
+    assert.deepEqual(await tools.endAdminSessions(), { ended: true });
+    assert.deepEqual([await isOver(session), await isOver(single)], [true, true]);
+    assert.deepEqual(await tools.getAdminStatus(), { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 });
+
+    await settings.clear('authData');
+    assert.deepEqual(await tools.endAdminSessions(), { ended: false });
+    assert.equal(await settings.get('authData'), null, 'none is made up, which would lock an open instance');
 });
 
 test('admin: two-factor authentication is disabled and nothing else', async () => {

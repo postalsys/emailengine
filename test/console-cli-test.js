@@ -54,6 +54,15 @@ test('a passphrase typed on a terminal can be corrected, finished and cancelled'
     assert.deepEqual(typeKeys('pass', '\x03'), { typed: 'pass', done: true, cancelled: true });
 });
 
+test('import refuses to write with a secret that is not the one of the server', () => {
+    // Empty in both places: the variable falls back to the configuration
+    const importWith = EENGINE_SECRET => run(['import', '--file', 'none.json', `--service.secret=${EENGINE_SECRET}`], { env: { EENGINE_SECRET } });
+    const other = importWith('another secret');
+    assert.deepEqual([other.status, /not the secret that EmailEngine uses/.test(other.stderr)], [1, true]);
+    const none = importWith('');
+    assert.deepEqual([none.status, /encrypts its credentials/.test(none.stderr)], [1, true]);
+});
+
 test('a file can not send control characters to the terminal through an error', () => {
     const sequence = '\x1b]52;c;ZXZpbA==\x07';
     fs.writeFileSync(
@@ -234,6 +243,23 @@ test('doctor', async t => {
         assert.match(doctor('--repair', 'account-leftovers').stdout, /nothing to repair/);
         assert.equal(doctor('--repair', 'credentials').status, 1);
     });
+});
+
+test('password --end-sessions keeps the password', async () => {
+    await flush(redis);
+    await seed();
+    const before = await settings.get('authData');
+    const refused = run(['password', '--end-sessions', '--password', 'another password']);
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /ends every session as well/);
+    const { status, stdout, stderr } = run(['password', '--end-sessions']);
+    assert.deepEqual([status, stdout], [0, '']);
+    assert.match(stderr, /Every admin session was ended/);
+    const after = await settings.get('authData');
+    assert.equal(after.password, before.password);
+    assert.ok(after.passwordVersion > before.passwordVersion);
+    const both = run(['password', '--end-sessions', '--disable-2fa']);
+    assert.match(both.stderr, /Two-factor authentication was disabled[^]*Every admin session was ended/);
 });
 
 test('password --disable-2fa keeps the password', async () => {
