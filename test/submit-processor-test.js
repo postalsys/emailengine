@@ -200,3 +200,28 @@ test('a message of a penalised account is delayed without being sent', async () 
         await queue.remove(queueId).catch(() => false);
     }
 });
+
+// A pause can last for days, and the attempts of a message are over in less than an hour
+test('a message of a paused account waits without spending an attempt', async () => {
+    const { DelayedError } = require('bullmq');
+    const { HOLD_KEY, holdEntry } = require('../lib/account-hold');
+    const queueId = `paused-${process.pid}`;
+    sends = 0;
+    await queueMessage(queueId);
+    await redis.hset(HOLD_KEY, ACCOUNT, holdEntry());
+    try {
+        const job = await worker.getNextJob('paused-run', { block: false });
+        await assert.rejects(processor(job, 'paused-run'), err => err instanceof DelayedError);
+        assert.equal(await job.getState(), 'delayed');
+        assert.equal((await queue.getJob(queueId)).attemptsMade, 0);
+        assert.equal(sends, 0);
+
+        await redis.hdel(HOLD_KEY, ACCOUNT);
+        await job.promote();
+        await processor(await worker.getNextJob('released-run', { block: false }), 'released-run');
+        assert.equal(sends, 1, 'it goes out once the account is started');
+    } finally {
+        await redis.hdel(HOLD_KEY, ACCOUNT);
+        await queue.remove(queueId).catch(() => false);
+    }
+});

@@ -251,11 +251,44 @@ test('Console', async t => {
         await shown(driver, 'cannot be read with this secret');
         await driver.press('Enter');
 
+        // Stopped after some records: both secrets are named, and the same task finishes the change
+        const { reencryptAll } = driver.app.tools;
+        driver.app.tools = {
+            ...driver.app.tools,
+            reencryptAll: async opts => {
+                let updated = 0;
+                const controller = new AbortController();
+                await reencryptAll({
+                    ...opts,
+                    signal: controller.signal,
+                    onEvent: ({ type }) => type === 'updated' && ++updated === 2 && controller.abort()
+                }).catch(() => {});
+                throw new Error('READONLY');
+            }
+        };
         await task(driver, 'secret');
         await shown(driver, 'This will be encrypted again');
         await driver.press('Alt+G');
         const next = field(driver, 'secret').value;
         assert.ok(next.length >= 32 && next === field(driver, 'repeat').value);
+        await driver.press('Alt+H');
+        await shown(driver, 'Save this secret somewhere safe now');
+        assert.ok(driver.shows(next), 'a generated secret is shown before anything is changed');
+        assert.equal((await tools.verifySecret({ redis: context.redis, secret: context.secret })).ok, true);
+        await driver.press('Alt+S');
+        await shown(driver, 'CHANGE');
+
+        await confirm(driver, 'CHANGE');
+        await shown(driver, 'The change stopped halfway: READONLY');
+        assert.ok(driver.shows(next));
+        await driver.press('Alt+C');
+        assert.equal((await tools.verifySecret({ redis: context.redis, secret: context.secret })).ok, false);
+        driver.app.tools = { ...driver.app.tools, reencryptAll };
+
+        await task(driver, 'secret');
+        await shown(driver, 'This will be encrypted again');
+        field(driver, 'secret').value = next;
+        field(driver, 'repeat').value = next;
         await driver.press('Alt+H');
         await confirm(driver, 'CHANGE');
         await shown(driver, 'are encrypted with the new secret');
