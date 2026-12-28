@@ -25,6 +25,9 @@ preparedToken = "hKJpZNlAZWEzODczZjkyMzRmYjNiOGI3MDAwNDMzNzMxMzhjNzMwYzU2ZmQyZjd
 
 
 [service]
+# This server holds no license. Puts the first license check off to the certificate timer, ten minutes
+# after boot, instead of refusing every API request from the start (workers/api.js)
+deferLicenseCheck = true
 secret = "secret cat"
 
 

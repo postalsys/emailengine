@@ -858,8 +858,7 @@ async function registerSessionAuth(server) {
             // a session stamped with an older one is over. Checked before the provider switch
             // because it is true of every session: the SSO branch used to return before reaching
             // it, so an SSO session outlived the click that was supposed to end every session.
-            // Only reachable when a local password exists at all, which is also the only case
-            // where this strategy is installed (isInstanceSecured() is `!!authData`).
+            // With no local password the version is 0 and ends nothing.
             //
             // This ends the admin session. The browse page's `sess_` API token rides the same
             // cookie and never reaches this strategy, so it applies the same predicate for itself
@@ -952,8 +951,16 @@ async function registerSsoAuth(server, secureCookie) {
 }
 
 async function registerServerPlugins(server) {
-    if (await settings.isInstanceSecured()) {
+    // Configured SSO asks for a sign-in on its own: an operator who sets it up as the only way in expects
+    // the admin interface to be closed. Without either it is open, which is a supported configuration
+    if (USE_OKTA_AUTH || USE_OIDC_AUTH || (await settings.isInstanceSecured())) {
         server.auth.default('session');
+    }
+    if ((USE_OKTA_AUTH || USE_OIDC_AUTH) && !(await settings.isInstanceSecured())) {
+        logger.warn({
+            msg: 'The admin interface can only be opened with single sign-on, because no admin password is set. If the identity provider can not be reached, set a password with "emailengine password"',
+            component: 'api'
+        });
     }
 
     // From here on a first password set on another API worker switches the session strategy on
@@ -1971,6 +1978,13 @@ const init = async () => {
     routesUi(server, call);
 
     registerLateCoreRoutes({ server, call });
+
+    // Before the first request, so an instance without a license refuses its API from the start instead of
+    // ten minutes in, at the first run of the certificate timer. The test configurations put it off to
+    // that run: their servers hold no license
+    if (!config.service.deferLicenseCheck) {
+        await refreshPreconditions();
+    }
 
     await startApiListener(server, reusePortListener);
 

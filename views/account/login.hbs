@@ -14,6 +14,13 @@
 <div class="alert alert-soft alert-info justify-center mb-6" role="alert">You have been signed out.</div>
 {{/if}}
 
+{{#if ssoUnavailable}}
+{{#> ui/alert-banner variant="error" icon="icon-[tabler--alert-triangle]" class="mb-6 text-sm"}}
+<span>Single sign-on is not available right now, and no admin password is set. Try again when the identity provider
+    can be reached, or set a password on the server with <code>emailengine password</code>.</span>
+{{/ui/alert-banner}}
+{{/if}}
+
 {{#unless forceLogin}}
 <form class="space-y-4" method="post" action="/admin/login">
     {{!-- the login layout renders no global #crumb, so the page provides it

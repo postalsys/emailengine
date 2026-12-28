@@ -76,8 +76,9 @@ const TIERS = {
         // never connects
         runLast: ['ui-routes-smoke-test.js'],
         // The file, in name order, the server is started afresh before. An API server without a
-        // license answers every API request with a 403 from its first precheck on, ten minutes after
-        // boot (TLS_RENEW_CHECK_INTERVAL), and the tier takes about that long: the files that came
+        // license answers every API request with a 403 from its first precheck on, which
+        // `deferLicenseCheck` in config/test.toml puts off to ten minutes after boot
+        // (TLS_RENEW_CHECK_INTERVAL), and the tier takes about that long: the files that came
         // last failed whenever the live providers were slow. This halves the time on one server
         restartBefore: 'mcp-test.js',
         // Presence of this field is what makes the tier boot a server

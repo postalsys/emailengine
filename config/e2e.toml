@@ -18,6 +18,9 @@ settings = '''
 '''
 
 [service]
+# This server holds no license. Puts the first license check off to the certificate timer, ten minutes
+# after boot, instead of refusing every API request from the start (workers/api.js)
+deferLicenseCheck = true
 # Fixed encryption secret for the throwaway e2e instance (Redis is flushed on every run).
 secret = "e2e encryption secret"
 
