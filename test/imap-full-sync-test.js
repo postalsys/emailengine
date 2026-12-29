@@ -10,6 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 
 const { redis } = require('../lib/db');
+const { packUids, packedUidMatcher, fastSyncStatus } = require('../lib/email-client/imap/sync-operations');
 const { createSyncHarness, countingRedis } = require('./helpers/sync-harness');
 const { forAll, gen } = require('./helpers/property');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -394,5 +395,188 @@ test('a FETCH that finds no mailbox selected ends the pass', async () => {
         assert.deepStrictEqual(await harness.indexedUids(), [1, 2, 3]);
     } finally {
         await harness.cleanup();
+    }
+});
+
+// Several fast sync passes over one folder, with the stored status in Redis. The session's UIDNEXT
+// behaves as ImapFlow keeps it: SELECT sets it, and after that only a FETCH that returns a newer UID
+// moves it, because an EXISTS carries none
+test('runFastSync over several passes', async t => {
+    const range = (from, to) => Array.from({ length: to - from + 1 }, (entry, i) => ({ uid: from + i }));
+
+    async function withFolder(messages, run) {
+        const harness = await createSyncHarness({ server: messages, liveStatus: true });
+        const session = { uidNext: 1 };
+
+        const fetch = harness.server.fetch.bind(harness.server);
+        harness.server.fetch = async function* (...args) {
+            for await (const message of fetch(...args)) {
+                session.uidNext = Math.max(session.uidNext, (message.uid || 0) + 1);
+                yield message;
+            }
+        };
+        harness.mailbox.getMailboxStatus = () => ({
+            path: 'INBOX',
+            highestModseq: false,
+            messages: harness.server.messages.length,
+            uidValidity: 1n,
+            uidNext: session.uidNext
+        });
+
+        const folder = {
+            // what the FETCH of the session is answered from
+            show: view => {
+                harness.server.messages = view;
+            },
+            // a new session, which reads the UIDNEXT the server reports; false for a server that has none
+            select(view, uidNext = (view.at(-1)?.uid || 0) + 1) {
+                harness.server.messages = view;
+                session.uidNext = uidNext;
+            },
+            arrive: (...list) => harness.server.messages.push(...uids(...list)),
+            // runs a pass and answers what it queued as new
+            async pass() {
+                await harness.sync.runFastSync();
+                const queued = await harness.queuedUids();
+                await redis.del(harness.keys.notifications);
+                return queued;
+            },
+            stored: () => harness.mailbox.getStoredStatus()
+        };
+        folder.select(messages);
+
+        try {
+            await run(folder);
+        } finally {
+            await harness.cleanup();
+        }
+    }
+
+    // Regression: the pass stored the UIDNEXT from before the arrival it had just queued and nothing
+    // else, so the next arrival brought the previous message along, and a reconnect the last one
+    await t.test('an arrival is announced once', async () => {
+        await withFolder(range(1, 3), async folder => {
+            assert.deepStrictEqual(await folder.pass(), [1, 2, 3]);
+            for (const arrived of [[4], [5], [8, 9, 11], [12]]) {
+                folder.arrive(...arrived);
+                assert.deepStrictEqual(await folder.pass(), arrived);
+                assert.deepStrictEqual(await folder.pass(), [], 'a pass without an arrival');
+            }
+        });
+    });
+
+    await t.test('a reconnect announces nothing again', async () => {
+        await withFolder(range(1, 3), async folder => {
+            await folder.pass();
+            folder.arrive(4);
+            assert.deepStrictEqual(await folder.pass(), [4]);
+
+            folder.select(range(1, 5));
+            assert.deepStrictEqual(await folder.pass(), [5]);
+            const stored = await folder.stored();
+            assert.strictEqual(stored.uidNext, 6);
+            assert.strictEqual(stored.announcedUids, false, 'nothing above the UIDNEXT the server reported');
+        });
+    });
+
+    // A customer report from Tencent Exmail: INBOX was answered with the messages of another folder,
+    // and what arrived in INBOX meanwhile was found only because UIDNEXT had not moved past them
+    await t.test('mail that arrived while the server answered with another folder is announced', async () => {
+        await withFolder(range(1, 14), async folder => {
+            await folder.pass();
+
+            folder.show(range(500, 520));
+            assert.deepStrictEqual(
+                await folder.pass(),
+                range(500, 520).map(message => message.uid)
+            );
+
+            folder.select(range(1, 16));
+            assert.deepStrictEqual(await folder.pass(), [15, 16]);
+
+            // and once the folder itself gets to those UIDs, they are new messages
+            folder.select(range(1, 510));
+            assert.deepStrictEqual(
+                await folder.pass(),
+                range(17, 510).map(message => message.uid)
+            );
+        });
+    });
+
+    await t.test('a server that reports no UIDNEXT', async () => {
+        await withFolder(range(1, 3), async folder => {
+            await folder.pass();
+            folder.select(range(1, 4), false);
+            assert.deepStrictEqual(await folder.pass(), [4]);
+            folder.select(range(1, 5), false);
+            assert.deepStrictEqual(await folder.pass(), [5]);
+        });
+    });
+
+    await t.test('property: over random arrivals, deletions and reconnects every message is announced once', async () => {
+        await forAll(
+            gen.array(gen.integer(0, 9), 1, 25),
+            async steps => {
+                await withFolder(range(1, 3), async folder => {
+                    let view = range(1, 3);
+                    let next = 4;
+                    const announced = await folder.pass();
+                    const visible = new Set(announced);
+                    for (const step of steps) {
+                        if (step < 5) {
+                            // one to three arrivals, with a UID already gone before them for some
+                            next += step % 2;
+                            for (let i = 0; i <= step % 3; i++) {
+                                visible.add(next);
+                                view.push({ uid: next++ });
+                            }
+                        } else if (step < 7) {
+                            view.splice(step % (view.length + 1), 1);
+                        }
+                        if (step >= 7) {
+                            view = view.slice();
+                            folder.select(view, next);
+                        } else {
+                            folder.show(view);
+                        }
+                        announced.push(...(await folder.pass()));
+                    }
+                    const gone = [...visible].filter(uid => !announced.includes(uid) && view.some(message => message.uid === uid));
+                    assert.deepStrictEqual(gone, [], 'on the server and never announced');
+                    assert.strictEqual(new Set(announced).size, announced.length, 'announced twice');
+                });
+            },
+            { runs: 40 }
+        );
+    });
+});
+
+test('fastSyncStatus', async t => {
+    const server = { path: 'INBOX', uidValidity: 1n, uidNext: 10, messages: 3 };
+
+    await t.test('the snapshot is stored as it is when nothing is above its UIDNEXT', () => {
+        assert.strictEqual(fastSyncStatus({ announcedUids: false }, server, uids(7, 9)), server);
+    });
+
+    await t.test('keeps UIDNEXT and adds the UIDs at or above it', () => {
+        assert.deepStrictEqual(fastSyncStatus({ announcedUids: false }, server, uids(9, 10, 11, 14)), Object.assign({ announcedUids: '10:11,14' }, server));
+    });
+
+    await t.test('replaces the UIDs of the previous pass', () => {
+        assert.strictEqual(fastSyncStatus({ announcedUids: '10:11' }, server, uids(9)).announcedUids, '');
+    });
+});
+
+test('packUids and packedUidMatcher', () => {
+    assert.strictEqual(packUids([]), '');
+    assert.strictEqual(packUids([4, 7, 8, 9, 11]), '4,7:9,11');
+
+    const matches = packedUidMatcher('4,7:9,11');
+    assert.deepStrictEqual(
+        [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(uid => matches(uid)),
+        [4, 7, 8, 9, 11]
+    );
+    for (const empty of ['', false, undefined]) {
+        assert.strictEqual(packedUidMatcher(empty)(1), false);
     }
 });
