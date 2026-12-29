@@ -3,11 +3,11 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-0e53998a-7608-42b8-9a32-c678ec0a5f32",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-f3a8038e-599a-4a9e-b401-6d2c5dab0f25",
   "creationInfo": {
-    "created": "2026-12-29T05:57:11.968Z",
+    "created": "2026-12-29T06:25:43.190Z",
     "creators": [
-      "Tool: npm/cli-11.19.0"
+      "Tool: npm/cli-11.21.3"
     ]
   },
   "documentDescribes": [
@@ -1042,12 +1042,12 @@
       ]
     },
     {
-      "name": "@msgpackr-extract/msgpackr-extract-darwin-arm64",
-      "SPDXID": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-darwin-arm64-3.0.7",
+      "name": "@msgpackr-extract/msgpackr-extract-linux-x64",
+      "SPDXID": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-linux-x64-3.0.7",
       "versionInfo": "3.0.7",
-      "packageFileName": "node_modules/@msgpackr-extract/msgpackr-extract-darwin-arm64",
-      "description": "Platform specific binary for msgpackr-extract on darwin OS with arm64 architecture",
-      "downloadLocation": "https://registry.npmjs.org/@msgpackr-extract/msgpackr-extract-darwin-arm64/-/msgpackr-extract-darwin-arm64-3.0.7.tgz",
+      "packageFileName": "node_modules/@msgpackr-extract/msgpackr-extract-linux-x64",
+      "description": "Platform specific binary for msgpackr-extract on linux OS with x64 architecture",
+      "downloadLocation": "https://registry.npmjs.org/@msgpackr-extract/msgpackr-extract-linux-x64/-/msgpackr-extract-linux-x64-3.0.7.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -1055,13 +1055,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7"
+          "referenceLocator": "pkg:npm/%40msgpackr-extract/msgpackr-extract-linux-x64@3.0.7"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "db33c72e7f8cb8627a18fff98c3af06bd272d0223e0f721ba6fa297f94857e67351bd81da1f478b81ed8ac9000a78be8767ffb88339c8b2bfc6e09113cbc3b70"
+          "checksumValue": "03dc4e98045cb6652f1eb063e461b31808a0b19167a84e2495de68a6b5f73f23db91500b5788f005cd7b80f66b8523af9d741cf35844f4aed2da10d40a089a94"
         }
       ]
     },
@@ -1953,6 +1953,30 @@
       ]
     },
     {
+      "name": "atomic-sleep",
+      "SPDXID": "SPDXRef-Package-atomic-sleep-1.0.0",
+      "versionInfo": "1.0.0",
+      "packageFileName": "node_modules/atomic-sleep",
+      "description": "Zero CPU overhead, zero dependency, true event-loop blocking sleep",
+      "downloadLocation": "https://registry.npmjs.org/atomic-sleep/-/atomic-sleep-1.0.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/davidmarkclements/atomic-sleep#readme",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/atomic-sleep@1.0.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "90d3a30ea021ee9c745d6348fb841bce8891fe74e41c058db9ddaebe726ab83d7fc796bb11064c253d00733a8ad109faee863f4d34352db50a6a3669a7723db5"
+        }
+      ]
+    },
+    {
       "name": "bintrees",
       "SPDXID": "SPDXRef-Package-bintrees-1.0.2",
       "versionInfo": "1.0.2",
@@ -2097,6 +2121,30 @@
       ]
     },
     {
+      "name": "debug",
+      "SPDXID": "SPDXRef-Package-debug-4.4.3",
+      "versionInfo": "4.4.3",
+      "packageFileName": "node_modules/debug",
+      "description": "Lightweight debugging utility for Node.js and the browser",
+      "downloadLocation": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/debug@4.4.3"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "446c305a7c10be455f6af295b76d8518bc3ec5849dcc04709b4aeee83853540dee994e6165cdbc57790ee2cb6062bcab4e52e9baf808f468a28e5b408cd6dca8"
+        }
+      ]
+    },
+    {
       "name": "deep-extend",
       "SPDXID": "SPDXRef-Package-deep-extend-0.6.0",
       "versionInfo": "0.6.0",
@@ -2141,6 +2189,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "1d5404dc001bfe9c45f1f400a22aa9be0f62ddebeaba0de1a22c1a90ec99030266fbabd97a16e46176749782714be23743133deefe5a6913618fcbf9a0185e93"
+        }
+      ]
+    },
+    {
+      "name": "detect-libc",
+      "SPDXID": "SPDXRef-Package-detect-libc-2.1.2",
+      "versionInfo": "2.1.2",
+      "packageFileName": "node_modules/detect-libc",
+      "description": "Node.js module to detect the C standard library (libc) implementation family and version",
+      "downloadLocation": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/detect-libc@2.1.2"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "06d8f604e38ef37a375b21f9f5ef0c817b3111055c6ab9143a9118aee6c1d2eaf09cdd74c90dfae2bb22072535d67665a966199b4e62fe87fb8a8e26ce2841b5"
         }
       ]
     },
@@ -2381,6 +2453,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "e359bb520b2c609a432d2ff6e48e884bee04491a7741ce0c2542a14ca33f9d1c3d981bd2beefbf564c00156eeb4aba4c345f59ac4642df371931fef0b2077ae5"
+        }
+      ]
+    },
+    {
+      "name": "handlebars",
+      "SPDXID": "SPDXRef-Package-handlebars-4.7.10",
+      "versionInfo": "4.7.10",
+      "packageFileName": "node_modules/handlebars",
+      "description": "Handlebars provides the power necessary to let you build semantic templates effectively with no frustration",
+      "downloadLocation": "https://registry.npmjs.org/handlebars/-/handlebars-4.7.10.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://handlebarsjs.com/",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/handlebars@4.7.10"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "3f954931533baa0067eaf8d7330f161bdb9523e9dc7f6a62ef68f875ee32cf96542cb8f6446a8b61a28e606b20cab562434b5e3ce565375b430825d7b45a972a"
         }
       ]
     },
@@ -2841,6 +2937,54 @@
       ]
     },
     {
+      "name": "minimist",
+      "SPDXID": "SPDXRef-Package-minimist-1.2.8",
+      "versionInfo": "1.2.8",
+      "packageFileName": "node_modules/minimist",
+      "description": "parse argument options",
+      "downloadLocation": "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/minimistjs/minimist",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/minimist@1.2.8"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "db2c8047ca8190ddd8ba17896a7529582e54ddb6f9a2c0f2c0d07c4730d5943c031dba1c009bdeaaa8f5bbcf92543ee39164f8cafb070a95aaa96a80c5bd3308"
+        }
+      ]
+    },
+    {
+      "name": "ms",
+      "SPDXID": "SPDXRef-Package-ms-2.1.3",
+      "versionInfo": "2.1.3",
+      "packageFileName": "node_modules/ms",
+      "description": "Tiny millisecond conversion utility",
+      "downloadLocation": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/ms@2.1.3"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
+        }
+      ]
+    },
+    {
       "name": "msgpackr",
       "SPDXID": "SPDXRef-Package-msgpackr-2.1.4",
       "versionInfo": "2.1.4",
@@ -2885,6 +3029,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "fdd3906e85a7911d5c8e6f3c5f21ff7064a2bc408683242edfcd78f9b35402ae70002402f186bf095881f56029bd62791f26bf24941099478114e663f0c2e318"
+        }
+      ]
+    },
+    {
+      "name": "neo-async",
+      "SPDXID": "SPDXRef-Package-neo-async-2.6.2",
+      "versionInfo": "2.6.2",
+      "packageFileName": "node_modules/neo-async",
+      "description": "Neo-Async is a drop-in replacement for Async, it almost fully covers its functionality and runs faster ",
+      "downloadLocation": "https://registry.npmjs.org/neo-async/-/neo-async-2.6.2.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/suguru03/neo-async",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/neo-async@2.6.2"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "61ddd4112e665824aa47ea8d4fddd2dd4a18524a8067d94b83c6bb83dae29ac5a66062bc7154e8038fec17746bb21772577b0018c5d5526a4c60ec3e74ba4ebb"
         }
       ]
     },
@@ -2961,6 +3129,30 @@
       ]
     },
     {
+      "name": "nodemailer",
+      "SPDXID": "SPDXRef-Package-nodemailer-11.4.1",
+      "versionInfo": "11.4.1",
+      "packageFileName": "node_modules/nodemailer",
+      "description": "Easy as cake e-mail sending from your Node.js applications",
+      "downloadLocation": "https://registry.npmjs.org/nodemailer/-/nodemailer-11.4.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://nodemailer.com/",
+      "licenseDeclared": "MIT-0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/nodemailer@11.4.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "55f8fa4a918c81d301a169bd603dd9f7468d35cf00967e5f51815e68179b2b3700b204c9d6806aa96fd0aad40e1d56c197232497ee96ff59acd81eedcfb2bece"
+        }
+      ]
+    },
+    {
       "name": "nth-check",
       "SPDXID": "SPDXRef-Package-nth-check-3.0.1",
       "versionInfo": "3.0.1",
@@ -2981,6 +3173,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "197d20b1d6c65428274606de19ab9b7e3a415f261158e38255e621d3c6d242f0d9ab1cf99dd5ecd4e4df02dfe1dfa1b5c6f23de1822ca6c234b1516a015f7e45"
+        }
+      ]
+    },
+    {
+      "name": "on-exit-leak-free",
+      "SPDXID": "SPDXRef-Package-on-exit-leak-free-2.1.2",
+      "versionInfo": "2.1.2",
+      "packageFileName": "node_modules/on-exit-leak-free",
+      "description": "Execute a function on exit without leaking memory, allowing all objects to be garbage collected",
+      "downloadLocation": "https://registry.npmjs.org/on-exit-leak-free/-/on-exit-leak-free-2.1.2.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/mcollina/on-exit-or-gc#readme",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/on-exit-leak-free@2.1.2"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "d1e24963a8572c67f5b9d1f07cd7ed06a1fe83bdc4538079d389d978aa73d6c61129a7c0821c31109ba70763bbac36642f83c67ec3159d35d9d848e26dba9cb0"
         }
       ]
     },
@@ -3029,6 +3245,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "af7e321ff1a54292996d4d41bc516a3a3848491a3530dc75b5662c62f9a3e8a2111d23cc4f6fb21ce11bd521ba34cbd1a07445d1ad3b9023a8c7ff726a4975be"
+        }
+      ]
+    },
+    {
+      "name": "pino-abstract-transport",
+      "SPDXID": "SPDXRef-Package-pino-abstract-transport-3.0.0",
+      "versionInfo": "3.0.0",
+      "packageFileName": "node_modules/pino-abstract-transport",
+      "description": "Write Pino transports easily",
+      "downloadLocation": "https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-3.0.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/pinojs/pino-abstract-transport#readme",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/pino-abstract-transport@3.0.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "c257d473353e9fb1f2fc76b98fd6bf819372ed67b9f9c5e9f182fe5fe3c6f12d0a5f1c3b9ff257037738e98d334339c827cdd44498b0cbb2e1e7a58ba2436ec6"
         }
       ]
     },
@@ -3101,6 +3341,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "e735d845621a0c78f41c9f312c594d2cb26b80680d3fd541c44fa9b7e87ab5d16042a89753f1f0e586e0fbc876b5970dbf93cc92b30a54b99641b6bcf1188b12"
+        }
+      ]
+    },
+    {
+      "name": "punycode.js",
+      "SPDXID": "SPDXRef-Package-punycode.js-2.3.1",
+      "versionInfo": "2.3.1",
+      "packageFileName": "node_modules/punycode.js",
+      "description": "A robust Punycode converter that fully complies to RFC 3492 and RFC 5891, and works on nearly all JavaScript platforms.",
+      "downloadLocation": "https://registry.npmjs.org/punycode.js/-/punycode.js-2.3.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://mths.be/punycode",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/punycode.js@2.3.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "bb11481d4d189476210d0b55e11f49e9ae7648bc76f010a34fee227a1ec819b83054958efa49b8df5738c9195111402c026b7fb8c8d05324073443dfd0cdfd08"
         }
       ]
     },
@@ -3297,6 +3561,30 @@
       ]
     },
     {
+      "name": "safer-buffer",
+      "SPDXID": "SPDXRef-Package-safer-buffer-2.1.2",
+      "versionInfo": "2.1.2",
+      "packageFileName": "node_modules/safer-buffer",
+      "description": "Modern Buffer API polyfill without footguns",
+      "downloadLocation": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/safer-buffer@2.1.2"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "619a372bcd920fb462ca2d04d4440fa232f3ee4a5ea6749023d2323db1c78355d75debdbe5d248eeda72376003c467106c71bbbdcc911e4d1c6f0a9c42b894b6"
+        }
+      ]
+    },
+    {
       "name": "semver",
       "SPDXID": "SPDXRef-Package-semver-7.8.6",
       "versionInfo": "7.8.6",
@@ -3345,6 +3633,30 @@
       ]
     },
     {
+      "name": "smtp-server",
+      "SPDXID": "SPDXRef-Package-smtp-server-3.23.5",
+      "versionInfo": "3.23.5",
+      "packageFileName": "node_modules/smtp-server",
+      "description": "Create custom SMTP servers on the fly",
+      "downloadLocation": "https://registry.npmjs.org/smtp-server/-/smtp-server-3.23.5.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://nodemailer.com/extras/smtp-server/",
+      "licenseDeclared": "MIT-0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/smtp-server@3.23.5"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "d7f9978e3c470487b1c84a8d7c0299923fd32fb238b40abe02a9e7983f9505c172204bd32fc2b768afe77c966412aba678a2a803ddf7b7db5b3a3229c1ba6228"
+        }
+      ]
+    },
+    {
       "name": "socks",
       "SPDXID": "SPDXRef-Package-socks-2.8.11",
       "versionInfo": "2.8.11",
@@ -3389,6 +3701,54 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "c3a031b6e6d76b6c135c052c64c316111aec21101dacad1273e154cad5af60084124bcae238965acc202d43b65352748f7d108f3a299ba6d8c32adc4019945f5"
+        }
+      ]
+    },
+    {
+      "name": "source-map",
+      "SPDXID": "SPDXRef-Package-source-map-0.6.1",
+      "versionInfo": "0.6.1",
+      "packageFileName": "node_modules/source-map",
+      "description": "Generates and consumes source maps",
+      "downloadLocation": "https://registry.npmjs.org/source-map/-/source-map-0.6.1.tgz",
+      "filesAnalyzed": false,
+      "homepage": "https://github.com/mozilla/source-map",
+      "licenseDeclared": "BSD-3-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/source-map@0.6.1"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "52381aa6e99695b3219018334fb624739617513e3a17488abbc4865ead1b7303f9773fe1d0f963e9e9c9aa3cf565bab697959aa989eb55bc16396332177178ee"
+        }
+      ]
+    },
+    {
+      "name": "split2",
+      "SPDXID": "SPDXRef-Package-split2-4.2.0",
+      "versionInfo": "4.2.0",
+      "packageFileName": "node_modules/split2",
+      "description": "split a Text Stream into a Line Stream, using Stream 3",
+      "downloadLocation": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "ISC",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/split2@4.2.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "51c8dc24e5a49eb36417a3cb5fcdea70733a28781528d915eb663c6b9b980d5bfdc9d19057000730aa877498ded554d6a658c6d1662908386b09d00e607e135a"
         }
       ]
     },
@@ -3729,6 +4089,30 @@
       ]
     },
     {
+      "name": "uglify-js",
+      "SPDXID": "SPDXRef-Package-uglify-js-3.19.3",
+      "versionInfo": "3.19.3",
+      "packageFileName": "node_modules/uglify-js",
+      "description": "JavaScript parser, mangler/compressor and beautifier toolkit",
+      "downloadLocation": "https://registry.npmjs.org/uglify-js/-/uglify-js-3.19.3.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "BSD-2-Clause",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/uglify-js@3.19.3"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "bf75eefb2bb00578aca7a4184dc1f851b1fec58257aa7ab69bf2ed41558a5b361cd627a16272e2c6840337d147ebf8fdfe8c9b7dde96f46870925f3e50c29329"
+        }
+      ]
+    },
+    {
       "name": "undici",
       "SPDXID": "SPDXRef-Package-undici-8.14.1",
       "versionInfo": "8.14.1",
@@ -3749,6 +4133,30 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "999f1e65e911c350aff78c408a0997370649aaf2f3f154ade30eb54d891feb5b70aa34cca20f35f2f3733886e79ee51ec9613956b2901c6dfad3b595c111c419"
+        }
+      ]
+    },
+    {
+      "name": "wordwrap",
+      "SPDXID": "SPDXRef-Package-wordwrap-1.0.0",
+      "versionInfo": "1.0.0",
+      "packageFileName": "node_modules/wordwrap",
+      "description": "Wrap those words. Show them at what columns to start and stop.",
+      "downloadLocation": "https://registry.npmjs.org/wordwrap/-/wordwrap-1.0.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/wordwrap@1.0.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "82f57324594fc9c29ce5d64de323e43fcc3b0dcdfb06d3f5c9ccc49de39be2eab7e295d972faed45399657c5be5267be5c2c4a81b8ccfa77af93214f3326dde1"
         }
       ]
     },
@@ -3909,6 +4317,11 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-handlebars-4.7.10",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-he-1.2.0",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
@@ -3974,7 +4387,17 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-minimist-1.2.8",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-node-html-parser-9.0.25",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-nodemailer-11.4.1",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -3989,7 +4412,17 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-punycode.js-2.3.1",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-qrcode-generator-2.0.4",
+      "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-smtp-server-3.23.5",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4914,6 +5347,11 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-punycode.js-2.3.1",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.6",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-undici-8.14.1",
       "relatedSpdxElement": "SPDXRef-Package-postalsys.certs-3.0.6",
       "relationshipType": "DEPENDENCY_OF"
@@ -4991,6 +5429,11 @@
     {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
       "relatedSpdxElement": "SPDXRef-Package-postalsys.email-text-tools-3.2.6",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-handlebars-4.7.10",
+      "relatedSpdxElement": "SPDXRef-Package-postalsys.templates-3.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5084,6 +5527,11 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-minimist-1.2.8",
+      "relatedSpdxElement": "SPDXRef-Package-zone-eu.wild-config-1.7.11",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-toml-5.0.1",
       "relatedSpdxElement": "SPDXRef-Package-zone-eu.wild-config-1.7.11",
       "relationshipType": "DEPENDENCY_OF"
@@ -5161,6 +5609,11 @@
     {
       "spdxElementId": "SPDXRef-Package-nth-check-3.0.1",
       "relatedSpdxElement": "SPDXRef-Package-css-select-7.0.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ms-2.1.3",
+      "relatedSpdxElement": "SPDXRef-Package-debug-4.4.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5244,6 +5697,36 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-minimist-1.2.8",
+      "relatedSpdxElement": "SPDXRef-Package-handlebars-4.7.10",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-neo-async-2.6.2",
+      "relatedSpdxElement": "SPDXRef-Package-handlebars-4.7.10",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-source-map-0.6.1",
+      "relatedSpdxElement": "SPDXRef-Package-handlebars-4.7.10",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-wordwrap-1.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-handlebars-4.7.10",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-uglify-js-3.19.3",
+      "relatedSpdxElement": "SPDXRef-Package-handlebars-4.7.10",
+      "relationshipType": "OPTIONAL_DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-safer-buffer-2.1.2",
+      "relatedSpdxElement": "SPDXRef-Package-iconv-lite-0.7.4",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.34",
       "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
       "relationshipType": "DEPENDENCY_OF"
@@ -5290,6 +5773,11 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis.commands-2.4.0",
+      "relatedSpdxElement": "SPDXRef-Package-ioredis-6.2.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-debug-4.4.3",
       "relatedSpdxElement": "SPDXRef-Package-ioredis-6.2.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5389,6 +5877,16 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-nodemailer-11.4.1",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.17",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-punycode.js-2.3.1",
+      "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.17",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-tlds-1.261.0",
       "relatedSpdxElement": "SPDXRef-Package-mailparser-3.15.17",
       "relationshipType": "DEPENDENCY_OF"
@@ -5404,9 +5902,14 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-darwin-arm64-3.0.7",
+      "spdxElementId": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-linux-x64-3.0.7",
       "relatedSpdxElement": "SPDXRef-Package-msgpackr-extract-3.0.7",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-detect-libc-2.1.2",
+      "relatedSpdxElement": "SPDXRef-Package-node-gyp-build-optional-packages-5.2.2",
+      "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-css-select-7.0.0",
@@ -5421,6 +5924,21 @@
     {
       "spdxElementId": "SPDXRef-Package-boolbase-2.0.0",
       "relatedSpdxElement": "SPDXRef-Package-nth-check-3.0.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-atomic-sleep-1.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-pino-10.3.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-on-exit-leak-free-2.1.2",
+      "relatedSpdxElement": "SPDXRef-Package-pino-10.3.1",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-pino-abstract-transport-3.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-pino-10.3.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5464,6 +5982,11 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-split2-4.2.0",
+      "relatedSpdxElement": "SPDXRef-Package-pino-abstract-transport-3.0.0",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-ipaddr.js-2.5.0",
       "relatedSpdxElement": "SPDXRef-Package-pubface-1.2.1",
       "relationshipType": "DEPENDENCY_OF"
@@ -5474,6 +5997,16 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
+      "spdxElementId": "SPDXRef-Package-nodemailer-11.4.1",
+      "relatedSpdxElement": "SPDXRef-Package-smtp-server-3.23.5",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-punycode.js-2.3.1",
+      "relatedSpdxElement": "SPDXRef-Package-smtp-server-3.23.5",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
       "spdxElementId": "SPDXRef-Package-ip-address-10.7.8",
       "relatedSpdxElement": "SPDXRef-Package-socks-2.8.11",
       "relationshipType": "DEPENDENCY_OF"
@@ -5481,6 +6014,11 @@
     {
       "spdxElementId": "SPDXRef-Package-smart-buffer-4.2.0",
       "relatedSpdxElement": "SPDXRef-Package-socks-2.8.11",
+      "relationshipType": "DEPENDENCY_OF"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-atomic-sleep-1.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-sonic-boom-4.2.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
