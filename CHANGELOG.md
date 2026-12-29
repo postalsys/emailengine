@@ -1,5 +1,51 @@
 # Changelog
 
+## [2.100.0](https://github.com/postalsys/emailengine/compare/v2.99.1...v2.100.0) (2026-12-29)
+
+
+### Features
+
+* choose the records of an export, in the console and with export --only ([9602262](https://github.com/postalsys/emailengine/commit/9602262ecb68aac8b9ab6db72439485dfcdb326f))
+* choose the records of an export, in the console and with export --only ([62692c8](https://github.com/postalsys/emailengine/commit/62692c84e88616c7f1beb5287465a8c4eab8a206))
+* end all admin sessions from the console and the command line ([384cb91](https://github.com/postalsys/emailengine/commit/384cb91e101831a4e9b5ac0cd2bc0c76b97fa5f2))
+* keep accounts paused across restarts ([223a6a8](https://github.com/postalsys/emailengine/commit/223a6a8866008367778cbbaa44159e1f9b2e187b))
+* make the console about admin actions, and let the server say whether it encrypts ([1a94c35](https://github.com/postalsys/emailengine/commit/1a94c356c8c40fb3aa67891a89d9bc3aca6a5dbc))
+* make the console about admin actions, and let the server say whether it encrypts ([f53d94c](https://github.com/postalsys/emailengine/commit/f53d94c0ba33b295f126486ae3b80a6f34954760))
+* move an instance to another server and check its database from the command line ([95de32f](https://github.com/postalsys/emailengine/commit/95de32f307808c598d979d7aed0d5b55ab9e420e))
+* open a control panel in the terminal with emailengine console ([472db6c](https://github.com/postalsys/emailengine/commit/472db6ca0fc45ff19428f8136fd595d70cfef5e0))
+* remove the encryption secret from the console, and show secrets only where there are some ([136662f](https://github.com/postalsys/emailengine/commit/136662fd5f7db2968572b2b1ff417b0e4fa14898))
+* remove the encryption secret from the console, and show secrets only where there are some ([a535dec](https://github.com/postalsys/emailengine/commit/a535dec09932a9e1dfd1e6d9ef24bda4f159057d))
+* terminal console, export and import, doctor ([05144ce](https://github.com/postalsys/emailengine/commit/05144ce6853c7c8a4f814957e7a33da6c64bd08a))
+* warn in the console when the Redis database holds no EmailEngine ([fded8f8](https://github.com/postalsys/emailengine/commit/fded8f80053bad11adcb5ddf9e7914eeede2e794))
+
+
+### Bug Fixes
+
+* do not overwrite a credential that changes while it is re-encrypted ([a15efbd](https://github.com/postalsys/emailengine/commit/a15efbd52f39dbb4136526a995aeacbf4cbd3622))
+* findings of the security review of the console ([fc6b29c](https://github.com/postalsys/emailengine/commit/fc6b29ce4b9d8ed1c64eca17a1f34af3a0639fec))
+* judge a secret by what the server says first, and never undo a password change ([de148af](https://github.com/postalsys/emailengine/commit/de148af9b44b7f3659662f486569aa548c990d56))
+* keep a new encryption secret, queued mail and paused accounts safe when something is interrupted ([72a7aa0](https://github.com/postalsys/emailengine/commit/72a7aa0ed1067cadc56b369e6023fda51ae3fe23))
+* keep red for the warning in the dialog for the encryption secret ([a50fa18](https://github.com/postalsys/emailengine/commit/a50fa18f5c5f1c5c43e888c2a91c239b10da2a9e))
+* keep the encryption secret when the installer runs again, and give the service a home directory ([09fdf09](https://github.com/postalsys/emailengine/commit/09fdf09a965a318fbd326f5c08b8ecb09ae56988))
+* keep the paused state of an IMAP account when its connection closes ([9009870](https://github.com/postalsys/emailengine/commit/900987082f225e7b96749c6dcf7f9a74e4ad8b8a))
+* keep the paused state of an IMAP account when its connection closes ([442993e](https://github.com/postalsys/emailengine/commit/442993e0885a570919f94f6bf8ef896d7b67459c))
+* list every runtime package in the SBOM ([1e4ce50](https://github.com/postalsys/emailengine/commit/1e4ce501441b7f4df3c4d107649c324e3d3e98b2))
+* look up the attachments of a compact Gmail page along with the listing ([ec9dd56](https://github.com/postalsys/emailengine/commit/ec9dd565e43160411e21402ab3ec3d4b80f9cab4))
+* make compact message listings cheap, and say which messages have attachments ([b1210ec](https://github.com/postalsys/emailengine/commit/b1210ec8c545e6719ec6ca961506fa1918082a73))
+* make compact message listings cheap, and say which messages have attachments ([4897cf7](https://github.com/postalsys/emailengine/commit/4897cf75540aba74a0dae3ee1c11ca623efcefca))
+* start the packaged binary without a writable home directory ([d346234](https://github.com/postalsys/emailengine/commit/d346234c992b3907d3b84641d9465237fc4d6f25))
+* stop the fast indexer from announcing a new message twice ([dbbfe93](https://github.com/postalsys/emailengine/commit/dbbfe933a79fa8ef51213b4b23752c00702af0d0))
+* stop the fast indexer from announcing a new message twice ([9f31754](https://github.com/postalsys/emailengine/commit/9f317549bb378b539ba072f82b00a51ed4715e03))
+* tell a client that the account is paused, and test it with Microsoft 365 as well ([ea1b559](https://github.com/postalsys/emailengine/commit/ea1b55968655d97aeaf5dcdbd28c46c16179c5ed))
+* the fast indexer announces a new message once ([5373cb0](https://github.com/postalsys/emailengine/commit/5373cb0674dd8be26c51e53fee31f6535da5b4fd))
+* update dependencies ([61944b6](https://github.com/postalsys/emailengine/commit/61944b6c93a9a6df055b93fb2c114e40ff9c7b06))
+* update ee-client to 2.2.0, for compact lists and message previews ([eaeebd5](https://github.com/postalsys/emailengine/commit/eaeebd521ec4c76a1243ceef0ea2cb4ed1d57e68))
+
+
+### Reverts
+
+* the fast indexer announces a new message once ([d6868f9](https://github.com/postalsys/emailengine/commit/d6868f9aac66452255f5812ac6a3cedba7fd6dd7))
+
 ## [2.99.1](https://github.com/postalsys/emailengine/compare/v2.99.0...v2.99.1) (2026-12-28)
 
 

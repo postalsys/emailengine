@@ -1,6 +1,6 @@
 {
     "name": "emailengine-app",
-    "version": "2.99.1",
+    "version": "2.100.0",
     "private": false,
     "productTitle": "EmailEngine",
     "description": "Self-hosted API for the email, calendars and contacts in Gmail, Microsoft 365 and IMAP accounts",
