@@ -61,6 +61,8 @@ escaping, and an account ID is free text (a quote, a backslash or an entity brok
         // nonce, read off a nonced script (the nonce property survives the attribute being hidden)
         styleNonce: document.querySelector('script[nonce]').nonce,
         container: document.getElementById('email-client'),
+        // the short list form: a third of the Gmail API quota
+        compactList: true,
         darkMode: uiEffectiveTheme() === 'dark',
         showDarkModeToggle: false,
         // Text is this page's to fill; the answer comes from the shared dialog helper

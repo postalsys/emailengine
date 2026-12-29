@@ -3,11 +3,11 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-99367e9e-4aed-4270-8b96-244f9421b50c",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-0e53998a-7608-42b8-9a32-c678ec0a5f32",
   "creationInfo": {
-    "created": "2026-12-29T04:58:48.706Z",
+    "created": "2026-12-29T05:57:11.968Z",
     "creators": [
-      "Tool: npm/cli-11.21.3"
+      "Tool: npm/cli-11.19.0"
     ]
   },
   "documentDescribes": [
@@ -1042,12 +1042,12 @@
       ]
     },
     {
-      "name": "@msgpackr-extract/msgpackr-extract-linux-x64",
-      "SPDXID": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-linux-x64-3.0.7",
+      "name": "@msgpackr-extract/msgpackr-extract-darwin-arm64",
+      "SPDXID": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-darwin-arm64-3.0.7",
       "versionInfo": "3.0.7",
-      "packageFileName": "node_modules/@msgpackr-extract/msgpackr-extract-linux-x64",
-      "description": "Platform specific binary for msgpackr-extract on linux OS with x64 architecture",
-      "downloadLocation": "https://registry.npmjs.org/@msgpackr-extract/msgpackr-extract-linux-x64/-/msgpackr-extract-linux-x64-3.0.7.tgz",
+      "packageFileName": "node_modules/@msgpackr-extract/msgpackr-extract-darwin-arm64",
+      "description": "Platform specific binary for msgpackr-extract on darwin OS with arm64 architecture",
+      "downloadLocation": "https://registry.npmjs.org/@msgpackr-extract/msgpackr-extract-darwin-arm64/-/msgpackr-extract-darwin-arm64-3.0.7.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -1055,13 +1055,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40msgpackr-extract/msgpackr-extract-linux-x64@3.0.7"
+          "referenceLocator": "pkg:npm/%40msgpackr-extract/msgpackr-extract-darwin-arm64@3.0.7"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "03dc4e98045cb6652f1eb063e461b31808a0b19167a84e2495de68a6b5f73f23db91500b5788f005cd7b80f66b8523af9d741cf35844f4aed2da10d40a089a94"
+          "checksumValue": "db33c72e7f8cb8627a18fff98c3af06bd272d0223e0f721ba6fa297f94857e67351bd81da1f478b81ed8ac9000a78be8767ffb88339c8b2bfc6e09113cbc3b70"
         }
       ]
     },
@@ -5404,7 +5404,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-linux-x64-3.0.7",
+      "spdxElementId": "SPDXRef-Package-msgpackr-extract.msgpackr-extract-darwin-arm64-3.0.7",
       "relatedSpdxElement": "SPDXRef-Package-msgpackr-extract-3.0.7",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
     },

@@ -7206,6 +7206,11 @@
           "attachments": {
             "$ref": "#/components/schemas/AttachmentList"
           },
+          "hasAttachments": {
+            "type": "boolean",
+            "description": "Whether the message has files attached. Images shown inside the text are not counted, though a compact listing of a Gmail API account can count one. Left out when Gmail could not tell",
+            "example": true
+          },
           "text": {
             "$ref": "#/components/schemas/TextInfo"
           },
@@ -27720,6 +27725,9 @@
               "type": "integer",
               "description": "How many entries per page",
               "example": 20,
+              "x-meta": {
+                "usage": "Gmail API accounts return at most 50 messages per page, or 200 with `compact`, because Gmail limits how much one mailbox can read in a minute. A larger value is not an error: the page is shorter, and `nextPageCursor` continues from there."
+              },
               "default": 20,
               "minimum": 1,
               "maximum": 1000
@@ -27731,10 +27739,10 @@
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost",
               "default": false
             },
-            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost"
           }
         ],
         "tags": [
@@ -29369,6 +29377,9 @@
               "type": "integer",
               "description": "How many entries per page",
               "example": 20,
+              "x-meta": {
+                "usage": "Gmail API accounts return at most 50 messages per page, or 200 with `compact`, because Gmail limits how much one mailbox can read in a minute. A larger value is not an error: the page is shorter, and `nextPageCursor` continues from there."
+              },
               "default": 20,
               "minimum": 1,
               "maximum": 1000
@@ -29392,10 +29403,10 @@
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost",
               "default": false
             },
-            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost"
           }
         ],
         "tags": [
@@ -31762,10 +31773,10 @@
             "in": "query",
             "schema": {
               "type": "boolean",
-              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message",
+              "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost",
               "default": false
             },
-            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, the first recipients, flags, labels, preview and the attachment ids and names. Smaller pages for clients that only need to pick a message"
+            "description": "Return each message in a short form: id, emailId, threadId, path, date, subject, from, to, cc, flags, labels, preview and hasAttachments. The attachment list and the text part ids are left out; the message endpoint has them. Smaller pages for clients that only need to pick a message, and for Gmail API accounts about a third of the quota cost"
           }
         ],
         "tags": [

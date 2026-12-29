@@ -145,6 +145,30 @@ test('OutlookClient.listMessages() field sets', async t => {
         assert.equal(requests[0].query.$expand, undefined);
     });
 
+    await t.test('compact reads no bodies and takes the word of Graph on the attachments', async () => {
+        const { outlook, requests } = makeListClient([
+            {
+                value: [
+                    { id: 'm1', hasAttachments: true },
+                    { id: 'm2', hasAttachments: false }
+                ]
+            }
+        ]);
+        delete outlook.formatMessage;
+
+        const { messages } = await outlook.listMessages({ path: 'Inbox', compact: true });
+
+        assert.equal(
+            requests[0].query.$select,
+            'id,conversationId,receivedDateTime,isRead,isDraft,flag,subject,from,toRecipients,ccRecipients,bodyPreview,categories,hasAttachments'
+        );
+        assert.equal(requests[0].query.$expand, undefined);
+        assert.deepEqual(
+            messages.map(message => message.hasAttachments),
+            [true, false]
+        );
+    });
+
     await t.test('metadataOnly on the query is honoured (the export worker passes it there)', async () => {
         const { outlook, requests } = makeListClient([{ value: [] }]);
 
