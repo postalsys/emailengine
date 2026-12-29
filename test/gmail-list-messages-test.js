@@ -292,7 +292,8 @@ test('GmailClient.listMessages() page size cap', async t => {
     const asked = async (query, options) => {
         const { gmail, requests } = makeListClient({ '/messages': { resultSizeEstimate: 1000 } });
         const result = await gmail.listMessages(Object.assign({ path: 'INBOX', pageSize: 1000 }, query), options);
-        return { maxResults: requests[0].params.maxResults, pages: result.pages };
+        const listing = requests.find(({ params }) => !/has:attachment/.test(params.q));
+        return { maxResults: listing.params.maxResults, pages: result.pages };
     };
 
     await t.test('a page is as long as the quota of a mailbox allows', async () => {
@@ -343,18 +344,23 @@ test('GmailClient.listMessages() compact', async t => {
         return client;
     }
 
+    async function secondPageCursor(search) {
+        const { gmail } = makeListClient({ '/messages': { resultSizeEstimate: 40, nextPageToken: '12345' } });
+        return (await gmail.listMessages({ path: 'INBOX', search }, { metadataOnly: true })).nextPageCursor;
+    }
+
     await t.test('fetches the messages without their bodies and looks the attachments up once', async () => {
         const { gmail, requests } = compactClient([entry(0), entry(1), entry(2, 'text/plain')], { messages: [{ id: 'm1' }, { id: 'other' }] });
 
         const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true, cursor: undefined });
 
+        // sent along with the listing: the newest matches cover the newest messages
+        assert.deepEqual(requests[0].params, { maxResults: 500, labelIds: ['INBOX'], q: 'has:attachment' });
+        assert.deepEqual(requests[1].params, { maxResults: 20, labelIds: ['INBOX'] });
         assert.deepEqual(
-            requests.slice(1, 4).map(request => request.params),
+            requests.slice(2).map(request => request.params),
             Array.from({ length: 3 }, () => ({ format: 'metadata' }))
         );
-        assert.equal(requests.length, 5);
-        const seconds = START / 1000;
-        assert.deepEqual(requests[4].params, { maxResults: 500, labelIds: ['INBOX'], q: `has:attachment after:${seconds - 121} before:${seconds + 1}` });
 
         assert.deepEqual(
             messages.map(message => message.hasAttachments),
@@ -370,16 +376,23 @@ test('GmailClient.listMessages() compact', async t => {
         assert.equal(messages[0].text, undefined);
     });
 
-    await t.test('a search is kept, in parentheses, and the page token is not', async () => {
-        const { gmail, requests } = compactClient([entry(0)], {});
-        const first = await compactClient([], {}).gmail.listMessages({ path: 'INBOX' });
-        assert.equal(first.nextPageCursor, null);
+    await t.test('a later page is looked up by its time range, with the search kept', async () => {
+        const search = { gmailRaw: 'from:a OR from:b' };
+        const { gmail, requests } = compactClient([entry(0), entry(2)], { messages: [{ id: 'm2' }] });
+        const query = { path: 'INBOX', compact: true, search, cursor: await secondPageCursor(search) };
 
-        await gmail.listMessages({ path: 'INBOX', compact: true, search: { gmailRaw: 'from:a OR from:b' } });
+        const { messages } = await gmail.listMessages(query);
 
+        assert.equal(requests[0].params.pageToken, '12345');
         const lookup = requests.at(-1).params;
-        assert.match(lookup.q, /^\(.*from:a OR from:b.*\) has:attachment after:\d+ before:\d+$/);
+        const seconds = START / 1000;
+        assert.match(lookup.q, /^\(.*from:a OR from:b.*\) has:attachment /);
+        assert.ok(lookup.q.endsWith(`has:attachment after:${seconds - 121} before:${seconds + 1}`), lookup.q);
         assert.ok(!('pageToken' in lookup));
+        assert.deepEqual(
+            messages.map(message => message.hasAttachments),
+            [false, true]
+        );
     });
 
     // has:attachment matches a message that has only the images its HTML shows
@@ -389,7 +402,7 @@ test('GmailClient.listMessages() compact', async t => {
         const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true });
 
         assert.equal(messages[0].hasAttachments, false);
-        assert.equal(requests.length, 2, 'nothing left to look up');
+        assert.equal(requests.length, 3);
     });
 
     await t.test('a failed lookup reports the flag as unknown and keeps the listing', async () => {
@@ -406,7 +419,7 @@ test('GmailClient.listMessages() compact', async t => {
     await t.test('a lookup with more matches than one page leaves the others unknown', async () => {
         const { gmail } = compactClient([entry(0), entry(1)], { messages: [{ id: 'm0' }], nextPageToken: 'more' });
 
-        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true });
+        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true, cursor: await secondPageCursor() });
 
         assert.deepEqual(
             messages.map(message => message.hasAttachments),
