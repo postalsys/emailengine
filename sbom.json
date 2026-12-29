@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-f3a8038e-599a-4a9e-b401-6d2c5dab0f25",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-be3c021c-ef18-497c-8287-a7578c49d651",
   "creationInfo": {
-    "created": "2026-12-29T06:25:43.190Z",
+    "created": "2026-12-29T17:55:03.938Z",
     "creators": [
       "Tool: npm/cli-11.21.3"
     ]
@@ -1739,10 +1739,10 @@
     },
     {
       "name": "@sentry/conventions",
-      "SPDXID": "SPDXRef-Package-sentry.conventions-0.38.0",
-      "versionInfo": "0.38.0",
+      "SPDXID": "SPDXRef-Package-sentry.conventions-0.39.0",
+      "versionInfo": "0.39.0",
       "packageFileName": "node_modules/@sentry/conventions",
-      "downloadLocation": "https://registry.npmjs.org/@sentry/conventions/-/conventions-0.38.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@sentry/conventions/-/conventions-0.39.0.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/getsentry/sentry-conventions#readme",
       "licenseDeclared": "MIT",
@@ -1750,23 +1750,23 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40sentry/conventions@0.38.0"
+          "referenceLocator": "pkg:npm/%40sentry/conventions@0.39.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "24c8c4086f2f4516547df79bc68ab1f41568ad5774274bb8b7dc49198dc4d9500671ee3bbff0ba26eb55fb99aea045c7803af1ebc3a730569003ca8d783ff4b7"
+          "checksumValue": "c353c4e08b690f096dbdbc699b2f201d2c19c20280b7acf5fb125ba0548f6c77272fbd687850c32954315e6cd088fd3d503c0e571bb8588665ef87c8ffe37005"
         }
       ]
     },
     {
       "name": "@sentry/core",
-      "SPDXID": "SPDXRef-Package-sentry.core-11.29.0",
-      "versionInfo": "11.29.0",
+      "SPDXID": "SPDXRef-Package-sentry.core-11.30.0",
+      "versionInfo": "11.30.0",
       "packageFileName": "node_modules/@sentry/core",
       "description": "Base implementation for all Sentry JavaScript SDKs",
-      "downloadLocation": "https://registry.npmjs.org/@sentry/core/-/core-11.29.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@sentry/core/-/core-11.30.0.tgz",
       "filesAnalyzed": false,
       "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/core",
       "licenseDeclared": "MIT",
@@ -1774,13 +1774,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40sentry/core@11.29.0"
+          "referenceLocator": "pkg:npm/%40sentry/core@11.30.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "fa37a70ada9b75b0655fc6616fd4c5e32b2ade77d4a128fcf9a7e02b748daa4518e6b96b41c3c01c5625c0d0b2ebe9ab85e20895bc0c8036b41b7ce843bc4085"
+          "checksumValue": "4252fc11e15fcd78c5522af6af1663dc5c2b5cc08278f826a99ea67bd43fd9ebb48f51611945c2fc0d824f62b9f248321d04f04f2f0bd20bb87028d54d0af7b8"
         }
       ]
     },
@@ -2026,11 +2026,11 @@
     },
     {
       "name": "bullmq",
-      "SPDXID": "SPDXRef-Package-bullmq-6.9.4",
-      "versionInfo": "6.9.4",
+      "SPDXID": "SPDXRef-Package-bullmq-6.9.7",
+      "versionInfo": "6.9.7",
       "packageFileName": "node_modules/bullmq",
       "description": "Queue for messages and jobs based on Redis",
-      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.7.tgz",
       "filesAnalyzed": false,
       "homepage": "https://bullmq.io/",
       "licenseDeclared": "MIT",
@@ -2038,13 +2038,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/bullmq@6.9.4"
+          "referenceLocator": "pkg:npm/bullmq@6.9.7"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "1c61d1b8364ac34af94f758a836fa7de9cf7a24bdac6ef4b141064ce2cd5aa0b284bbfb68eb5307d2212641e993744716ff1b605a9c13608dea3ac01a58bf99e"
+          "checksumValue": "09f0290dd03758a2d8d78ac37c84c98bdcd25a2f04d23e432b5decad85a8044bc246fa99dd61890714ab1be51aeb8fac25936bc986006fd5d667dadb343c7510"
         }
       ]
     },
@@ -3826,11 +3826,11 @@
     },
     {
       "name": "textdesk",
-      "SPDXID": "SPDXRef-Package-textdesk-1.1.0",
-      "versionInfo": "1.1.0",
+      "SPDXID": "SPDXRef-Package-textdesk-1.2.0",
+      "versionInfo": "1.2.0",
       "packageFileName": "node_modules/textdesk",
       "description": "Text user interface framework for dashboards and control panels, in the style of Borland Turbo Vision",
-      "downloadLocation": "https://registry.npmjs.org/textdesk/-/textdesk-1.1.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/textdesk/-/textdesk-1.2.0.tgz",
       "filesAnalyzed": false,
       "homepage": "https://textdesk.postalsys.com/",
       "licenseDeclared": "MIT",
@@ -3838,13 +3838,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/textdesk@1.1.0"
+          "referenceLocator": "pkg:npm/textdesk@1.2.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "22c8efc6c487d11840229c6cc5586d4ba42556d7bd1e785481b0bd957abd7a8160b3457a0a149eb4293f8e126c8eec325d9fe61d12f8947f4cf607cbe8b9b489"
+          "checksumValue": "13bcfb8c9d9515af32008611390e26f355171e6cb3a3680f7ce04166aa16e2a0a8fda5986074d837a67a230213c8886a2a78c52f0081bc3fec20fd3381af4241"
         }
       ]
     },
@@ -4287,7 +4287,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-sentry.core-11.29.0",
+      "spdxElementId": "SPDXRef-Package-sentry.core-11.30.0",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4307,7 +4307,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-bullmq-6.9.4",
+      "spdxElementId": "SPDXRef-Package-bullmq-6.9.7",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4432,7 +4432,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-textdesk-1.1.0",
+      "spdxElementId": "SPDXRef-Package-textdesk-1.2.0",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5452,8 +5452,8 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-sentry.conventions-0.38.0",
-      "relatedSpdxElement": "SPDXRef-Package-sentry.core-11.29.0",
+      "spdxElementId": "SPDXRef-Package-sentry.conventions-0.39.0",
+      "relatedSpdxElement": "SPDXRef-Package-sentry.core-11.30.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5553,32 +5553,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cron-parser-5.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpackr-2.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-abort-controller-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.4",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
