@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.100.1](https://github.com/postalsys/emailengine/compare/v2.100.0...v2.100.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* open the console on Windows too ([8c79107](https://github.com/postalsys/emailengine/commit/8c79107071e792a2f9459f692378a68040501ef1))
+* suggest options instead of variables for another Redis or secret ([0a67b6e](https://github.com/postalsys/emailengine/commit/0a67b6ea299d917b59665186c9ecea9ca9294c12))
+* update dependencies ([3293468](https://github.com/postalsys/emailengine/commit/3293468fd05863e40687d1451d16824511c19fb8))
+* warn in the console about a database without EmailEngine ([7184b32](https://github.com/postalsys/emailengine/commit/7184b32916f3613c4c70412b3c699aefa26a666e))
+
 ## [2.100.0](https://github.com/postalsys/emailengine/compare/v2.99.1...v2.100.0) (2026-12-29)
 
 
