@@ -3933,7 +3933,7 @@ const ensureInstanceSecrets = async () => {
         // it the account passwords, OAuth2 tokens, webhook secrets and TLS keys sit in Redis in
         // clear text. Nothing else says so: the instance works exactly the same either way
         logger.warn({
-            msg: 'No encryption secret is configured, account passwords, OAuth2 tokens, webhook secrets and TLS keys are stored in Redis unencrypted. Set EENGINE_SECRET to encrypt them'
+            msg: 'No encryption secret is configured, account passwords, OAuth2 tokens, webhook secrets and TLS keys are stored in Redis unencrypted. Set --service.secret or EENGINE_SECRET to encrypt them'
         });
     }
 

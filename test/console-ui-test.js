@@ -163,7 +163,8 @@ test('Console', async t => {
         assert.match(driver.screen(), /no answer for 6\d s/);
         await driver.press('Enter');
         assert.equal(driver.app.desktop.windows.length, 0, 'no action starts');
-        assert.ok(driver.shows('EENGINE_REDIS="redis://..." emailengine console'));
+        assert.ok(driver.shows('emailengine console --dbs.redis="redis://..."'));
+        assert.ok(!driver.shows('is used instead of'), 'no variable is in the way');
         answer = true;
         driver.app.reading = null;
         await driver.app.refresh();
@@ -225,7 +226,7 @@ test('Console', async t => {
         await flush(context.redis);
         const driver = await startApp(new Console({ tools, context: { ...context }, connection: LOCAL, terminal: new TestTerminal(100, 34) }));
         await shown(driver, texts.emptyDatabase.title);
-        assert.ok(driver.shows(LOCAL.address) && driver.shows('EENGINE_REDIS="redis://..." emailengine console'));
+        assert.ok(driver.shows(LOCAL.address) && driver.shows('emailengine console --dbs.redis="redis://..."'));
         await driver.press('Enter');
         await gone(driver, texts.emptyDatabase.title);
         await driver.app.refresh();

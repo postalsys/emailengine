@@ -20,7 +20,7 @@ const settings = require('../lib/settings');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { typeKeys, stoppable } = require('../lib/cli/output');
 const { consoleCommand } = require('../lib/cli/console');
-const { commandWithVariable } = require('../lib/console-ui/command-line');
+const { optionNote } = require('../lib/console-ui/command-line');
 const texts = require('../lib/console-ui/texts');
 
 const CLI = path.join(__dirname, '..', 'bin', 'emailengine.js');
@@ -79,13 +79,12 @@ test('the console asks for a terminal on every system, Windows included', async 
     }
 });
 
-test('a command with a variable is one that the shell of the system takes', () => {
-    const command = platform => [
-        commandWithVariable('EENGINE_REDIS', '"redis://..."', 'emailengine console', platform),
-        commandWithVariable('EENGINE_SECRET', '', 'emailengine encrypt', platform)
-    ];
-    assert.deepEqual(command('linux'), ['EENGINE_REDIS="redis://..." emailengine console', 'EENGINE_SECRET= emailengine encrypt']);
-    assert.deepEqual(command('win32'), ['$env:EENGINE_REDIS="redis://..."; emailengine console', '$env:EENGINE_SECRET=""; emailengine encrypt']);
+test('an option is suggested with the variable that would be used instead of it', () => {
+    assert.equal(optionNote('--dbs.redis', {}), '');
+    assert.equal(optionNote('--dbs.redis', { EENGINE_REDIS: '', EENGINE_SECRET: 'a' }), '', 'an empty one is not used');
+    assert.match(optionNote('--dbs.redis', { REDIS_URL: 'redis://a' }), /^REDIS_URL is set here/);
+    assert.match(optionNote('--dbs.redis', { REDIS_URL: 'redis://a', EENGINE_REDIS: 'redis://b' }), /^EENGINE_REDIS is set here/);
+    assert.match(optionNote('--service.secret', { EENGINE_SECRET: 'a' }), /^EENGINE_SECRET is set here/);
 });
 
 test('import refuses to write with a secret that is not the one of the server', () => {

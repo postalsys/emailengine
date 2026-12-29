@@ -195,7 +195,7 @@ The license terms of the bundled third-party modules are not part of `emailengin
 
 `emailengine console` opens a control panel in the terminal. It works on the Redis database directly: it needs no sign-in and no running server, so it also helps when nobody can sign in. Anyone who can run it has full access to the instance.
 
-It is for what the web interface can not do: a lost sign-in, ending all sessions, changing or removing the encryption secret, moving an instance with all credentials to another server, starting the accounts that arrived with an import, and checking or browsing the database. It explains every action before it starts, also whether EmailEngine may keep running meanwhile, and asks for a typed word before anything dangerous. If EmailEngine encrypts its credentials, the console asks for `EENGINE_SECRET` when an action needs it.
+It is for what the web interface can not do: a lost sign-in, ending all sessions, changing or removing the encryption secret, moving an instance with all credentials to another server, starting the accounts that arrived with an import, and checking or browsing the database. It explains every action before it starts, also whether EmailEngine may keep running meanwhile, and asks for a typed word before anything dangerous. If EmailEngine encrypts its credentials, the console asks for the encryption secret when an action needs it.
 
 ```bash
 $ emailengine console
@@ -205,18 +205,14 @@ $ docker exec -it <container> node bin/emailengine.js console
 The corner of the screen shows the Redis database it works on. To work on another one, start the console with its address:
 
 ```bash
-$ EENGINE_REDIS="redis://10.0.0.5:6379/8" emailengine console
+$ emailengine console --dbs.redis="redis://10.0.0.5:6379/8"
 ```
 
-In PowerShell on Windows:
-
-```powershell
-$env:EENGINE_REDIS="redis://10.0.0.5:6379/8"; emailengine console
-```
+The secret of that EmailEngine can be given with `--service.secret`. The variables `EENGINE_REDIS`, `REDIS_URL` and `EENGINE_SECRET` go before these options, so unset them first where they are set.
 
 ### Moving to another server
 
-An export file holds the accounts, OAuth2 apps, settings, gateways, webhook routes, templates and access tokens with their credentials in full, so it is encrypted with a passphrase. The new server can use another `EENGINE_SECRET`.
+An export file holds the accounts, OAuth2 apps, settings, gateways, webhook routes, templates and access tokens with their credentials in full, so it is encrypted with a passphrase. The new server can use another encryption secret.
 
 1. Export on the old server, then stop it. Both servers would otherwise use the same mailboxes and OAuth2 tokens:
 
