@@ -19,6 +19,9 @@ const { Account } = require('../lib/account');
 const settings = require('../lib/settings');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { typeKeys, stoppable } = require('../lib/cli/output');
+const { consoleCommand } = require('../lib/cli/console');
+const { commandWithVariable } = require('../lib/console-ui/command-line');
+const texts = require('../lib/console-ui/texts');
 
 const CLI = path.join(__dirname, '..', 'bin', 'emailengine.js');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ee-cli-'));
@@ -52,6 +55,37 @@ test('a passphrase typed on a terminal can be corrected, finished and cancelled'
     assert.deepEqual(typeKeys('ab', '\x7f\x7f\x7fc'), { typed: 'c', done: false, cancelled: false });
     assert.deepEqual(typeKeys('pass', 'word\rrest'), { typed: 'password', done: true, cancelled: false });
     assert.deepEqual(typeKeys('pass', '\x03'), { typed: 'pass', done: true, cancelled: true });
+});
+
+test('the console asks for a terminal on every system, Windows included', async t => {
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+    const isTTY = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
+    t.after(() => {
+        Object.defineProperty(process, 'platform', platform);
+        if (isTTY) {
+            Object.defineProperty(process.stdin, 'isTTY', isTTY);
+        } else {
+            delete process.stdin.isTTY;
+        }
+    });
+    Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
+    for (const value of ['linux', 'darwin', 'win32']) {
+        Object.defineProperty(process, 'platform', { ...platform, value });
+        const write = t.mock.method(process.stderr, 'write', () => true);
+        const code = await consoleCommand();
+        const written = write.mock.calls.map(call => call.arguments[0]).join('');
+        write.mock.restore();
+        assert.deepEqual({ value, code, written }, { value, code: 1, written: `${texts.noTerminal}\n` });
+    }
+});
+
+test('a command with a variable is one that the shell of the system takes', () => {
+    const command = platform => [
+        commandWithVariable('EENGINE_REDIS', '"redis://..."', 'emailengine console', platform),
+        commandWithVariable('EENGINE_SECRET', '', 'emailengine encrypt', platform)
+    ];
+    assert.deepEqual(command('linux'), ['EENGINE_REDIS="redis://..." emailengine console', 'EENGINE_SECRET= emailengine encrypt']);
+    assert.deepEqual(command('win32'), ['$env:EENGINE_REDIS="redis://..."; emailengine console', '$env:EENGINE_SECRET=""; emailengine encrypt']);
 });
 
 test('import refuses to write with a secret that is not the one of the server', () => {

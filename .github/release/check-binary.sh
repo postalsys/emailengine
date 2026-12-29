@@ -70,3 +70,8 @@ check /static/js/ui.js 200
 errors=$(grep -E '"level":(50|60)' server.log | grep -v 'No active license' | grep -v '"code":"WorkersUnavailable"' || true)
 [ -z "$errors" ] || fail "logged errors: $(head -n 3 <<<"$errors" | cut -c1-400)"
 echo "serves $version"
+
+# The console needs a terminal, and Python has no pseudo-terminal of its own on Windows
+python=$(command -v python3 || command -v python)
+[ "${OS:-}" != Windows_NT ] || "$python" -m pip install --quiet --disable-pip-version-check pywinpty==3.0.2
+"$python" .github/release/check-console.py "$version" "$binary"

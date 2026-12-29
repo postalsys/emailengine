@@ -324,8 +324,8 @@ jobs:
 
     # The Windows binary is a release asset too, and the only place it used to be built was the
     # release machine. Same production tree as the Linux job, built step by step because
-    # build-source is a shell one-liner that cmd.exe cannot run, then the CLI smoke test. Booting
-    # it would need a Redis, which Windows runners cannot provide as a service container.
+    # build-source is a shell one-liner that cmd.exe cannot run, then the check the release makes of
+    # its binaries. That one installs a Redis itself, as Windows runners have no service containers.
     pkg_build_windows:
         name: Binary Build (win-x64, unsigned)
         if: ${{ !startsWith(github.ref_name, 'release-please--') && !startsWith(github.head_ref, 'release-please--') }}
@@ -360,6 +360,9 @@ jobs:
               run: |
                   ./ee-dist/emailengine-ci.exe --version
                   ./ee-dist/emailengine-ci.exe help > /dev/null
+
+            - name: Boot the binary, check that it serves and open its console
+              run: .github/release/check-binary.sh "$PWD/ee-dist/emailengine-ci.exe" "$(node -p 'require("./package.json").version')"
 
     # Needs the internet for its Ethereal mailboxes, but no secrets
     integration:
