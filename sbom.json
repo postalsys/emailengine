@@ -17,7 +17,7 @@
     {
       "name": "emailengine-app",
       "SPDXID": "SPDXRef-Package-emailengine-app",
-      "versionInfo": "2.100.0",
+      "versionInfo": "2.100.1",
       "packageFileName": "",
       "description": "Self-hosted API for the email, calendars and contacts in Gmail, Microsoft 365 and IMAP accounts",
       "primaryPackagePurpose": "LIBRARY",
