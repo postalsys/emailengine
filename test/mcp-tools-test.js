@@ -61,6 +61,12 @@ function outerRequest(boundAccount) {
 test('MCP tool registry', async t => {
     const { routes } = await captureApiRoutes();
     const { tools: allTools, byName } = buildToolRegistry(routes);
+
+    await t.test('every tool that lists messages cuts the listing down for a model', () => {
+        for (const name of ['list_messages', 'search_messages', 'get_thread']) {
+            assert.equal(byName.get(name).agentListing, true, name);
+        }
+    });
     // The tools derived from routes; the builtins (search_docs) carry no grant and are tested on their own
     const tools = allTools.filter(tool => !byName.get(tool.name).builtin);
     const routeEntries = [...byName].filter(([, entry]) => !entry.builtin);
@@ -813,8 +819,25 @@ test('MCP tool executor', async t => {
         }
     });
 
+    server.route({
+        method: 'GET',
+        path: '/v1/demo/entries',
+        handler: () => ({
+            total: 1,
+            messages: [{ id: 'm1', flags: ['\\Seen'], to: Array.from({ length: 8 }, (entry, i) => ({ address: `r${i}@example.com` })), hasAttachments: true }]
+        }),
+        options: { plugins: { mcp: { name: 'demo_entries', title: 'Demo entries', description: 'demo', agentListing: true } } }
+    });
+
     await server.initialize();
     const { byName } = buildToolRegistry(server.table());
+
+    await t.test('a message listing is cut down for a model', async () => {
+        const { structuredContent } = await callTool({ server, tool: byName.get('demo_entries'), args: {}, request: outerRequest() });
+        assert.equal(structuredContent.total, 1);
+        assert.deepEqual(Object.keys(structuredContent.messages[0]).sort(), ['hasAttachments', 'id', 'to']);
+        assert.equal(structuredContent.messages[0].to.length, 5);
+    });
 
     await t.test('routes arguments to path, query and payload', async () => {
         const getResult = await callTool({ server, tool: byName.get('demo_get'), args: { id: 'a b', filter: 'unread' }, request: outerRequest() });

@@ -10,7 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 
 const { GmailClient } = require('../lib/email-client/gmail-client');
-const { LIST_BATCH_SIZE } = require('../lib/email-client/gmail/gmail-api');
+const { LIST_BATCH_SIZE, GMAIL_MAX_PAGE_SIZE } = require('../lib/email-client/gmail/gmail-api');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { noopLogger } = require('./helpers/auth-failure');
@@ -213,7 +213,7 @@ test('GmailClient.listMessages() regular listing', async t => {
             result.messages.map(m => m.id),
             ids('m', 25).map(m => m.id)
         );
-        assert.deepEqual(result.messages[0].opts, { path: 'INBOX', minimalFields: undefined });
+        assert.deepEqual(result.messages[0].opts, { path: 'INBOX', format: undefined });
     });
 
     await t.test('fetches the messages LIST_BATCH_SIZE requests at a time', async () => {
@@ -224,7 +224,7 @@ test('GmailClient.listMessages() regular listing', async t => {
         let started = 0;
         gmail.request = async url => {
             if (url.endsWith('/messages')) {
-                return { resultSizeEstimate: 25, messages: ids('m', 25) };
+                return { resultSizeEstimate: 45, messages: ids('m', 45) };
             }
             inFlight++;
             started++;
@@ -237,11 +237,11 @@ test('GmailClient.listMessages() regular listing', async t => {
             return { id: url.split('/').pop() };
         };
 
-        const result = await gmail.listMessages({ path: 'INBOX', pageSize: 25 });
+        const result = await gmail.listMessages({ path: 'INBOX', pageSize: 45 });
 
-        assert.equal(LIST_BATCH_SIZE, 10);
-        assert.deepEqual(batches, [10, 10, 5]);
-        assert.equal(result.messages.length, 25);
+        assert.equal(LIST_BATCH_SIZE, 20);
+        assert.deepEqual(batches, [20, 20, 5]);
+        assert.equal(result.messages.length, 45);
     });
 
     await t.test('minimalFields asks for the minimal format', async () => {
@@ -250,7 +250,7 @@ test('GmailClient.listMessages() regular listing', async t => {
         const result = await gmail.listMessages({ path: 'INBOX' }, { minimalFields: true });
 
         assert.deepEqual(requests[1].params, { format: 'minimal' });
-        assert.equal(result.messages[0].opts.minimalFields, true);
+        assert.equal(result.messages[0].opts.format, 'minimal');
     });
 
     await t.test('skips a message deleted between the listing and its fetch', async () => {
@@ -285,5 +285,132 @@ test('GmailClient.listMessages() regular listing', async t => {
         const result = await gmail.listMessages({ path: 'INBOX' });
 
         assert.deepEqual(result, { total: 0, page: 0, pages: 0, nextPageCursor: null, prevPageCursor: null, messages: [] });
+    });
+});
+
+test('GmailClient.listMessages() page size cap', async t => {
+    const asked = async (query, options) => {
+        const { gmail, requests } = makeListClient({ '/messages': { resultSizeEstimate: 1000 } });
+        const result = await gmail.listMessages(Object.assign({ path: 'INBOX', pageSize: 1000 }, query), options);
+        return { maxResults: requests[0].params.maxResults, pages: result.pages };
+    };
+
+    await t.test('a page is as long as the quota of a mailbox allows', async () => {
+        assert.deepEqual(GMAIL_MAX_PAGE_SIZE, { full: 50, compact: 200 });
+        // and the page count follows the page that is returned
+        assert.deepEqual(await asked({}), { maxResults: 50, pages: 20 });
+        assert.deepEqual(await asked({ compact: true }), { maxResults: 200, pages: 5 });
+        assert.equal((await asked({ pageSize: 30 })).maxResults, 30);
+    });
+
+    await t.test('a listing of ids costs one request and is not capped', async () => {
+        assert.equal((await asked({ metadataOnly: true })).maxResults, 1000);
+        assert.equal((await asked({}, { metadataOnly: true })).maxResults, 1000);
+    });
+});
+
+test('GmailClient.listMessages() compact', async t => {
+    const START = Date.UTC(2026, 11, 1, 12);
+    // A message as format=metadata answers it: headers and the top content type, no structure
+    const entry = (n, mimeType = 'multipart/mixed') => ({
+        id: `m${n}`,
+        threadId: `t${n}`,
+        labelIds: ['INBOX', 'UNREAD'],
+        snippet: 'Hello &amp; welcome',
+        internalDate: String(START - n * 60000),
+        sizeEstimate: 100,
+        payload: {
+            mimeType,
+            headers: [
+                { name: 'From', value: 'Ann <ann@example.com>' },
+                { name: 'To', value: 'bob@example.com, eve@example.com' },
+                { name: 'Cc', value: 'carl@example.com' },
+                { name: 'Subject', value: `Message ${n}` }
+            ]
+        }
+    });
+
+    function compactClient(entries, lookup) {
+        const routes = {
+            '/messages': params =>
+                /has:attachment/.test(params.q) ? lookup : { resultSizeEstimate: entries.length, messages: entries.map(({ id }) => ({ id })) }
+        };
+        for (const message of entries) {
+            routes[`/messages/${message.id}`] = message;
+        }
+        const client = makeListClient(routes);
+        delete client.gmail.formatMessage;
+        return client;
+    }
+
+    await t.test('fetches the messages without their bodies and looks the attachments up once', async () => {
+        const { gmail, requests } = compactClient([entry(0), entry(1), entry(2, 'text/plain')], { messages: [{ id: 'm1' }, { id: 'other' }] });
+
+        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true, cursor: undefined });
+
+        assert.deepEqual(
+            requests.slice(1, 4).map(request => request.params),
+            Array.from({ length: 3 }, () => ({ format: 'metadata' }))
+        );
+        assert.equal(requests.length, 5);
+        const seconds = START / 1000;
+        assert.deepEqual(requests[4].params, { maxResults: 500, labelIds: ['INBOX'], q: `has:attachment after:${seconds - 121} before:${seconds + 1}` });
+
+        assert.deepEqual(
+            messages.map(message => message.hasAttachments),
+            [false, true, false]
+        );
+        assert.equal(messages[0].subject, 'Message 0');
+        assert.equal(messages[0].from.address, 'ann@example.com');
+        assert.equal(messages[0].to.length, 2);
+        assert.equal(messages[0].cc[0].address, 'carl@example.com');
+        assert.equal(messages[0].preview, 'Hello & welcome');
+        assert.equal(messages[0].unseen, true);
+        assert.equal(messages[0].attachments, undefined);
+        assert.equal(messages[0].text, undefined);
+    });
+
+    await t.test('a search is kept, in parentheses, and the page token is not', async () => {
+        const { gmail, requests } = compactClient([entry(0)], {});
+        const first = await compactClient([], {}).gmail.listMessages({ path: 'INBOX' });
+        assert.equal(first.nextPageCursor, null);
+
+        await gmail.listMessages({ path: 'INBOX', compact: true, search: { gmailRaw: 'from:a OR from:b' } });
+
+        const lookup = requests.at(-1).params;
+        assert.match(lookup.q, /^\(.*from:a OR from:b.*\) has:attachment after:\d+ before:\d+$/);
+        assert.ok(!('pageToken' in lookup));
+    });
+
+    // has:attachment matches a message that has only the images its HTML shows
+    await t.test('a message with nothing but inline images has no attachments', async () => {
+        const { gmail, requests } = compactClient([entry(0, 'multipart/related')], { messages: [{ id: 'm0' }] });
+
+        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true });
+
+        assert.equal(messages[0].hasAttachments, false);
+        assert.equal(requests.length, 2, 'nothing left to look up');
+    });
+
+    await t.test('a failed lookup reports the flag as unknown and keeps the listing', async () => {
+        const { gmail } = compactClient([entry(0), entry(1, 'multipart/related')], Object.assign(new Error('Backend Error'), { statusCode: 500 }));
+
+        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true });
+
+        assert.deepEqual(
+            messages.map(message => message.hasAttachments),
+            [null, false]
+        );
+    });
+
+    await t.test('a lookup with more matches than one page leaves the others unknown', async () => {
+        const { gmail } = compactClient([entry(0), entry(1)], { messages: [{ id: 'm0' }], nextPageToken: 'more' });
+
+        const { messages } = await gmail.listMessages({ path: 'INBOX', compact: true });
+
+        assert.deepEqual(
+            messages.map(message => message.hasAttachments),
+            [true, null]
+        );
     });
 });

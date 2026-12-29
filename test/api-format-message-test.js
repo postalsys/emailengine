@@ -201,7 +201,7 @@ test('Gmail formatMessage()', async t => {
     });
 
     await t.test('minimal format', () => {
-        assertMessage(format(gmailFixtures.minimal, { minimalFields: true }), {
+        assertMessage(format(gmailFixtures.minimal, { format: 'minimal' }), {
             id: '18f2a9c4b7d10e99',
             emailId: '18f2a9c4b7d10e99',
             threadId: '18f2a9c4b7d10e90',
@@ -218,7 +218,7 @@ test('Gmail formatMessage()', async t => {
     });
 
     await t.test('minimal format with no labels and an out of range date', () => {
-        assertMessage(format(gmailFixtures.minimalEmpty, { minimalFields: true }), {
+        assertMessage(format(gmailFixtures.minimalEmpty, { format: 'minimal' }), {
             id: '18f2a9c4b7d10e9a',
             emailId: '18f2a9c4b7d10e9a',
             threadId: undefined,

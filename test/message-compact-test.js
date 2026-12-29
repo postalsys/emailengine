@@ -9,7 +9,7 @@ const Boom = require('@hapi/boom');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const exitWhenStandalone = require('./helpers/exit-standalone');
-const { compactMessage, compactListing, MAX_COMPACT_RECIPIENTS } = require('../lib/message-compact');
+const { compactMessage, presentListing, agentListing, MAX_AGENT_RECIPIENTS } = require('../lib/message-compact');
 const { Account } = require('../lib/account');
 
 registerRedisTeardown(redis);
@@ -41,17 +41,19 @@ const FULL_ENTRY = {
     preview: 'Revenue grew 12 percent'
 };
 
-test('compact message listings', async t => {
-    await t.test('an entry keeps what identifies and describes it, and drops the rest', () => {
+test('message listings', async t => {
+    await t.test('a compact entry keeps what identifies and describes it, and drops the rest', () => {
         const compact = compactMessage(FULL_ENTRY);
         assert.deepEqual(Object.keys(compact).sort(), [
             'answered',
-            'attachments',
+            'cc',
             'date',
             'draft',
             'emailId',
             'flagged',
+            'flags',
             'from',
+            'hasAttachments',
             'id',
             'labels',
             'path',
@@ -61,24 +63,60 @@ test('compact message listings', async t => {
             'to',
             'unseen'
         ]);
-        assert.equal(compact.to.length, MAX_COMPACT_RECIPIENTS);
-        assert.deepEqual(compact.attachments, [{ id: 'att1', filename: 'q3.pdf', contentType: 'application/pdf' }]);
-        // the source entry is not changed
-        assert.equal(FULL_ENTRY.to.length, 8);
+        assert.equal(compact.to.length, 8);
+        assert.equal(compact.hasAttachments, true);
     });
 
     await t.test('absent fields stay absent and empty lists are left out', () => {
-        assert.deepEqual(compactMessage({ id: 'a', to: [], attachments: [] }), { id: 'a' });
+        assert.deepEqual(compactMessage({ id: 'a', to: [], attachments: [] }), { id: 'a', hasAttachments: false });
     });
 
-    await t.test('a listing keeps its paging and compacts its messages', () => {
+    await t.test('hasAttachments leaves out the images the text shows and what is not known', () => {
+        const flag = entry => presentListing({ messages: [entry] }).messages[0].hasAttachments;
+        assert.equal(flag({ id: 'a' }), false);
+        assert.equal(flag({ id: 'a', attachments: [{ id: 'b', embedded: true }] }), false);
+        assert.equal(
+            flag({
+                id: 'a',
+                attachments: [
+                    { id: 'b', embedded: true },
+                    { id: 'c', inline: true }
+                ]
+            }),
+            true
+        );
+        // what the worker says goes first
+        assert.equal(flag({ id: 'a', hasAttachments: true }), true);
+        for (const unknown of [
+            { id: 'a', hasAttachments: null },
+            { uid: 1, status: 'failed', error: 'Failed to process message entry' }
+        ]) {
+            for (const compact of [true, false]) {
+                assert.ok(!('hasAttachments' in presentListing({ messages: [unknown] }, compact).messages[0]));
+            }
+        }
+    });
+
+    await t.test('a listing keeps its paging, and whole entries gain only the flag', () => {
         const listing = { total: 1, page: 0, pages: 1, nextPageCursor: null, messages: [FULL_ENTRY] };
-        const compact = compactListing(listing);
+        const compact = presentListing(listing, true);
         assert.equal(compact.total, 1);
         assert.equal(compact.nextPageCursor, null);
-        assert.ok(!('cc' in compact.messages[0]));
-        assert.equal(listing.messages[0], FULL_ENTRY);
-        assert.equal(compactListing(false), false);
+        assert.ok(!('attachments' in compact.messages[0]));
+
+        assert.deepEqual(presentListing(listing).messages[0], Object.assign({ hasAttachments: true }, FULL_ENTRY));
+        assert.ok(!('hasAttachments' in FULL_ENTRY), 'the source entry is not changed');
+        assert.equal(presentListing(false, true), false);
+    });
+
+    await t.test('an agent gets the first recipients and no raw flags', () => {
+        const source = presentListing({ total: 1, messages: [FULL_ENTRY] }, true);
+        const [entry] = agentListing(source).messages;
+        assert.equal(entry.to.length, MAX_AGENT_RECIPIENTS);
+        assert.equal(entry.cc.length, 1);
+        assert.ok(!('flags' in entry));
+        assert.equal(entry.hasAttachments, true);
+        assert.equal(source.messages[0].to.length, 8, 'the source listing is not changed');
     });
 });
 
