@@ -94,7 +94,7 @@ function createServer(messages) {
                     flags: new Set(message.flags || []),
                     modseq: BigInt(message.modseq || 1),
                     emailId: message.emailId,
-                    internalDate: new Date(Date.UTC(2026, 0, 1) + message.uid * 1000)
+                    internalDate: message.internalDate || new Date(Date.UTC(2026, 0, 1) + message.uid * 1000)
                 };
             }
         },
@@ -109,9 +109,11 @@ function createServer(messages) {
  * @param {Object[]} opts.server - Server messages, { uid, flags, partial }
  * @param {Object[]} [opts.stored] - Messages already in the index, { uid, flags }
  * @param {Object} [opts.storedStatus] - What getStoredStatus() answers (fast sync)
+ * @param {boolean} [opts.liveStatus] - Read and write the stored status in Redis with the real
+ *     methods, for tests that run several passes, instead of answering storedStatus
  * @param {Object} [opts.redisClient] - Client to use instead of the shared one, e.g. a counting one
  */
-async function createSyncHarness({ server, stored = [], storedStatus = {}, redisClient = redis }) {
+async function createSyncHarness({ server, stored = [], storedStatus = {}, liveStatus = false, redisClient = redis }) {
     const id = crypto.randomBytes(6).toString('hex');
     const keys = { messages: `sync-test:${id}:z`, notifications: `sync-test:${id}:n`, mailbox: `sync-test:${id}:h`, account: `sync-test:${id}:a` };
 
@@ -138,6 +140,11 @@ async function createSyncHarness({ server, stored = [], storedStatus = {}, redis
         processDeleted: async entry => events.deleted.push(entry.uid),
         processChanges: async (messageData, changes) => events.changed.push({ uid: messageData.uid, changes })
     });
+
+    if (liveStatus) {
+        mailbox.getStoredStatus = Mailbox.prototype.getStoredStatus;
+        mailbox.updateStoredStatus = Mailbox.prototype.updateStoredStatus;
+    }
 
     mailbox.connection = {
         redis: redisClient,
