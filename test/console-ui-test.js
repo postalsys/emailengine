@@ -222,6 +222,17 @@ test('Console', async t => {
         await driver.stop();
     });
 
+    await t.test('warns when the database holds no EmailEngine, once the connection is open', async t => {
+        await flush(context.redis);
+        const late = redis.duplicate({ lazyConnect: true });
+        t.after(() => late.disconnect());
+        const driver = await startApp(new Console({ tools, context: { ...context, redis: late }, connection: LOCAL, terminal: new TestTerminal(100, 34) }));
+        assert.ok(!driver.shows(texts.emptyDatabase.title));
+        await late.connect();
+        await shown(driver, texts.emptyDatabase.title);
+        await driver.stop();
+    });
+
     await t.test('warns when the database holds no EmailEngine, and lets a new server go on', async () => {
         await flush(context.redis);
         const driver = await startApp(new Console({ tools, context: { ...context }, connection: LOCAL, terminal: new TestTerminal(100, 34) }));
