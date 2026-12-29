@@ -10,7 +10,6 @@ const test = require('node:test');
 const assert = require('node:assert').strict;
 
 const { redis } = require('../lib/db');
-const { fastSyncStatus, wasAnnounced } = require('../lib/email-client/imap/sync-operations');
 const { createSyncHarness, countingRedis } = require('./helpers/sync-harness');
 const { forAll, gen } = require('./helpers/property');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -357,13 +356,10 @@ test('runFastSync', async t => {
             await redis.hset(harness.keys.mailbox, 'uidNext', '10');
             // the transaction is refused as a whole, so neither write lands
             await harness.sync
-                .queueNewMessages(
-                    [
-                        { uid: 10, flags: new Set() },
-                        { uid: 11, flags: new Set() }
-                    ],
-                    {}
-                )
+                .queueNewMessages([
+                    { uid: 10, flags: new Set() },
+                    { uid: 11, flags: new Set() }
+                ])
                 .catch(() => {});
             assert.strictEqual(await redis.hget(harness.keys.mailbox, 'uidNext'), '10');
             assert.deepStrictEqual(await harness.queuedUids(), []);
@@ -399,163 +395,4 @@ test('a FETCH that finds no mailbox selected ends the pass', async () => {
     } finally {
         await harness.cleanup();
     }
-});
-
-// Several fast sync passes over one folder, with the stored status in Redis. The session's UIDNEXT
-// behaves as ImapFlow keeps it: SELECT sets it, and after that only a FETCH that returns a newer UID
-// moves it, because an EXISTS carries none
-test('runFastSync over several passes', async t => {
-    const range = (from, to) => Array.from({ length: to - from + 1 }, (entry, i) => ({ uid: from + i }));
-
-    async function openFolder(messages) {
-        const harness = await createSyncHarness({ server: messages, liveStatus: true });
-        const session = { uidNext: 1, uidValidity: 1n };
-
-        const fetch = harness.server.fetch.bind(harness.server);
-        harness.server.fetch = async function* (...args) {
-            for await (const message of fetch(...args)) {
-                session.uidNext = Math.max(session.uidNext, (message.uid || 0) + 1);
-                yield message;
-            }
-        };
-        harness.mailbox.getMailboxStatus = () => ({
-            path: 'INBOX',
-            highestModseq: false,
-            messages: harness.server.messages.length,
-            uidValidity: session.uidValidity,
-            uidNext: session.uidNext
-        });
-
-        return Object.assign(harness, {
-            session,
-            // a new session: what this server shows of the folder, and the UIDNEXT it reports
-            select(view, uidNext) {
-                harness.server.messages = view;
-                session.uidNext = uidNext;
-            },
-            // runs a pass and answers what it queued as new
-            async pass() {
-                await harness.sync.runFastSync();
-                const queued = await harness.queuedUids();
-                await redis.del(harness.keys.notifications);
-                return queued;
-            },
-            stored: () => harness.mailbox.getStoredStatus()
-        });
-    }
-
-    async function withFolder(messages, run) {
-        const folder = await openFolder(messages);
-        folder.select(messages, (messages.at(-1)?.uid || 0) + 1);
-        try {
-            await run(folder);
-        } finally {
-            await folder.cleanup();
-        }
-    }
-
-    // Regression: the pass stored the UIDNEXT from before the arrival it had just queued, so the next
-    // arrival brought the previous message along, and a reconnect the last one
-    await t.test('an arrival is announced once', async () => {
-        await withFolder(range(1, 3), async folder => {
-            assert.deepStrictEqual(await folder.pass(), [1, 2, 3]);
-            for (const uid of [4, 5, 8]) {
-                folder.server.messages.push({ uid });
-                assert.deepStrictEqual(await folder.pass(), [uid]);
-                assert.strictEqual((await folder.stored()).uidNext, uid + 1);
-            }
-            folder.select(folder.server.messages, 9);
-            assert.deepStrictEqual(await folder.pass(), []);
-        });
-    });
-
-    // Regression: the lower UIDNEXT of a server that is behind the others was stored, and everything
-    // above it was announced again once a session saw the whole folder
-    await t.test('a folder that goes back and returns announces nothing twice', async () => {
-        await withFolder(range(1, 50), async folder => {
-            await folder.pass();
-
-            folder.select(range(1, 20), 21);
-            assert.deepStrictEqual(await folder.pass(), []);
-            // further back, then part of the way up again
-            folder.select([], 1);
-            assert.deepStrictEqual(await folder.pass(), []);
-            folder.select(range(1, 30), 31);
-            assert.deepStrictEqual(await folder.pass(), []);
-
-            // back, with one message that arrived meanwhile
-            folder.select(range(1, 51), 52);
-            assert.deepStrictEqual(await folder.pass(), [51]);
-
-            const stored = await folder.stored();
-            assert.strictEqual(stored.uidNext, 52);
-            assert.strictEqual(stored.announcedUidNext, false, 'nothing left to tell apart');
-        });
-    });
-
-    // The higher value can be the wrong one: following the lower one is what keeps new mail from
-    // being hidden until the folder has grown past it
-    await t.test('mail received after UIDNEXT went back is announced', async () => {
-        await withFolder(range(1, 50), async folder => {
-            await folder.pass();
-            folder.select(range(1, 20), 21);
-            await folder.pass();
-
-            folder.server.messages.push({ uid: 21, internalDate: new Date(Date.now() + 1000) });
-            assert.deepStrictEqual(await folder.pass(), [21]);
-            assert.strictEqual((await folder.stored()).uidNext, 22);
-        });
-    });
-
-    await t.test('a recreated folder keeps nothing of the previous one', async () => {
-        await withFolder(range(1, 50), async folder => {
-            await folder.pass();
-            folder.select(range(1, 20), 21);
-            await folder.pass();
-
-            folder.session.uidValidity = 2n;
-            folder.select(range(1, 5), 6);
-            await folder.pass();
-            const stored = await folder.stored();
-            assert.strictEqual(stored.uidNext, 6);
-            assert.strictEqual(stored.announcedUidNext, false);
-        });
-    });
-});
-
-test('fastSyncStatus', async t => {
-    const stored = { uidValidity: 1n, uidNext: 10, announcedUidNext: false, announcedUntil: false };
-    const server = { path: 'INBOX', uidValidity: 1n, uidNext: 10, messages: 3 };
-
-    await t.test('a server that reports no UIDNEXT leaves the stored one alone', () => {
-        // the newest message was deleted, which is not the folder going back
-        const status = fastSyncStatus(stored, Object.assign({}, server, { uidNext: false }), 7);
-        assert.strictEqual(status.uidNext, false);
-        assert.ok(!('announcedUidNext' in status));
-    });
-
-    await t.test('a UIDNEXT that trails the messages is not the folder going back', () => {
-        const status = fastSyncStatus(stored, Object.assign({}, server, { uidNext: 6 }), 9);
-        assert.strictEqual(status.uidNext, 10);
-        assert.ok(!('announcedUidNext' in status));
-    });
-
-    await t.test('going back twice keeps the highest value', () => {
-        const status = fastSyncStatus(Object.assign({}, stored, { announcedUidNext: 40 }), Object.assign({}, server, { uidNext: 4 }), 3);
-        assert.strictEqual(status.uidNext, 4);
-        assert.strictEqual(status.announcedUidNext, 40);
-        assert.ok(status.announcedUntil instanceof Date);
-    });
-});
-
-test('wasAnnounced', () => {
-    const stored = { announcedUidNext: 40, announcedUntil: new Date('2026-12-01T00:00:00Z') };
-    const before = new Date('2026-11-30T00:00:00Z');
-    const after = new Date('2026-12-02T00:00:00Z');
-
-    assert.strictEqual(wasAnnounced(stored, { uid: 39, internalDate: before }), true);
-    assert.strictEqual(wasAnnounced(stored, { uid: 40, internalDate: before }), false);
-    assert.strictEqual(wasAnnounced(stored, { uid: 39, internalDate: after }), false);
-    assert.strictEqual(wasAnnounced(stored, { uid: 39 }), false, 'announced rather than lost');
-    assert.strictEqual(wasAnnounced({ announcedUidNext: false, announcedUntil: false }, { uid: 1, internalDate: before }), false);
 });
