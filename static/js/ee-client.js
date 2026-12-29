@@ -162,6 +162,12 @@ function listedAttachments(list) {
     return (Array.isArray(list) ? list : []).filter(att => att && !att.embedded);
 }
 
+// Whether a listed message has files to show a paperclip for. EmailEngine says so itself since
+// 2.100.0; an older server is judged by its attachment list
+function hasListedAttachments(msg) {
+    return typeof msg.hasAttachments === 'boolean' ? msg.hasAttachments : listedAttachments(msg.attachments).length > 0;
+}
+
 // An attachment's size in bytes. EmailEngine reports encodedSize, the length of the base64 the
 // file travels in, which is four thirds of the file; size is used when a backend gives it.
 function attachmentSize(att) {
@@ -536,6 +542,9 @@ export class EmailEngineClient {
         for (const name of ['onNavigate', 'onMessageSent', 'onDraftSaved', 'onError']) {
             this[name] = typeof options[name] === 'function' ? options[name] : null;
         }
+        // Ask for the short form of the message list (EmailEngine 2.92.0 and later, an older server
+        // refuses the parameter)
+        this.compactList = !!options.compactList;
         const maxAttachmentSize = Number(options.maxAttachmentSize);
         this.maxAttachmentSize = maxAttachmentSize > 0 ? maxAttachmentSize : DEFAULT_MAX_ATTACHMENT_SIZE;
         this.folders = [];
@@ -724,6 +733,9 @@ export class EmailEngineClient {
             const params = new URLSearchParams({ path, pageSize: this.pageSize });
             if (cursor) {
                 params.set('cursor', cursor);
+            }
+            if (this.compactList) {
+                params.set('compact', 'true');
             }
 
             const data = await this.apiRequest('GET', `${this._accountPath()}/messages?${params}`);
@@ -1834,10 +1846,6 @@ export class EmailEngineClient {
                 margin-left: 8px;
             }
             
-            .ee-attachment-indicator .ee-icon {
-                margin-right: 2px;
-            }
-
             /* Replied / forwarded markers, from the message flags (see _responseMarkers) */
             .ee-response-marker {
                 display: inline-flex;
@@ -3554,7 +3562,6 @@ export class EmailEngineClient {
 
     _messageItemHtml(msg, outgoing) {
         const active = msg.id === (this.currentMessage && this.currentMessage.id);
-        const attachments = listedAttachments(msg.attachments).length;
         const status = msg.unseen ? '<span class="ee-unread-dot" role="img" aria-label="Unread"></span>' : '';
         return `
             <button type="button" class="ee-message-item${msg.unseen ? ' unread' : ''}${active ? ' active' : ''}" data-id="${this.escapeHtml(msg.id)}"${active ? ' aria-current="true"' : ''}>
@@ -3566,9 +3573,9 @@ export class EmailEngineClient {
                 <span class="ee-message-subject">
                     ${this._responseMarkers(msg)}
                     <span class="ee-message-subject-text">${this.escapeHtml(msg.subject || '(no subject)')}</span>
-                    ${attachments ? `<span class="ee-attachment-indicator" role="img" aria-label="${attachments} attachments" title="Attachments">${icon('paperclip', 12)}${attachments}</span>` : ''}
+                    ${hasListedAttachments(msg) ? `<span class="ee-attachment-indicator" role="img" aria-label="Has attachments" title="Has attachments">${icon('paperclip', 12)}</span>` : ''}
                 </span>
-                ${msg.intro ? `<span class="ee-message-preview">${this.escapeHtml(msg.intro)}</span>` : ''}
+                ${msg.preview ? `<span class="ee-message-preview">${this.escapeHtml(msg.preview)}</span>` : ''}
             </button>
         `;
     }
