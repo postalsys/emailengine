@@ -707,3 +707,29 @@ test('the scheme refuses to register without a validate function', async () => {
     assert.throws(() => server.auth.strategy('broken', SCHEME_NAME, {}), TypeError);
     assert.throws(() => server.auth.strategy('broken', SCHEME_NAME), TypeError);
 });
+
+test('a token from the query authenticates the same request again', async () => {
+    const server = Hapi.server({ port: 0, debug: false });
+    server.auth.scheme(SCHEME_NAME, apiTokenScheme);
+    const seen = [];
+    server.auth.strategy('api', SCHEME_NAME, {
+        allowQueryToken: true,
+        validate: async (request, token) => {
+            seen.push(token);
+            return { isValid: true, credentials: { token } };
+        }
+    });
+    server.route({
+        method: 'GET',
+        path: '/changes',
+        options: { auth: 'api' },
+        // what an open change stream does now and then (lib/response-stream.js)
+        handler: async request => ({ again: (await server.auth.test('api', request)).credentials.token, query: request.query })
+    });
+    const res = await server.inject('/changes?access_token=abc');
+    assert.equal(res.statusCode, 200, res.payload);
+    assert.deepEqual(JSON.parse(res.payload), { again: 'abc', query: {} });
+    assert.deepEqual(seen, ['abc', 'abc']);
+
+    assert.equal((await server.inject('/changes')).statusCode, 401);
+});

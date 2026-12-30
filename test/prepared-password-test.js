@@ -47,6 +47,25 @@ test('the same prepared password on a later boot changes nothing', async () => {
     assert.deepEqual(state.cleared, []);
 });
 
+test('a hash that was upgraded at sign-in still counts as the prepared one, until the password is replaced', async () => {
+    const pbkdf2 = require('../lib/pbkdf2-phc');
+    const { upgradePasswordHash, setAdminPassword } = require('../lib/admin-password');
+    const { state, deps } = makeDeps({ user: 'admin', password: '$pbkdf2-sha256$i=1000$c2FsdHNhbHQ$aGFzaGhhc2g', passwordVersion: 1000 });
+    const prepared = state.authData.password;
+    assert.ok(pbkdf2.needsRehash(prepared));
+
+    assert.equal(await upgradePasswordHash(state.authData, 'the password', deps), true);
+    const upgraded = state.authData.password;
+    assert.notEqual(upgraded, prepared);
+
+    assert.deepEqual(await importPreparedPassword(prepared, deps), { imported: false, clearedPasskeys: 0 });
+    assert.equal(state.authData.password, upgraded);
+    assert.equal(state.authData.passwordVersion, 1000);
+
+    await setAdminPassword('$pbkdf2-changed-in-the-ui', deps);
+    assert.equal((await importPreparedPassword(prepared, deps)).imported, true);
+});
+
 test('a first import on an instance without a password sets the admin user', async () => {
     const { state, deps } = makeDeps(undefined);
     await importPreparedPassword('$pbkdf2-new', deps);

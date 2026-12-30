@@ -67,6 +67,13 @@ test('Token management tests', async t => {
         assert.strictEqual(isValid, true);
     });
 
+    await t.test('validateSessionToken() reads an account id with colons whole', async () => {
+        const token = await tokens.getSessionToken('colon-session', 'team:a', 3600);
+        assert.strictEqual(await tokens.validateSessionToken('colon-session', token, 'team', 3600), false);
+        const again = await tokens.getSessionToken('colon-session', 'team:a', 3600);
+        assert.strictEqual(await tokens.validateSessionToken('colon-session', again, 'team:a', 3600), true);
+    });
+
     await t.test('validateSessionToken() rejects wrong sessionId', async () => {
         const sessionId = 'correct-session';
         const account = 'test-account';

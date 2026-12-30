@@ -203,6 +203,19 @@ test('emailengine encrypt is idempotent and can remove the encryption', async t 
     assert.match(stdout, /Updated 0\/1 accounts/);
     assert.deepStrictEqual(await redis.hgetall(accountKey), first, 'a rerun rewrites nothing');
 
+    // A value no secret opens is reported and fails the command, on a line of its own whatever the id is
+    const hostile = 'x\u001b[2J\nrerun-account: updated';
+    await redis.sadd(`${prefix}:ia:accounts`, hostile);
+    await redis.hmset(`${prefix}:iad:${hostile}`, { account: hostile, webhooks: encrypt('https://example.com/', 'a third secret') });
+    await assert.rejects(run(`--service.secret=${NEW_SECRET}`, `--decrypt=${OLD_SECRET}`), err => {
+        assert.strictEqual(err.code, 1);
+        assert.match(err.stderr, /Could not process "webhooks" for x\?\[2J\?rerun-account: updated\./);
+        assert.ok(!`${err.stdout}${err.stderr}`.includes('\u001b'));
+        return true;
+    });
+    await redis.srem(`${prefix}:ia:accounts`, hostile);
+    await redis.del(`${prefix}:iad:${hostile}`);
+
     // An empty secret removes the encryption (config/test.toml sets one, so it is spelled out):
     // every value goes back to cleartext
     await run('--service.secret=', `--decrypt=${NEW_SECRET}`);

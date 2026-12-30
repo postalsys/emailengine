@@ -344,6 +344,7 @@ class ConnectionHandler {
                 // Use API instead of IMAP
 
                 switch (oauth2App.provider) {
+                    case 'gmailService':
                     case 'gmail':
                         accountObject.connection = new GmailClient(account, {
                             runIndex,

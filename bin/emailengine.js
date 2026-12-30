@@ -763,7 +763,7 @@ function runCheckBounce() {
 
     checkBounce({ file: emlPath })
         .then(result => {
-            process.stdout.write(JSON.stringify(result, null, 2));
+            process.stdout.write(require('../lib/cli/output').toJson(result));
             process.stdout.write('\n');
             return process.exit(0);
         })

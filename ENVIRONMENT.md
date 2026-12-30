@@ -6,7 +6,7 @@ configuration file key (see `config/default.toml`); the environment variable win
 Any variable can also be read from a file: set `<NAME>_FILE` to the path of a file holding the
 value (the Docker and Kubernetes secrets convention). Surrounding whitespace in the file is
 trimmed, and a variable set directly wins over its `_FILE` form. A `_FILE` path that can not be
-read stops EmailEngine at startup with the variable and the path named, rather than running as if
+read, or a file that is empty, stops EmailEngine at startup with the variable and the path named, rather than running as if
 the value were not set.
 
 Durations take a number with a unit (`30s`, `10m`, `1h`, `7d`) or plain milliseconds unless the

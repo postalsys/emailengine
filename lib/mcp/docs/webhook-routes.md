@@ -23,7 +23,7 @@ A route selects events in one of two ways:
 | `test_webhook_route` | `POST /v1/webhookRoutes/webhookRoute/{id}/test` | write `webhook-routes` |
 | `delete_webhook_route` | `DELETE /v1/webhookRoutes/webhookRoute/{id}` | destructive `webhook-routes` |
 
-Over MCP the write tools come with the instance management scope at the Administer level only. Always confirm the target URL and the selected events with the user before creating a route or changing its target: a route sends event data, message text included, to whoever runs that URL.
+Over MCP the write tools come with the instance management scope at the Administer level only. Always confirm the target URL and the selected events with the user before creating a route or changing its target: a route sends event data, message text, calendar events, contacts and tasks included, to whoever runs that URL.
 
 ## The filter
 

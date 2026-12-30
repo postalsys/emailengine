@@ -340,6 +340,15 @@ test('webhook delivery: the request', async t => {
         assert.ok(state.logs.some(l => l.msg === 'Failed to parse custom webhook headers' && !JSON.stringify(l).includes('not json')));
     });
 
+    await t.test('an empty answer of a map script is sent as it is, never replaced by the event', async () => {
+        for (const mapping of ['', 0]) {
+            const { deps, state } = makeDeps({ routes: { r1: { id: 'r1', enabled: true, targetUrl: 'https://route.example.com/in' } } });
+            await createWebhookProcessor(deps)(makeJob({ data: { _route: { id: 'r1', mapping } } }));
+            assert.equal(state.requests.length, 1, JSON.stringify(mapping));
+            assert.equal(state.requests[0].opts.body.toString().trim(), JSON.stringify(mapping));
+        }
+    });
+
     await t.test('a custom route sends its mapping with its own headers only', async () => {
         const { deps, state } = makeDeps({
             accountHeaders: [{ key: 'X-Account', value: 'a' }],
