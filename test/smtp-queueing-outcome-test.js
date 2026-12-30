@@ -18,7 +18,8 @@ const settings = require('../lib/settings');
 const tokens = require('../lib/tokens');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 
-const PORT = 20000 + (process.pid % 20000);
+// Below the ports the system gives to outgoing connections, one of which may be this one
+const PORT = 20000 + (process.pid % 12000);
 
 registerRedisTeardown(redis, async () => {
     const keys = await redis.keys(`${REDIS_PREFIX}*`);

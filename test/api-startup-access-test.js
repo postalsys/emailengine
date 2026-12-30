@@ -5,7 +5,8 @@
 // worker thread, with its own key prefix and port.
 
 const PREFIX = `ee-api-startup-${process.pid}`;
-const PORT = 20000 + (process.pid % 20000);
+// Below the ports the system gives to outgoing connections (32768 and up on Linux), one of which may be this one
+const PORT = 20000 + (process.pid % 12000);
 process.env.EENGINE_REDIS_PREFIX = PREFIX;
 process.env.EENGINE_PORT = String(PORT);
 // SSO as the only way in: a provider that can not be reached, and no admin password
