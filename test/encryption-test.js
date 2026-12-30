@@ -62,6 +62,12 @@ test('Encryption tests', async t => {
         const dollar = encrypt('$notaformat$x', 'secret one');
         assert.notStrictEqual(dollar, '$notaformat$x');
         assert.strictEqual(decrypt(dollar, 'secret one'), '$notaformat$x');
+        // and so is one with as many dollars as ciphertext has
+        for (const password of ['$a$b$c$d$e$f', '$wd02$aes-256-gcm$zz$zz$zz$zz', '$wd02$a$b$c$d$e', '$2b$10$ab$cd$ef$01']) {
+            const stored = encrypt(password, 'secret one');
+            assert.match(stored, /^\$wd02\$aes-256-gcm\$/, password);
+            assert.strictEqual(decrypt(stored, 'secret one'), password);
+        }
     });
 
     await t.test('encrypt() returns different ciphertext for same input (random IV)', async () => {

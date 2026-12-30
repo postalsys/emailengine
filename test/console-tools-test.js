@@ -26,6 +26,7 @@ const settings = require('../lib/settings');
 const { isEndedSession } = require('../lib/tools');
 const { sessionVersionOf } = require('../lib/admin-password');
 const tokenStore = require('../lib/tokens');
+const { Account } = require('../lib/account');
 const { REDIS_PREFIX } = require('../lib/consts');
 const msgpack = require('../lib/msgpack');
 
@@ -432,4 +433,36 @@ test('license: no key, and one that is not valid', async () => {
 test('a gateway field that reads as text is still decoded', async () => {
     await redis.hset(key('gateway:gw1'), 'port', msgpack.encode(65));
     assert.equal((await readField('gateway:gw1', 'port')).value, 65);
+});
+
+// A user name or a setting may hold any text, and that of one account made the import ask for a secret
+test('text that looks like a credential does not decide whether there is a secret', async () => {
+    await flush(redis);
+    const text = '$wd02$x';
+    const add = (account, user, secret) =>
+        new Account({
+            redis,
+            account,
+            secret,
+            logger: { info() {}, error() {}, warn() {} },
+            call: async message => (message.cmd === 'runIndex' ? 1 : {})
+        }).create({
+            account,
+            name: account,
+            email: 'a@example.com',
+            imap: { host: '127.0.0.1', port: 9, secure: false, auth: { user, pass: 'p' } }
+        });
+    await redis.hset(key('settings'), 'pageBrandName', JSON.stringify(text));
+    await add('text', text, 'right');
+    await add('other', 'g', 'right');
+    assert.equal(await tools.checkSecret({ redis, secret: 'right' }), 'opens');
+    assert.equal(await tools.checkSecret({ redis, secret: 'another' }), 'wrong');
+
+    await flush(redis);
+    await redis.hset(key('settings'), { pageBrandName: JSON.stringify(text), run: 1 });
+    await writeInstanceRecord(redis, { version: '1.2.3', run: 1 });
+    // a password of that shape is a password, too
+    await redis.sadd(key('ia:accounts'), 'text');
+    await redis.hset(key('iad:text'), { account: 'text', imap: JSON.stringify({ auth: { user: text, pass: '$wd02$a$b$c$d$e' } }) });
+    assert.equal(await tools.checkSecret({ redis }), 'none');
 });

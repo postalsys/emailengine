@@ -29,6 +29,7 @@ function createMockRedis() {
         hset: async () => {},
         hdel: async () => {},
         hSetExists: async () => {},
+        hgetall: async () => ({}),
         hgetallBuffer: async () => ({}),
         get: async () => null,
         set: async () => 'OK',

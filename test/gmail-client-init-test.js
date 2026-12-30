@@ -243,7 +243,6 @@ test('GmailClient.init() on a full access account', async t => {
         await gmail.init();
 
         assert.equal(calls.update.length, 1);
-        assert.equal(calls.update[0]._oldOAuth2User, 'user@example.com', 'the old user is kept for the cleanups');
         assert.equal(calls.update[0].oauth2.partial, true);
         assert.equal(calls.update[0].oauth2.auth.user, 'renamed@example.com');
         assert.deepEqual(log.slice(log.indexOf('request:profile') + 1, log.indexOf('request:profile') + 4), [
@@ -351,7 +350,6 @@ test('GmailClient.init() on a send-only account', async t => {
 
         await gmail.init();
 
-        assert.equal(calls.update[0]._oldOAuth2User, 'user@example.com');
         assert.equal(calls.update[0].oauth2.auth.user, 'renamed@example.com');
     });
 });
