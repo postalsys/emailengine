@@ -13,6 +13,7 @@ const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const exitWhenStandalone = require('./helpers/exit-standalone');
 const { DavBackend } = require('../lib/pim/backends/dav');
+const { PimService } = require('../lib/pim/service');
 
 registerRedisTeardown(redis);
 exitWhenStandalone();
@@ -139,6 +140,21 @@ test('CalDAV against an ImapKit server that schedules and keeps attachments', as
         const [attachment] = await ann.listEventAttachments(annCalendar.id, linked.id);
         const read = await ann.getEventAttachment(annCalendar.id, linked.id, attachment.id);
         assert.ok(read.url && !read.content, 'the link is returned, not what is behind it');
+    });
+
+    // It is one of the listed calendars, and a listing of the events of all calendars reads each of them
+    await t.test('a calendar that only holds tasks has no events, and is not an error', async () => {
+        const calendars = await ann.listCalendars();
+        const tasksOnly = calendars.find(entry => !entry.components.includes('event'));
+        assert.ok(tasksOnly, 'the server has a task list next to the calendar');
+        assert.deepEqual(await ann.listEvents(tasksOnly.id, WINDOW), []);
+
+        const everywhere = await PimService.prototype.listEventsPage.call({}, ann, { query: WINDOW, filter: { page: 0, pageSize: 100 } });
+        assert.ok(everywhere.events.some(event => event.title === 'Planning'));
+
+        // reading only: a change through the calendar routes stays with the calendars that hold events
+        await assert.rejects(ann.updateCalendar(tasksOnly.id, { name: 'x' }), { statusCode: 404 });
+        await assert.rejects(ann.deleteCalendar(tasksOnly.id), { statusCode: 404 });
     });
 
     await t.test("the attendee's answer reaches the organizer through the server", async () => {
