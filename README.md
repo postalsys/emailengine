@@ -94,7 +94,7 @@ An OAuth2 application asks for calendar, contacts and tasks access only when you
 `GET /v1/account/{account}/message/{message}` and `GET /v1/account/{account}/text/{text}` return the text parts as the server stores them, or one rendering of the body:
 
 -   **`webSafeHtml=true`** returns sanitized HTML that is safe to embed in your own pages. Quoted thread history is folded into a single `<details class="ee-collapsed-thread">` element.
--   **`textType=markdown`** returns Markdown made from that sanitized HTML, for a program that reads the body: links, lists, tables and quotes are kept, text hidden by its own style and tracking images are left out, and inline images stay `cid:` references. Message text never turns into Markdown structure.
+-   **`textType=markdown`** returns Markdown made from that sanitized HTML, for a program that reads the body: links, lists, tables and quotes are kept, text hidden by its own style and tracking images are left out, and inline images stay `cid:` references. Message text never turns into Markdown structure. If you turn the Markdown back into HTML to show it, sanitize the result like any other HTML from outside.
 -   **`newContentOnly=true`**, with either of the two, removes the quoted reply and forward history, and signatures and disclaimers when EmailEngine is confident it found one. The response's `removed` says what was taken out. Quoted history is found reliably and signatures less so; anything uncertain is kept.
 
 For webhooks, the **Webhooks** settings page (or the `notifyWebSafeHtml`, `notifyMarkdown` and `notifyNewContentOnly` settings) adds the same renderings to `messageNew` payloads. Over MCP, `get_message` and `get_message_text` return Markdown and take `newContentOnly`.

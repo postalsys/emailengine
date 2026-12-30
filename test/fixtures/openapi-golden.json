@@ -798,7 +798,7 @@
           },
           "pass": {
             "type": "string",
-            "description": "Password, often an app password. Never returned",
+            "description": "Password, often an app password. Never returned. Has to be sent again when the servers, the email domain or the IMAP host change",
             "example": "app-password",
             "maxLength": 1024
           }
@@ -26442,7 +26442,7 @@
               "description": "Which text content to return, use * for all. By default text content is not returned. Use markdown for one Markdown rendering of the body (text.markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
               "x-meta": {
-                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it. HTML made from this Markdown has to be sanitized again before it is shown."
               },
               "enum": [
                 "html",
@@ -31569,7 +31569,7 @@
               "description": "Which text content to return, use * for all. By default all contents are returned. Use markdown for one Markdown rendering of the body (markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
               "x-meta": {
-                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it. HTML made from this Markdown has to be sanitized again before it is shown."
               },
               "default": "*",
               "enum": [
