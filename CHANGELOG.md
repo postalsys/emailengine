@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.100.2](https://github.com/postalsys/emailengine/compare/v2.100.1...v2.100.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* accept an admin session only from a configured sign-in, and age every session ([4070ecf](https://github.com/postalsys/emailengine/commit/4070ecf1b5a8a02f8ce0d9b3891535111e2924e5))
+* answer a meeting invitation only in the meeting it belongs to ([2ba6d2c](https://github.com/postalsys/emailengine/commit/2ba6d2c8ec1cbbcf7a620f2af07d356158f97a2d))
+* bound the work a received message can cause ([e12d096](https://github.com/postalsys/emailengine/commit/e12d0968187d950f6dbc7609aefa8bc21bd5a674))
+* bound the work and memory a submission can take ([03d1a9b](https://github.com/postalsys/emailengine/commit/03d1a9bad918a8fe860a79600343361d4cdf97bd))
+* count an IPv6 /64 as one client for the MCP registration limit ([e3deb8d](https://github.com/postalsys/emailengine/commit/e3deb8d57ac8db9251ecf39c3e89c87962ca3cee))
+* count the calendar login check of the setup form against the link ([797ed72](https://github.com/postalsys/emailengine/commit/797ed720157a2ed24a956e33eef395740ec8b9e2))
+* harden the install scripts and the release workflows ([6388865](https://github.com/postalsys/emailengine/commit/6388865f80249533afd7e02aae80aa366bb12c53))
+* hold a restricted token to the OAuth2 user of the account it may change ([55b3b91](https://github.com/postalsys/emailengine/commit/55b3b9188eb047ebe03068a890e8427d8cc75c90))
+* hold bound and restricted tokens to what they were given ([01d1751](https://github.com/postalsys/emailengine/commit/01d1751e0d4e300826007a81012888564db2534c))
+* keep the credentials and the identity of an account inside it ([fa277d6](https://github.com/postalsys/emailengine/commit/fa277d6016fdb9a914a4cc04f64f995326d05141))
+* keep the upgrade instructions inside the page on a narrow screen ([b3cab71](https://github.com/postalsys/emailengine/commit/b3cab7129bdd813f6eb83f864fdca733a02c7d5d))
+* leave nothing of a deleted or replaced account to the next one ([cb759c8](https://github.com/postalsys/emailengine/commit/cb759c89a5e2d58a76a58e1e8f95f265671effe6))
+* limit the time spent reading calendar data ([9710e5e](https://github.com/postalsys/emailengine/commit/9710e5e1bc8fca8ec70e5b6f9b518d9390f91b8c))
+* list the events of every CalDAV calendar when one holds tasks only ([797973d](https://github.com/postalsys/emailengine/commit/797973dfafc66f0b778f93ce9d3929b65d5cc73e))
+* parse IMAP proxy command lines in linear time, and read no further than the client does ([0dc55b7](https://github.com/postalsys/emailengine/commit/0dc55b750e4cc7924855c4a04e70effba023fc50))
+* say when a CalDAV password and Markdown need another step ([daa99c3](https://github.com/postalsys/emailengine/commit/daa99c309b95c08d8936c831997ed8b4c41cd103))
+* security hardening of sign-in, tokens, accounts and received content ([c5380cb](https://github.com/postalsys/emailengine/commit/c5380cbb2797ce9ec2bd1ce306aec8ce7716e779))
+* share the wait for missing messages across the notification queue ([28380ba](https://github.com/postalsys/emailengine/commit/28380ba41ef68d78615be67dcebe780ad3459f7a))
+* share the webhook and calendar workers fairly between accounts ([cde558b](https://github.com/postalsys/emailengine/commit/cde558bdc0f799e5b94b452b629503d925ea3567))
+* show the full return address of an app scheme on the MCP consent page ([dd7102f](https://github.com/postalsys/emailengine/commit/dd7102f1a9218992218f1222f16d8cd4a4c9a3a4))
+* tighten configuration parsing, the console and message headers ([0495e4e](https://github.com/postalsys/emailengine/commit/0495e4ef342e00ab0f705e9938fe568f27f19344))
+* update dependencies ([a4df235](https://github.com/postalsys/emailengine/commit/a4df235b83a145a95ad1f02d1df377df1008412b))
+
 ## [2.100.1](https://github.com/postalsys/emailengine/compare/v2.100.0...v2.100.1) (2026-12-29)
 
 
