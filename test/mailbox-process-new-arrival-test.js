@@ -2,8 +2,8 @@
 
 // Mailbox.processNew() from the fetch to the notification, for the parts no other suite pins:
 //
-// - A message a server lists before it can be fetched (replication lag) is fetched again three
-//   times with a growing wait, and reported as messageMissing when it never shows up.
+// - A message a server lists before it can be fetched (replication lag) is left to the pass, which
+//   shares the wait between all of them (test/arrival-pass-test.js).
 // - A message older than notifyFrom, or one in a non-Inbox folder that was there before a
 //   reconnect, is not announced at all, and leaves the seen-messages HyperLogLog alone.
 // - On Gmail, an Inbox message in All Mail gets its category.
@@ -39,11 +39,8 @@ settings.getMulti = async (...keys) => Object.fromEntries(await Promise.all(keys
 
 const { Mailbox } = require('../lib/email-client/imap/mailbox');
 const { createMockLogger } = require('./helpers/mock-logger');
-const { withInstantSleeps } = require('./helpers/instant-timers');
 
 require('./helpers/redis-teardown')();
-
-const MAILBOX_FILE = path.join('imap', 'mailbox.js');
 
 const gone = () => Object.assign(new Error('Connection not available'), { code: 'NoConnection' });
 
@@ -105,16 +102,22 @@ const run = (ctx, { uid = 42, options = {}, storedStatus = {}, categories, passS
 
 const events = notifications => notifications.map(entry => entry.event);
 
-test('Mailbox.processNew() replication-lag retry', async t => {
-    await t.test('a message found on a later attempt is announced with the retry statistics', async () => {
-        const found = { id: 'AAAAAQAAAAI', uid: 42, date: new Date().toISOString(), messageSpecialUse: '\\Inbox' };
-        const { ctx, notifications, fetches } = createContext({ messages: [false, false, found] });
+test('Mailbox.processNew() fetch', async t => {
+    await t.test('a message the server does not return is left to the pass, with nothing sent', async () => {
+        const { ctx, notifications, fetches, pfadds } = createContext({ messages: [false] });
 
-        const { error, delays } = await withInstantSleeps(MAILBOX_FILE, () => run(ctx));
+        assert.equal(await run(ctx), false);
 
-        assert.equal(error, undefined);
-        assert.deepEqual(delays, [1000, 1700]);
-        assert.equal(fetches.length, 3);
+        assert.equal(fetches.length, 1);
+        assert.deepEqual([notifications, pfadds], [[], []]);
+    });
+
+    await t.test('a message found in a later round is announced with the retry statistics', async () => {
+        const { ctx, notifications } = createContext();
+
+        const missing = { missingRetries: 2, missingDelay: 2700 };
+        assert.equal(await ctx.processNew({ uid: 42, flags: new Set() }, {}, {}, undefined, undefined, { missing }), true);
+
         assert.deepEqual(events(notifications), ['messageNew']);
         assert.equal(notifications[0].data.missingRetries, 2);
         assert.equal(notifications[0].data.missingDelay, 2700);
@@ -129,25 +132,21 @@ test('Mailbox.processNew() replication-lag retry', async t => {
         assert.ok(!('missingDelay' in notifications[0].data));
     });
 
-    await t.test('a message that never shows up is reported as messageMissing after three retries', async () => {
-        const { ctx, notifications, fetches, pfadds } = createContext({ messages: [false] });
+    await t.test('a missing message that cannot be given an id is not reported', async () => {
+        const { ctx, notifications, logged } = createContext({ connection: { packUid: async () => false } });
 
-        const { error, delays } = await withInstantSleeps(MAILBOX_FILE, () => run(ctx));
-
-        assert.equal(error, undefined);
-        assert.deepEqual(delays, [1000, 1700, 2890]);
-        assert.equal(fetches.length, 4);
-        assert.deepEqual(notifications, [{ target: ctx, event: 'messageMissing', data: { id: 'packed-42', uid: 42, missingRetries: 3, missingDelay: 5590 } }]);
-        assert.deepEqual(pfadds, []);
-    });
-
-    await t.test('nothing is sent when the missing message cannot be given an id', async () => {
-        const { ctx, notifications, logged } = createContext({ messages: [false], connection: { packUid: async () => false } });
-
-        await withInstantSleeps(MAILBOX_FILE, () => run(ctx));
+        await ctx.notifyMissing(42, { missingRetries: 3, missingDelay: 5590 });
 
         assert.deepEqual(notifications, []);
         assert.deepEqual(logged('warn'), ['Skipping notification, packUid returned invalid result']);
+    });
+
+    await t.test('a plain announcement reads nothing of the content', async () => {
+        const { ctx, notifications } = createContext({ connection: { mightBeABounce: () => assert.fail('no check') } });
+        ctx.enrichArrival = () => assert.fail('no enrichment');
+
+        assert.equal(await ctx.processNew({ uid: 42, flags: new Set() }, {}, {}, undefined, undefined, { plain: true }), true);
+        assert.deepEqual(events(notifications), ['messageNew']);
     });
 
     await t.test('the fetch asks for the headers the checks need and never takes a lock', async () => {

@@ -178,3 +178,43 @@ test('calendar and contacts service', async t => {
         assert.equal((await service.index.getStatus('calendar')).state, 'needsConsent');
     });
 });
+
+// The sender of a meeting message is only what its From header says
+test('meeting messages from spam or with a forged sender leave the calendar alone', async () => {
+    const applied = [];
+    const service = new PimService({
+        account: `pim-incoming-${process.pid}`,
+        redis,
+        logger: { warn() {}, error() {}, info() {}, debug() {} },
+        accountObject: { loadAccountData: async () => ({ calendarSync: true }) }
+    });
+    service.kindCache = 'dav';
+    service.backend = async () => ({
+        applyItip: async (text, { sender }) => {
+            applied.push(sender);
+            return { applied: false, reason: 'unknown-event' };
+        }
+    });
+    const content = Buffer.from(
+        ['BEGIN:VCALENDAR', 'METHOD:CANCEL', 'BEGIN:VEVENT', 'UID:a', 'DTSTART:20270101T080000Z', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')
+    ).toString('base64');
+    const incoming = async (messageSpecialUse, results) => {
+        applied.length = 0;
+        const headers = results && { 'authentication-results': results };
+        await service.handleIncomingMessage(
+            { from: { address: 'boss@example.com' }, messageSpecialUse, headers, attachments: [{ id: 'x', contentType: 'text/calendar', encodedSize: 100 }] },
+            async attachment => {
+                attachment.content = content;
+            }
+        );
+        return applied.length;
+    };
+    for (const folder of ['\\Junk', '\\Trash', '\\Sent', '\\Drafts']) {
+        assert.equal(await incoming(folder), 0, folder);
+    }
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; spf=pass; dmarc=fail (p=none) header.from=example.com']), 0);
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; spf=pass', 'mx.example.net; dmarc=fail header.from=example.com']), 0);
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; dmarc=pass header.from=example.com']), 1);
+    assert.equal(await incoming('\\Inbox'), 1, 'a server that records nothing');
+    assert.equal(await incoming(undefined), 1, 'a folder with no special use');
+});

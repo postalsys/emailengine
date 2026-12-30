@@ -9,6 +9,7 @@ KEYS:
 
 ARGV:
   [1] count - How many entries to read from the head of the set
+  [2] min - Optional. Lowest score to read, where the head starts
 
 Returns:
   Array of scores (as strings), lowest first; empty when the set does not exist
@@ -19,7 +20,7 @@ if count < 1 then
     return {};
 end;
 
-local list = redis.call("ZRANGE", KEYS[1], 0, count - 1, "WITHSCORES");
+local list = redis.call("ZRANGEBYSCORE", KEYS[1], ARGV[2] or "-inf", "+inf", "WITHSCORES", "LIMIT", 0, count);
 local scores = {};
 for i = 2, #list, 2 do
     scores[#scores + 1] = list[i];
