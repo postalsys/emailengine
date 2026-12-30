@@ -48,6 +48,31 @@ read_redis_password () {
     cat "$ENV_FILE" "$UNIT_FILE" 2>/dev/null | sed -nE 's/.*EENGINE_REDIS=redis:\/\/[^:@]*:([^@]*)@.*/\1/p' | head -n 1
 }
 
+# Gives a new EmailEngine an admin password before its first start, and prints it. Without one the admin
+# interface is open to everybody who finds the domain. Prints nothing when an EmailEngine has used the
+# database before: its password stays as it is, also after an installation that was interrupted
+set_up_new_instance () {
+    case "$(REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -n 8 EXISTS settings)" in
+        0) ;;
+        1) return 0 ;;
+        *) return 1 ;;
+    esac
+    (
+        # The binary reads config/ and .env of the directory it is started in. Its settings come from
+        # the environment file, as command line options every local user could read them
+        cd /
+        set -a
+        . "$ENV_FILE"
+        set +a
+        export EENGINE_LOG_LEVEL=silent
+        # Versions before the setup command would refuse it, or start the server
+        if "$APP_FILE" help setup 2>&1 | grep -q -- "--service-url"; then
+            "$APP_FILE" setup --service-url "https://$DOMAIN_NAME" >&2
+        fi
+        "$APP_FILE" password
+    )
+}
+
 # The version of the installed binary, "unknown" when root must not run it. Installers from v2.54.3 to
 # v2.84.1 gave the binary to the service user, which could have replaced its content
 installed_version () {
@@ -347,6 +372,12 @@ EENGINE_SECRET=${EENGINE_SECRET}" > /etc/emailengine.env)
     chmod 600 /etc/emailengine.env
 fi
 
+# Before the unit file exists, so that an interrupted installation does not start without a password
+ADMIN_PASSWORD=$(set_up_new_instance) || { echo "Failed to set the admin password, EmailEngine was not started"; exit 1; }
+if [ "$IS_UPGRADE" = false ] && [ -z "$ADMIN_PASSWORD" ]; then
+    echo "The Redis database is in use already, its admin password was not changed."
+fi
+
 # Create unit file for EmailEngine, unless there is one already
 if [ ! -e "$UNIT_FILE" ]; then
     echo "[Unit]
@@ -509,7 +540,9 @@ if [ "$IS_UPGRADE" = false ]; then
 EmailEngine Installation Credentials
 ===========================================
 
-Domain: https://${DOMAIN_NAME}/
+Admin interface: https://${DOMAIN_NAME}/admin
+Admin user: admin
+Admin password: ${ADMIN_PASSWORD:-(not changed by this installation)}
 
 Redis Password: ${REDIS_PASSWORD}
 Encryption Secret: ${EENGINE_SECRET}
@@ -548,11 +581,16 @@ echo ""
 echo "Access your EmailEngine installation at:"
 echo "  https://${DOMAIN_NAME}/"
 echo ""
+if [ -n "$ADMIN_PASSWORD" ]; then
+    echo "Sign in as \"admin\" with the password:"
+    echo "  $ADMIN_PASSWORD"
+    echo ""
+fi
 if [ "$IS_UPGRADE" = false ]; then
     echo "IMPORTANT: Credentials have been saved to:"
     echo "  /root/emailengine-credentials.txt"
     echo ""
-    echo "This file contains your Redis password and encryption secret."
+    echo "This file contains your admin password, Redis password and encryption secret."
     echo "Store these credentials securely - they cannot be recovered!"
 fi
 echo ""

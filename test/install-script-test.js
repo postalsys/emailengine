@@ -221,6 +221,61 @@ installed_version`;
         });
     }
 
+    // Without an admin password the admin interface is open to everybody who finds the domain
+    for (const { title, exists, help = '', password = 's3cret', status = 0, output, commands } of [
+        { title: 'a new database gets a password', exists: '0', output: 's3cret', commands: ['help setup', 'password'] },
+        {
+            title: 'a version with the setup command gets the address as well',
+            exists: '0',
+            help: '--service-url  Address of the server',
+            output: 's3cret',
+            commands: ['help setup', 'setup --service-url https://mail.example.com', 'password']
+        },
+        { title: 'a database that is in use keeps its password', exists: '1', output: '', commands: [] },
+        { title: 'no answer from Redis stops the installation', exists: 'Could not connect', output: '', commands: [], status: 1 },
+        { title: 'a password that can not be set stops it as well', exists: '0', password: null, output: '', commands: ['help setup', 'password'], status: 1 }
+    ]) {
+        await t.test(`first start: ${title}`, st => {
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ee-install-'));
+            st.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+            const log = path.join(dir, 'log');
+            const app = path.join(dir, 'app');
+            fs.writeFileSync(path.join(dir, ENV), 'EENGINE_REDIS=redis://:pw@127.0.0.1:6379/8\nEENGINE_SECRET=abc\n');
+            fs.writeFileSync(
+                app,
+                `#!/bin/bash
+echo "$*" >> "${log}"
+[ "$EENGINE_SECRET" = abc ] && [ "$PWD" = / ] || exit 9
+case "$1" in
+    help) echo "${help}" >&2 ;;
+    setup) echo "written" ;;
+    password) ${password === null ? 'exit 1' : `echo -n "${password}"`} ;;
+esac`,
+                { mode: 0o755 }
+            );
+            const source = `set -e
+redis-cli () { [ "$REDISCLI_AUTH" = pw ] && echo "${exists}"; }
+REDIS_PASSWORD=pw
+DOMAIN_NAME=mail.example.com
+APP_FILE="${app}"
+ENV_FILE="${path.join(dir, ENV)}"
+${functionSource('set_up_new_instance')}
+PASSWORD=$(set_up_new_instance) || exit 1
+echo -n "$PASSWORD"`;
+            const result = spawnSync('bash', ['-c', source], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+            assert.equal(result.status, status, result.stderr);
+            assert.equal(result.stdout, output);
+            assert.deepEqual(fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [], commands);
+        });
+    }
+
+    await t.test('the password is set before anything can start the service', () => {
+        const call = script.search(/^ADMIN_PASSWORD=\$\(set_up_new_instance\) \|\| \{.*exit 1; \}$/m);
+        assert.ok(call > script.indexOf('> /etc/emailengine.env)'));
+        assert.ok(call < script.indexOf('> /etc/systemd/system/emailengine.service'));
+        assert.ok(call < script.search(/^systemctl (restart|start|enable) emailengine/m));
+    });
+
     await t.test('the binary is run from the root directory, and by the installer only through the owner check', () => {
         const [installer, upgrader] = script.split('# Create upgrade script');
         assert.doesNotMatch(installer, /^[^#\n]*\/opt\/emailengine -v/m);
