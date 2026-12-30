@@ -736,10 +736,10 @@ function runAccounts() {
     return process.exit(1);
 }
 
-function runControlPanel() {
+function runControlPanel(options) {
     process.title = 'emailengine-console';
     require('../lib/cli/console')
-        .consoleCommand()
+        .consoleCommand(options)
         .then(code => process.exit(code))
         .catch(err => {
             console.error(err);
@@ -747,39 +747,18 @@ function runControlPanel() {
         });
 }
 
-function runCheckBounce() {
-    process.title = 'emailengine-check-bounce';
-    const { checkBounce } = require('../lib/console/bounce');
+const runConsolePanel = () => runControlPanel();
 
-    let emlPath = argv._[1] || argv.file || argv.f;
+function runMemory() {
+    runConsole(require('../lib/cli/memory').memoryCommand);
+}
 
-    if (!emlPath) {
-        console.error('Error: EML file path is required');
-        console.error('Usage: emailengine check-bounce <path-to-eml-file>');
-        console.error('       emailengine check-bounce --file <path-to-eml-file>');
-        return process.exit(1);
+function runSetup() {
+    const { setupCommand, hasAnswers } = require('../lib/cli/setup');
+    if (hasAnswers(argv)) {
+        return runConsole(setupCommand);
     }
-
-    // Resolve the path
-    emlPath = pathlib.resolve(emlPath);
-
-    // Check if file exists
-    if (!fs.existsSync(emlPath)) {
-        console.error(`Error: File not found: ${emlPath}`);
-        return process.exit(1);
-    }
-
-    checkBounce({ file: emlPath })
-        .then(result => {
-            process.stdout.write(require('../lib/cli/output').toJson(result));
-            process.stdout.write('\n');
-            return process.exit(0);
-        })
-        .catch(err => {
-            console.error('Failed to analyze bounce email');
-            console.error(err);
-            return process.exit(1);
-        });
+    return runControlPanel({ start: 'setup' });
 }
 
 function runServer() {
@@ -802,8 +781,9 @@ const COMMAND_HANDLERS = new Map([
     ['import', runImport],
     ['accounts', runAccounts],
     ['doctor', runDoctor],
-    ['console', runControlPanel],
-    ['check-bounce', runCheckBounce],
+    ['console', runConsolePanel],
+    ['memory', runMemory],
+    ['setup', runSetup],
     ['', runServer]
 ]);
 

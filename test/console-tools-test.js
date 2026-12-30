@@ -255,27 +255,42 @@ test('browsing: every type of key', async () => {
 test('status: what the console shows about the instance', async () => {
     await tools.holdAccounts(redis, ['imap1']);
     const { queues } = await tools.getContext();
-    assert.deepEqual(await tools.getStatus({ redis, queues }), {
+    const { memory, ...status } = await tools.getStatus({ redis, queues });
+    assert.ok(memory.used > 0 && memory.version);
+    assert.deepEqual([memory.evicts, memory.nearlyFull], [false, false]);
+    assert.deepEqual(status, {
         found: true,
+        neverStarted: true,
         running: false,
         admin: { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 },
         accounts: 5,
         paused: 1,
+        tokens: 2,
         version: null,
-        run: null
+        run: null,
+        started: null,
+        license: { status: 'none', details: null, subscription: null, error: null }
     });
+    await redis.hset(key('settings'), 'run', 1);
+    assert.equal((await tools.getStatus({ redis, queues })).neverStarted, false);
+    const [account] = (await tools.listAccounts({ redis })).filter(({ paused }) => paused);
+    assert.deepEqual([account.account, account.email, account.paused.reason], ['imap1', 'one@example.com', null]);
     const server = redis.duplicate();
     await server.subscribe(holdChannel(redis));
     assert.equal((await tools.getStatus({ redis, queues })).running, true);
     server.disconnect();
     await flush(redis);
     assert.equal((await tools.getStatus({ redis, queues })).found, false);
+    await redis.sadd(key('ia:accounts'), 'imported');
+    assert.equal((await tools.getStatus({ redis, queues })).found, true, 'accounts alone, from an import');
+    await flush(redis);
 });
 
 test('status: a connection is described without its credentials, and another machine is told apart', () => {
     assert.deepEqual(tools.describeConnection({ host: 'h.example', port: 6380, db: 2, username: 'u', password: 'p' }), {
         address: 'h.example:6380/2',
-        remote: true
+        remote: true,
+        prefix: REDIS_PREFIX
     });
     for (const local of [{}, { host: 'localhost' }, { host: '127.0.0.5' }, { host: '::1' }, { path: '/run/redis.sock' }]) {
         assert.equal(tools.describeConnection(local).remote, false, JSON.stringify(local));

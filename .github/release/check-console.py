@@ -101,7 +101,7 @@ def main():
         # The next key is not part of what the last one did
         time.sleep(0.4)
 
-    expect("The console did not draw its list of actions", "What do you need to do?")
+    expect("The console did not draw its list of actions", "Review access")
     expect("The console did not find the running server", f"{version}, running")
     # F1
     program.send("\x1bOP")
