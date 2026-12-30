@@ -187,6 +187,56 @@ test('CalDAV event resources', async t => {
     });
 });
 
+test('CalDAV resources with many changed occurrences or time zones of their own', async t => {
+    const ctx = { resourceId: 'x', calendar: 'c', ownAddresses: [] };
+    const input = (start, end, timeZone) => ({ title: 'T', start: { dateTime: start, timeZone }, end: { dateTime: end, timeZone } });
+
+    await t.test('reads thousands of exceptions in linear time, each with its own etag', () => {
+        const stamp = i => new Date(Date.UTC(2027, 0, 1, i)).toISOString().replace(/[-:]|\.000/g, '');
+        const exceptions = Array.from({ length: 4000 }, (_, i) => [
+            'BEGIN:VEVENT',
+            'UID:m',
+            `RECURRENCE-ID:${stamp(i)}`,
+            `DTSTART:${stamp(i)}`,
+            `SUMMARY:E${i}`,
+            'END:VEVENT'
+        ]).flat();
+        const twice = ['BEGIN:VEVENT', 'UID:m', `RECURRENCE-ID:${stamp(5)}`, `DTSTART:${stamp(5)}`, 'SUMMARY:second', 'END:VEVENT'];
+        const master = ['BEGIN:VEVENT', 'UID:m', `DTSTART:${stamp(0)}`, 'RRULE:FREQ=HOURLY;COUNT=4000', 'SUMMARY:S', 'END:VEVENT'];
+        const text = ['BEGIN:VCALENDAR', ...master, ...exceptions, 'END:VCALENDAR', ''].join('\r\n');
+        const start = Date.now();
+        const { exceptions: read } = Ev.readResource(text, ctx);
+        assert.ok(Date.now() - start < 1500, `${Date.now() - start} ms`);
+        assert.equal(new Set(read.map(event => event.etag)).size, 4000);
+        assert.equal(Ev.expandResource(text, ctx, '2027-01-01T00:00:00Z', '2028-01-01T00:00:00Z').length, 4000);
+
+        const [first] = Ev.readResource(['BEGIN:VCALENDAR', ...exceptions.slice(30, 36), ...twice, 'END:VCALENDAR', ''].join('\r\n'), ctx).exceptions;
+        const [alone] = Ev.readResource(['BEGIN:VCALENDAR', ...exceptions.slice(30, 36), 'END:VCALENDAR', ''].join('\r\n'), ctx).exceptions;
+        assert.equal(first.etag, alone.etag, 'the first of two with the same start wins');
+    });
+
+    await t.test('a zone definition in one resource does not change the times of another', () => {
+        const wrong = ['BEGIN:VTIMEZONE', 'TZID:Asia/Tokyo', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:-0900', 'TZOFFSETTO:-0900'];
+        const theirs = [...wrong, 'END:STANDARD', 'END:VTIMEZONE', 'BEGIN:VEVENT', 'UID:a', 'DTSTART;TZID=Asia/Tokyo:20270101T090000', 'END:VEVENT'];
+        Ev.readResource(['BEGIN:VCALENDAR', ...theirs, 'END:VCALENDAR', ''].join('\r\n'), ctx);
+        const text = Ev.createResource(input('2027-01-12T08:00:00.000Z', '2027-01-12T09:00:00.000Z', 'Asia/Tokyo'), { uid: 'b' });
+        assert.match(text, /DTSTART;TZID=Asia\/Tokyo:20270112T170000/);
+        const series = text.replace('SUMMARY:T', 'SUMMARY:T\r\nRRULE:FREQ=DAILY;COUNT=3');
+        assert.match(Ev.removeOccurrence(series, '20270113T080000Z'), /EXDATE;TZID=Asia\/Tokyo:20270113T170000/);
+    });
+
+    await t.test('an event of an earlier year does not fix the zone for later ones', () => {
+        Ev.createResource(input('2020-07-01T08:00:00.000Z', '2020-07-01T09:00:00.000Z', 'Europe/Helsinki'), { uid: 'c' });
+        const text = Ev.createResource(input('2027-07-12T08:00:00.000Z', '2027-07-12T09:00:00.000Z', 'Europe/Helsinki'), { uid: 'd' });
+        assert.match(text, /DTSTART;TZID=Europe\/Helsinki:20270712T110000/);
+    });
+
+    await t.test('a zone that is named but not defined is read by its name', () => {
+        const bare = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:z', 'DTSTART;TZID=Asia/Tokyo:20270112T170000', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+        assert.equal(Ev.readResource(bare, ctx).series.start.dateTime, '2027-01-12T08:00:00.000Z');
+    });
+});
+
 test('invitation emails for servers that do not send them', async t => {
     const text = Ev.createResource(
         {
@@ -334,6 +384,53 @@ test('meeting messages applied to a stored event', async t => {
                 reason: 'sender-mismatch'
             }
         );
+    });
+
+    await t.test("the organizer's change of one occurrence leaves the rest of the series alone", () => {
+        const at = (day, hour) => `202701${day}T${hour}0000Z`;
+        const vevent = (...props) => [
+            'BEGIN:VEVENT',
+            'UID:series',
+            'ORGANIZER:mailto:ann@example.com',
+            ...props,
+            'ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:bob@example.com',
+            'END:VEVENT'
+        ];
+        const wrap = (...entries) => ['BEGIN:VCALENDAR', ...entries.flat(), 'END:VCALENDAR', ''].join('\r\n');
+        const answered = text => text.replaceAll('NEEDS-ACTION', 'ACCEPTED');
+        const stored = answered(
+            wrap(
+                vevent(`DTSTART:${at(11, '08')}`, `DTEND:${at(11, '09')}`, 'RRULE:FREQ=DAILY;COUNT=5', 'SEQUENCE:3', 'SUMMARY:Series'),
+                vevent(`RECURRENCE-ID:${at(12, '08')}`, `DTSTART:${at(12, 10)}`, `DTEND:${at(12, 11)}`, 'SEQUENCE:3', 'SUMMARY:Moved')
+            )
+        );
+        const request = (day, sequence, title) =>
+            new ical.Component(
+                ical.parse(
+                    wrap(
+                        ['METHOD:REQUEST'],
+                        vevent(`RECURRENCE-ID:${at(day, '08')}`, `DTSTART:${at(day, 14)}`, `DTEND:${at(day, 15)}`, `SEQUENCE:${sequence}`, `SUMMARY:${title}`)
+                    )
+                )
+            );
+        const opts = { method: 'REQUEST', sender: 'ann@example.com', ownAddresses: ['bob@example.com'] };
+        const titles = text =>
+            Ev.expandResource(text, { resourceId: 'r', calendar: 'c', ownAddresses: ['bob@example.com'] }, '2027-01-01T00:00:00Z', '2027-02-01T00:00:00Z')
+                .sort((a, b) => (a.start.dateTime < b.start.dateTime ? -1 : 1))
+                .map(entry => `${entry.title} ${entry.start.dateTime.slice(8, 13)} ${entry.self.status}`);
+
+        const { text } = Ev.applyItip(stored, request(13, 4, 'Later'), opts);
+        assert.deepEqual(titles(text), [
+            'Series 11T08 accepted',
+            'Moved 12T10 accepted',
+            'Later 13T14 accepted',
+            'Series 14T08 accepted',
+            'Series 15T08 accepted'
+        ]);
+        assert.deepEqual(Ev.applyItip(text, request(13, 4, 'Later'), opts), { reason: 'stale' }, 'the same message again');
+        assert.deepEqual(Ev.applyItip(stored, request(13, 2, 'Old'), opts), { reason: 'stale' }, 'older than the series');
+        assert.deepEqual(Ev.applyItip(stored, request(12, 3, 'Old'), opts), { reason: 'stale' }, 'not newer than the changed occurrence');
+        assert.match(titles(Ev.applyItip(stored, request(12, 4, 'Again'), opts).text).join(), /Again 12T14/);
     });
 
     await t.test('a cancellation removes the event, or the one occurrence it names', () => {

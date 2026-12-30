@@ -75,6 +75,30 @@ test('CalDAV against an ImapKit server that schedules and keeps attachments', as
         assert.equal(invited.self.status, 'needs-action');
     });
 
+    await t.test('a UID is looked up whole, not as a part of another', async () => {
+        const text = uid =>
+            [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:x',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                'DTSTAMP:20270101T000000Z',
+                'DTSTART:20270601T080000Z',
+                'END:VEVENT',
+                'END:VCALENDAR',
+                ''
+            ].join('\r\n');
+        const stored = {};
+        for (const uid of ['abc-10@corp.example', 'abc-1']) {
+            stored[uid] = (await ann.importEvent(annCalendar.id, Buffer.from(text(uid)).toString('base64'))).id;
+        }
+        assert.equal((await ann.findEventByUid('abc-1')).id, stored['abc-1']);
+        assert.equal((await ann.findEventByUid('abc-10@corp.example')).id, stored['abc-10@corp.example']);
+        assert.equal(await ann.findEventByUid('-'), null);
+        assert.equal(await ann.findEventByUid('abc'), null);
+    });
+
     await t.test("the attendee's answer reaches the organizer through the server", async () => {
         const invited = (await bob.listEvents(bobCalendar.id, WINDOW)).find(event => event.title === 'Planning');
         await bob.respondToEvent(bobCalendar.id, invited.id, { status: 'accepted' });
