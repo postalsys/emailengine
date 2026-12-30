@@ -740,3 +740,30 @@ test('handoff: a session whose credential is revoked is closed with a BYE, a fai
         await closeServer(server);
     }
 });
+
+// A command refused at its literal stayed the current one, so the next line was joined to it and ran
+// with no handler, which stopped the worker with every session on it
+test('a line after a refused command starts a new command', async () => {
+    const { server, port } = await startServer({});
+    const bystander = connectClient(port);
+    const client = connectClient(port);
+    try {
+        await bystander.waitFor(/\* OK /);
+        await client.waitFor(/\* OK /);
+        // in one write, so that the second line is read from the same chunk
+        client.send('A1 FOO "x{5}\r\n"\r\n');
+        await client.waitFor(/^A1 BAD Unknown command/m);
+        client.send('A2 NOOP\r\nA3 FOO "x{5}\r\n"\r\n');
+        await client.waitFor(/^A3 BAD Unknown command/m);
+        client.send('A4 NOOP\r\n');
+        await client.waitFor(/^A4 OK/m);
+        bystander.send('B1 NOOP\r\n');
+        await bystander.waitFor(/^B1 OK/m);
+        // neither was the line taken for a part of the command
+        assert.doesNotMatch(client.buffer, /A1 OK/);
+    } finally {
+        client.socket.destroy();
+        bystander.socket.destroy();
+        await closeServer(server);
+    }
+});
