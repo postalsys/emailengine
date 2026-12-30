@@ -85,6 +85,7 @@ require.cache[dbPath] = {
 };
 
 const { Account, isAuthFailureDisabled } = require('../lib/account');
+const { oauth2Apps } = require('../lib/oauth2-apps');
 const { AUTH_FAILURE_DISABLED_LEGACY_DESCRIPTION } = require('../lib/consts');
 const { createAccountHash, DISABLED_MARKER, DISABLED_AT } = require('./helpers/account-hash');
 const { createMockLogger } = require('./helpers/mock-logger');
@@ -539,6 +540,24 @@ test('Account.update OAuth re-auth reconnect gate', async t => {
 
         assert.strictEqual(calls.filter(c => c.cmd === 'reconnect').length, 0, 'no reconnect for a connected account');
         assert.strictEqual(calls.filter(c => c.cmd === 'update').length, 0);
+    });
+
+    await t.test('a new sign-in as another mailbox reconnects a healthy account, the rename of a client does not', async sub => {
+        sub.mock.method(oauth2Apps, 'get', async id => ({ id, provider: 'outlook' }));
+        const stored = {
+            account: 'acc5',
+            state: 'connected',
+            oauth2: { provider: 'app', accessToken: 'A', refreshToken: 'R', auth: { user: 'ann@example.com' } }
+        };
+        const oauth2 = { provider: 'app', accessToken: 'A', refreshToken: 'R', auth: { user: 'bob@example.com' } };
+        for (const [options, expected] of [
+            [REAUTHORIZED, 1],
+            [undefined, 0]
+        ]) {
+            let { ctx, calls } = createCtx(structuredClone(stored));
+            await Account.prototype.update.call(ctx, { account: 'acc5', oauth2 }, options);
+            assert.strictEqual(calls.filter(c => c.cmd === 'reconnect').length, expected);
+        }
     });
 
     await t.test('flagged update with unchanged credentials does NOT reconnect', async () => {

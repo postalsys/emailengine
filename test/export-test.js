@@ -86,7 +86,14 @@ function createMockRedis() {
             return Number(mockRedisData[key][field]);
         },
         zpopmin: async () => [],
-        eval: async () => 1,
+        eval: async (script, numKeys, key, status) => {
+            // the status move of startProcessing() and complete(); every other script answers 1
+            if (mockRedisData[key] && script.includes("'status'")) {
+                if (!mockRedisData[key].status || mockRedisData[key].status === 'cancelled') return 0;
+                mockRedisData[key].status = status;
+            }
+            return 1;
+        },
         smembers: async () => [],
         srem: async () => {},
         exists: async () => 0,

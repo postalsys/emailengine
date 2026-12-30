@@ -65,6 +65,7 @@ require.cache[dbPath] = {
 };
 
 const { Account } = require('../lib/account');
+const { oauth2Apps } = require('../lib/oauth2-apps');
 const { createAccountHash, DISABLED_MARKER, DISABLED_AT } = require('./helpers/account-hash');
 const { createMockLogger } = require('./helpers/mock-logger');
 
@@ -147,6 +148,27 @@ test('Account.create re-auth reconnect gate', async t => {
 
         assert.strictEqual(calls.filter(c => c.cmd === 'update').length, 1, 'connected account uses cmd:update');
         assert.strictEqual(calls.filter(c => c.cmd === 'reconnect').length, 0, 'healthy account is not torn down');
+    });
+
+    // The API clients work out once whose mailbox they open and with which credential
+    await t.test('a healthy account that opens another mailbox gets a new client', async sub => {
+        sub.mock.method(oauth2Apps, 'get', async id => ({ id, provider: 'outlook' }));
+        const auth = { user: 'ann@example.com', delegatedUser: 'support@example.com', delegatedAccount: 'lender' };
+        for (const [oauth2, expected] of [
+            [{ provider: 'app', auth }, 'update'],
+            [{ provider: 'app', auth: { ...auth, user: 'Ann@Example.com' } }, 'update'],
+            [{ provider: 'app', auth: { user: 'ann@example.com' } }, 'reconnect'],
+            [{ provider: 'app', auth: { ...auth, delegatedAccount: 'other' } }, 'reconnect'],
+            [{ provider: 'other-app', auth }, 'reconnect']
+        ]) {
+            let { ctx, calls } = createCtx(existing('connected', { oauth2: JSON.stringify({ provider: 'app', auth }) }));
+            await Account.prototype.create.call(ctx, { account: 'acc3', oauth2 });
+            assert.deepStrictEqual(
+                calls.filter(c => ['update', 'reconnect'].includes(c.cmd)).map(c => c.cmd),
+                [expected],
+                JSON.stringify(oauth2)
+            );
+        }
     });
 
     await t.test('brand-new account uses cmd:new (no reconnect)', async () => {

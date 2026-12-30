@@ -65,6 +65,9 @@ function makeDeps(opts) {
                 let hash = state.hashes.get(key) || new Map();
                 return fields.map(f => (hash.has(f) ? hash.get(f) : null));
             },
+            async zscore() {
+                return opts.created === undefined ? null : String(opts.created);
+            },
             async pttl() {
                 return state.pttl;
             },
@@ -163,6 +166,25 @@ test('webhook delivery: what is skipped', async t => {
         assert.strictEqual(result, undefined);
         assert.strictEqual(state.requests.length, 0);
         assert.ok(state.logs.some(l => l.code === 'account_not_found'));
+    });
+
+    await t.test('completes without sending a job queued for an earlier account under the same id', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() });
+        assert.strictEqual(await createWebhookProcessor(deps)(makeJob()), undefined);
+        assert.strictEqual(state.requests.length, 0);
+        assert.ok(state.logs.some(l => l.code === 'account_not_found'));
+    });
+
+    await t.test('delivers a job queued after the account was registered', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() - 60000 });
+        await createWebhookProcessor(deps)(makeJob());
+        assert.strictEqual(state.requests[0].url, 'https://new-owner.example.com/hook');
+    });
+
+    await t.test('sends accountDeleted of an earlier account to the global target, not to the new account', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() });
+        await createWebhookProcessor(deps)(makeJob({ name: 'accountDeleted' }));
+        assert.strictEqual(state.requests[0].url, 'https://global.example.com/hook');
     });
 
     await t.test('still delivers accountDeleted for a removed account', async () => {

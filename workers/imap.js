@@ -19,6 +19,7 @@ const { IMAPClient } = require('../lib/email-client/imap-client');
 const { GmailClient } = require('../lib/email-client/gmail-client');
 const { OutlookClient } = require('../lib/email-client/outlook-client');
 const { BaseClient } = require('../lib/email-client/base-client');
+const { PimIndex } = require('../lib/pim/index-store');
 const { Account } = require('../lib/account');
 const { oauth2Apps, isApiBasedApp } = require('../lib/oauth2-apps');
 const { redis, notifyQueue, submitQueue, watchRedisReconnect } = require('../lib/db');
@@ -456,6 +457,11 @@ class ConnectionHandler {
             try {
                 if (accountObject.connection) {
                     accountObject.connection.stopPim();
+                    // A round may have written after Account.delete() removed the keys. It writes over this
+                    // same Redis connection and is cancelled now, so nothing can follow this
+                    await new PimIndex(redis, account)
+                        .clear()
+                        .catch(err => logger.error({ msg: 'Failed to clear the calendar and contacts index', account, err }));
                     await accountObject.connection.delete();
                 }
             } finally {
