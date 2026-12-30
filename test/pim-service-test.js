@@ -55,7 +55,8 @@ class OutlookClient {
                 subject: 'Created',
                 start: { dateTime: '2027-01-12T07:00:00' },
                 end: { dateTime: '2027-01-12T08:00:00' },
-                changeKey: 'v1'
+                changeKey: 'v1',
+                organizer: { emailAddress: { address: 'Boss@Example.com', name: 'Boss' } }
             };
         }
         return {};
@@ -148,10 +149,18 @@ test('calendar and contacts service', async t => {
 
     await t.test('an invitation is answered in the calendar when the calendar holds it', async () => {
         const { service, client } = makeService();
-        const found = await service.call('respondToInvitation', { uid: 'known-uid', status: 'accepted', comment: 'ok' });
+        const found = await service.call('respondToInvitation', { uid: 'known-uid', organizer: 'boss@example.com', status: 'accepted', comment: 'ok' });
         assert.equal(found.calendarUpdated, true);
         assert.equal(found.emailed, true, 'Microsoft 365 tells the organizer itself');
         assert.ok(client.requests.some(entry => entry.path === '/me/events/e1/accept'));
+
+        // the UID is the sender's choice, so another organizer's invitation does not answer this meeting
+        client.requests.length = 0;
+        for (const organizer of ['mallory@example.com', null, undefined]) {
+            const other = await service.call('respondToInvitation', { uid: 'known-uid', organizer, status: 'declined' });
+            assert.deepEqual(other, { calendarUpdated: false, emailed: false });
+        }
+        assert.ok(!client.requests.some(entry => /accept|decline/.test(entry.path)));
 
         const missing = await service.call('respondToInvitation', { uid: 'other-uid', status: 'accepted' });
         assert.deepEqual(missing, { calendarUpdated: false, emailed: false }, 'the email reply is what is left');
