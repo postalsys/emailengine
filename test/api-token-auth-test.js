@@ -365,7 +365,7 @@ test('api-token strategy decision', async t => {
                 return false;
             }
         });
-        const session = { sid: 'sid1', provider: 'oidc', profile: { id: 'u1', email: 'removed@example.com' } };
+        const session = { sid: 'sid1', provider: 'oidc', profile: { id: 'u1', email: 'removed@example.com' }, issuedAt: Date.now() };
         await rejects(validate(messagesRequest({ state: { ee: session } }), 'sess_abc'), 401, 'Session has ended');
         assert.deepEqual(seen, [session]);
     });

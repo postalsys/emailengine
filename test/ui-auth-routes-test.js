@@ -465,4 +465,43 @@ test('admin sign-in routes', async t => {
             passkeys.listCredentials = originalList;
         }
     });
+
+    // An image in an email shown by the message browser is requested with the session cookie
+    await t.test('only opening the sign-out address as a page signs out', async () => {
+        const logout = route('GET', '/admin/logout');
+        const call = headers => {
+            const request = Object.assign(makeRequest({ user: 'admin' }), { headers, server: { app: {} } });
+            const h = makeToolkit();
+            return { request, h, answer: logout.handler(request, h) };
+        };
+        for (const headers of [{ 'sec-fetch-dest': 'image' }, { accept: 'image/avif,image/webp,*/*;q=0.8' }, { 'sec-fetch-dest': 'empty' }]) {
+            const { request, answer } = call(headers);
+            await assert.rejects(answer, err => err.output.statusCode === 403);
+            assert.deepEqual(request.cookie.cleared, []);
+        }
+        for (const headers of [{ 'sec-fetch-dest': 'document', accept: 'text/html' }, { accept: 'text/html,image/webp' }, {}]) {
+            const { request, h, answer } = call(headers);
+            await answer;
+            assert.deepEqual([request.cookie.cleared, h.answers.redirects], [['*'], ['/']]);
+        }
+    });
+
+    await t.test('an SSO user can end every session only while there is no local admin', async () => {
+        const logoutAll = route('POST', '/admin/account/logout-all');
+        const artifacts = { provider: 'oidc' };
+        stored.authData = { user: 'admin', password: 'x', passwordVersion: 1 };
+        let h = makeToolkit();
+        await logoutAll.handler(makeRequest({ user: 'ann', artifacts }), h);
+        assert.deepEqual([h.answers.redirects, stored.authData.passwordVersion], [['/admin'], 1]);
+
+        delete stored.authData;
+        h = makeToolkit();
+        const request = makeRequest({ user: 'ann', artifacts });
+        await logoutAll.handler(request, h);
+        assert.deepEqual([h.answers.redirects, request.cookie.cleared], [['/'], ['*']]);
+        assert.ok(stored.adminSessionVersion > 0);
+        assert.equal(stored.authData, undefined);
+        assert.equal(isEndedSession(stored.adminSessionVersion, { provider: 'oidc', passwordVersion: 0, issuedAt: Date.now() }), true);
+        delete stored.adminSessionVersion;
+    });
 });

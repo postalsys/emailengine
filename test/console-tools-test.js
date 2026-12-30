@@ -24,6 +24,7 @@ const pbkdf2 = require('../lib/pbkdf2-phc');
 const { decrypt } = require('../lib/encrypt');
 const settings = require('../lib/settings');
 const { isEndedSession } = require('../lib/tools');
+const { sessionVersionOf } = require('../lib/admin-password');
 const tokenStore = require('../lib/tokens');
 const { REDIS_PREFIX } = require('../lib/consts');
 const msgpack = require('../lib/msgpack');
@@ -367,15 +368,20 @@ test('admin: ending the sessions ends every kind, and nothing else changes', asy
     const { passwordVersion } = await settings.get('authData');
     const session = { passwordVersion, issuedAt: Date.now() };
     const single = { ...session, provider: 'oidc' };
-    const isOver = async entry => isEndedSession((await settings.get('authData')).passwordVersion, entry);
+    const isOver = async entry => isEndedSession(sessionVersionOf(await settings.getMulti('authData', 'adminSessionVersion')), entry);
     assert.deepEqual([await isOver(session), await isOver(single)], [false, false]);
-    assert.deepEqual(await tools.endAdminSessions(), { ended: true });
+    await tools.endAdminSessions();
     assert.deepEqual([await isOver(session), await isOver(single)], [true, true]);
     assert.deepEqual(await tools.getAdminStatus(), { passwordSet: true, user: 'admin', twoFactor: true, passkeys: 0 });
 
+    // single sign-on as the only way in
     await settings.clear('authData');
-    assert.deepEqual(await tools.endAdminSessions(), { ended: false });
+    const sso = { provider: 'oidc', passwordVersion: 0, issuedAt: Date.now() };
+    assert.equal(await isOver(sso), false);
+    await tools.endAdminSessions();
+    assert.equal(await isOver(sso), true);
     assert.equal(await settings.get('authData'), null, 'none is made up, which would lock an open instance');
+    await settings.clear('adminSessionVersion');
 });
 
 test('admin: two-factor authentication is disabled and nothing else', async () => {

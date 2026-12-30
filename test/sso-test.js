@@ -397,20 +397,34 @@ test('retryDiscovery', async t => {
 test('ssoSessionAdmitted', async t => {
     const allowList = sso.parseAllowList('allowed@example.com');
     const allowGroups = sso.parseGroupList('');
+    const both = ['okta', 'oidc'];
 
     await t.test('a local session is admitted', () => {
-        assert.equal(sso.ssoSessionAdmitted({ user: 'admin' }, allowList, allowGroups), true);
-        assert.equal(sso.ssoSessionAdmitted(undefined, allowList, allowGroups), true);
+        assert.equal(sso.ssoSessionAdmitted({ user: 'admin' }, allowList, allowGroups, both), true);
+        assert.equal(sso.ssoSessionAdmitted(undefined, allowList, allowGroups, both), true);
     });
 
     await t.test('an OIDC session is admitted only while the allow-list admits its user', () => {
-        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { id: 'u1', email: 'allowed@example.com' } }, allowList, allowGroups), true);
-        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { id: 'u2', email: 'removed@example.com' } }, allowList, allowGroups), false);
+        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { id: 'u1', email: 'allowed@example.com' } }, allowList, allowGroups, both), true);
+        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { id: 'u2', email: 'removed@example.com' } }, allowList, allowGroups, both), false);
     });
 
     await t.test('an SSO session without a profile id is not admitted', () => {
-        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { email: 'allowed@example.com' } }, allowList, allowGroups), false);
-        assert.equal(sso.ssoSessionAdmitted({ provider: 'okta', profile: {} }, allowList, allowGroups), false);
-        assert.equal(sso.ssoSessionAdmitted({ provider: 'okta', profile: { id: 'o1' } }, allowList, allowGroups), true);
+        assert.equal(sso.ssoSessionAdmitted({ provider: 'oidc', profile: { email: 'allowed@example.com' } }, allowList, allowGroups, both), false);
+        assert.equal(sso.ssoSessionAdmitted({ provider: 'okta', profile: {} }, allowList, allowGroups, both), false);
+        assert.equal(sso.ssoSessionAdmitted({ provider: 'okta', profile: { id: 'o1' } }, allowList, allowGroups, both), true);
+    });
+
+    await t.test('a session of a provider that is no longer configured is not admitted', () => {
+        const none = [sso.parseAllowList(''), sso.parseGroupList('')];
+        const okta = { provider: 'okta', profile: { id: 'o1' } };
+        const oidc = { provider: 'oidc', profile: { id: 'u1', email: 'allowed@example.com' } };
+        assert.equal(sso.ssoSessionAdmitted(okta, ...none, []), false);
+        assert.equal(sso.ssoSessionAdmitted(oidc, ...none, []), false);
+        assert.equal(sso.ssoSessionAdmitted(okta, allowList, allowGroups, ['oidc']), false);
+        assert.equal(sso.ssoSessionAdmitted(oidc, allowList, allowGroups, ['okta']), false);
+        assert.equal(sso.ssoSessionAdmitted(okta, ...none, ['okta']), true);
+        assert.equal(sso.ssoSessionAdmitted(oidc, ...none, ['oidc']), true);
+        assert.equal(sso.ssoSessionAdmitted({ user: 'admin' }, ...none, []), true);
     });
 });

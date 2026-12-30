@@ -167,6 +167,17 @@
                                     Sign out
                                 </a>
                             </li>
+                            {{#if authData.canEndSessions}}
+                            <li>
+                                <form method="post" action="/admin/account/logout-all">
+                                    <input type="hidden" name="crumb" value="{{crumb}}" />
+                                    <button type="submit" class="dropdown-item" title="Ends the session of every user on every device">
+                                        <span class="icon-[tabler--logout-2] size-4"></span>
+                                        Sign out all users
+                                    </button>
+                                </form>
+                            </li>
+                            {{/if}}
                             {{/if}}
                         </ul>
                     </div>

@@ -897,7 +897,7 @@ test('Tools utility tests', async t => {
         assert.strictEqual(tools.isEndedSession(0, {}), false);
         assert.strictEqual(tools.isEndedSession(1, {}), true);
 
-        // No local password at all (an unsecured instance) never ends anything
+        // Nobody signed in to an unsecured instance, so there is nothing to end
         assert.strictEqual(tools.isEndedSession(0, { passwordVersion: 3 }), false);
 
         // A request carrying no cookie has no session to end; the credential checks that follow
@@ -941,6 +941,13 @@ test('Tools utility tests', async t => {
         // never ages out
         assert.strictEqual(tools.isEndedSession(2, { passwordVersion: 2 }, now), true);
         assert.strictEqual(tools.isEndedSession(2, { passwordVersion: 2, issuedAt: 'soon' }, now), true);
+        // a version of 0 is what an instance has whose only way in is single sign-on, and what an old
+        // password record has: these sessions age like any other
+        for (const session of [{ provider: 'okta' }, { provider: 'oidc' }, { user: 'admin' }]) {
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0, issuedAt: now - 29 * day }, now), false);
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0, issuedAt: now - 31 * day }, now), true);
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0 }, now), true);
+        }
         // the stamp is what setAdminSession() writes, so a fresh session passes
         const cookie = { set: [] };
         tools.setAdminSession({ cookieAuth: { set: value => cookie.set.push(value) } }, { user: 'admin', passwordVersion: 2 });

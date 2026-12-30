@@ -330,10 +330,7 @@ const PASSWORD_ALTERNATIVES = {
     },
     'end-sessions': {
         run: admin => admin.endAdminSessions(),
-        done: ({ ended }) =>
-            ended
-                ? 'Every admin session was ended, the password is unchanged'
-                : 'No admin password is set. Without one, sessions from single sign-on can not be ended',
+        done: () => 'Every admin session was ended, the password is unchanged',
         failed: 'Failed to end the admin sessions',
         covered: 'ends every session as well'
     }

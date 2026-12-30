@@ -21,6 +21,8 @@ const assert = require('node:assert').strict;
 const { redis } = require('../lib/db');
 const settings = require('../lib/settings');
 const tokens = require('../lib/tokens');
+const iron = require('@hapi/iron');
+const { deriveCookiePassword } = require('../lib/session-default');
 const { startWorker } = require('./helpers/worker-rpc');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 
@@ -52,6 +54,35 @@ test('an API server that just started', async t => {
         const res = await get('/admin');
         assert.equal(res.status, 302);
         assert.match(res.headers.get('location'), /^\/admin\/login/);
+    });
+
+    // The state cookie of the SSO flow goes to anybody who asks, and used to open as a session
+    await t.test('accepts no other sealed cookie as the session', async () => {
+        const login = await get('/admin/login/oidc');
+        const state = login.headers.getSetCookie().find(cookie => cookie.startsWith('bell-'));
+        assert.ok(state, 'the sign-in sets its state cookie');
+        const cookiePassword = await settings.get('cookiePassword');
+        const seal = (data, password = cookiePassword) => iron.seal(data, password, iron.defaults);
+        const session = { provider: 'oidc', sid: 'sid1', profile: { id: 'u1', username: 'ann' }, passwordVersion: 0, issuedAt: Date.now() };
+        const values = {
+            state: state.split(';')[0].split('=').slice(1).join('='),
+            'no provider': await seal({ sid: 'sid1', id: 'x', exp: Date.now() + 60000 }),
+            'local user': await seal({ sid: 'sid1', user: 'admin', passwordVersion: 0, issuedAt: Date.now() }),
+            'provider that is not configured': await seal({ ...session, provider: 'okta' }),
+            expired: await seal({ ...session, issuedAt: Date.now() - 31 * 24 * 3600 * 1000 }),
+            'key of another cookie': await seal(session, deriveCookiePassword(cookiePassword, 'dbsc'))
+        };
+        for (const [name, value] of Object.entries(values)) {
+            assert.equal((await get('/admin/tokens', { cookie: `ee=${value}` })).status, 302, name);
+        }
+        const cookie = `ee=${await seal(session)}`;
+        // the dashboard itself asks the main thread, which this test does not run
+        assert.equal((await get('/admin/tokens', { cookie })).status, 200, 'a session from the provider');
+
+        // ended by its own version, as there is no password to carry one
+        await settings.set('adminSessionVersion', Date.now());
+        assert.equal((await get('/admin/tokens', { cookie })).status, 302);
+        await settings.clear('adminSessionVersion');
     });
 
     await t.test('the login page offers no form that could not work, and says what to do', async () => {
