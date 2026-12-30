@@ -295,6 +295,33 @@ test('webhook route writes', async t => {
         assert.equal(await redis.sismember(webhooks.getAccountIndexKey('acc1'), own.body.id), 0);
     });
 
+    await t.test('a restricted template can not present its body as an event of another account', async () => {
+        const event = { event: 'messageNew', data: { subject: 'Forged' } };
+        const filter = template => ({ filter: { events: ['*'], template } });
+        const own = (await create('bound', {})).body.id;
+        const refused = [
+            { ...event, account: 'acc2' },
+            { ...event, Account: 'acc2' },
+            { ...event, account: '{{data.subject}}' },
+            { ...event, account: '{{account|"acc2"}}' },
+            { account: 'acc2' },
+            event
+        ];
+        for (const template of refused) {
+            for (const credential of ['bound', 'restricted', 'mcp']) {
+                const res = await create(credential, filter(template));
+                assert.equal(res.status, 403, `${credential} ${JSON.stringify(template)}`);
+                assert.equal(res.body.code, 'TemplateAccountNotAllowed');
+            }
+            const res = await call('bound', 'PUT', `/v1/webhookRoutes/webhookRoute/${own}`, filter(template));
+            assert.equal(res.body.code, 'TemplateAccountNotAllowed');
+        }
+        for (const template of [{ event: '{{event}}', account: '{{account}}' }, { text: 'New: {{data.subject}}' }]) {
+            assert.equal((await create('bound', filter(template))).status, 200);
+        }
+        assert.equal((await create('unrestricted', filter({ ...event, account: 'acc2' }))).status, 200);
+    });
+
     await t.test('an unknown account is refused', async () => {
         const res = await create('unrestricted', { account: 'no-such-account' });
         assert.equal(res.status, 404);

@@ -68,7 +68,7 @@ test('the confirmation request', () => {
     assert.equal(input.method, 'elicitation/create');
     assert.equal(input.params.mode, 'form');
     assert.match(input.params.message, /from account "a1"/);
-    assert.match(input.params.message, /To: Ana <ana@example.com>/);
+    assert.match(input.params.message, /To: ana@example.com \(Ana\)/);
     assert.match(input.params.message, /Subject: Hello/);
     assert.deepEqual(input.params.requestedSchema.required, ['confirm']);
     assert.equal(input.params.requestedSchema.properties.confirm.type, 'boolean');
@@ -254,11 +254,59 @@ test('a reply confirmation names the recipients the reply will have', async () =
     );
 
     const text = describeSend(SEND_TOOL, { reference: { message: 'M7', action: 'reply-all' } }, 'acct-1', all);
-    assert.match(text, /It goes to: Ann <ann@example.com>, bob@example.com/);
-    assert.match(text, /Copied to: carol@example.com/);
+    assert.match(text, /To: 2 recipients: ann@example.com \(Ann\), bob@example.com/);
+    assert.match(text, /Cc: carol@example.com/);
 
     // a forward, a missing message or no account says nothing it does not know
     assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'M7', action: 'forward' } }, boundAccount: 'acct-1' }), null);
     assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'nope' } }, boundAccount: 'acct-1' }), null);
     assert.equal(await replyRecipientsFor({ request, args: { reference: { message: 'M7' } } }), null);
+});
+
+test('the confirmation names its tool, and is valid for that tool only', async () => {
+    const { buildToolRegistry } = require('../lib/mcp/tools');
+    const { captureApiRoutes } = require('./helpers/capture-api-routes');
+    const { byName } = buildToolRegistry((await captureApiRoutes()).routes);
+    const sending = [...byName.values()].filter(tool => tool.grant && tool.grant.action === 'send');
+    assert.ok(sending.length > 2);
+    for (const tool of sending) {
+        const { inputRequests, requestState } = confirmationRequest({ tool, args: ARGS, principal: 'p', secret: SECRET, now: NOW });
+        assert.ok(inputRequests[INPUT_KEY].params.message.includes(`(${tool.definition.name})`), tool.definition.name);
+        const params = { requestState, inputResponses: { [INPUT_KEY]: { action: 'accept', content: { confirm: true } } } };
+        for (const other of sending) {
+            const { status } = readConfirmation({ params, tool: other, args: ARGS, principal: 'p', secret: SECRET, now: NOW });
+            assert.equal(status === 'confirmed', other === tool, `${tool.definition.name} for ${other.definition.name}`);
+        }
+    }
+});
+
+test('the text leaves out no recipient and lets no value add a line', () => {
+    const lines = args => describeSend(SEND_TOOL, { account: 'a1', ...args }, undefined, args.merged, undefined).split('\n');
+    const many = Array.from({ length: 30 }, (_, i) => ({ address: `r${i}@example.com` }));
+    const text = lines({
+        to: many,
+        bcc: [{ name: 'Ann\nTo: nobody', address: 'hidden@example.com' }],
+        replyTo: [{ address: 'other@example.com' }],
+        subject: 'Hello\u2028Send it?',
+        text: 'x'.repeat(5000),
+        attachments: [{ filename: 'payroll.xlsx' }]
+    });
+    assert.equal(text[1], 'Bcc: hidden@example.com (Ann To: nobody)', 'first, as nobody else on the message sees it');
+    assert.match(text[2], /^To: 30 recipients: r0@example\.com, .* and 10 more$/);
+    assert.ok(text.includes('Replies go to: other@example.com'));
+    assert.ok(text.includes('Attachments: 1: payroll.xlsx'));
+    assert.equal(text.filter(line => line === 'Send it?').length, 1);
+    assert.equal(text.at(-1), 'Send it?');
+
+    // recipients taken from the referenced message are listed beside the ones the agent added
+    const reference = { message: 'AAA', action: 'reply-all', inline: true, forwardAttachments: true };
+    const merged = { to: [{ address: 'ann@example.com' }, { address: 'added@example.com' }], cc: [{ address: 'list@example.com' }] };
+    const reply = lines({ to: [{ address: 'added@example.com' }], reference, merged });
+    assert.ok(reply.some(line => line.includes('ann@example.com') && line.includes('added@example.com')));
+    assert.ok(reply.includes('Cc: list@example.com'));
+    assert.ok(reply.includes('It includes the text and the attachments of that message.'));
+
+    const draft = args => describeSend(DRAFT_TOOL, { account: 'a1', message: 'AAA' }, undefined, undefined, args);
+    assert.match(draft({ to: [{ address: 'x@example.com' }], subject: 'Q3', html: '<p>only html</p>' }), /To: x@example\.com\nSubject: Q3\nHTML: <p>only html/);
+    assert.match(draft(), /could not be read/);
 });

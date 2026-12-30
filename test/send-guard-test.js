@@ -20,7 +20,7 @@ const deliveryTestRoutes = require('../lib/api-routes/delivery-test-routes');
 const { registerSendGuard, sendsMail } = require('../lib/api-routes/send-guard');
 const { IMPACT } = require('../lib/api-routes/operation-impact');
 const { routeKey } = require('../lib/api-routes/permission-map');
-const { REQUEUE_ROUTES } = require('../lib/send-restrictions');
+const { REQUEUE_ROUTES, CREATE_EVENT_ROUTE, NOTIFYING_ROUTES } = require('../lib/send-restrictions');
 const Boom = require('@hapi/boom');
 const { captureApiRoutes, buildMockArgs } = require('./helpers/capture-api-routes');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -101,10 +101,16 @@ test('the send guard on live requests', async t => {
         options: { auth: { strategy: 'api-token', mode: 'required' } },
         handler: request => (request.params.queueId === 'missing' ? Boom.notFound('no such entry') : { requeued: true })
     });
+    // and for the calendar writes that can email people
+    for (const key of [CREATE_EVENT_ROUTE, ...NOTIFYING_ROUTES]) {
+        const [method, path] = key.split(' ');
+        server.route({ method, path, options: { auth: { strategy: 'api-token', mode: 'required' } }, handler: () => ({ id: 'e1' }) });
+    }
     await server.initialize();
 
     const queued = [];
     let failNext = false;
+    let timeoutNext = false;
     const original = Account.prototype.queueMessage;
     Account.prototype.queueMessage = async function (data) {
         if (failNext) {
@@ -112,6 +118,10 @@ test('the send guard on live requests', async t => {
             throw Object.assign(new Error('Referenced message was not found'), { statusCode: 404 });
         }
         queued.push(data);
+        if (timeoutNext) {
+            timeoutNext = false;
+            throw Object.assign(new Error('Request timed out'), { statusCode: 504, code: 'Timeout' });
+        }
         return { queueId: 'q1', messageId: '<x@y>', sendAt: new Date() };
     };
     t.after(() => {
@@ -173,6 +183,37 @@ test('the send guard on live requests', async t => {
         }
     });
 
+    await t.test('calendar changes that can email people are refused to a reply-only token, and counted for a limited one', async () => {
+        const inject = (key, restrictions, payload, id = 't-cal') => {
+            const [method, path] = key.split(' ');
+            const url = path.replace(/\{(\w+)\}/g, 'x');
+            return server.inject({ method, url, payload, headers: { 'x-test-token': JSON.stringify({ id, scopes: ['api'], restrictions }) } });
+        };
+        const attendees = [{ address: 'anyone@example.com' }];
+        const silent = { notify: 'none' };
+        for (const [key, payload] of [[CREATE_EVENT_ROUTE, { title: 'x', attendees, ...silent }], ...[...NOTIFYING_ROUTES].map(route => [route, silent])]) {
+            const res = await inject(key, { replyOnly: true }, payload);
+            assert.equal(res.statusCode, 403, key);
+            assert.equal(res.result.code, 'ReplyOnly', key);
+        }
+        assert.equal((await inject(CREATE_EVENT_ROUTE, { replyOnly: true }, { title: 'mine' })).statusCode, 200, 'an event of its own');
+
+        const limited = { sendRateLimit: { maxMessages: 1, timeWindow: 3600 } };
+        assert.equal((await inject(CREATE_EVENT_ROUTE, limited, { title: 'mine' })).statusCode, 200);
+        assert.equal((await inject(CREATE_EVENT_ROUTE, limited, { title: 'x', attendees })).statusCode, 200);
+        for (const key of [CREATE_EVENT_ROUTE, ...NOTIFYING_ROUTES]) {
+            assert.equal((await inject(key, limited, { attendees })).statusCode, 429, key);
+        }
+        assert.equal((await inject(CREATE_EVENT_ROUTE, undefined, { attendees })).statusCode, 200, 'no restrictions');
+
+        const { routes } = await captureApiRoutes();
+        const registered = new Set(routes.map(route => routeKey(route.method, route.path)));
+        assert.deepEqual(
+            [CREATE_EVENT_ROUTE, ...NOTIFYING_ROUTES].filter(key => !registered.has(key)),
+            []
+        );
+    });
+
     await t.test('a reply-only token can not store a message it could then reply to', async () => {
         const stored = await send({ replyOnly: true }, '/v1/account/acct/message', {});
         assert.equal(stored.statusCode, 403);
@@ -209,6 +250,15 @@ test('the send guard on live requests', async t => {
         assert.equal((await inject()).statusCode, 404);
         assert.equal((await inject()).statusCode, 200);
         assert.equal((await inject()).statusCode, 429);
+    });
+
+    await t.test('a submission that timed out stays counted, its message may be queued', async () => {
+        const artifacts = { id: crypto.randomBytes(8).toString('hex'), restrictions: { sendRateLimit: { maxMessages: 1, timeWindow: 3600 } } };
+        const inject = () => server.inject({ method: 'POST', url: '/v1/account/acct/submit', payload: REPLY, headers: tokenHeader(artifacts) });
+        timeoutNext = true;
+        assert.equal((await inject()).statusCode, 504);
+        assert.equal((await inject()).statusCode, 429);
+        assert.equal(queued.length, 1);
     });
 
     await t.test('a token without send restrictions is untouched', async () => {

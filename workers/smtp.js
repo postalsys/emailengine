@@ -17,6 +17,7 @@ initSentry('smtp');
 
 const { SMTPServer } = require('smtp-server');
 const util = require('util');
+const { queueingOutcomeUnknown, isPermanentRefusal } = require('../lib/send-restrictions');
 const { collectMessage } = require('../lib/smtp-message-processor');
 const settings = require('../lib/settings');
 
@@ -184,7 +185,14 @@ async function init() {
                         idempotencyKey: messageMeta.idempotencyKey
                     });
                 } catch (err) {
-                    await releaseQuota().catch(() => false);
+                    if (!queueingOutcomeUnknown(err)) {
+                        await releaseQuota().catch(() => false);
+                    }
+                    // refused for what the message asks for (an unknown gateway, say): a temporary reply
+                    // would have the client send the same message again and again
+                    if (!err.responseCode && isPermanentRefusal(err)) {
+                        err.responseCode = 554;
+                    }
                     throw err;
                 }
 

@@ -3244,6 +3244,11 @@ async function commandAccountOperation(worker, message) {
         transferList.push(message.raw);
     }
 
+    // X-EE-Timeout can only raise the timeout, as in lib/worker-rpc.js
+    if (message.timeout) {
+        message.timeout = Math.max(message.timeout, EENGINE_TIMEOUT || 0);
+    }
+
     return await call(assignedWorker, message, transferList);
 }
 

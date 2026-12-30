@@ -9700,7 +9700,7 @@
           },
           "name": {
             "type": "string",
-            "description": "Webhook route name. Null when the route no longer exists",
+            "description": "Webhook route name. Null when the route no longer exists or the token may not read it",
             "example": "Send to Slack",
             "nullable": true
           }
@@ -16578,7 +16578,7 @@
           },
           "replyOnly": {
             "type": "boolean",
-            "description": "Only allow replies to stored messages: every submission has to reference a message with `reference.action` set to reply or reply-all, and may not set its own recipients, custom headers, attachments, template, raw message or mail merge. Stored drafts and delivery tests can not be sent, messages can not be stored, and the token can not log in to the SMTP server or the IMAP proxy",
+            "description": "Only allow replies to stored messages: every submission has to reference a message with `reference.action` set to reply or reply-all, and may not set its own recipients, custom headers, attachments, template, raw message or mail merge. Stored drafts and delivery tests can not be sent, messages can not be stored, calendar changes that email people are refused, and the token can not log in to the SMTP server or the IMAP proxy",
             "example": false
           }
         }

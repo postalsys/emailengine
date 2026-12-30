@@ -38,6 +38,8 @@ const MAY_EXIT = new Set(
         'helpers/pim-switch-off-probe.js',
         // a child process of test/helpers/default-build.js, likewise
         'helpers/default-build-probe.js',
+        // a child process of test/icalendar-limits-test.js, likewise
+        'helpers/hostile-calendars.js',
         'test-runner-exit-test.js'
     ].map(file => pathlib.join(TEST_DIR, file))
 );
