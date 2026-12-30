@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.101.0](https://github.com/postalsys/emailengine/compare/v2.100.2...v2.101.0) (2026-12-30)
+
+
+### Features
+
+* set up a new server in the console, and see who has access and what fills Redis ([7c2e253](https://github.com/postalsys/emailengine/commit/7c2e25389a62e91c6abaefa4b573d1f3250cf42c))
+
+
+### Bug Fixes
+
+* set an admin password when the install script sets up a new server ([91cab5a](https://github.com/postalsys/emailengine/commit/91cab5a80ccf1cc50356799a26bd8a3bd6f71cec))
+
 ## [2.100.2](https://github.com/postalsys/emailengine/compare/v2.100.1...v2.100.2) (2026-12-30)
 
 
