@@ -25,6 +25,14 @@ try {
 require('../lib/load-env').enterAppDirectory(require('path').join(__dirname, '..'));
 
 const packageData = require('../package.json');
+
+// Installers run this as root in any directory: answered before a configuration file is loaded, since a
+// packaged binary can not enter its application directory and stays in the one it was started in
+if (process.argv.length === 3 && ['-v', '--version', 'version'].includes(process.argv[2])) {
+    console.log(`EmailEngine v${packageData.version} (${packageData.license})`);
+    process.exit(0);
+}
+
 const fs = require('fs');
 const pathlib = require('path');
 const settings = require('../lib/settings');
@@ -330,10 +338,7 @@ const PASSWORD_ALTERNATIVES = {
     },
     'end-sessions': {
         run: admin => admin.endAdminSessions(),
-        done: ({ ended }) =>
-            ended
-                ? 'Every admin session was ended, the password is unchanged'
-                : 'No admin password is set. Without one, sessions from single sign-on can not be ended',
+        done: () => 'Every admin session was ended, the password is unchanged',
         failed: 'Failed to end the admin sessions',
         covered: 'ends every session as well'
     }
@@ -766,7 +771,7 @@ function runCheckBounce() {
 
     checkBounce({ file: emlPath })
         .then(result => {
-            process.stdout.write(JSON.stringify(result, null, 2));
+            process.stdout.write(require('../lib/cli/output').toJson(result));
             process.stdout.write('\n');
             return process.exit(0);
         })

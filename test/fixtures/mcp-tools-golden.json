@@ -7572,7 +7572,7 @@
     {
         "name": "set_webhook_target",
         "title": "Set the global webhook target",
-        "description": "Set the URL that receives the webhook events of every account, message text included. Always confirm the exact URL with the user first. Only https hosts an administrator allowed are accepted, and not while custom webhook headers are set. The current target can not be read. Follow with test_webhook_target.",
+        "description": "Set the URL that gets the webhook events of every account, message text, calendar events, contacts and tasks included. Confirm the URL with the user first. Only https hosts an administrator allowed, and not while custom webhook headers are set. The target can not be read. Follow with test_webhook_target.",
         "inputSchema": {
             "type": "object",
             "properties": {

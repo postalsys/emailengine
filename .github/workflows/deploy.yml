@@ -53,39 +53,41 @@ jobs:
               with:
                   node-version: 24
 
+            # Before the SSH key is there, and without lifecycle scripts: nothing from npm runs next to it
+            - name: Build the archive
+              env:
+                  NODE_ENV: production
+              run: |
+                  echo $GITHUB_SHA > commit.txt
+                  EE_COMMIT_HASH=$GITHUB_SHA ./update-info.sh
+                  npm install --omit=dev --ignore-scripts
+                  tar czf /tmp/emailengine.tar.gz --exclude .git .
+
             - name: Install SSH key
               uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3 # v2.8.1
               with:
                   key: ${{ secrets.SSH_KEY }}
-                  known_hosts: ${{ secrets.KNOWN_HOSTS }}
+                  # The host key of the server the archive goes to, the only one these steps accept. After the
+                  # server got a new key: ssh-keyscan -t ed25519 dev.emailengine.app
+                  known_hosts: dev.emailengine.app ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMQlC6jmQ1qptZc9bcoFa9BYHXvtnpoUL2SnVIjUJ5rF
 
             - name: Deploy to server
-              env:
-                  TARGET_HOST_02: dev.emailengine.app
-                  NODE_ENV: production
-                  SERVICE_NAME: emailengine
               id: deploy
               run: |
-                  echo $GITHUB_SHA > commit.txt
-                  EE_COMMIT_HASH=$GITHUB_SHA ./update-info.sh
-                  npm install --omit=dev
-                  tar czf /tmp/${SERVICE_NAME}.tar.gz --exclude .git .
-                  scp -o "UserKnownHostsFile=/dev/null" -o "StrictHostKeyChecking=no" /tmp/${SERVICE_NAME}.tar.gz deploy@${TARGET_HOST_02}:
-                  ssh -o "UserKnownHostsFile=/dev/null" -o "StrictHostKeyChecking=no" deploy@$TARGET_HOST_02 "/opt/deploy.sh ${SERVICE_NAME}"
+                  scp /tmp/emailengine.tar.gz "deploy@$TARGET_HOST:$SERVICE_NAME.tar.gz"
+                  ssh "deploy@$TARGET_HOST" "/opt/deploy.sh $SERVICE_NAME"
+              env:
+                  TARGET_HOST: dev.emailengine.app
+                  SERVICE_NAME: emailengine
 
             - name: Deploy to demo server
-              env:
-                  TARGET_HOST_02: dev.emailengine.app
-                  NODE_ENV: production
-                  SERVICE_NAME: emailengine-demo
               id: deploy-demo
               run: |
-                  echo $GITHUB_SHA > commit.txt
-                  EE_COMMIT_HASH=$GITHUB_SHA ./update-info.sh
-                  npm install --omit=dev
-                  tar czf /tmp/${SERVICE_NAME}.tar.gz --exclude .git .
-                  scp -o "UserKnownHostsFile=/dev/null" -o "StrictHostKeyChecking=no" /tmp/${SERVICE_NAME}.tar.gz deploy@${TARGET_HOST_02}:
-                  ssh -o "UserKnownHostsFile=/dev/null" -o "StrictHostKeyChecking=no" deploy@$TARGET_HOST_02 "/opt/deploy.sh ${SERVICE_NAME}"
+                  scp /tmp/emailengine.tar.gz "deploy@$TARGET_HOST:$SERVICE_NAME.tar.gz"
+                  ssh "deploy@$TARGET_HOST" "/opt/deploy.sh $SERVICE_NAME"
+              env:
+                  TARGET_HOST: dev.emailengine.app
+                  SERVICE_NAME: emailengine-demo
 
     docker:
         name: Build Docker Image (${{ matrix.arch }})

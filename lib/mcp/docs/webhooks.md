@@ -158,7 +158,7 @@ Custom headers: a custom route sends only its own headers. The global headers go
 
 ### Moving the global target
 
-`set_webhook_target` takes `targetUrl`. Always confirm the exact URL with the user first: it receives the events of every account, message text included, events already queued too. For a restricted token, which includes every MCP token:
+`set_webhook_target` takes `targetUrl`. Always confirm the exact URL with the user first: it receives the events of every account, message text, calendar events, contacts and tasks included, events already queued too. For a restricted token, which includes every MCP token:
 
 - only https hosts on the operator's `webhookRouteTargetHosts` list are accepted (`TargetHostNotAllowed`), and never this instance (`SelfTarget`)
 - it is refused while global custom headers are set (`CustomHeadersSet`), since they would be sent to the new receiver. A person then changes the target at `/admin/config/webhooks`

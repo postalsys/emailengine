@@ -465,6 +465,36 @@ test('certificate provisioning', async t => {
         assert.equal(await provision.resolvePreflightProbe('ee-preflight-nothexatall'), false);
     });
 
+    await t.test('a preflight redirect to a blocked address is not followed', async () => {
+        const http = require('node:http');
+        const asked = [];
+        const blocked = http.createServer((req, res) => {
+            asked.push(req.url);
+            res.end('internal');
+        });
+        await new Promise(resolve => blocked.listen(0, '127.0.0.1', resolve));
+        const { port } = blocked.address();
+        try {
+            const result = await provision.runPreflight({
+                hostname: 'mail.example.com',
+                logger,
+                fetch: async (url, options) =>
+                    url.includes('/.well-known/')
+                        ? new Response(null, { status: 302, headers: { location: `http://127.0.0.1:${port}/secret` } })
+                        : fetch(url, options),
+                validateTarget: async url => {
+                    if (new URL(url).hostname === '127.0.0.1') {
+                        throw Object.assign(new Error('refused'), { code: 'EEGRESSBLOCKED' });
+                    }
+                }
+            });
+            assert.equal(result.success, false);
+            assert.deepEqual(asked, []);
+        } finally {
+            blocked.close();
+        }
+    });
+
     await t.test('a declined request records why, rather than leaving it queued forever', async () => {
         // The reconciler answers a mode of "self-signed" by doing nothing. A request that only
         // wrote "queued" and handed off to it left the badge reading "Requesting" with nothing on

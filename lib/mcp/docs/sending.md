@@ -75,7 +75,7 @@ A token can be limited to replies (the operator's "Reply-only" option). Then eve
 - set `reference.message` to a stored message and `reference.action` to `reply` or `reply-all`;
 - leave out `to`, `cc`, `bcc`, `replyTo`, `envelope`, `headers` (any custom header), `attachments`, `mailMerge`, `template` and `raw`, and not use `reference.forwardAttachments`, `reference.ignoreMissing` or `action: "forward"`.
 
-The recipients and threading come from the referenced message. `subject`, `text`, `html`, `from`, `reference.inline` and `sendAt` are allowed. `send_draft`, `create_delivery_test` and `create_draft` are refused (a stored message could name the recipients of a reply to it), and the token can not log in to the SMTP server or the IMAP proxy. A refused field answers 403 with `code: "ReplyOnly"` and `field` naming it: drop that field and send again.
+The recipients and threading come from the referenced message. `subject`, `text`, `html`, `from`, `reference.inline` and `sendAt` are allowed. `send_draft`, `create_delivery_test` and `create_draft` are refused (a stored message could name the recipients of a reply to it), so are calendar changes that can email people (creating an event with attendees, and importing, changing, deleting or answering one), and the token can not log in to the SMTP server or the IMAP proxy. A refused field answers 403 with `code: "ReplyOnly"` and `field` naming it: drop that field and send again.
 
 ```json
 { "account": "user123", "reference": { "message": "AAAAAQAACnA", "action": "reply", "inline": true },
@@ -84,7 +84,7 @@ The recipients and threading come from the referenced message. `subject`, `text`
 
 ## Send limits
 
-A token can carry a send limit, for example 20 messages per hour, counted per message (a mail merge counts every recipient, a dry run counts nothing). Over the limit the send answers 429 with `code: "SendRateLimited"`, `ttl` (seconds) and a `Retry-After` header; nothing was queued. Tell the user, and wait `ttl` seconds before sending again. A send that fails for another reason does not use up the limit.
+A token can carry a send limit, for example 20 messages per hour, counted per message (a mail merge counts every recipient, a dry run counts nothing). Over the limit the send answers 429 with `code: "SendRateLimited"`, `ttl` (seconds) and a `Retry-After` header; nothing was queued. Tell the user, and wait `ttl` seconds before sending again. A calendar change that can email people counts as one message. A send that fails for another reason does not use up the limit, except one that timed out: it may still be queued.
 
 ## Drafts: review before sending
 

@@ -312,3 +312,52 @@ test('MCP OAuth client registration lifetime', async t => {
         assert.equal(await redis.zscore(key, 'lapsed-0'), null);
     });
 });
+
+// One IPv6 customer holds a whole /64, so counting single addresses let one client fill the shared
+// set of pending registrations
+test('the registration limit counts an IPv6 /64 as one client', async () => {
+    const Hapi = require('@hapi/hapi');
+    const settings = require('../lib/settings');
+    const { REDIS_PREFIX } = require('../lib/consts');
+    // answered in this process only: other files of the tier read the same stored settings
+    const flow = { mcpEnabled: true, mcpOAuthEnabled: true, serviceUrl: 'https://ee-registration-limit.example.com' };
+    const { get, getMulti } = settings;
+    settings.get = async key => (key in flow ? flow[key] : get.call(settings, key));
+    settings.getMulti = async (...keys) => Object.assign(await getMulti.apply(settings, keys), flow);
+    const server = Hapi.server();
+    let ip;
+    server.ext('onRequest', (request, h) => {
+        request.app.ip = ip;
+        return h.continue;
+    });
+    await require('../lib/api-routes/mcp-oauth-routes')({ server });
+    const register = async address => {
+        ip = address;
+        const payload = { redirect_uris: ['https://claude.ai/cb'], client_name: 'Limit' };
+        const res = await server.inject({ method: 'POST', url: '/mcp/oauth/register', payload });
+        if (res.statusCode === 201) {
+            registered.push(JSON.parse(res.payload).client_id);
+        }
+        return res.statusCode;
+    };
+    const registered = [];
+    try {
+        for (let i = 1; i <= 20; i++) {
+            assert.equal(await register(`2001:db8:77:1::${i.toString(16)}`), 201);
+        }
+        assert.equal(await register('2001:db8:77:1:ffff::1'), 429);
+        assert.equal(await register('2001:db8:77:2::1'), 201);
+    } finally {
+        for (const key of await redis.keys(`${REDIS_PREFIX}*`)) {
+            if (registered.some(id => key.includes(id)) || (key.includes('mcp:oauth:') && key.includes('2001:db8:77'))) {
+                await redis.del(key);
+            }
+        }
+        for (const key of await redis.keys(`${REDIS_PREFIX}*pending*`)) {
+            if ((await redis.type(key)) === 'zset') {
+                await redis.zrem(key, ...registered);
+            }
+        }
+        Object.assign(settings, { get, getMulti });
+    }
+});

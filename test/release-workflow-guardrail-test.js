@@ -10,7 +10,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert').strict;
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
@@ -83,5 +85,88 @@ test('release signing workflow', async t => {
         for (const match of workflow.matchAll(/uses: (\S+)/g)) {
             assert.match(match[1], /@[0-9a-f]{40}$/, match[1]);
         }
+    });
+
+    await t.test('a job that takes files from another one checks their digests before it uses them', () => {
+        for (const name of names.filter(entry => /download-artifact/.test(jobs[entry]))) {
+            const [, afterDownload] = jobs[name].split(/uses: actions\/download-artifact(?![\s\S]*uses: actions\/download-artifact)/);
+            const check = afterDownload.search(/digests\.sh check|diff - <\(sort <<<"\$DIGESTS"\)/);
+            assert.ok(check > 0, name);
+            const use = afterDownload.search(/release\/(?!digests)[\w-]+\.sh|gh release|pwsh/);
+            assert.ok(use > check, `${name} uses the files before the check`);
+        }
+        for (const name of names.filter(entry => /upload-artifact/.test(jobs[entry]))) {
+            assert.match(jobs[name], /digests\.sh record/, name);
+        }
+    });
+
+    await t.test('the hashes job checks the directories it signs from, and not what other jobs of the run left', () => {
+        assert.match(jobs.hashes, /digests\.sh check artifacts\/source artifacts\/unsigned-\* artifacts\/signed-\*$/m);
+    });
+
+    await t.test('the bundler and everything under it comes from the lockfile', () => {
+        const directory = path.join(ROOT, '.github', 'release', 'pkg');
+        const { dependencies } = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
+        const { packages } = JSON.parse(fs.readFileSync(path.join(directory, 'package-lock.json'), 'utf8'));
+        assert.match(dependencies['@yao-pkg/pkg'], /^\d+\.\d+\.\d+$/);
+        assert.equal(packages['node_modules/@yao-pkg/pkg'].version, dependencies['@yao-pkg/pkg']);
+        for (const [name, entry] of Object.entries(packages).filter(([key]) => key)) {
+            assert.match(entry.integrity || '', /^sha512-/, name);
+            assert.match(entry.resolved, /^https:\/\/registry\.npmjs\.org\//, name);
+        }
+        for (const file of ['.github/release/build-binary.sh', '.github/workflows/test.yml', '.github/workflows/binaries.yml']) {
+            assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /npm (install|i) (-g|--global)/, file);
+        }
+    });
+
+    await t.test('the release image is built without a cache other workflows can write', () => {
+        assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yaml'), 'utf8'), /cache-(from|to):/);
+    });
+
+    await t.test('the deploy job checks the host key, and runs npm before the SSH key is there', () => {
+        const deploy = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8');
+        assert.doesNotMatch(deploy, /StrictHostKeyChecking|UserKnownHostsFile/);
+        assert.match(deploy, /npm install --omit=dev --ignore-scripts/);
+        assert.ok(deploy.lastIndexOf('npm install') < deploy.indexOf('secrets.SSH_KEY'));
+    });
+});
+
+const hasBash = process.platform !== 'win32' && spawnSync('bash', ['-c', 'true']).status === 0;
+
+test('digests.sh', { skip: !hasBash && 'bash is not available' }, async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ee-digests-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(dir, 'out', 'nested'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'out', 'app one.tar.gz'), 'a');
+    fs.writeFileSync(path.join(dir, 'out', 'nested', 'version.txt'), 'b');
+    const outputFile = path.join(dir, 'output');
+    const run = (args, env) =>
+        spawnSync('bash', [path.join(ROOT, '.github', 'release', 'digests.sh'), ...args], {
+            cwd: dir,
+            encoding: 'utf8',
+            env: { PATH: process.env.PATH, GITHUB_OUTPUT: outputFile, ...env }
+        });
+
+    const recorded = run(['record', 'linux-x64', 'out']);
+    assert.equal(recorded.status, 0, recorded.stderr);
+    const DIGESTS = recorded.stdout;
+    assert.equal(fs.readFileSync(outputFile, 'utf8'), `linux-x64<<DIGESTS_END\n${DIGESTS}DIGESTS_END\n`);
+
+    await t.test('the recorded files pass, among others', () => {
+        const checked = run(['check', 'out'], { DIGESTS: `\n${'0'.repeat(64)}  other\n${DIGESTS}\n` });
+        assert.equal(checked.status, 0, checked.stdout);
+    });
+
+    await t.test('a missing list, an empty directory, a changed and an added file do not', () => {
+        assert.notEqual(run(['check', 'out']).status, 0);
+        fs.mkdirSync(path.join(dir, 'empty'));
+        assert.notEqual(run(['check', 'empty'], { DIGESTS }).status, 0);
+        fs.writeFileSync(path.join(dir, 'out', 'extra'), 'a');
+        const added = run(['check', 'out'], { DIGESTS });
+        assert.notEqual(added.status, 0);
+        assert.match(added.stdout, /extra/);
+        fs.rmSync(path.join(dir, 'out', 'extra'));
+        fs.writeFileSync(path.join(dir, 'out', 'app one.tar.gz'), 'changed');
+        assert.notEqual(run(['check', 'out'], { DIGESTS }).status, 0);
     });
 });

@@ -82,6 +82,7 @@ try {
 const { accountDataKey } = require('./lib/redis-keys');
 const { resolveMetricKeys, statBuckets } = require('./lib/worker-metrics');
 const { importPreparedPassword } = require('./lib/prepared-password');
+const { parseSwitch } = require('./lib/get-boolean');
 
 const os = require('os');
 
@@ -331,7 +332,15 @@ const HAS_API_PROXY_SET = hasEnvValue('EENGINE_API_PROXY') || typeof config.api.
 const API_PROXY = hasEnvValue('EENGINE_API_PROXY') ? getBoolean(readEnvValue('EENGINE_API_PROXY')) : getBoolean(config.api.proxy);
 
 // API authentication requirement configuration (default: true)
-const REQUIRE_API_AUTH = hasEnvValue('EENGINE_REQUIRE_API_AUTH') ? getBoolean(readEnvValue('EENGINE_REQUIRE_API_AUTH')) : null;
+// Only an explicit "no" may switch authentication off: blank counts as unset, anything else keeps it on
+const requireApiAuth = parseSwitch(readEnvValue('EENGINE_REQUIRE_API_AUTH'));
+const REQUIRE_API_AUTH = requireApiAuth === undefined ? true : requireApiAuth;
+if (requireApiAuth === undefined) {
+    logger.error({ msg: 'EENGINE_REQUIRE_API_AUTH has to be true or false. API authentication stays required' });
+}
+if (parseSwitch(readEnvValue('EENGINE_HTTP_PROXY_ENABLED')) === undefined) {
+    logger.error({ msg: 'EENGINE_HTTP_PROXY_ENABLED has to be true or false. The value is ignored, the settings decide' });
+}
 
 // Opt-out for the license-validation feature beacon (telemetry rides on the existing license call)
 const BEACON_DISABLED = hasEnvValue('EENGINE_BEACON_DISABLED') ? getBoolean(readEnvValue('EENGINE_BEACON_DISABLED')) : false;
@@ -3244,6 +3253,11 @@ async function commandAccountOperation(worker, message) {
         transferList.push(message.raw);
     }
 
+    // X-EE-Timeout can only raise the timeout, as in lib/worker-rpc.js
+    if (message.timeout) {
+        message.timeout = Math.max(message.timeout, EENGINE_TIMEOUT || 0);
+    }
+
     return await call(assignedWorker, message, transferList);
 }
 
@@ -3895,7 +3909,8 @@ const seedDefaultSettings = async () => {
 };
 
 /**
- * Imports EENGINE_PREPARED_TOKEN and EENGINE_PREPARED_PASSWORD. A failure is logged, not fatal
+ * Imports EENGINE_PREPARED_TOKEN and EENGINE_PREPARED_PASSWORD. A token that could not be imported is
+ * logged. A password that could not is fatal: with none stored the admin interface would open to everybody
  * @returns {Promise<void>}
  */
 const importPreparedCredentials = async () => {
@@ -3918,7 +3933,8 @@ const importPreparedCredentials = async () => {
         try {
             await importPreparedPassword(preparedPassword, { settings, passkeys: require('./lib/passkeys'), logger });
         } catch (err) {
-            logger.error({ msg: 'Password import failed', err });
+            logger.fatal({ msg: 'Password import failed', err });
+            throw err;
         }
     }
 };

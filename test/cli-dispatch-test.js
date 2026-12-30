@@ -8,6 +8,8 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const Path = require('path');
 
 const CLI = Path.join(__dirname, '..', 'bin', 'emailengine.js');
@@ -127,4 +129,24 @@ test('tokens issue mints an MCP scope with the explicit grants the UI mints', as
         assert.deepEqual(tokenData.scopes, ['api']);
         assert.equal(tokenData.permissions, undefined);
     });
+});
+
+// install.sh and the upgrade script ask the binary for its version as root, in whatever directory they
+// run. A packaged binary can not enter its application directory, so the configuration of the directory
+// it was started in, executable default.js included, used to load first
+test('a version request loads no configuration from the working directory', t => {
+    const dir = fs.mkdtempSync(Path.join(os.tmpdir(), 'ee-version-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const marker = Path.join(dir, 'marker');
+    fs.mkdirSync(Path.join(dir, 'config'));
+    fs.writeFileSync(Path.join(dir, 'config', 'default.js'), `require('fs').writeFileSync(${JSON.stringify(marker)}, ''); module.exports = {};`);
+    const preload = Path.join(dir, 'preload.js');
+    fs.writeFileSync(preload, `process.chdir = () => { throw new Error('ENOENT'); };`);
+
+    for (const arg of ['-v', '--version', 'version']) {
+        const result = spawnSync(process.execPath, ['--require', preload, CLI, arg], { cwd: dir, encoding: 'utf8', timeout: 20000 });
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /^EmailEngine v\d+\.\d+\.\d+/);
+        assert.equal(fs.existsSync(marker), false, arg);
+    }
 });

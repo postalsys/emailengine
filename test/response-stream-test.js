@@ -319,6 +319,32 @@ test('an open change stream is closed once its credential is refused', async () 
     }
 });
 
+// Before the first admin password /admin asks for no login, so the stream has no strategy to ask again
+test('a change stream opened without a login closes once its route asks for one', async () => {
+    const Hapi = require('@hapi/hapi');
+    const Boom = require('@hapi/boom');
+    const { openChangeStream, recheckChangeStreams } = require('../lib/response-stream');
+    const { requireSession } = require('../lib/session-default');
+    const server = Hapi.server({ port: 0, host: '127.0.0.1' });
+    server.auth.scheme('login', () => ({ authenticate: (request, h) => h.unauthenticated(Boom.unauthorized('login')) }));
+    server.auth.strategy('session', 'login');
+    server.route({ method: 'GET', path: '/admin/changes', handler: openChangeStream });
+    await server.start();
+    try {
+        const res = await fetch(`${server.info.uri}/admin/changes`);
+        assert.ok(await waitUntil(hasRecheckable));
+        await recheckChangeStreams();
+        assert.ok(hasRecheckable(), 'open while the route asks for no login');
+
+        assert.equal(requireSession(server), true);
+        await res.text();
+        assert.ok(!hasRecheckable(), 'closed as soon as the login is required');
+        assert.equal(requireSession(server), false, 'hapi refuses a second default');
+    } finally {
+        await server.stop({ timeout: 100 });
+    }
+});
+
 // The admin session strategy answers a refused session with a redirect to the login page, which
 // auth.test() throws as a response object rather than as a Boom error, so an ended session's
 // /admin/changes stream was kept as if the re-check had hit a fault

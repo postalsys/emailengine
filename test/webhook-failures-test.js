@@ -16,6 +16,7 @@ const { Worker } = require('bullmq');
 
 const { redis, notifyQueue, queueConf } = require('../lib/db');
 const webhookFailures = require('../lib/webhook-failures');
+const { CREATED_KEY } = require('../lib/account-cap');
 const webhookDeliveryRoutes = require('../lib/api-routes/webhook-delivery-routes');
 const { routeAdmitsBoundToken } = require('../lib/api-routes/account-binding');
 const { routeGrant, GROUP } = require('../lib/api-routes/permission-map');
@@ -220,5 +221,36 @@ test('failed webhook deliveries', async t => {
         assert.equal(res.statusCode, 200);
         assert.deepEqual(res.result, { deleted: true, id: 'wf-b-1' });
         assert.equal(await notifyQueue.getJob('wf-b-1'), undefined);
+    });
+
+    // The id can be registered again, and the queue still holds what the earlier account left
+    await t.test('an account registered again does not see or resend the deliveries of the earlier one', async () => {
+        // the retried one is first in line
+        await notifyQueue.remove('wf-a-1');
+        await failDelivery('wf-c-old', 'webhook-failures-c');
+        await redis.zadd(CREATED_KEY, Date.now() + 1, 'webhook-failures-c');
+        try {
+            await new Promise(resolve => setTimeout(resolve, 10));
+            await failDelivery('wf-c-new', 'webhook-failures-c');
+            const listed = await server.inject({ method: 'GET', url: '/v1/account/webhook-failures-c/webhooks/failed' });
+            assert.deepEqual(
+                listed.result.deliveries.map(entry => entry.id),
+                ['wf-c-new']
+            );
+            assert.equal(listed.result.total, 1);
+            for (const [method, url] of [
+                ['POST', '/v1/account/webhook-failures-c/webhooks/failed/wf-c-old/retry'],
+                ['DELETE', '/v1/account/webhook-failures-c/webhooks/failed/wf-c-old']
+            ]) {
+                assert.equal((await server.inject({ method, url })).statusCode, 404, `${method} ${url}`);
+            }
+            const all = await server.inject({ method: 'GET', url: '/v1/webhooks/failed' });
+            assert.ok(
+                all.result.deliveries.some(entry => entry.id === 'wf-c-old'),
+                'the operator still sees it'
+            );
+        } finally {
+            await redis.zrem(CREATED_KEY, 'webhook-failures-c');
+        }
     });
 });

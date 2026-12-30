@@ -12,6 +12,7 @@ const { redis } = require('./lib/db');
 const config = require('@zone-eu/wild-config');
 const getSecret = require('./lib/get-secret');
 const { reencryptAll } = require('./lib/console/encryption');
+const { oneLine } = require('./lib/cli/output');
 
 const DECRYPT_PASSWORDS = [].concat(config.decrypt || []);
 
@@ -68,7 +69,8 @@ const REPORTS = {
 function report(event) {
     const print = REPORTS[event.kind][event.type];
     if (print) {
-        print(event);
+        // an account can have been registered under any id, control characters of a terminal included
+        print({ ...event, id: oneLine(event.id) });
     }
 }
 
@@ -86,14 +88,16 @@ async function main() {
         console.error('   Leave empty to remove encryption.');
         console.error(' --decrypt is the old secret value. Not needed if current passwords are not encrypted.');
         console.error('   You can set this value multiple times if accounts are encrypted with different secrets.');
-        return;
+        return 0;
     }
 
-    await reencryptAll({ redis, decryptSecrets: DECRYPT_PASSWORDS, encryptSecret, onEvent: report });
+    const { failureCount } = await reencryptAll({ redis, decryptSecrets: DECRYPT_PASSWORDS, encryptSecret, onEvent: report });
+    return failureCount;
 }
 
 main()
-    .then(() => process.exit(0))
+    // a script that goes on to delete the old secret has to learn that some values still need it
+    .then(failures => process.exit(failures ? 1 : 0))
     .catch(err => {
         console.error(err);
         process.exit(1);

@@ -322,7 +322,8 @@ test('API tests', async t => {
         assert.strictEqual(message.subject, 'Test message 🤣');
         assert.strictEqual(message.messageSpecialUse, '\\Inbox');
         assert.strictEqual(message.text.plain, 'Hello world! 🙃');
-        assert.strictEqual(message.text.html, '<div style="overflow: auto; contain: paint;"><div><b>Hello world! 🙃</b></div></div>');
+        // the wrapper of @postalsys/email-text-tools, which from 3.2.7 on holds the message in a section
+        assert.match(message.text.html, /^<div style="overflow: auto; contain: paint;">(<section>)?<div><b>Hello world! 🙃<\/b><\/div>(<\/section>)?<\/div>$/);
         assert.strictEqual(message.text.webSafe, true);
     });
 

@@ -20,6 +20,8 @@ const msgpack = require('../lib/msgpack');
 const { outboxKey } = require('../lib/outbox');
 const { getSharedLock } = require('../lib/lock-run');
 const { sendQueuedOnce, sentKey } = require('../lib/submit-lock');
+const crypto = require('node:crypto');
+const { submitPenaltyKey, penaliseSlowSubmit, SUBMIT_PENALTY_MS } = require('../lib/submit-penalty');
 const { createSubmitProcessor, completeSubmission } = require('../lib/submit-processor');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const { createMockLogger } = require('./helpers/mock-logger');
@@ -223,5 +225,56 @@ test('a message of a paused account waits without spending an attempt', async ()
     } finally {
         await redis.hdel(HOLD_KEY, ACCOUNT);
         await queue.remove(queueId).catch(() => false);
+    }
+});
+
+test('an account that holds the queue for long waits with its next message, whatever its server answered', async t => {
+    const key = submitPenaltyKey(ACCOUNT);
+    t.after(() => redis.del(key));
+    for (const [held, expected] of [
+        [29 * 1000, 0],
+        [30 * 1000, 60 * 1000],
+        [24 * 3600 * 1000, SUBMIT_PENALTY_MS]
+    ]) {
+        await redis.del(key);
+        await penaliseSlowSubmit(redis, ACCOUNT, held);
+        const left = Math.max(await redis.pttl(key), 0);
+        assert.ok(left <= expected && left >= expected - 2000, `${held} ms held: ${left}`);
+    }
+    // the penalty of an expired deadline is not shortened
+    await penaliseSlowSubmit(redis, ACCOUNT, 40 * 1000);
+    assert.ok((await redis.pttl(key)) > SUBMIT_PENALTY_MS - 5000);
+
+    const now = Date.now;
+    for (const [name, outcome] of [
+        ['a slow success', async () => ({ response: '250 ok' })],
+        ['a slow refusal', async () => Promise.reject(Object.assign(new Error('451 later'), { responseCode: 451 }))]
+    ]) {
+        await t.test(name, async () => {
+            await redis.del(key);
+            const slow = createSubmitProcessor({
+                redis,
+                logger: silent,
+                submitQueue: queue,
+                getAccount: async () => ({
+                    submitMessage: async () => {
+                        Date.now = () => now() + 60 * 1000;
+                        return outcome();
+                    }
+                })
+            });
+            const queueId = `slow-${crypto.randomBytes(6).toString('hex')}`;
+            await queueMessage(queueId);
+            const token = `token-${queueId}`;
+            const job = await worker.getNextJob(token, { block: false });
+            try {
+                await slow(job, token).catch(() => false);
+            } finally {
+                Date.now = now;
+            }
+            assert.ok((await redis.pttl(key)) > 100 * 1000);
+            await job.moveToFailed(new Error('done'), token, false).catch(() => false);
+            await job.remove().catch(() => false);
+        });
     }
 });

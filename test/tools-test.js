@@ -897,7 +897,7 @@ test('Tools utility tests', async t => {
         assert.strictEqual(tools.isEndedSession(0, {}), false);
         assert.strictEqual(tools.isEndedSession(1, {}), true);
 
-        // No local password at all (an unsecured instance) never ends anything
+        // Nobody signed in to an unsecured instance, so there is nothing to end
         assert.strictEqual(tools.isEndedSession(0, { passwordVersion: 3 }), false);
 
         // A request carrying no cookie has no session to end; the credential checks that follow
@@ -941,6 +941,13 @@ test('Tools utility tests', async t => {
         // never ages out
         assert.strictEqual(tools.isEndedSession(2, { passwordVersion: 2 }, now), true);
         assert.strictEqual(tools.isEndedSession(2, { passwordVersion: 2, issuedAt: 'soon' }, now), true);
+        // a version of 0 is what an instance has whose only way in is single sign-on, and what an old
+        // password record has: these sessions age like any other
+        for (const session of [{ provider: 'okta' }, { provider: 'oidc' }, { user: 'admin' }]) {
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0, issuedAt: now - 29 * day }, now), false);
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0, issuedAt: now - 31 * day }, now), true);
+            assert.strictEqual(tools.isEndedSession(0, { ...session, passwordVersion: 0 }, now), true);
+        }
         // the stamp is what setAdminSession() writes, so a fresh session passes
         const cookie = { set: [] };
         tools.setAdminSession({ cookieAuth: { set: value => cookie.set.push(value) } }, { user: 'admin', passwordVersion: 2 });
@@ -1168,4 +1175,30 @@ test('Tools utility tests', async t => {
         assert.equal(logged[0].cmd, 'smtpReloadCertificates');
         assert.equal(logged[0].action, 'test');
     });
+});
+
+test('redactValidationError() masks each value once, in the message it belongs to', async () => {
+    const Joi = require('joi');
+    const refuse = value => Joi.object({}).validate(value, { abortEarly: false }).error;
+
+    // parts of the placeholder itself, which were replaced again in every pass
+    const parts = ['i', 'd', 'e', 'n', '(', 'h', ')', 'id', 'de', '(h', 'n)', 'dd', 'hi', 'en'];
+    const many = refuse(Object.fromEntries(parts.map((value, i) => [`pass${i}`, value])));
+    const { length } = many.message;
+    tools.redactValidationError(many);
+    assert.ok(many.message.length < length * 8 && many.stack.length < length * 20, `${many.message.length} characters`);
+
+    const a = 'a'.repeat(20000);
+    const long = refuse({ [`pass${'a'.repeat(80000)}`]: `${a}b${a}` });
+    const start = Date.now();
+    tools.redactValidationError(long);
+    assert.ok(Date.now() - start < 200, `${Date.now() - start} ms`);
+
+    const { error } = Joi.object({ password: Joi.string().pattern(/^x+$/) }).validate({ password: 'hunter2' });
+    const boomified = require('@hapi/boom').boomify(error, { statusCode: 400 });
+    tools.redactValidationError(boomified);
+    for (const text of [boomified.message, boomified.stack, JSON.stringify(boomified.output), JSON.stringify(boomified.details)]) {
+        assert.doesNotMatch(text, /hunter2/);
+    }
+    assert.match(boomified.message, /\(hidden\)/);
 });

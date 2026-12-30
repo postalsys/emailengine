@@ -253,3 +253,22 @@ test('ARF: huge folded report and original headers are cut before decoding', asy
     assert.equal(report.arf['feedback-type'], 'abuse');
     assert.equal(report.headers['message-id'], '<m@example.com>');
 });
+
+test('ARF: the recipients of a complaint are limited, the ones of the report itself first', async () => {
+    const part = p => ({
+        contentType: 'text/rfc822-headers',
+        content: Buffer.from(Array.from({ length: 70 }, (_, i) => `X-HmXmrOriginalRecipient: ${addresses(p * 100 + i)}\r\n`).join(''))
+    });
+    const addresses = seed => Array.from({ length: 100 }, (_, i) => `${seed}.${i}@a.b`).join(', ');
+    const attachments = [
+        ...Array.from({ length: 8 }, (_, p) => part(p)),
+        { contentType: 'message/feedback-report', content: Buffer.from('Feedback-Type: abuse\r\nOriginal-Rcpt-To: victim@example.com\r\n') }
+    ];
+    let report;
+    const elapsed = await timeIt(async () => {
+        report = await arfDetect({ attachments });
+    });
+    assert.ok(elapsed < 1500, `${elapsed.toFixed(1)} ms`);
+    assert.equal(report.arf['original-rcpt-to'].length, 1000);
+    assert.equal(report.arf['original-rcpt-to'][0], 'victim@example.com');
+});

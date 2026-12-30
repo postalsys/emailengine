@@ -398,6 +398,11 @@ test('MCP consent flow', async t => {
         const ctx = res.result.context;
         assert.equal(ctx.redirectOrigin, 'https://claude.ai');
         assert.equal(ctx.sendRestrictionsHidden, true, 'read-only, the hinted start, cannot send');
+        for (const uri of ['microsoft-edge:https://attacker.example/cb', 'cursor://anysphere.cursor/callback']) {
+            const { client_id } = await registerClient({ redirectUris: [uri], clientName: 'App scheme' });
+            const page = await server.inject({ method: 'GET', url: authorizeQuery({ client_id, redirect_uri: uri }), headers: { 'x-test-admin': '1' } });
+            assert.equal(page.result.context.redirectOrigin, uri, 'an opaque origin is the string "null"');
+        }
         assert.deepEqual(ctx.defaultSendLimit, { maxMessages: 20, timeWindow: 3600 });
         assert.equal(typeof ctx.auditLogEnabled, 'boolean');
 

@@ -384,6 +384,8 @@ test('TLS material store', async t => {
         assert.doesNotThrow(() => store.coversHostname(x509, 'not-an-address'));
         assert.doesNotThrow(() => store.coversHostname(x509, '192.0.2.10'));
         assert.doesNotThrow(() => store.coversHostname(x509, 'a b c'));
+        assert.equal(store.coversHostname(x509, 'fe80::1%a'), false);
+        assert.equal(store.coversHostname(x509, '2001:db8::1%eth0'), false);
         assert.equal(store.coversHostname(false, 'mail.example.com'), false);
     });
 

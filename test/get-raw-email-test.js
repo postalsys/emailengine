@@ -576,3 +576,22 @@ test('getRawEmail - custom headers and forwarded messages', async t => {
         });
     }
 });
+
+test('a Bcc that arrives as a custom header is reported and stripped like any other', async t => {
+    const shapes = {
+        composed: { from: { address: 'a@example.com' }, to: [{ address: 'b@example.com' }], text: 'x' },
+        raw: { raw: rawMessage(['From: a@example.com', 'To: b@example.com'], 'x') }
+    };
+    for (const [name, data] of Object.entries(shapes)) {
+        for (const key of ['Bcc', 'bcc', 'Bcc ', 'b\u0000cc']) {
+            await t.test(`${name}: ${JSON.stringify(key)}`, async () => {
+                const res = await getRawEmail({ ...data, headers: { [key]: 'hidden@example.com' } }, null);
+                assert.equal(res.hasBcc, true);
+                assert.doesNotMatch((await removeBcc(res.raw)).toString(), /hidden@example\.com/);
+            });
+        }
+        await t.test(`${name}: none`, async () => {
+            assert.equal((await getRawEmail({ ...data, headers: { 'X-Other': 'y' } }, null)).hasBcc, false);
+        });
+    }
+});

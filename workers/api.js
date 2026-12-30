@@ -76,7 +76,9 @@ const tokenAuditLog = require('../lib/token-audit-log');
 
 const { redis } = require('../lib/db');
 const { createHealthChecks } = require('../lib/health');
-const { requireSessionOnceSecured, TOTP_EXEMPT_PATHS } = require('../lib/session-default');
+const { requireSession, requireSessionOnceSecured, deriveCookiePassword, TOTP_EXEMPT_PATHS } = require('../lib/session-default');
+const { sessionVersionOf } = require('../lib/admin-password');
+const { claimPendingSetup, storeRetrySetup } = require('../lib/oauth-pending-setup');
 const { setupDbsc, registerDbscExtensions } = require('../lib/dbsc');
 const { Account } = require('../lib/account');
 const settings = require('../lib/settings');
@@ -106,7 +108,6 @@ const {
     DEFAULT_MAX_PAYLOAD_TIMEOUT,
     DEFAULT_EENGINE_TIMEOUT,
     DEFAULT_MAX_ATTACHMENT_SIZE,
-    MAX_FORM_TTL,
     NONCE_BYTES
 } = consts;
 
@@ -183,8 +184,9 @@ const USE_OIDC_AUTH = sso.USE_OIDC_AUTH;
 const oidcAllowList = sso.parseAllowList(sso.OIDC_ALLOWED_USERS);
 const oidcAllowGroups = sso.parseGroupList(sso.OIDC_ALLOWED_GROUPS);
 
-// Bound to this instance's allow-lists; see sso.ssoSessionAdmitted()
-const ssoSessionAdmitted = session => sso.ssoSessionAdmitted(session, oidcAllowList, oidcAllowGroups);
+// Bound to this instance's providers and allow-lists; see sso.ssoSessionAdmitted()
+const enabledSsoProviders = [USE_OKTA_AUTH && 'okta', USE_OIDC_AUTH && 'oidc'].filter(Boolean);
+const ssoSessionAdmitted = session => sso.ssoSessionAdmitted(session, oidcAllowList, oidcAllowGroups, enabledSsoProviders);
 
 const EENGINE_TIMEOUT = getDuration(readEnvValue('EENGINE_TIMEOUT') || config.service.commandTimeout) || DEFAULT_EENGINE_TIMEOUT;
 const MAX_ATTACHMENT_SIZE = getByteSize(readEnvValue('EENGINE_MAX_SIZE') || config.api.maxSize) || DEFAULT_MAX_ATTACHMENT_SIZE;
@@ -444,8 +446,7 @@ parentPort.on('message', message => {
         // EENGINE_WORKERS_API > 1 the other workers stop serving /admin open here instead of at
         // the next restart. hapi refuses a second default, hence the guard, which also covers
         // the sender.
-        if (message.data && message.data.authData && sessionAuthServer && !sessionAuthServer.auth.settings.default) {
-            sessionAuthServer.auth.default('session');
+        if (message.data && message.data.authData && sessionAuthServer && requireSession(sessionAuthServer)) {
             logger.info({ msg: 'Admin session authentication enabled after the first password was set' });
         }
     }
@@ -810,10 +811,7 @@ function registerApiTokenAuth(server) {
 // Read by both strategies that accept a session: the cookie strategy below, and the session
 // token branch of the api-token strategy above - the two credentials the same cookie carries,
 // and "log out all sessions" has to end both.
-const sessionPasswordVersion = async () => {
-    const authData = await settings.get('authData');
-    return (authData && authData.passwordVersion) || 0;
-};
+const sessionPasswordVersion = async () => sessionVersionOf(await settings.getMulti('authData', 'adminSessionVersion'));
 
 /**
  * Registers the cookie plugins and the admin session strategy
@@ -852,18 +850,17 @@ async function registerSessionAuth(server) {
         redirectTo: '/admin/login',
 
         async validate(request, session) {
-            const authData = await settings.get('authData');
+            const { authData, adminSessionVersion } = await settings.getMulti('authData', 'adminSessionVersion');
 
-            // "Log out all sessions" and a password change both bump authData.passwordVersion, and
+            // "Log out all sessions" and a password change both bump the session version, and
             // a session stamped with an older one is over. Checked before the provider switch
             // because it is true of every session: the SSO branch used to return before reaching
             // it, so an SSO session outlived the click that was supposed to end every session.
-            // With no local password the version is 0 and ends nothing.
             //
             // This ends the admin session. The browse page's `sess_` API token rides the same
             // cookie and never reaches this strategy, so it applies the same predicate for itself
             // in the api-token strategy above - neither check covers the other.
-            if (isEndedSession((authData && authData.passwordVersion) || 0, session)) {
+            if (isEndedSession(sessionVersionOf({ authData, adminSessionVersion }), session)) {
                 // force logout
                 return { isValid: false };
             }
@@ -893,6 +890,10 @@ async function registerSessionAuth(server) {
             }
 
             if (!authData) {
+                // With SSO as the only way in, a session no provider vouched for is not a session
+                if (enabledSsoProviders.length) {
+                    return { isValid: false };
+                }
                 return { isValid: true, credentials: { enabled: false } };
             }
 
@@ -920,7 +921,7 @@ async function registerSessionAuth(server) {
     });
 
     // Device-bound sessions ride on the same cookie settings (lib/dbsc)
-    setupDbsc(server, { redis, logger, secure: secureCookie, password: cookiePassword });
+    setupDbsc(server, { redis, logger, secure: secureCookie, password: deriveCookiePassword(cookiePassword, 'dbsc') });
 
     return secureCookie;
 }
@@ -929,7 +930,7 @@ async function registerSessionAuth(server) {
 function ssoContext(secureCookie) {
     return {
         secureCookie,
-        getCookiePassword: () => settings.get('cookiePassword'),
+        getCookiePassword: async () => deriveCookiePassword(await settings.get('cookiePassword'), 'sso-state'),
         getServiceRedirectUrl: async () => new URL((await settings.get('serviceUrl')) || `http://${API_HOST}${API_PORT !== 80 ? `:${API_PORT}` : ''}`),
         sessionPasswordVersion,
         logger
@@ -1070,7 +1071,8 @@ function assertOAuthCallbackQuery(request) {
 // Claims the pending setup the state names: the entry is deleted in the same transaction that reads
 // it, so a setup can be completed only once
 async function claimOAuthSetup(request) {
-    let [[, accountData]] = await redis.multi().get(`${REDIS_PREFIX}${request.query.state}`).del(`${REDIS_PREFIX}${request.query.state}`).exec();
+    let { accountData, deadline } = await claimPendingSetup(redis, request.query.state);
+    request.app.oauthSetupDeadline = deadline;
     if (!accountData) {
         throw Boom.badRequest(request.app.gt.gettext('The account setup session has expired or was already used. Open the account setup link again to retry.'));
     }
@@ -1093,12 +1095,14 @@ async function claimOAuthSetup(request) {
 // _meta rides along so the redirect URL, the expected identity and the form nonce all survive
 // it - that nonce is claimed only on success, so it is still unspent here.
 async function startOAuthRetry(flow, loginHint, prompt) {
-    const { accountData, requestedSetup, provider, accountMeta, oAuth2Client } = flow;
+    const { request, accountData, requestedSetup, provider, accountMeta, oAuth2Client } = flow;
 
     const reAuthState = `account:add:${crypto.randomBytes(NONCE_BYTES).toString('base64url')}`;
     const reAuthAccountData = buildRetrySetup(accountData, requestedSetup, provider, accountMeta);
 
-    await redis.set(`${REDIS_PREFIX}${reAuthState}`, JSON.stringify(reAuthAccountData), 'EX', Math.floor(MAX_FORM_TTL / 1000));
+    if (!(await storeRetrySetup(redis, reAuthState, reAuthAccountData, request.app.oauthSetupDeadline))) {
+        throw Boom.badRequest(request.app.gt.gettext('The account setup session has expired or was already used. Open the account setup link again to retry.'));
+    }
 
     // The address to steer the user towards rides on the authorize URL only - persisting it
     // would overwrite a shared mailbox with the principal that is signing in to reach it.

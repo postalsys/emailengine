@@ -10,7 +10,7 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { sendWebhookRequest, parseRetryAfter, isUnrecoverableWebhookError, MAX_DRAIN_BYTES } = require('../lib/webhook-request');
+const { sendWebhookRequest, parseRetryAfter, isUnrecoverableWebhookError, serializeDelivery, MAX_DRAIN_BYTES } = require('../lib/webhook-request');
 
 // The delivery timeout is an unref'd AbortSignal.timeout timer. On Node 20 the event loop can
 // drain before it fires, which the test runner reports as a pending promise; a real worker always
@@ -288,4 +288,44 @@ test('sendWebhookRequest stops draining a response body past the cap', async () 
     assert.strictEqual(status, 200);
     assert.strictEqual(cancelled, true, 'the stream must be cancelled once the cap is reached');
     assert.ok(reads <= MAX_DRAIN_BYTES / chunk.byteLength + 1, `read ${reads} chunks, the drain must stop at the cap`);
+});
+
+test('a header value fetch would refuse is reported without the value', async () => {
+    for (const value of ['Bearer secret\nX: y', 'Bearer secret\r', 'secret\0']) {
+        await assert.rejects(
+            sendWebhookRequest(fetch, 'http://127.0.0.1:1/', { method: 'post', headers: { Authorization: value }, body: '{}' }),
+            err => err.code === 'EINVALIDHEADER' && err.message.includes('Authorization') && !err.message.includes('secret')
+        );
+    }
+    const { settingsSchema } = require('../lib/schemas');
+    const { error } = settingsSchema.webhooksCustomHeaders.validate([{ key: 'Authorization', value: 'Bearer secret\nX: y' }]);
+    assert.match(error.message, /must not contain line breaks/);
+    assert.doesNotMatch(error.message, /secret/);
+    assert.ifError(settingsSchema.webhooksCustomHeaders.validate([{ key: 'Authorization', value: 'Bearer secret' }]).error);
+});
+
+// Links signed before purposes had keys of their own carry a plain HMAC of the service secret, which is
+// also what signs a webhook body
+test('the signature of a webhook body is not one of a tracking link', async t => {
+    const tools = require('../lib/tools');
+    const { signServiceData, verifyServiceSignature, SIGNING_PURPOSE } = tools;
+    const secret = 'service secret';
+    const { getServiceSecret } = tools;
+    tools.getServiceSecret = async () => secret;
+    t.after(() => Object.assign(tools, { getServiceSecret }));
+    const raw = body => require('node:crypto').createHmac('sha256', secret).update(body).digest('base64url');
+    for (const act of ['open', 'click', 'unsub']) {
+        await t.test(act, async () => {
+            const payload = { act, acc: 'user1', msg: '<m@example.com>', url: 'https://example.com/' };
+            const body = serializeDelivery(payload);
+            assert.deepEqual(JSON.parse(body), payload, 'the same JSON for the receiver');
+            for (const purpose of [SIGNING_PURPOSE.TRACKING, SIGNING_PURPOSE.UNSUBSCRIBE]) {
+                assert.equal(await verifyServiceSignature(body, raw(body), purpose), false);
+                const link = JSON.stringify(payload);
+                assert.equal(await verifyServiceSignature(link, raw(link), purpose), true, 'an old link still works');
+                assert.equal(await verifyServiceSignature(link, signServiceData(secret, link, purpose), purpose), true);
+            }
+        });
+    }
+    assert.equal(serializeDelivery({ event: 'messageNew' }), '{"event":"messageNew"}');
 });

@@ -14,6 +14,7 @@ const pathlib = require('path');
 
 const { redis } = require('../lib/db');
 const { Account } = require('../lib/account');
+const { getDateBuckets } = require('../lib/tools');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { BaseClient } = require('../lib/email-client/base-client');
 const { GmailClient } = require('../lib/email-client/gmail-client');
@@ -257,5 +258,62 @@ test('account delete removes the account exports and their files, including expo
         await fs.promises.rm(dir, { recursive: true, force: true });
         await redis.del(getExportKey(other, otherId), getExportIndexKey(other), `${REDIS_PREFIX}iad:${other}`);
         await redis.srem(`${REDIS_PREFIX}ia:accounts`, other);
+    }
+});
+
+test('account delete removes the calendar, contacts and task index', async t => {
+    const { PimIndex } = require('../lib/pim/index-store');
+    const seed = async account => {
+        const index = new PimIndex(redis, account);
+        for (const feature of ['calendar', 'contacts', 'tasks']) {
+            await index.setCollections(feature, [{ id: 'c1', name: 'Private' }]);
+            await index.putItems(feature, 'c1', [['i1', { v: '1', name: 'Private' }]]);
+            await index.setState(feature, 'c1', { cursor: 'x' });
+            await index.setStatus(feature, { state: 'synced' });
+        }
+        await redis.hset(`${REDIS_PREFIX}iam:${account}:pim:dav`, 'caldav', '{}');
+    };
+    const pimKeys = async account =>
+        (await redis.keys(`${REDIS_PREFIX}iam:${account}:pim:*`)).filter(key => !key.startsWith(`${REDIS_PREFIX}iam:${account}:pim:pim:`)).length;
+    const object = account =>
+        new Account({ account, redis, logger: createMockLogger(), timeout: 1000, call: async m => (m.cmd === 'license' ? { active: true, details: {} } : 1) });
+
+    await t.test('and leaves an account whose id continues with a colon alone', async () => {
+        const account = await storeAccount();
+        await seed(account);
+        await seed(`${account}:pim`);
+        await object(account).delete();
+        assert.strictEqual(await pimKeys(account), 0);
+        assert.strictEqual(await pimKeys(`${account}:pim`), 9);
+    });
+
+    await t.test('and an id registered anew starts without one', async () => {
+        const account = `anew-${crypto.randomBytes(6).toString('hex')}`;
+        await seed(account);
+        await object(account).create({
+            account,
+            name: 'n',
+            email: 'user@example.com',
+            imap: { host: 'imap.example.com', port: 993, secure: true, auth: { user: 'u', pass: 'x' } }
+        });
+        assert.strictEqual(await pimKeys(account), 0);
+    });
+});
+
+test('account delete removes the remembered answers to its submissions', async () => {
+    const account = await storeAccount();
+    const bucket = `${REDIS_PREFIX}idempotency:bucket:${getDateBuckets(24 * 3600).bucketKeys[0]}`;
+    const field = (id, key) => `${encodeURIComponent(`mq/${id}`)}/${key}`;
+    const others = [field(`${account}2`, 'k1'), field(`${account}/x`, 'k1')];
+    for (const name of [field(account, 'k1'), field(account, 'a/b*c'), ...others]) {
+        await redis.hset(bucket, name, '{}');
+    }
+    try {
+        const call = async message => (message.cmd === 'license' ? { active: true, details: {} } : 1);
+        await new Account({ account, redis, logger: createMockLogger(), timeout: 1000, call }).delete();
+        const left = (await redis.hkeys(bucket)).filter(name => name.includes(account));
+        assert.deepEqual(left.sort(), [...others].sort());
+    } finally {
+        await redis.hdel(bucket, ...others);
     }
 });

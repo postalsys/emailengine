@@ -299,3 +299,40 @@ test('request input', async t => {
         assert.ok(!matchesContact({ name: { full: 'Ann' } }, 'bob'));
     });
 });
+
+test('text built to be slow or to pile up', async t => {
+    await t.test('vCard BEGIN lines without an END are read in one pass', () => {
+        const begins = 'BEGIN:VCARD\r\n'.repeat(16000);
+        const card = 'BEGIN:VCARD\r\nFN:Ada\r\nEND:VCARD';
+        const start = Date.now();
+        assert.throws(() => splitVCards(begins), { code: 'InvalidVCard' });
+        assert.deepEqual(splitVCards(`${card}\r\n${begins}`), [card]);
+        assert.ok(Date.now() - start < 300, `${Date.now() - start} ms`);
+        assert.deepEqual(splitVCards(`END:VCARD ${card} x begin:vcard y end:vcard`), [card, 'begin:vcard y end:vcard']);
+    });
+
+    await t.test('every spelling of a time zone shares one formatter, and their number is limited', () => {
+        const { DateTimeFormat } = Intl;
+        let built = 0;
+        Intl.DateTimeFormat = function (locale, options) {
+            built += options && options.hourCycle ? 1 : 0;
+            return new DateTimeFormat(locale, options);
+        };
+        const read = timeZone => normalizeBoundary({ dateTime: '2027-01-12T10:00:00', timeZone });
+        const offset = i => `+${String(Math.floor(i / 60) % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}`;
+        try {
+            const spellings = ['Pacific/Chatham', 'pacific/chatham', 'PACIFIC/CHATHAM', 'Pacific/CHATHAM'].map(read);
+            assert.equal(built, 1);
+            assert.equal(new Set(spellings.map(entry => entry.dateTime)).size, 1);
+            // 1100 others push it out
+            for (let i = 0; i < 1100; i++) {
+                read(offset(i));
+            }
+            built = 0;
+            read('Pacific/Chatham');
+            assert.equal(built, 1);
+        } finally {
+            Intl.DateTimeFormat = DateTimeFormat;
+        }
+    });
+});

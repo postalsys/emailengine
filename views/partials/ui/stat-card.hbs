@@ -40,7 +40,7 @@
         {{!-- items-start: the icon anchors to the first content line instead
               of floating mid-height when the block content is tall --}}
         <div class="flex items-start gap-4">
-            <div class="grow">
+            <div class="min-w-0 grow">
                 {{#if @partial-block}}
                 {{!-- own hash params are neutralized so they cannot fall through into nested ui/* calls inside the block --}}
                 {{> @partial-block variant="" title="" value="" icon="" id="" class=""}}

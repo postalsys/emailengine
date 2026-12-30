@@ -244,6 +244,17 @@ test('an unreadable file fails closed', async t => {
         delete process.env.EENGINE_PREPARED_PASSWORD_FILE;
     });
 
+    await t.test('an empty file is refused too', () => {
+        const file = pathlib.join(dir, 'blank');
+        fs.writeFileSync(file, ' \n\n');
+        process.env.EENGINE_PREPARED_PASSWORD_FILE = file;
+        for (const read of [() => readEnvValue('EENGINE_PREPARED_PASSWORD'), resolveEnvFiles]) {
+            assert.throws(read, err => err.code === 'EnvFileEmpty' && err.key === 'EENGINE_PREPARED_PASSWORD' && err.message.includes(file));
+        }
+        assert.equal('EENGINE_PREPARED_PASSWORD' in process.env, false);
+        delete process.env.EENGINE_PREPARED_PASSWORD_FILE;
+    });
+
     await t.test('resolveEnvFiles reads every file variable up front', () => {
         const file = pathlib.join(dir, 'perimeter');
         fs.writeFileSync(file, '10.0.0.0/8\n');

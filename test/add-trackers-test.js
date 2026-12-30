@@ -343,3 +343,39 @@ test('addTrackers', async t => {
         assert.doesNotMatch(html, /href='?https:\/\/example\.com\/single/);
     });
 });
+
+// A short link becomes a few hundred characters of signed address, and longer with a long base URL
+test('click tracking adds a limited amount to one message', async t => {
+    const link = '<a href="https://example.com/">x</a>';
+    const build = parts =>
+        [
+            'MIME-Version: 1.0',
+            'Content-Type: multipart/mixed; boundary=b',
+            '',
+            ...parts.flatMap(html => ['--b', 'Content-Type: text/html', '', html]),
+            '--b--',
+            ''
+        ].join('\r\n');
+    const track = async (parts, baseUrl = 'https://ee.example.com/') => {
+        const raw = Buffer.from(build(parts));
+        const out = await addTrackers(raw, 'acc', '<m@example.com>', baseUrl, { trackClicks: true });
+        return { grown: out.length - raw.length, links: out.toString().split('/redirect').length - 1 };
+    };
+    const lines = count => `${link}\r\n`.repeat(count);
+
+    for (const [name, parts, baseUrl] of [
+        ['a long base URL', [lines(400)], `https://ee.example.com/${'p'.repeat(40000)}/`],
+        ['many short links', [lines(40000)]],
+        ['several HTML parts', Array(4).fill(lines(15000))]
+    ]) {
+        await t.test(name, async () => {
+            const { grown, links } = await track(parts, baseUrl);
+            assert.ok(grown < 12 * 1024 * 1024, `${grown} bytes added`);
+            assert.ok(links > 0);
+        });
+    }
+
+    await t.test('an ordinary message has every link tracked', async () => {
+        assert.equal((await track([lines(200)])).links, 200);
+    });
+});

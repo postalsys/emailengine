@@ -10,17 +10,29 @@ const assert = require('node:assert').strict;
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
 const exitWhenStandalone = require('./helpers/exit-standalone');
-const { hostedDavStep } = require('../lib/pim/hosted-step');
+const hostedStep = require('../lib/pim/hosted-step');
 const { checkDavLogin } = require('../lib/pim/dav-check');
 const { compileView } = require('./helpers/admin-templates');
 
 registerRedisTeardown(redis);
 exitWhenStandalone();
 
+const hostedDavStep = opts => hostedStep.hostedDavStep({ countProbe: async () => {}, ...opts });
 const settings = values => ({ getMulti: async () => values });
 const account = () => ({ email: 'ann@example.com', imap: { host: 'imap.example.com', auth: { user: 'ann', pass: 'mail-pass' } } });
 
 test('hostedDavStep()', async t => {
+    await t.test('counts a login check against the setup link before it connects, and nothing else', async () => {
+        const spent = async () => {
+            throw Object.assign(new Error('Too many attempts'), { statusCode: 429 });
+        };
+        const check = async () => assert.fail('no check');
+        const step = (payload, defaults) => hostedDavStep({ payload, accountData: account(), settings: settings(defaults), check, countProbe: spent });
+        await assert.rejects(step({}, { calendarSyncDefault: true }), { statusCode: 429 });
+        assert.equal(await step({ dav_skip: true }, { calendarSyncDefault: true }), null);
+        assert.equal(await step({}, {}), null);
+    });
+
     await t.test('does nothing while new accounts sync neither calendars nor contacts', async () => {
         const check = async () => assert.fail('no check');
         assert.equal(await hostedDavStep({ payload: {}, accountData: account(), settings: settings({}), check }), null);

@@ -10,7 +10,7 @@ const { createHmac } = require('crypto');
 const { DelayedError, UnrecoverableError } = require('bullmq');
 
 const { createWebhookProcessor, filterLogData } = require('../lib/webhook-delivery');
-const { penaltyKey } = require('../lib/webhook-penalty');
+const { penaltyKey, askedWaitKey, accountPenaltyKey } = require('../lib/webhook-penalty');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -64,6 +64,9 @@ function makeDeps(opts) {
             async hmget(key, ...fields) {
                 let hash = state.hashes.get(key) || new Map();
                 return fields.map(f => (hash.has(f) ? hash.get(f) : null));
+            },
+            async zscore() {
+                return opts.created === undefined ? null : String(opts.created);
             },
             async pttl() {
                 return state.pttl;
@@ -163,6 +166,25 @@ test('webhook delivery: what is skipped', async t => {
         assert.strictEqual(result, undefined);
         assert.strictEqual(state.requests.length, 0);
         assert.ok(state.logs.some(l => l.code === 'account_not_found'));
+    });
+
+    await t.test('completes without sending a job queued for an earlier account under the same id', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() });
+        assert.strictEqual(await createWebhookProcessor(deps)(makeJob()), undefined);
+        assert.strictEqual(state.requests.length, 0);
+        assert.ok(state.logs.some(l => l.code === 'account_not_found'));
+    });
+
+    await t.test('delivers a job queued after the account was registered', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() - 60000 });
+        await createWebhookProcessor(deps)(makeJob());
+        assert.strictEqual(state.requests[0].url, 'https://new-owner.example.com/hook');
+    });
+
+    await t.test('sends accountDeleted of an earlier account to the global target, not to the new account', async () => {
+        const { deps, state } = makeDeps({ accountWebhooks: 'https://new-owner.example.com/hook', created: Date.now() });
+        await createWebhookProcessor(deps)(makeJob({ name: 'accountDeleted' }));
+        assert.strictEqual(state.requests[0].url, 'https://global.example.com/hook');
     });
 
     await t.test('still delivers accountDeleted for a removed account', async () => {
@@ -318,6 +340,15 @@ test('webhook delivery: the request', async t => {
         assert.ok(state.logs.some(l => l.msg === 'Failed to parse custom webhook headers' && !JSON.stringify(l).includes('not json')));
     });
 
+    await t.test('an empty answer of a map script is sent as it is, never replaced by the event', async () => {
+        for (const mapping of ['', 0]) {
+            const { deps, state } = makeDeps({ routes: { r1: { id: 'r1', enabled: true, targetUrl: 'https://route.example.com/in' } } });
+            await createWebhookProcessor(deps)(makeJob({ data: { _route: { id: 'r1', mapping } } }));
+            assert.equal(state.requests.length, 1, JSON.stringify(mapping));
+            assert.equal(state.requests[0].opts.body.toString().trim(), JSON.stringify(mapping));
+        }
+    });
+
     await t.test('a custom route sends its mapping with its own headers only', async () => {
         const { deps, state } = makeDeps({
             accountHeaders: [{ key: 'X-Account', value: 'a' }],
@@ -426,22 +457,51 @@ test('webhook delivery: recording the outcome', async t => {
 
     // The receiver asks for the wait itself; the attempt still fails and counts
     for (const status of [429, 503]) {
-        await t.test(`a ${status} with Retry-After penalises the target origin for that long`, async () => {
+        await t.test(`a ${status} with Retry-After keeps the deliveries to that URL away for as long`, async () => {
             const { deps, state } = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
             await assert.rejects(createWebhookProcessor(deps)(makeJob()), err => err.statusCode === status && err.retryAfter === 45000);
-            assert.deepStrictEqual(state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 45000]);
+            assert.deepStrictEqual(state.sets, [[askedWaitKey('https://global.example.com/hook'), '1', 'PX', 45000]]);
         });
     }
 
     await t.test('Retry-After is capped, and ignored on an answer that is not a 429 or 503', async () => {
         const long = makeDeps({ status: 429, responseHeaders: { 'Retry-After': '86400' } });
         await assert.rejects(createWebhookProcessor(long.deps)(makeJob()));
-        assert.deepStrictEqual(long.state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 5 * 60 * 1000]);
+        assert.deepStrictEqual(long.state.sets, [[askedWaitKey('https://global.example.com/hook'), '1', 'PX', 5 * 60 * 1000]]);
 
         for (const status of [500, 400, 404]) {
             const other = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
             await assert.rejects(createWebhookProcessor(other.deps)(makeJob()), err => err.retryAfter === undefined);
             assert.strictEqual(other.state.sets.length, 0, String(status));
+        }
+    });
+
+    await t.test('only a target the account chose counts against the account', async () => {
+        for (const [opts, charged] of [
+            [{ accountWebhooks: 'https://own.example.com/hook' }, true],
+            [{}, false]
+        ]) {
+            const { deps, state } = makeDeps(opts);
+            const seen = [];
+            deps.redis.multi = () => ({
+                set(key) {
+                    seen.push(key);
+                    return this;
+                },
+                incrby() {
+                    return this;
+                },
+                pttl() {
+                    return this;
+                },
+                exec: async () => [[], [null, 10 ** 6], [null, 5000]]
+            });
+            await createWebhookProcessor(deps)(makeJob());
+            assert.strictEqual(seen.length, charged ? 1 : 0);
+            assert.deepStrictEqual(
+                state.sets.map(entry => entry[0]),
+                charged ? [accountPenaltyKey(makeJob().data.account)] : []
+            );
         }
     });
 

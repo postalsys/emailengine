@@ -30,7 +30,11 @@ test('CalDAV against an ImapKit server that schedules and keeps attachments', as
     const sent = [];
     const backendFor = user =>
         new DavBackend({
-            accountData: { email: user, name: user.split('@')[0], dav: { caldavUrl: server.davUrl + '/dav/', auth: { user, pass: 'secret' } } },
+            accountData: {
+                email: user,
+                name: user.split('@')[0],
+                dav: { caldavUrl: server.davUrl + '/dav/', carddavUrl: server.davUrl + '/dav/', auth: { user, pass: 'secret' } }
+            },
             redis,
             account: `${prefix}-${user}`,
             logger: quiet,
@@ -73,6 +77,68 @@ test('CalDAV against an ImapKit server that schedules and keeps attachments', as
         assert.ok(invited, 'the invitation is in the attendee calendar');
         assert.equal(invited.self.organizer, false);
         assert.equal(invited.self.status, 'needs-action');
+    });
+
+    await t.test('a UID is looked up whole, not as a part of another', async () => {
+        const text = uid =>
+            [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:x',
+                'BEGIN:VEVENT',
+                `UID:${uid}`,
+                'DTSTAMP:20270101T000000Z',
+                'DTSTART:20270601T080000Z',
+                'END:VEVENT',
+                'END:VCALENDAR',
+                ''
+            ].join('\r\n');
+        const stored = {};
+        for (const uid of ['abc-10@corp.example', 'abc-1']) {
+            stored[uid] = (await ann.importEvent(annCalendar.id, Buffer.from(text(uid)).toString('base64'))).id;
+        }
+        assert.equal((await ann.findEventByUid('abc-1')).id, stored['abc-1']);
+        assert.equal((await ann.findEventByUid('abc-10@corp.example')).id, stored['abc-10@corp.example']);
+        assert.equal(await ann.findEventByUid('-'), null);
+        assert.equal(await ann.findEventByUid('abc'), null);
+    });
+
+    // The login of the account covers everything on the server, a token only one kind of it
+    await t.test('an id only names an item of its own kind', async () => {
+        const [book] = await ann.listAddressBooks();
+        const contact = await ann.createContact(book.id, { name: { given: 'Ada', family: 'Lovelace' } });
+        const event = (await ann.listEvents(annCalendar.id, WINDOW))[0];
+        const path = id => Buffer.from(id, 'base64url').toString();
+        const id = value => Buffer.from(value).toString('base64url');
+        const notFound = err => err.statusCode === 404;
+        const dotted = id(path(event.id).replace(/[^/]+$/, `../${path(contact.id).split('/').slice(-2).join('/')}`));
+
+        for (const other of [contact.id, dotted, id('/dav/secret.txt'), id(`${path(event.id)}?x=1`)]) {
+            await assert.rejects(ann.getEvent(annCalendar.id, other), notFound, path(other));
+            await assert.rejects(ann.deleteEvent(annCalendar.id, other), notFound, path(other));
+            await assert.rejects(ann.getEventICalendar(annCalendar.id, other), notFound, path(other));
+        }
+        for (const other of [event.id, id('/dav/secret.txt')]) {
+            await assert.rejects(ann.getContact(book.id, other), notFound, path(other));
+            await assert.rejects(ann.deleteContact(book.id, other), notFound, path(other));
+            await assert.rejects(ann.getTask(annCalendar.id, other), notFound, path(other));
+        }
+        await assert.rejects(ann.deleteCalendar(book.id), notFound);
+        await assert.rejects(ann.updateCalendar(book.id, { name: 'x' }), notFound);
+        await assert.rejects(ann.listEvents(book.id, WINDOW), notFound);
+        await assert.rejects(ann.createContact(annCalendar.id, { name: { given: 'x' } }), notFound);
+
+        assert.equal((await ann.getContact(book.id, contact.id)).name.given, 'Ada');
+        assert.equal((await ann.getEvent(annCalendar.id, event.id)).id, event.id);
+        await ann.deleteContact(book.id, contact.id);
+
+        // an address in the event is not fetched with the login of the account
+        const withLink = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:x', 'BEGIN:VEVENT', 'UID:linked', 'DTSTAMP:20270101T000000Z', 'DTSTART:20270602T080000Z'];
+        const ics = [...withLink, `ATTACH:${server.davUrl}${path(event.id)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+        const linked = await ann.importEvent(annCalendar.id, Buffer.from(ics).toString('base64'));
+        const [attachment] = await ann.listEventAttachments(annCalendar.id, linked.id);
+        const read = await ann.getEventAttachment(annCalendar.id, linked.id, attachment.id);
+        assert.ok(read.url && !read.content, 'the link is returned, not what is behind it');
     });
 
     await t.test("the attendee's answer reaches the organizer through the server", async () => {

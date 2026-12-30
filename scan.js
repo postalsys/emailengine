@@ -8,6 +8,7 @@ const redisUrl = require('./lib/redis-url');
 //const packageData = require('./package.json');
 //const { threadId } = require('worker_threads');
 const { readEnvValue } = require('./lib/tools');
+const { oneLine } = require('./lib/cli/output');
 
 config.dbs = config.dbs || {
     redis: 'redis://127.0.0.1:6379/8'
@@ -75,7 +76,7 @@ const scanKeys = () => {
 
         const finish = async () => {
             for (let [key, val] of keymap) {
-                console.log(`"${key.replace(/"/g, '""')}",${val}`);
+                console.log(`"${oneLine(key).replace(/"/g, '""')}",${val}`);
             }
 
             console.error(`Checked ${countKeys} keys`);

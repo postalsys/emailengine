@@ -23,7 +23,7 @@ A route selects events in one of two ways:
 | `test_webhook_route` | `POST /v1/webhookRoutes/webhookRoute/{id}/test` | write `webhook-routes` |
 | `delete_webhook_route` | `DELETE /v1/webhookRoutes/webhookRoute/{id}` | destructive `webhook-routes` |
 
-Over MCP the write tools come with the instance management scope at the Administer level only. Always confirm the target URL and the selected events with the user before creating a route or changing its target: a route sends event data, message text included, to whoever runs that URL.
+Over MCP the write tools come with the instance management scope at the Administer level only. Always confirm the target URL and the selected events with the user before creating a route or changing its target: a route sends event data, message text, calendar events, contacts and tasks included, to whoever runs that URL.
 
 ## The filter
 
@@ -48,7 +48,7 @@ Over MCP the write tools come with the instance management scope at the Administ
 - `events` (required): event names such as `messageNew`, `messageBounce`, `messageFailed`, or `["*"]` for every event, including ones added later. The names are listed in `emailengine://docs/webhooks`.
 - `accounts` (optional): only events of these account ids.
 - `paths` (optional): only events of these folders. A folder path (`INBOX` matches whatever case the server uses), or a special-use flag such as `\Inbox`, `\Sent` or `\Junk`, which also matches Gmail messages by their label. Events that are not about a folder (account and sending events) never match a route with `paths`.
-- `conditions` (optional, at most 20): payload tests that must all hold. Each is `{ field, op, values, caseSensitive }`:
+- `conditions` (optional, at most 20): payload tests that must all hold. The values of all `contains` and `notContains` tests add up to at most 8192 characters, and these two search the first 65536 characters of a field. Each is `{ field, op, values, caseSensitive }`:
   - `field`: a top-level name (`account`, `path`) or a `data.` path up to three levels (`data.subject`, `data.from.address`, `data.headers.x-mailer`). A path through a list tests every entry, so `data.to.address` is each recipient and `data.attachments.contentType` each attachment.
   - `op`: `equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `endsWith` (each with `values`), or `exists`, `notExists` (without). A positive test holds when any entry matches any value; a negated one when none does, which includes a missing field. Empty strings and empty lists count as not set.
   - `values`: one or more strings, at most 50. Numbers and booleans in the payload compare as text (`"true"`, `"2048"`).

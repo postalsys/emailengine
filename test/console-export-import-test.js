@@ -505,11 +505,67 @@ test('what gives access or runs code is named before it is imported', async () =
     assert.ok(messageOf('InstanceTokens'));
 
     const harmless = clone(source);
-    for (const kind of ['tokens', 'webhooks', 'admin']) {
+    for (const kind of ['tokens', 'webhooks', 'admin', 'settings']) {
         harmless.records[kind] = [];
         harmless.counts[kind] = 0;
     }
     assert.deepEqual((await planImport({ redis, secret: SECRET_B, document: harmless })).notices, []);
+});
+
+test('every privileged setting, account token and webhook route of a file is named', async () => {
+    const { PRIVILEGED_SETTINGS_KEYS } = require('../lib/privileged-settings');
+    const { settingsSchema } = require('../lib/schemas');
+    await flush(redis);
+    await importTo(source, SECRET_B);
+    await redis.hdel(`${REDIS_PREFIX}settings`, ...PRIVILEGED_SETTINGS_KEYS);
+
+    const samples = [
+        'https://example.com/x',
+        'socks5://example.com:1080',
+        true,
+        'text',
+        ['example.com'],
+        ['127.0.0.1'],
+        2525,
+        [{ key: 'X-A', value: 'b' }],
+        '127.0.0.1',
+        'self-signed',
+        'off',
+        'auto',
+        {}
+    ];
+    const values = PRIVILEGED_SETTINGS_KEYS.map(id => ({ id, data: { value: samples.find(sample => !settingsSchema[id].validate(sample).error) } })).filter(
+        ({ data }) => data.value !== undefined
+    );
+    assert.ok(values.length > 20, 'the list is longer than the usual cut');
+
+    const token = (id, account) => ({ id: id.repeat(64), data: { description: 'x', account, created: 1, scopes: ['*'] } });
+    const records = {
+        settings: values,
+        accounts: [{ id: 'fresh', data: { name: 'Fresh', email: 'f@example.com' } }],
+        tokens: [token('a', 'imap1'), token('b', 'fresh')],
+        webhooks: [{ id: 'AAABnnnnnnkAAAAB', data: { meta: { name: 'Statistics', enabled: true, targetUrl: 'https://example.com/' }, content: {} } }]
+    };
+    const document = { ...clone(source), records, counts: Object.fromEntries(Object.entries(records).map(([kind, list]) => [kind, list.length])) };
+    const plan = await planImport({ redis, secret: SECRET_B, document });
+    const messageOf = code => (plan.notices.find(entry => entry.code === code) || {}).message || '';
+
+    const named = plan.notices.map(({ message }) => message).join('\n');
+    assert.deepEqual(
+        plan.new.filter(({ kind, id }) => kind === 'settings' && !named.includes(id)).map(({ id }) => id),
+        []
+    );
+    assert.match(messageOf('AccountTokens'), /imap1/);
+    assert.doesNotMatch(messageOf('AccountTokens'), /fresh/, 'a token that arrives with its account says nothing new');
+    assert.match(messageOf('WebhookRoutes'), /Statistics/);
+});
+
+test('a dot inside a key does not read as nesting', () => {
+    const { diffRecords } = require('../lib/console/portable');
+    assert.deepEqual(
+        diffRecords({ a: { b: 1 } }, { 'a.b': 1 }).map(({ field }) => field),
+        ['a.b', 'a\\.b']
+    );
 });
 
 test('an account whose record can not be read keeps its login, and does not stop the import', async () => {

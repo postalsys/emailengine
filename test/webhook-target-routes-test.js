@@ -179,7 +179,7 @@ test('setting the global webhook target', async t => {
                 (await server.inject({ method: 'GET', url, headers: { 'x-test-credential': credential } })).result.deliveries.map(entry => entry.error.message);
             const [global, route] = await messages('mcp');
             assert.ok(!global.includes('operator.example.com') && global.includes('ENOTFOUND'), url);
-            assert.equal(route, message, 'the target of a route is readable, so its failure is too');
+            assert.equal(route, global, 'the credential may not read routes either');
             assert.deepEqual(await messages('unrestricted'), [message, message]);
         }
 

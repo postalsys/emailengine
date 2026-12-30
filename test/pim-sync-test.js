@@ -229,6 +229,23 @@ test('calendar sync', async t => {
         );
     });
 
+    await t.test('the limit counts all collections, before anything is reported or stored', async () => {
+        const calendars = ['a', 'b'].map(id => ({ id, name: id }));
+        const changes = (...ids) => ({ changes: ids.map(id => event(id)), removed: [], cursor: 'c', reset: false });
+        const backend = fakeCalendarBackend({ calendars });
+        backend.feeds = { a: [changes('a1', 'a2')], b: [changes('b1', 'b2')] };
+        const { run } = setup(backend, 'calendar', { limit: 3 });
+        await assert.rejects(run(), { code: 'IndexLimitExceeded' }, 'each is under the limit, together they are not');
+
+        const growing = fakeCalendarBackend();
+        growing.feeds = { cal1: [changes('e1', 'e2'), changes('e3', 'e4')] };
+        const second = setup(growing, 'calendar', { limit: 3 });
+        await second.run();
+        await assert.rejects(second.run(), { code: 'IndexLimitExceeded' });
+        assert.deepEqual(second.emitted, [], 'nothing of the change that went over is announced');
+        assert.deepEqual([...(await second.index.getItems('calendar', 'cal1')).keys()].sort(), ['e1', 'e2']);
+    });
+
     await t.test('an index over its limit stops the feature', async () => {
         const backend = fakeCalendarBackend();
         backend.feeds.cal1 = [{ changes: [event('a'), event('b'), event('c')], removed: [], cursor: 'c1' }];

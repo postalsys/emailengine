@@ -675,3 +675,112 @@ test('queueMessageEntry helpers', async t => {
         assert.strictEqual(senderDomain(undefined, 'fallback.test'), 'fallback.test');
     });
 });
+
+test('templates written by the caller', async t => {
+    const merge = (client, data) => {
+        client.call = async () => ({ active: true });
+        return client.queueMessageHandler(data, { source: 'test' }, {});
+    };
+    // each level repeats the next one ten times, and Handlebars has no limit of its own
+    const nested = depth => '{{#each params.l}}'.repeat(depth) + 'x' + '{{/each}}'.repeat(depth);
+    const params = {
+        l: Array(10)
+            .fill(1)
+            .map(() => ({ l: 1 }))
+    };
+    const loop = depth => nested(depth).replaceAll('params.l', '@root.params.l');
+
+    await t.test('one that runs for long is refused, and a mail merge shares one budget', async () => {
+        reset();
+        const { client, queued } = createClient();
+        let start = Date.now();
+        await assert.rejects(client.queueMessageEntry({ to: [{ address: 'a@example.com' }], text: loop(12), render: { params } }, { source: 'test' }, {}, {}), {
+            statusCode: 422
+        });
+        assert.ok(Date.now() - start < 3000, `${Date.now() - start} ms`);
+
+        start = Date.now();
+        const entry = { to: { address: 'a@example.com' }, params };
+        const { mailMerge } = await merge(client, { text: loop(12), mailMerge: Array(8).fill(entry) });
+        assert.ok(mailMerge.every(result => !result.success));
+        assert.ok(Date.now() - start < 3000, `${Date.now() - start} ms for eight entries`);
+        assert.equal(queued.length, 0);
+    });
+
+    await t.test('one that renders to a huge text is refused', async () => {
+        reset();
+        const { client } = createClient();
+        const data = { to: [{ address: 'a@example.com' }], html: '{{{params.x}}}'.repeat(100), render: { params: { x: 'y'.repeat(100000) } } };
+        await assert.rejects(client.queueMessageEntry(data, { source: 'test' }, {}, {}), { statusCode: 422, code: 'TemplateTooLarge' });
+    });
+
+    await t.test('a large merge with an ordinary template goes through', async () => {
+        reset();
+        const { client, queued } = createClient();
+        const mailMerge = Array.from({ length: 200 }, (_, i) => ({ to: { address: `r${i}@example.com` }, params: { name: `N${i}` } }));
+        await merge(client, { subject: 'Hi {{params.name}}', html: `<p>{{params.name}}</p>${'<p>text</p>'.repeat(2000)}`, mailMerge });
+        assert.equal(queued.length, 200);
+        assert.equal(queued[199].subject.startsWith('Hi N'), true);
+    });
+
+    await t.test('a merge dry run keeps no copy of the messages', async () => {
+        reset();
+        const { client } = createClient();
+        const kept = [];
+        const entry = client.queueMessageEntry;
+        client.queueMessageEntry = async function (...args) {
+            const value = await entry.apply(this, args);
+            assert.ok(value.preview, 'an entry has a preview');
+            kept.push(value);
+            return value;
+        };
+        const mailMerge = ['a', 'b'].map(name => ({ to: { address: `${name}@example.com` } }));
+        const res = await merge(client, { text: 'x', dryRun: true, mailMerge });
+        assert.equal(res.mailMerge.length, 2);
+        assert.deepEqual(
+            kept.map(value => 'preview' in value),
+            [false, false]
+        );
+    });
+});
+
+test('attachments carried over by reference have a total size limit', async () => {
+    const { MAX_REFERENCED_CONTENT_SIZE } = require('../lib/consts');
+    reset();
+    const big = Buffer.alloc(Math.floor(MAX_REFERENCED_CONTENT_SIZE / 2) + 1);
+    const { client, downloads, run } = createClient({ attachments: { BIG: big, SMALL: Buffer.from('x') } });
+    const limits = [];
+    const { getAttachmentContent } = client;
+    client.getAttachmentContent = (id, options) => {
+        limits.push(options.maxBytes);
+        return getAttachmentContent(id);
+    };
+    const refs = (...ids) => ({ to: [{ address: 'a@example.com' }], text: 'x', attachments: ids.map(reference => ({ reference })) });
+    await assert.rejects(run(refs('BIG', 'BIG', 'BIG', 'BIG')), { statusCode: 400, code: 'ReferencedContentTooLarge' });
+    assert.equal(downloads.length, 2, 'nothing is downloaded past the limit');
+    assert.deepEqual(limits, [MAX_REFERENCED_CONTENT_SIZE + 1, MAX_REFERENCED_CONTENT_SIZE - big.length + 1]);
+
+    downloads.length = 0;
+    await run(refs('SMALL', 'SMALL'));
+    assert.equal(downloads.length, 2);
+});
+
+test('useStructuredFormat reaches the entry the delivery reads', async () => {
+    const msgpack = require('../lib/msgpack');
+    const outbox = require('../lib/outbox');
+    const { enqueue } = outbox;
+    const stored = [];
+    outbox.enqueue = async ({ content }) => stored.push(msgpack.decode(content)) && { id: '1', updateProgress: async () => {} };
+    try {
+        for (const useStructuredFormat of [true, undefined]) {
+            const client = Object.assign(Object.create(BaseClient.prototype), { account: 'acc1', logger: noopLogger });
+            await client.pushMessageToQueue({ data: {}, meta: { useStructuredFormat }, raw: Buffer.from('x'), envelope: {}, messageId: '<m@x>' });
+        }
+        assert.deepEqual(
+            stored.map(entry => entry.useStructuredFormat),
+            [true, false]
+        );
+    } finally {
+        outbox.enqueue = enqueue;
+    }
+});

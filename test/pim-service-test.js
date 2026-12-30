@@ -55,7 +55,8 @@ class OutlookClient {
                 subject: 'Created',
                 start: { dateTime: '2027-01-12T07:00:00' },
                 end: { dateTime: '2027-01-12T08:00:00' },
-                changeKey: 'v1'
+                changeKey: 'v1',
+                organizer: { emailAddress: { address: 'Boss@Example.com', name: 'Boss' } }
             };
         }
         return {};
@@ -148,10 +149,18 @@ test('calendar and contacts service', async t => {
 
     await t.test('an invitation is answered in the calendar when the calendar holds it', async () => {
         const { service, client } = makeService();
-        const found = await service.call('respondToInvitation', { uid: 'known-uid', status: 'accepted', comment: 'ok' });
+        const found = await service.call('respondToInvitation', { uid: 'known-uid', organizer: 'boss@example.com', status: 'accepted', comment: 'ok' });
         assert.equal(found.calendarUpdated, true);
         assert.equal(found.emailed, true, 'Microsoft 365 tells the organizer itself');
         assert.ok(client.requests.some(entry => entry.path === '/me/events/e1/accept'));
+
+        // the UID is the sender's choice, so another organizer's invitation does not answer this meeting
+        client.requests.length = 0;
+        for (const organizer of ['mallory@example.com', null, undefined]) {
+            const other = await service.call('respondToInvitation', { uid: 'known-uid', organizer, status: 'declined' });
+            assert.deepEqual(other, { calendarUpdated: false, emailed: false });
+        }
+        assert.ok(!client.requests.some(entry => /accept|decline/.test(entry.path)));
 
         const missing = await service.call('respondToInvitation', { uid: 'other-uid', status: 'accepted' });
         assert.deepEqual(missing, { calendarUpdated: false, emailed: false }, 'the email reply is what is left');
@@ -167,5 +176,112 @@ test('calendar and contacts service', async t => {
             [['accountScopesMissing', 'calendar']]
         );
         assert.equal((await service.index.getStatus('calendar')).state, 'needsConsent');
+    });
+});
+
+// The sender of a meeting message is only what its From header says
+test('meeting messages from spam or with a forged sender leave the calendar alone', async () => {
+    const applied = [];
+    const service = new PimService({
+        account: `pim-incoming-${process.pid}`,
+        redis,
+        logger: { warn() {}, error() {}, info() {}, debug() {} },
+        accountObject: { loadAccountData: async () => ({ calendarSync: true }) }
+    });
+    service.kindCache = 'dav';
+    service.backend = async () => ({
+        applyItip: async (text, { sender }) => {
+            applied.push(sender);
+            return { applied: false, reason: 'unknown-event' };
+        }
+    });
+    const content = Buffer.from(
+        ['BEGIN:VCALENDAR', 'METHOD:CANCEL', 'BEGIN:VEVENT', 'UID:a', 'DTSTART:20270101T080000Z', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')
+    ).toString('base64');
+    const incoming = async (messageSpecialUse, results) => {
+        applied.length = 0;
+        const headers = results && { 'authentication-results': results };
+        await service.handleIncomingMessage(
+            { from: { address: 'boss@example.com' }, messageSpecialUse, headers, attachments: [{ id: 'x', contentType: 'text/calendar', encodedSize: 100 }] },
+            async attachment => {
+                attachment.content = content;
+            }
+        );
+        return applied.length;
+    };
+    for (const folder of ['\\Junk', '\\Trash', '\\Sent', '\\Drafts']) {
+        assert.equal(await incoming(folder), 0, folder);
+    }
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; spf=pass; dmarc=fail (p=none) header.from=example.com']), 0);
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; spf=pass', 'mx.example.net; dmarc=fail header.from=example.com']), 0);
+    assert.equal(await incoming('\\Inbox', ['mx.example.net; dmarc=pass header.from=example.com']), 1);
+    assert.equal(await incoming('\\Inbox'), 1, 'a server that records nothing');
+    assert.equal(await incoming(undefined), 1, 'a folder with no special use');
+});
+
+test('a listing of events is read, filtered and paged by the worker of the account', async t => {
+    const { MAX_LISTED_EVENTS } = require('../lib/pim/listing-limit');
+    const { DavBackend } = require('../lib/pim/backends/dav');
+    const entry = i => ({ id: `e${i}`, title: `Event ${i}`, start: { dateTime: new Date(Date.UTC(2027, 0, 1, 0, i)).toISOString() } });
+    const setup = perCalendar => {
+        const listed = [];
+        const { service } = makeService();
+        service.kindCache = 'dav';
+        const backend = {
+            listCalendars: async () => ['c1', 'c2'].map((id, i) => ({ id, primary: !i })),
+            listEvents: async (id, query, limit) => {
+                listed.push(id);
+                limit(perCalendar);
+                return Array.from({ length: perCalendar }, (_, i) => entry(i));
+            }
+        };
+        return { listed, page: args => service.listEventsPage(backend, { query: {}, filter: { page: 0, pageSize: 5 }, ...args }) };
+    };
+
+    await t.test('each calendar once, however often it is named, and only the page comes back', async () => {
+        const { listed, page } = setup(20);
+        const one = await page({ calendars: [...Array(48).fill('c1'), 'primary', 'primary'] });
+        assert.deepEqual(listed, ['c1']);
+        assert.deepEqual([one.total, one.pages, one.events.length], [20, 4, 5]);
+        assert.equal((await page({ filter: { q: 'event 19', page: 0, pageSize: 5 } })).total, 2, 'all calendars when none is named');
+    });
+
+    await t.test('a listing that is too large is refused', async () => {
+        await assert.rejects(setup(MAX_LISTED_EVENTS / 2 + 1).page({}), { statusCode: 400, code: 'ListingTooLarge' });
+    });
+
+    await t.test('the providers count while they read, and other listings are not limited', async () => {
+        const { GraphBackend } = require('../lib/pim/backends/graph');
+        const { GoogleBackend } = require('../lib/pim/backends/google');
+        const { listingLimit } = require('../lib/pim/listing-limit');
+        let requests = 0;
+        const items = Array.from({ length: 1000 }, (_, i) => ({
+            id: `i${i}`,
+            start: { dateTime: '2027-01-12T07:00:00' },
+            end: { dateTime: '2027-01-12T08:00:00' }
+        }));
+        const graph = new GraphBackend({ request: async () => ({ value: items, '@odata.nextLink': ++requests % 12 ? '/next' : null }) });
+        await assert.rejects(graph.listEvents('c', { start: '', end: '' }, listingLimit()), { code: 'ListingTooLarge' });
+        assert.equal(requests, 11, 'stopped at the page that went over');
+        requests = 0;
+        assert.equal((await graph.listAll('/contacts', {})).length, 12000);
+
+        requests = 0;
+        const google = new GoogleBackend({ request: async url => (/events/.test(url) ? { items, nextPageToken: ++requests % 12 ? 'n' : undefined } : {}) });
+        google.zoneOf = async () => 'Etc/UTC';
+        await assert.rejects(google.listEvents('c', { start: '', end: '' }, listingLimit()), { code: 'ListingTooLarge' });
+
+        const hourly = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:h', 'DTSTART:20270101T000000Z', 'RRULE:FREQ=HOURLY', 'END:VEVENT', 'END:VCALENDAR', ''].join(
+            '\r\n'
+        );
+        const dav = new DavBackend({ accountData: {}, logger: { warn() {} } });
+        Object.assign(dav, {
+            service: async () => ({}),
+            ownAddresses: () => [],
+            collectionPath: async () => '/c/',
+            fetchResources: async () => ['a', 'b', 'c'].map(name => ({ href: `/c/${name}.ics`, props: { 'calendar-data': hourly, getetag: name } }))
+        });
+        const year = { start: '2027-01-01T00:00:00Z', end: '2027-12-31T00:00:00Z' };
+        await assert.rejects(dav.listEvents('c', year, listingLimit()), { code: 'ListingTooLarge' });
     });
 });

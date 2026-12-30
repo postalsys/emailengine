@@ -14,8 +14,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const net = require('node:net');
+const tls = require('node:tls');
+const { once } = require('node:events');
 
 const { IMAPServer } = require('../lib/imapproxy/imap-core/index.js');
+const { createSelfSignedCertificate } = require('../lib/tls/self-signed');
 
 function startServer(options) {
     return new Promise((resolve, reject) => {
@@ -163,6 +166,22 @@ test('STARTTLS: a failing SNI lookup falls back to the default certificate', asy
         assert.strictEqual(sniCalls, 1, 'the configured callback is still consulted');
         assert.match(secureSocket.getPeerCertificate().subject.CN, /localhost/, 'the default certificate is served');
         secureSocket.destroy();
+    } finally {
+        await closeServer(server);
+    }
+});
+
+// Decoding the name throws, and Node.js before 22.22.2 let that out of the SNI callback
+test('implicit TLS: a server name that can not be decoded gets the default certificate', async () => {
+    const { cert, privateKey } = await createSelfSignedCertificate({ hostnames: ['localhost'], keyType: 'ec' });
+    const { server, port } = await startServer({ secure: true, key: privateKey, cert });
+    try {
+        for (const servername of ['xn--0', 'xn--99999999', 'mail.xn--0.example']) {
+            const socket = tls.connect({ port, host: '127.0.0.1', servername, rejectUnauthorized: false });
+            await once(socket, 'secureConnect');
+            assert.match(socket.getPeerCertificate().subject.CN, /localhost/);
+            socket.destroy();
+        }
     } finally {
         await closeServer(server);
     }

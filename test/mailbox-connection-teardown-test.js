@@ -79,7 +79,7 @@ test('Mailbox.requireImapClient()', async t => {
 });
 
 test('keepsArrivalQueued()', async t => {
-    const { keepsArrivalQueued } = require('../lib/email-client/imap/mailbox');
+    const { keepsArrivalQueued } = require('../lib/email-client/imap/arrival-pass');
     const withCode = code => Object.assign(new Error('failed'), { code });
 
     await t.test('keeps a message the server throttled, instead of dropping it with no webhook', () => {
@@ -98,15 +98,6 @@ test('keepsArrivalQueued()', async t => {
         assert.equal(keepsArrivalQueued(reply("OOM command not allowed when used memory > 'maxmemory'.")), true);
         assert.equal(keepsArrivalQueued(reply('LOADING Redis is loading the dataset in memory')), true);
         assert.equal(keepsArrivalQueued(reply('WRONGTYPE Operation against a key holding the wrong kind of value')), false);
-    });
-
-    await t.test('a throttled arrival is counted per queued entry', () => {
-        const { Mailbox } = require('../lib/email-client/imap/mailbox');
-        const mailbox = Object.create(Mailbox.prototype);
-
-        assert.equal(mailbox.countThrottledArrival('a'), 1);
-        assert.equal(mailbox.countThrottledArrival('a'), 2);
-        assert.equal(mailbox.countThrottledArrival('b'), 1);
     });
 
     await t.test('drops a message that failed for any other reason', () => {

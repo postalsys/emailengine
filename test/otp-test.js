@@ -12,7 +12,7 @@ const settings = require('../lib/settings');
 settings.get = async key => settingsValues[key];
 settings.getMulti = async (...keys) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await settings.get(key)])));
 
-const { getMessageOtp, notifyHeadersIncludeOtp } = require('../lib/otp');
+const { getMessageOtp, notifyHeadersIncludeOtp, OTP_FETCH_HEADERS } = require('../lib/otp');
 const { webhooks: Webhooks } = require('../lib/webhooks');
 const { getRawEmail } = require('../lib/get-raw-email');
 const { Mailbox } = require('../lib/email-client/imap/mailbox');
@@ -23,6 +23,8 @@ const registerRedisTeardown = require('./helpers/redis-teardown');
 registerRedisTeardown(redis);
 
 const OTP_HEADER = '"123456"; origin="https://login.example.com"';
+const SIGNED = 'v=1; a=rsa-sha256; d=example.com; s=s1; h=from:subject:otp-token; bh=x; b=abc';
+const UNSIGNED = 'v=1; a=rsa-sha256; d=example.com; s=s1; h=from:subject; bh=x; b=abc';
 const GOOGLE_PASS = 'mx.google.com; dkim=pass header.i=@example.com header.s=s1 header.b=abc; spf=pass smtp.mailfrom=example.com';
 
 test('getMessageOtp()', async t => {
@@ -32,11 +34,24 @@ test('getMessageOtp()', async t => {
     });
 
     await t.test('is authenticated by a trusted header with an aligned passing DKIM signature', () => {
-        const headers = { 'otp-token': [OTP_HEADER], 'authentication-results': [GOOGLE_PASS] };
+        const headers = { 'otp-token': [OTP_HEADER], 'authentication-results': [GOOGLE_PASS], 'dkim-signature': [SIGNED] };
         assert.equal(getMessageOtp(headers, 'gmail').authenticated, true);
         // header.d works the same as header.i, and a subdomain signer aligns with the organizational domain
         headers['authentication-results'] = ['mx.google.com; dkim=pass header.d=mail.example.com'];
         assert.equal(getMessageOtp(headers, 'gmail').authenticated, true);
+    });
+
+    await t.test('is authenticated only when every aligned signature signs the OTP-Token header', () => {
+        const check = signatures =>
+            getMessageOtp({ 'otp-token': [OTP_HEADER], 'authentication-results': [GOOGLE_PASS], 'dkim-signature': signatures }, 'gmail').authenticated;
+        assert.equal(check([UNSIGNED]), false);
+        assert.equal(check(undefined), false);
+        // a sender can add a signature of their own that lists the header, but not remove the one that passes
+        assert.equal(check([SIGNED, UNSIGNED]), false);
+        assert.equal(check(['v=1; d=evil.example; h=otp-token; b=x', UNSIGNED]), false);
+        assert.equal(check(['v=1; d=esp.example; h=from; b=x', SIGNED]), true);
+        assert.equal(check(['v=1; d=mail.example.com; h=From : Subject :\r\n OTP-Token; b=x']), true);
+        assert.ok(OTP_FETCH_HEADERS.includes('dkim-signature'));
     });
 
     await t.test('is not authenticated by a signature from another domain, a failed one or an untrusted server', () => {
@@ -64,6 +79,7 @@ test('getMessageOtp()', async t => {
         const headers = {
             'otp-token': [OTP_HEADER],
             'authentication-results': ['dkim=pass (signature was verified) header.d=example.com;dmarc=pass action=none header.from=example.com;'],
+            'dkim-signature': [SIGNED],
             received: ['from AM0PR01.prod.outlook.com (2603:10a6::1) by AM0PR02.prod.outlook.com']
         };
         assert.equal(getMessageOtp(headers, 'outlook').authenticated, true);
@@ -122,11 +138,17 @@ test('IMAP message details carry otp', async () => {
     const messageData = {
         uid: 42,
         envelope: { subject: 'Code' },
-        headers: Buffer.from(`Authentication-Results: ${GOOGLE_PASS}\r\nOTP-Token: ${OTP_HEADER}\r\nSubject: Code\r\n\r\n`)
+        headers: Buffer.from(`Authentication-Results: ${GOOGLE_PASS}\r\nDKIM-Signature: ${SIGNED}\r\nOTP-Token: ${OTP_HEADER}\r\nSubject: Code\r\n\r\n`)
     };
 
     const details = await Mailbox.prototype.getMessageInfo.call(ctx, messageData, true);
     assert.deepEqual(details.otp, { code: '123456', origin: 'https://login.example.com', authenticated: true });
+
+    // a block cut at the size limit may have lost a signature
+    const padded = Object.assign({}, messageData, {
+        headers: Buffer.concat([messageData.headers.subarray(0, -2), Buffer.from(`X-Pad: ${'a'.repeat(70 * 1024)}\r\n\r\n`)])
+    });
+    assert.equal((await Mailbox.prototype.getMessageInfo.call(ctx, padded, true)).otp.authenticated, false);
 
     // a listing entry is not extended and carries no headers, so no otp either
     const listed = await Mailbox.prototype.getMessageInfo.call(ctx, messageData, false);
@@ -166,6 +188,7 @@ test('Gmail and MS Graph message details carry otp', async t => {
                     mimeType: 'text/plain',
                     headers: [
                         { name: 'Authentication-Results', value: GOOGLE_PASS },
+                        { name: 'DKIM-Signature', value: SIGNED },
                         { name: 'OTP-Token', value: OTP_HEADER },
                         { name: 'Subject', value: 'Code' }
                     ],

@@ -798,7 +798,7 @@
           },
           "pass": {
             "type": "string",
-            "description": "Password, often an app password. Never returned",
+            "description": "Password, often an app password. Never returned. Has to be sent again when the servers, the email domain or the IMAP host change",
             "example": "app-password",
             "maxLength": 1024
           }
@@ -7036,7 +7036,7 @@
       },
       "ResponseIdempotency": {
         "type": "object",
-        "description": "Idempotency info, present when an Idempotency-Key header was used",
+        "description": "Idempotency info, present when an Idempotency-Key header was used. A dry run ignores the header",
         "properties": {
           "key": {
             "type": "string",
@@ -9132,6 +9132,7 @@
             "type": "string",
             "description": "Optional base URL for trackers. This URL must point to your EmailEngine instance.",
             "example": "https://customer123.myservice.com",
+            "maxLength": 1024,
             "x-format": {
               "uri": {
                 "scheme": [
@@ -9700,7 +9701,7 @@
           },
           "name": {
             "type": "string",
-            "description": "Webhook route name. Null when the route no longer exists",
+            "description": "Webhook route name. Null when the route no longer exists or the token may not read it",
             "example": "Send to Slack",
             "nullable": true
           }
@@ -16578,7 +16579,7 @@
           },
           "replyOnly": {
             "type": "boolean",
-            "description": "Only allow replies to stored messages: every submission has to reference a message with `reference.action` set to reply or reply-all, and may not set its own recipients, custom headers, attachments, template, raw message or mail merge. Stored drafts and delivery tests can not be sent, messages can not be stored, and the token can not log in to the SMTP server or the IMAP proxy",
+            "description": "Only allow replies to stored messages: every submission has to reference a message with `reference.action` set to reply or reply-all, and may not set its own recipients, custom headers, attachments, template, raw message or mail merge. Stored drafts and delivery tests can not be sent, messages can not be stored, calendar changes that email people are refused, and the token can not log in to the SMTP server or the IMAP proxy",
             "example": false
           }
         }
@@ -16638,8 +16639,8 @@
             "token": "List, inspect and revoke access tokens and read their audit logs, which record who read which account. Cannot create tokens",
             "provisioning": "Add and reconfigure email accounts and SMTP gateways, including where they connect. A stored credential is sent to whatever host the record names after the change",
             "webhook-deliveries": "List the webhook deliveries that failed for good or are still queued, and retry or remove the failed ones. A listing names the account, folder and message each event was about, across every account",
-            "webhook-routes": "Create, change, test and delete custom webhook routes, which send events, message text included, to the URL they name. A restricted token writes the code-free filter only, never scripts, and only to hosts listed in the webhookRouteTargetHosts setting",
-            "webhook-target": "Move the global webhook target, which receives the events of every account, message text included. A restricted token may use only hosts listed in the webhookRouteTargetHosts setting, and is refused while custom headers are set for the target",
+            "webhook-routes": "Create, change, test and delete custom webhook routes, which send events, message text, calendar events, contacts and tasks included, to the URL they name. A restricted token writes the code-free filter only, never scripts, and only to hosts listed in the webhookRouteTargetHosts setting",
+            "webhook-target": "Move the global webhook target, which receives the events of every account, message text, calendar events, contacts and tasks included. A restricted token may use only hosts listed in the webhookRouteTargetHosts setting, and is refused while custom headers are set for the target",
             "calendar": "Read and change calendars and events, answer invitations and check free/busy. A change to an event with attendees makes the provider email them",
             "contacts": "Read and change address books and contacts",
             "tasks": "Read and change task lists and tasks"
@@ -26441,7 +26442,7 @@
               "description": "Which text content to return, use * for all. By default text content is not returned. Use markdown for one Markdown rendering of the body (text.markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
               "x-meta": {
-                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it. HTML made from this Markdown has to be sanitized again before it is shown."
               },
               "enum": [
                 "html",
@@ -31568,7 +31569,7 @@
               "description": "Which text content to return, use * for all. By default all contents are returned. Use markdown for one Markdown rendering of the body (markdown), made from the web-safe HTML, in place of the text parts",
               "example": "*",
               "x-meta": {
-                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it."
+                "usage": "Use `markdown` when the body is going to be read by a program rather than shown to a person: stored by an integration, searched, or given to a language model. It is the web-safe rendering converted to Markdown, so it is sanitized the same way, and it keeps the links, lists, tables and quotes that plain text loses at a fraction of the size of the HTML. Text hidden by its own style and tracking images are left out, and inline images stay `cid:` references to the attachments, never inlined. Quoted history shows as `>` quote blocks; combine with `newContentOnly` to drop it. HTML made from this Markdown has to be sanitized again before it is shown."
               },
               "default": "*",
               "enum": [

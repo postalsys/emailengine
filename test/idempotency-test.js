@@ -92,3 +92,20 @@ test('BaseClient idempotency handling', async t => {
         assert.strictEqual(outboxEntry.status, 'new', 'a different namespace is a different idempotency entry');
     });
 });
+
+test('a dry run neither reads nor leaves an idempotency record', async () => {
+    const key = uniqueKey();
+    let runs = 0;
+    const client = Object.assign(Object.create(BaseClient.prototype), ctx, {
+        account: 'dry-run',
+        queueMessageHandler: async data => ({ run: ++runs, ...(data.dryRun ? { preview: 'x'.repeat(100) } : {}) })
+    });
+    const send = data => client.queueMessage(data, { idempotencyKey: key });
+
+    assert.deepEqual(await send({ dryRun: true }), { run: 1, preview: 'x'.repeat(100) });
+    const first = await send({});
+    const second = await send({});
+    assert.deepEqual([first.run, first.idempotency.status], [2, 'MISS'], 'the real send is not answered from the dry run');
+    assert.deepEqual([second.run, second.idempotency.status, runs], [2, 'HIT', 2]);
+    assert.equal((await send({ dryRun: true })).run, 3);
+});

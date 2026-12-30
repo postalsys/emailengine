@@ -46,12 +46,12 @@ test('DAV settings of an account', async t => {
 
         const otherUser = { dav: { auth: { user: 'bob', pass: '******' } } };
         keepStoredDavPassword(otherUser, stored());
-        assert.equal(otherUser.dav.auth.pass, '******');
+        assert.equal('pass' in otherUser.dav.auth, false, 'the mask is not stored as a password');
 
         for (const key of ['caldavUrl', 'carddavUrl']) {
             const moved = { dav: { [key]: 'https://attacker.example/', auth: { user: 'ann', pass: '******' } } };
             keepStoredDavPassword(moved, stored());
-            assert.equal(moved.dav.auth.pass, '******', `moving ${key} keeps nothing`);
+            assert.equal('pass' in moved.dav.auth, false, `moving ${key} keeps nothing`);
         }
     });
 });
@@ -106,4 +106,30 @@ test('a new account that does not set its sync switches takes the instance defau
     const none = {};
     await applyPimSyncDefaults(none, settings({}));
     assert.deepEqual(none, {});
+});
+
+const storedWith = urls => ({ email: 'ann@example.com', imap: { host: 'imap.example.com' }, dav: { ...urls, auth: { user: 'ann', pass: 'secret' } } });
+const passAfter = (update, old) => {
+    keepStoredDavPassword(update, old);
+    return 'dav' in update ? update.dav.auth.pass : old.dav.auth.pass;
+};
+
+test('leaving out a stored DAV URL does not keep the password', () => {
+    for (const key of ['caldavUrl', 'carddavUrl']) {
+        assert.notEqual(passAfter({ dav: { auth: { user: 'ann' } } }, storedWith({ [key]: 'https://dav.example.com/' })), 'secret');
+    }
+});
+test('discovered servers: a moved email domain or IMAP host does not keep the password', () => {
+    for (const move of [{ email: 'ann@example.org' }, { imap: { partial: true, host: 'imap.example.org' } }]) {
+        assert.notEqual(passAfter({ ...move }, storedWith()), 'secret');
+        assert.notEqual(passAfter({ ...move, dav: { auth: { user: 'ann', pass: '******' } } }, storedWith()), 'secret');
+    }
+});
+test('nothing that chooses the server moved: the password is kept', () => {
+    const urls = { caldavUrl: 'https://dav.example.com/', carddavUrl: 'https://dav.example.com/' };
+    assert.equal(passAfter({ dav: { auth: { user: 'ann' } } }, storedWith()), 'secret');
+    assert.equal(passAfter({ email: 'anna@example.com' }, storedWith()), 'secret');
+    assert.equal(passAfter({ imap: { partial: true, disabled: true } }, storedWith()), 'secret');
+    assert.equal(passAfter({ email: 'ann@example.org' }, storedWith(urls)), 'secret');
+    assert.equal(passAfter({ email: 'ann@example.org', dav: { ...urls, auth: { user: 'ann' } } }, storedWith(urls)), 'secret');
 });

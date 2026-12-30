@@ -82,6 +82,8 @@ if [ -f ".env" ]; then
     # Backup existing .env. It holds EENGINE_SECRET and generated passwords; umask 077 (set above)
     # keeps the copy owner-only from creation rather than leaving a world-readable window.
     cp .env ".env.backup.$(date +%Y%m%d-%H%M%S)"
+    # The umask does not change a file that exists: remove it, so the new one is created owner-only
+    rm -f .env
     print_message $GREEN "✓ Existing .env backed up"
 fi
 

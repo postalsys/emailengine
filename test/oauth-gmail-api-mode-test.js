@@ -246,3 +246,9 @@ test('the Gmail API mode is offered to both Gmail providers', async t => {
         assert.doesNotMatch(outlookService, /class="base-scopes-radio/, 'nothing to choose');
     });
 });
+
+// The worker boots on load, so its provider switch is read rather than run
+test('the IMAP worker has a client for every Google provider that can run over the Gmail API', () => {
+    const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'workers', 'imap.js'), 'utf-8');
+    assert.match(source, /case 'gmailService':\s+case 'gmail':\s+accountObject\.connection = new GmailClient\(/);
+});
