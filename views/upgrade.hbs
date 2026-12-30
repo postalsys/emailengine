@@ -5,17 +5,15 @@
 
 {{#if isDO}}
 <p class="mb-2">To upgrade EmailEngine to the latest version, log in to your server and run the
-    following command:<br />
-    <kbd class="kbd">$ sudo /opt/upgrade-emailengine.sh</kbd>
-</p>
+    following command:</p>
+<pre class="ee-code-block"><code>$ sudo /opt/upgrade-emailengine.sh</code></pre>
 {{/if}}
 
 {{#if isScriptInstalled}}
 <p class="mb-2">To upgrade EmailEngine to the latest version, log in to your server and run the
-    following command:<br />
-    <kbd class="kbd">$ sudo /opt/upgrade-emailengine.sh</kbd>
-</p>
-<p class="mb-2">If this server was set up with EmailEngine 2.84.1 or older, run the current install script once
+    following command:</p>
+<pre class="ee-code-block"><code>$ sudo /opt/upgrade-emailengine.sh</code></pre>
+<p class="mt-4 mb-2">If this server was set up with EmailEngine 2.84.1 or older, run the current install script once
     instead. It upgrades in place, moves the encryption secret out of the service file, which every user of the
     server can read, and replaces the old upgrade script:</p>
 <pre class="ee-code-block"><code>$ cd ~
