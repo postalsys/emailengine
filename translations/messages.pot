@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=ascii\n"
-"POT-Creation-Date: 2026-12-28 10:39+0000\n"
+"POT-Creation-Date: 2026-12-30 15:03+0000\n"
 
 #: lib/app-password-providers.js:30
 msgid ""
@@ -24,24 +24,24 @@ msgid ""
 "running on, so you may not be able to connect your account here."
 msgstr ""
 
-#: lib/core-routes.js:860
-#: workers/api.js:1696
+#: lib/core-routes.js:871
+#: workers/api.js:1700
 msgid "Requested page not found"
 msgstr ""
 
-#: lib/tools.js:1783
+#: lib/tools.js:1788
 #: lib/ui-routes/unsubscribe-routes.js:34
 #: lib/ui-routes/unsubscribe-routes.js:104
 msgid "Invalid input"
 msgstr ""
 
-#: lib/tools.js:2762
+#: lib/tools.js:2770
 msgid "Signature validation failed"
 msgstr ""
 
-#: lib/tools.js:2785
-#: lib/tools.js:2791
-#: lib/tools.js:2798
+#: lib/tools.js:2793
+#: lib/tools.js:2799
+#: lib/tools.js:2806
 #: lib/ui-routes/account-setup.js:82
 msgid "This setup link isn't valid or has expired. Ask for a new link to continue."
 msgstr ""
@@ -112,12 +112,12 @@ msgstr ""
 #: lib/ui-routes/account-routes.js:884
 #: lib/ui-routes/account-routes.js:932
 #: lib/ui-routes/account-routes.js:1062
-#: lib/ui-routes/account-routes.js:1170
-#: lib/ui-routes/account-routes.js:1228
+#: lib/ui-routes/account-routes.js:1176
+#: lib/ui-routes/account-routes.js:1234
 #: lib/ui-routes/provider-signin.js:160
 #: lib/ui-routes/route-helpers.js:357
 #: lib/ui-routes/route-helpers.js:380
-#: workers/api.js:1133
+#: workers/api.js:1137
 msgid "Email Account Setup"
 msgstr ""
 
@@ -132,7 +132,7 @@ msgid "We couldn't process your request. Open the original link and try again."
 msgstr ""
 
 #: lib/ui-routes/account-routes.js:919
-#: lib/ui-routes/account-routes.js:1211
+#: lib/ui-routes/account-routes.js:1217
 msgid "Couldn't set up your account. Try again."
 msgstr ""
 
@@ -544,7 +544,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: views/error.hbs:6
-#: workers/api.js:1697
+#: workers/api.js:1701
 msgid "Something went wrong"
 msgstr ""
 
@@ -690,31 +690,32 @@ msgid_plural "%d webhook routes run"
 msgstr[0] ""
 msgstr[1] ""
 
-#: workers/api.js:1049
+#: workers/api.js:1050
 msgid ""
 "The sign-in was cancelled or the requested access was not granted. Open the "
 "account setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1058
+#: workers/api.js:1059
 msgid "Sign-in with the email provider failed: %s"
 msgstr ""
 
-#: workers/api.js:1062
+#: workers/api.js:1063
 msgid "Sign-in with the email provider failed: no authorization code was received"
 msgstr ""
 
-#: workers/api.js:1066
+#: workers/api.js:1067
 msgid "Sign-in with the email provider failed: the request state is not valid"
 msgstr ""
 
-#: workers/api.js:1075
+#: workers/api.js:1077
+#: workers/api.js:1104
 msgid ""
 "The account setup session has expired or was already used. Open the account "
 "setup link again to retry."
 msgstr ""
 
-#: workers/api.js:1081
+#: workers/api.js:1083
 msgid ""
 "Sign-in with the email provider failed: the stored setup session is not "
 "valid"
