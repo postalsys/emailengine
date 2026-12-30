@@ -19,6 +19,7 @@ fi
 
 UNIT_FILE=/etc/systemd/system/emailengine.service
 ENV_FILE=/etc/emailengine.env
+APP_FILE=/opt/emailengine
 # Home directory of the service user. The binary unpacks files into ~/.cache while it runs
 SERVICE_HOME=/var/lib/emailengine
 
@@ -47,6 +48,70 @@ read_redis_password () {
     cat "$ENV_FILE" "$UNIT_FILE" 2>/dev/null | sed -nE 's/.*EENGINE_REDIS=redis:\/\/[^:@]*:([^@]*)@.*/\1/p' | head -n 1
 }
 
+# The version of the installed binary, "unknown" when root must not run it. Installers from v2.54.3 to
+# v2.84.1 gave the binary to the service user, which could have replaced its content
+installed_version () {
+    local version=""
+    if [ "$(stat -L -c %u "$APP_FILE" 2>/dev/null)" = "0" ]; then
+        version=$("$APP_FILE" -v 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//')
+    fi
+    echo "${version:-unknown}"
+}
+
+# Installers from v2.54.3 to v2.84.1 wrote the Redis URL and the encryption secret into the unit file,
+# which every local user can read. Moves both values, unchanged, into the root-only environment file
+move_secrets_out_of_unit () {
+    # Only characters that mean the same in a unit file and in an environment file
+    local line='^Environment="?(EENGINE_(REDIS|SECRET)=[A-Za-z0-9+/=:@._-]*)"?[[:space:]]*$'
+
+    # The environment file overrides every Environment line, also one in a drop-in (systemctl edit),
+    # so moving the value of the unit would bring back a value that the operator has replaced
+    if grep -qsE '^Environment=.*EENGINE_(REDIS|SECRET)=' "$UNIT_FILE.d/"*.conf; then
+        echo "NB! A file in $UNIT_FILE.d sets the Redis URL or the encryption secret, and any local user may be able to read it. Move the values in use to $ENV_FILE."
+        return 0
+    fi
+
+    if grep -qE "$line" "$UNIT_FILE"; then
+        if grep -qE "^EnvironmentFile=-?$ENV_FILE\$" "$UNIT_FILE"; then
+            # systemd already prefers the environment file, so add only what it does not have
+            (umask 077 && cat "$ENV_FILE" > "$ENV_FILE.new" 2>/dev/null || true)
+        else
+            # The service does not read the environment file yet: the unit holds the values in use
+            if [ -e "$ENV_FILE" ]; then
+                mv "$ENV_FILE" "$ENV_FILE.backup.$(date +%Y%m%d%H%M%S)"
+            fi
+            (umask 077 && : > "$ENV_FILE.new")
+        fi
+        # When a name is set twice, systemd uses the last line
+        sed -nE "s#$line#\\1#p" "$UNIT_FILE" | awk -F= '
+            !($1 in last) { order[++n] = $1 }
+            { last[$1] = $0 }
+            END { for (i = 1; i <= n; i++) print last[order[i]] }
+        ' | while IFS= read -r entry; do
+            grep -q "^${entry%%=*}=" "$ENV_FILE.new" || echo "$entry" >> "$ENV_FILE.new"
+        done
+        chmod 600 "$ENV_FILE.new"
+        mv "$ENV_FILE.new" "$ENV_FILE"
+
+        # The environment file is in place, so the unit can let go of the values
+        sed -E "\\#$line#d" "$UNIT_FILE" | awk -v env="$ENV_FILE" '
+            /^EnvironmentFile=/ && index($0, env) { next }
+            { print }
+            /^\[Service\]/ { print "EnvironmentFile=" env }
+        ' > "$UNIT_FILE.new"
+        chmod 644 "$UNIT_FILE.new"
+        mv "$UNIT_FILE.new" "$UNIT_FILE"
+
+        echo "Moved the Redis URL and the encryption secret from $UNIT_FILE to $ENV_FILE."
+        echo "NB! Any local user of this server could read them before. If other people or services"
+        echo "use this server, change the Redis password and the encryption secret."
+    fi
+
+    if grep -qE '^Environment=.*EENGINE_(REDIS|SECRET)=' "$UNIT_FILE"; then
+        echo "NB! $UNIT_FILE still holds the Redis URL or the encryption secret, and any local user can read it. Move them to $ENV_FILE."
+    fi
+}
+
 IS_UPGRADE=false
 
 show_info () {
@@ -73,6 +138,9 @@ if [ "$DOMAIN_NAME" = "-h" ]; then
     exit
 fi
 
+# The binary reads config/ and .env of the directory it is started in
+cd /
+
 # Check for existing installation
 INSTALLATION=$(detect_installation)
 
@@ -84,7 +152,7 @@ fi
 
 if [ "$INSTALLATION" = "existing" ]; then
     # Get current version
-    CURRENT_VERSION=$(/opt/emailengine -v 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//' || echo "unknown")
+    CURRENT_VERSION=$(installed_version)
     
     # Get target version
     if [ -z "$VERSION" ] || [ "$VERSION" = "latest" ]; then
@@ -316,6 +384,8 @@ SyslogIdentifier=emailengine
 WantedBy=multi-user.target" > /etc/systemd/system/emailengine.service
 fi
 
+move_secrets_out_of_unit
+
 systemctl daemon-reload
 systemctl enable emailengine
 systemctl restart emailengine || { echo "Failed to start EmailEngine service"; exit 1; }
@@ -380,6 +450,9 @@ if [[ $EUID -ne 0 ]]; then
    echo "This script must be run as root" 1>&2
    exit 1
 fi
+
+# The binary reads config/ and .env of the directory it is started in
+cd /
 
 OLD_VERSION=`/opt/emailengine -v | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//'`
 

@@ -3,6 +3,7 @@
 # project that has a "swagger" script. APP is the name of the installed command.
 set -euo pipefail
 
+tools=$(cd "$(dirname "$0")/pkg" && pwd)
 out="$PWD/out"
 commit=$(git rev-parse HEAD)
 mkdir -p "$out"
@@ -22,7 +23,7 @@ if jq -e .scripts.swagger package.json >/dev/null; then
 fi
 
 jq -r '.version' package.json >"$out/version.txt"
-jq --arg commit "$commit" --arg node "$(node -v)" --arg npm "$(npm -v)" --arg pkg "$PKG_VERSION" \
+jq --arg commit "$commit" --arg node "$(node -v)" --arg npm "$(npm -v)" --arg pkg "$(jq -r '.dependencies["@yao-pkg/pkg"]' "$tools/package.json")" \
     '{product: (.productTitle // .name), version, homepage, commit: $commit, node: $node, npm: $npm, pkg: $pkg}' \
     package.json >"$out/build-info.json"
 cat "$out/build-info.json"

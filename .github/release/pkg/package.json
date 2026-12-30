@@ -1,0 +1,8 @@
+{
+    "name": "release-pkg",
+    "version": "1.0.0",
+    "private": true,
+    "dependencies": {
+        "@yao-pkg/pkg": "6.27.0"
+    }
+}

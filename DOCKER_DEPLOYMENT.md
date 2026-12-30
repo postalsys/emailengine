@@ -53,6 +53,7 @@ Development mode features:
 
 # Or manually:
 cp .env.production .env
+chmod 600 .env  # it holds the encryption secret and the passwords
 nano .env  # Add secure passwords (see Configuration section)
 docker-compose up -d
 ```
@@ -488,6 +489,7 @@ docker-compose restart
 
 # To production
 cp .env.production .env
+chmod 600 .env  # it holds the encryption secret and the passwords
 # Edit .env with secure values
 docker-compose restart
 ```

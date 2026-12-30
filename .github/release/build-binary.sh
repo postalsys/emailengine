@@ -3,6 +3,9 @@
 # name of the installed command
 set -euo pipefail
 
+# The bundler and its locked dependencies
+tools=$(cd "$(dirname "$0")/pkg" && pwd)
+
 target=$1
 name="$APP-$target"
 out="$PWD/out"
@@ -10,7 +13,8 @@ mkdir -p "$out" "build/$APP"
 tar -xzf source/source-dist.tar.gz -C "build/$APP"
 cd "build/$APP"
 
-npm install -g "@yao-pkg/pkg@$PKG_VERSION"
+npm ci --prefix "$tools"
+export PATH="$tools/node_modules/.bin:$PATH"
 binary=$(node -p "require('./package.json').name")
 binary="ee-dist/${binary##*/}-$target"
 [ "$target" != win-x64 ] || binary="$binary.exe"

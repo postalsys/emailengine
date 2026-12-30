@@ -25,6 +25,14 @@ try {
 require('../lib/load-env').enterAppDirectory(require('path').join(__dirname, '..'));
 
 const packageData = require('../package.json');
+
+// Installers run this as root in any directory: answered before a configuration file is loaded, since a
+// packaged binary can not enter its application directory and stays in the one it was started in
+if (process.argv.length === 3 && ['-v', '--version', 'version'].includes(process.argv[2])) {
+    console.log(`EmailEngine v${packageData.version} (${packageData.license})`);
+    process.exit(0);
+}
+
 const fs = require('fs');
 const pathlib = require('path');
 const settings = require('../lib/settings');

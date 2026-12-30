@@ -274,10 +274,11 @@ jobs:
                   node-version: 24
                   cache: npm
 
-            # Pinned, so a bundler release cannot turn this job red without a diff to look at. Move
-            # it together with PKG_VERSION in binaries.yml, which builds the releases.
+            # The locked bundler the releases are built with
             - name: Install pkg
-              run: npm install -g @yao-pkg/pkg@6.27.0
+              run: |
+                  npm ci --prefix .github/release/pkg
+                  node -p "require('path').resolve('.github/release/pkg/node_modules/.bin')" >> "$GITHUB_PATH"
 
             # The real production tree rather than a dev install. That distinction matters: the
             # empty-ESM-file failure only exists under `npm ci --omit=dev`, and
@@ -343,7 +344,9 @@ jobs:
                   cache: npm
 
             - name: Install pkg
-              run: npm install -g @yao-pkg/pkg@6.27.0
+              run: |
+                  npm ci --prefix .github/release/pkg
+                  node -p "require('path').resolve('.github/release/pkg/node_modules/.bin')" >> "$GITHUB_PATH"
 
             - name: Build the production source tree
               run: |
