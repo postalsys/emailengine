@@ -218,3 +218,70 @@ test('meeting messages from spam or with a forged sender leave the calendar alon
     assert.equal(await incoming('\\Inbox'), 1, 'a server that records nothing');
     assert.equal(await incoming(undefined), 1, 'a folder with no special use');
 });
+
+test('a listing of events is read, filtered and paged by the worker of the account', async t => {
+    const { MAX_LISTED_EVENTS } = require('../lib/pim/listing-limit');
+    const { DavBackend } = require('../lib/pim/backends/dav');
+    const entry = i => ({ id: `e${i}`, title: `Event ${i}`, start: { dateTime: new Date(Date.UTC(2027, 0, 1, 0, i)).toISOString() } });
+    const setup = perCalendar => {
+        const listed = [];
+        const { service } = makeService();
+        service.kindCache = 'dav';
+        const backend = {
+            listCalendars: async () => ['c1', 'c2'].map((id, i) => ({ id, primary: !i })),
+            listEvents: async (id, query, limit) => {
+                listed.push(id);
+                limit(perCalendar);
+                return Array.from({ length: perCalendar }, (_, i) => entry(i));
+            }
+        };
+        return { listed, page: args => service.listEventsPage(backend, { query: {}, filter: { page: 0, pageSize: 5 }, ...args }) };
+    };
+
+    await t.test('each calendar once, however often it is named, and only the page comes back', async () => {
+        const { listed, page } = setup(20);
+        const one = await page({ calendars: [...Array(48).fill('c1'), 'primary', 'primary'] });
+        assert.deepEqual(listed, ['c1']);
+        assert.deepEqual([one.total, one.pages, one.events.length], [20, 4, 5]);
+        assert.equal((await page({ filter: { q: 'event 19', page: 0, pageSize: 5 } })).total, 2, 'all calendars when none is named');
+    });
+
+    await t.test('a listing that is too large is refused', async () => {
+        await assert.rejects(setup(MAX_LISTED_EVENTS / 2 + 1).page({}), { statusCode: 400, code: 'ListingTooLarge' });
+    });
+
+    await t.test('the providers count while they read, and other listings are not limited', async () => {
+        const { GraphBackend } = require('../lib/pim/backends/graph');
+        const { GoogleBackend } = require('../lib/pim/backends/google');
+        const { listingLimit } = require('../lib/pim/listing-limit');
+        let requests = 0;
+        const items = Array.from({ length: 1000 }, (_, i) => ({
+            id: `i${i}`,
+            start: { dateTime: '2027-01-12T07:00:00' },
+            end: { dateTime: '2027-01-12T08:00:00' }
+        }));
+        const graph = new GraphBackend({ request: async () => ({ value: items, '@odata.nextLink': ++requests % 12 ? '/next' : null }) });
+        await assert.rejects(graph.listEvents('c', { start: '', end: '' }, listingLimit()), { code: 'ListingTooLarge' });
+        assert.equal(requests, 11, 'stopped at the page that went over');
+        requests = 0;
+        assert.equal((await graph.listAll('/contacts', {})).length, 12000);
+
+        requests = 0;
+        const google = new GoogleBackend({ request: async url => (/events/.test(url) ? { items, nextPageToken: ++requests % 12 ? 'n' : undefined } : {}) });
+        google.zoneOf = async () => 'Etc/UTC';
+        await assert.rejects(google.listEvents('c', { start: '', end: '' }, listingLimit()), { code: 'ListingTooLarge' });
+
+        const hourly = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:h', 'DTSTART:20270101T000000Z', 'RRULE:FREQ=HOURLY', 'END:VEVENT', 'END:VCALENDAR', ''].join(
+            '\r\n'
+        );
+        const dav = new DavBackend({ accountData: {}, logger: { warn() {} } });
+        Object.assign(dav, {
+            service: async () => ({}),
+            ownAddresses: () => [],
+            collectionPath: async () => '/c/',
+            fetchResources: async () => ['a', 'b', 'c'].map(name => ({ href: `/c/${name}.ics`, props: { 'calendar-data': hourly, getetag: name } }))
+        });
+        const year = { start: '2027-01-01T00:00:00Z', end: '2027-12-31T00:00:00Z' };
+        await assert.rejects(dav.listEvents('c', year, listingLimit()), { code: 'ListingTooLarge' });
+    });
+});

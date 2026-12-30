@@ -10,7 +10,7 @@ const { createHmac } = require('crypto');
 const { DelayedError, UnrecoverableError } = require('bullmq');
 
 const { createWebhookProcessor, filterLogData } = require('../lib/webhook-delivery');
-const { penaltyKey } = require('../lib/webhook-penalty');
+const { penaltyKey, askedWaitKey, accountPenaltyKey } = require('../lib/webhook-penalty');
 const { REDIS_PREFIX } = require('../lib/consts');
 const { redis } = require('../lib/db');
 const registerRedisTeardown = require('./helpers/redis-teardown');
@@ -448,22 +448,51 @@ test('webhook delivery: recording the outcome', async t => {
 
     // The receiver asks for the wait itself; the attempt still fails and counts
     for (const status of [429, 503]) {
-        await t.test(`a ${status} with Retry-After penalises the target origin for that long`, async () => {
+        await t.test(`a ${status} with Retry-After keeps the deliveries to that URL away for as long`, async () => {
             const { deps, state } = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
             await assert.rejects(createWebhookProcessor(deps)(makeJob()), err => err.statusCode === status && err.retryAfter === 45000);
-            assert.deepStrictEqual(state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 45000]);
+            assert.deepStrictEqual(state.sets, [[askedWaitKey('https://global.example.com/hook'), '1', 'PX', 45000]]);
         });
     }
 
     await t.test('Retry-After is capped, and ignored on an answer that is not a 429 or 503', async () => {
         const long = makeDeps({ status: 429, responseHeaders: { 'Retry-After': '86400' } });
         await assert.rejects(createWebhookProcessor(long.deps)(makeJob()));
-        assert.deepStrictEqual(long.state.sets[0], [penaltyKey('https://global.example.com/hook'), '1', 'PX', 5 * 60 * 1000]);
+        assert.deepStrictEqual(long.state.sets, [[askedWaitKey('https://global.example.com/hook'), '1', 'PX', 5 * 60 * 1000]]);
 
         for (const status of [500, 400, 404]) {
             const other = makeDeps({ status, responseHeaders: { 'Retry-After': '45' } });
             await assert.rejects(createWebhookProcessor(other.deps)(makeJob()), err => err.retryAfter === undefined);
             assert.strictEqual(other.state.sets.length, 0, String(status));
+        }
+    });
+
+    await t.test('only a target the account chose counts against the account', async () => {
+        for (const [opts, charged] of [
+            [{ accountWebhooks: 'https://own.example.com/hook' }, true],
+            [{}, false]
+        ]) {
+            const { deps, state } = makeDeps(opts);
+            const seen = [];
+            deps.redis.multi = () => ({
+                set(key) {
+                    seen.push(key);
+                    return this;
+                },
+                incrby() {
+                    return this;
+                },
+                pttl() {
+                    return this;
+                },
+                exec: async () => [[], [null, 10 ** 6], [null, 5000]]
+            });
+            await createWebhookProcessor(deps)(makeJob());
+            assert.strictEqual(seen.length, charged ? 1 : 0);
+            assert.deepStrictEqual(
+                state.sets.map(entry => entry[0]),
+                charged ? [accountPenaltyKey(makeJob().data.account)] : []
+            );
         }
     });
 

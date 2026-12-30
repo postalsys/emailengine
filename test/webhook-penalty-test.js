@@ -6,8 +6,12 @@
 const test = require('node:test');
 const assert = require('node:assert').strict;
 
-const { penaltyKey, penaltyFor, MAX_PENALTY_MS } = require('../lib/webhook-penalty');
+const { penaltyKey, penaltyFor, askedWaitKey, askedWait, accountPenaltyKey, chargeAccount, MAX_PENALTY_MS } = require('../lib/webhook-penalty');
+const { redis } = require('../lib/db');
+const registerRedisTeardown = require('./helpers/redis-teardown');
 const { REDIS_PREFIX } = require('../lib/consts');
+
+registerRedisTeardown(redis);
 
 test('penaltyKey() identifies a target by its origin', () => {
     const key = penaltyKey('https://hooks.example.com/path/one?x=1');
@@ -64,19 +68,50 @@ test('penaltyFor() penalises an attempt that held the worker for half the timeou
     assert.equal(penaltyFor(null, 0, 60 * 1000), 0, 'without a timeout there is nothing to measure against');
 });
 
-// A 429 or 503 with Retry-After: lib/webhook-request.js puts the wait on the error
-test('penaltyFor() gives a receiver the wait it asked for with Retry-After, up to the cap', () => {
-    const timeout = 30 * 1000;
+// A 429 or 503 with Retry-After: lib/webhook-request.js puts the wait on the error. It is the answer of
+// one URL, and the targets of other accounts can share its origin
+test('askedWait() gives a receiver the wait it asked for, up to the cap, for the URL that asked', () => {
     const asked = ms => Object.assign(new Error('HTTP 429'), { statusCode: 429, retryAfter: ms });
-    assert.equal(penaltyFor(asked(20 * 1000), timeout, 50), 20 * 1000);
-    assert.equal(penaltyFor(asked(1), timeout, 50), 1);
-    // an hour is not the receiver's to ask for: other deliveries share the origin
-    assert.equal(penaltyFor(asked(3600 * 1000), timeout, 50), MAX_PENALTY_MS);
+    assert.equal(askedWait(asked(20 * 1000)), 20 * 1000);
+    assert.equal(askedWait(asked(1)), 1);
+    assert.equal(askedWait(asked(3600 * 1000)), MAX_PENALTY_MS);
     // nonsense asks for nothing
     for (const value of [0, -5, NaN, 'soon', null, undefined]) {
-        assert.equal(penaltyFor(asked(value), timeout, 50), 0, String(value));
+        assert.equal(askedWait(asked(value)), 0, String(value));
     }
-    // the longer of the two when the attempt was slow as well
-    assert.equal(penaltyFor(asked(10 * 1000), timeout, 20 * 1000), 60 * 1000);
-    assert.equal(penaltyFor(asked(120 * 1000), timeout, 20 * 1000), 120 * 1000);
+    assert.equal(askedWait(null), 0);
+    assert.equal(penaltyFor(asked(20 * 1000), 30 * 1000, 50), 0, 'the origin is not penalised for it');
+
+    const key = askedWaitKey('https://hooks.example.com/one?x=1');
+    assert.equal(askedWaitKey('https://user:pass@hooks.example.com/one?x=1#y'), key);
+    for (const other of ['https://hooks.example.com/two?x=1', 'https://hooks.example.com/one?x=2', 'https://other.example.com/one?x=1']) {
+        assert.notEqual(askedWaitKey(other), key);
+    }
+    assert.equal(askedWaitKey('not a url'), null);
+});
+
+// A receiver can stay under the line of a single attempt for ever, so the time is added up per account
+test('an account that chose its target is held to a share of the worker', async t => {
+    const timeout = 30 * 1000;
+    const account = `share-${process.pid}`;
+    const keys = [accountPenaltyKey(account), `${REDIS_PREFIX}webhook:time:${account}`];
+    const penalised = () => redis.pttl(accountPenaltyKey(account));
+    t.beforeEach(() => redis.del(keys));
+    t.after(() => redis.del(keys));
+
+    await t.test('the third slow attempt of a window penalises it until the window ends', async () => {
+        await chargeAccount(redis, account, timeout, 14 * 1000);
+        await chargeAccount(redis, account, timeout, 14 * 1000);
+        assert.equal(await penalised(), -2);
+        await chargeAccount(redis, account, timeout, 14 * 1000);
+        const left = await penalised();
+        assert.ok(left > 110 * 1000 && left <= 120 * 1000, String(left));
+    });
+
+    await t.test('a quick receiver never is', async () => {
+        for (let i = 0; i < 100; i++) {
+            await chargeAccount(redis, account, timeout, 100);
+        }
+        assert.equal(await penalised(), -2);
+    });
 });
