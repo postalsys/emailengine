@@ -74,7 +74,8 @@ move_secrets_out_of_unit () {
     if grep -qE "$line" "$UNIT_FILE"; then
         if grep -qE "^EnvironmentFile=-?$ENV_FILE\$" "$UNIT_FILE"; then
             # systemd already prefers the environment file, so add only what it does not have
-            (umask 077 && cat "$ENV_FILE" > "$ENV_FILE.new" 2>/dev/null || true)
+            # awk ends the last line, so nothing is appended to it
+            (umask 077 && awk 1 "$ENV_FILE" > "$ENV_FILE.new" 2>/dev/null || true)
         else
             # The service does not read the environment file yet: the unit holds the values in use
             if [ -e "$ENV_FILE" ]; then

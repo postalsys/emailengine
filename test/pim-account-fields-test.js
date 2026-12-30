@@ -46,12 +46,12 @@ test('DAV settings of an account', async t => {
 
         const otherUser = { dav: { auth: { user: 'bob', pass: '******' } } };
         keepStoredDavPassword(otherUser, stored());
-        assert.equal(otherUser.dav.auth.pass, '******');
+        assert.equal('pass' in otherUser.dav.auth, false, 'the mask is not stored as a password');
 
         for (const key of ['caldavUrl', 'carddavUrl']) {
             const moved = { dav: { [key]: 'https://attacker.example/', auth: { user: 'ann', pass: '******' } } };
             keepStoredDavPassword(moved, stored());
-            assert.equal(moved.dav.auth.pass, '******', `moving ${key} keeps nothing`);
+            assert.equal('pass' in moved.dav.auth, false, `moving ${key} keeps nothing`);
         }
     });
 });

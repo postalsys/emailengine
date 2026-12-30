@@ -100,6 +100,10 @@ test('release signing workflow', async t => {
         }
     });
 
+    await t.test('the hashes job checks the directories it signs from, and not what other jobs of the run left', () => {
+        assert.match(jobs.hashes, /digests\.sh check artifacts\/source artifacts\/unsigned-\* artifacts\/signed-\*$/m);
+    });
+
     await t.test('the bundler and everything under it comes from the lockfile', () => {
         const directory = path.join(ROOT, '.github', 'release', 'pkg');
         const { dependencies } = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));

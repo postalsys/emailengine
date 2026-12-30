@@ -117,3 +117,38 @@ test('the private key of a TLS client certificate is encrypted, and read back ma
         await redis.del(KEY);
     }
 });
+
+// Exchange Online takes any mailbox the holder of a token has access to as the login name, so naming
+// another user while the stored grant stays is the same as delegating to a shared mailbox
+for (const [name, credential] of [
+    ['bound', BOUND],
+    ['narrowed', NARROWED]
+]) {
+    test(`outlook over IMAP, ${name} token: another user needs a grant of its own`, async t => {
+        const app = (
+            await oauth2Apps.create({
+                enabled: true,
+                name: 'x',
+                provider: 'outlook',
+                baseScopes: 'imap',
+                clientId: 'c',
+                clientSecret: 's',
+                authority: 'common'
+            })
+        ).id;
+        t.after(() => oauth2Apps.del(app));
+        const own = { provider: app, auth: { user: 'own@example.com' }, refreshToken: 'stored', accessToken: 'stored-access' };
+        const change = async (oauth2, artifactsOfToken) => {
+            await redis.del(KEY);
+            await redis.hset(KEY, { account: ID, oauth2: JSON.stringify(own) });
+            artifacts = artifactsOfToken;
+            const status = await put(oauth2);
+            return [status, (await stored()).auth.user];
+        };
+        const shared = { user: 'shared@example.com' };
+        assert.deepEqual(await change({ partial: true, auth: shared }, credential), [403, 'own@example.com']);
+        assert.deepEqual(await change({ partial: true, provider: app, auth: shared, accessToken: 'other' }, credential), [403, 'own@example.com']);
+        assert.deepEqual(await change({ partial: true, auth: { user: 'OWN@example.com' } }, credential), [200, 'OWN@example.com']);
+        assert.deepEqual(await change({ partial: true, auth: shared }, {}), [200, 'shared@example.com'], 'an unrestricted token may');
+    });
+}

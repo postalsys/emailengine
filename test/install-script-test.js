@@ -163,6 +163,15 @@ test('install.sh', { skip: !hasBash && 'bash is not available' }, async t => {
         assert.equal(fs.readdirSync(server.dir).filter(name => name.startsWith(`${ENV}.backup.`)).length, 1);
     });
 
+    await t.test('adds to an environment file without a final line break', st => {
+        const files = { [UNIT]: '', [ENV]: 'EENGINE_LOG_LEVEL=info' };
+        const server = moveSecrets(st, files);
+        fs.writeFileSync(path.join(server.dir, UNIT), `[Service]\nEnvironmentFile=${server.envFile}\nEnvironment="EENGINE_SECRET=abc"\n`);
+        server.move();
+        assert.equal(server.env(), 'EENGINE_LOG_LEVEL=info\nEENGINE_SECRET=abc\n');
+        assert.equal(server.unit(), `[Service]\nEnvironmentFile=${server.envFile}\n`);
+    });
+
     await t.test('of a value set twice the last one is moved, as systemd would use it', st => {
         const server = moveSecrets(st, { [UNIT]: '[Service]\nEnvironment="EENGINE_SECRET=first"\nEnvironment=EENGINE_SECRET=second\n' });
         server.move();
