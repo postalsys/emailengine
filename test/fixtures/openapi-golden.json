@@ -7036,7 +7036,7 @@
       },
       "ResponseIdempotency": {
         "type": "object",
-        "description": "Idempotency info, present when an Idempotency-Key header was used",
+        "description": "Idempotency info, present when an Idempotency-Key header was used. A dry run ignores the header",
         "properties": {
           "key": {
             "type": "string",
@@ -9132,6 +9132,7 @@
             "type": "string",
             "description": "Optional base URL for trackers. This URL must point to your EmailEngine instance.",
             "example": "https://customer123.myservice.com",
+            "maxLength": 1024,
             "x-format": {
               "uri": {
                 "scheme": [

@@ -332,7 +332,7 @@ test('prepareRawMessage', async t => {
             await client.prepareRawMessage(data, null, CONNECTION);
             assert.deepStrictEqual(calls.slice(2), [
                 ['checkIMAPConnection', CONNECTION],
-                ['getAttachmentContent', 'IMG1', { chunkSize: calls[3][2].chunkSize, contentOnly: true }, CONNECTION]
+                ['getAttachmentContent', 'IMG1', { chunkSize: calls[3][2].chunkSize, contentOnly: true, maxBytes: calls[3][2].maxBytes }, CONNECTION]
             ]);
             assert.ok(calls[3][2].chunkSize >= 2 * 1024 * 1024);
             assert.deepStrictEqual(

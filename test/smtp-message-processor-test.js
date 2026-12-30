@@ -286,3 +286,53 @@ test('SMTP submission message collection', async t => {
         assert.strictEqual(err.responseCode, PARSE_FAILURE_RESPONSE_CODE);
     });
 });
+
+// The SMTP server answers DATA only once the message stream has ended, so a stage that failed must not
+// leave the rest of it unread: the connection kept its slot after the client was gone
+test('a refused message is read to its end, and the connection goes on', async t => {
+    const net = require('node:net');
+    const { SMTPServer } = require('smtp-server');
+    for (const [name, start] of [
+        ['too many MIME parts', `Content-Type: multipart/mixed; boundary=b\r\n\r\n${'--b\r\nContent-Type: text/plain\r\n\r\nx\r\n'.repeat(1100)}`],
+        ['a header that is too long', `X-Long: ${'a'.repeat(1100 * 1024)}\r\n`]
+    ]) {
+        await t.test(name, async () => {
+            const server = new SMTPServer({
+                authOptional: true,
+                disabledCommands: ['STARTTLS'],
+                logger: false,
+                onData: (stream, session, callback) => collectMessage(stream, {}).then(() => callback(null, 'ok'), callback)
+            });
+            server.on('error', () => false);
+            await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+            const socket = net.connect(server.server.address().port, '127.0.0.1');
+            socket.on('error', () => false);
+            let text = '';
+            socket.on('data', chunk => (text += chunk));
+            const until = async re => {
+                for (let i = 0; !re.test(text); i++) {
+                    assert.ok(i < 200, `no ${re} in ${JSON.stringify(text.slice(-200))}`);
+                    await new Promise(resolve => setTimeout(resolve, 20));
+                }
+            };
+            try {
+                await until(/^220 /);
+                socket.write('EHLO x\r\nMAIL FROM:<a@example.com>\r\nRCPT TO:<b@example.com>\r\nDATA\r\n');
+                await until(/^354 /m);
+                socket.write(start);
+                await new Promise(resolve => setTimeout(resolve, 100));
+                socket.write(`${'y'.repeat(70)}\r\n`.repeat(30000));
+                socket.write('\r\n.\r\nNOOP\r\n');
+                await until(/^5\d\d [^]*^250 /m);
+                socket.destroy();
+                for (let i = 0; server.connections.size && i < 100; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 20));
+                }
+                assert.equal(server.connections.size, 0);
+            } finally {
+                socket.destroy();
+                await new Promise(resolve => server.close(resolve));
+            }
+        });
+    }
+});

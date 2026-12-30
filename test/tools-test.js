@@ -1176,3 +1176,29 @@ test('Tools utility tests', async t => {
         assert.equal(logged[0].action, 'test');
     });
 });
+
+test('redactValidationError() masks each value once, in the message it belongs to', async () => {
+    const Joi = require('joi');
+    const refuse = value => Joi.object({}).validate(value, { abortEarly: false }).error;
+
+    // parts of the placeholder itself, which were replaced again in every pass
+    const parts = ['i', 'd', 'e', 'n', '(', 'h', ')', 'id', 'de', '(h', 'n)', 'dd', 'hi', 'en'];
+    const many = refuse(Object.fromEntries(parts.map((value, i) => [`pass${i}`, value])));
+    const { length } = many.message;
+    tools.redactValidationError(many);
+    assert.ok(many.message.length < length * 8 && many.stack.length < length * 20, `${many.message.length} characters`);
+
+    const a = 'a'.repeat(20000);
+    const long = refuse({ [`pass${'a'.repeat(80000)}`]: `${a}b${a}` });
+    const start = Date.now();
+    tools.redactValidationError(long);
+    assert.ok(Date.now() - start < 200, `${Date.now() - start} ms`);
+
+    const { error } = Joi.object({ password: Joi.string().pattern(/^x+$/) }).validate({ password: 'hunter2' });
+    const boomified = require('@hapi/boom').boomify(error, { statusCode: 400 });
+    tools.redactValidationError(boomified);
+    for (const text of [boomified.message, boomified.stack, JSON.stringify(boomified.output), JSON.stringify(boomified.details)]) {
+        assert.doesNotMatch(text, /hunter2/);
+    }
+    assert.match(boomified.message, /\(hidden\)/);
+});
