@@ -20,7 +20,13 @@ require('./helpers/redis-teardown')();
 
 const partId = part => Buffer.concat([Buffer.alloc(8), Buffer.from(part)]).toString('base64url');
 
-function createContext({ fetchResult = { uid: 42, flags: new Set() }, messageInfo, textContent, downloadMany, lockFails = false } = {}) {
+function createContext({
+    fetchResult = { uid: 42, flags: new Set(), bodyStructure: { childNodes: [{}, {}] } },
+    messageInfo,
+    textContent,
+    downloadMany,
+    lockFails = false
+} = {}) {
     const steps = [];
     const logger = createMockLogger();
 

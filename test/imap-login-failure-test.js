@@ -115,6 +115,9 @@ test('imapThrottleText', () => {
     assert.equal(imapThrottleText(Object.assign(new Error('Connection not available'), { code: 'NoConnection', reason: text })), text);
     assert.equal(imapThrottleText({ reason: 'Too many simultaneous connections' }), null);
     assert.equal(imapThrottleText({ reason: undefined }), null);
+    // by its code, whatever the server words it like
+    assert.equal(imapThrottleText({ reason: 'Slow down', reasonCode: 'OVERQUOTA' }), 'Slow down');
+    assert.equal(imapThrottleText({ reason: 'Slow down', reasonCode: 'UNAVAILABLE' }), null);
     assert.equal(imapThrottleText({ response: { command: 'NO' } }), null);
     assert.equal(imapThrottleText(null), null);
 });
