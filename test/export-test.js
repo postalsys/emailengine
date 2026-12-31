@@ -907,6 +907,8 @@ test('Export error classifiers', async t => {
         let upstream = new Error('upstream failed');
         upstream.statusCode = 502;
         assert.strictEqual(isTransientError(upstream), true);
+        // an account that is reconnecting is refused with a Boom error, without a plain statusCode
+        assert.strictEqual(isTransientError({ message: 'Not connected', output: { statusCode: 503 } }), true);
         assert.strictEqual(isSkippableError(upstream), false);
 
         let other = new Error('something else');

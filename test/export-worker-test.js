@@ -10,7 +10,15 @@ const { PassThrough } = require('node:stream');
 
 require('./helpers/mock-db').installDbMock();
 
-const { createExportJobs, resolveFolders, LOCK_EXTENSION_INTERVAL, MESSAGE_FETCH_BATCH_SIZE, IMAP_MESSAGE_MAX_RETRIES } = require('../lib/export-worker');
+const {
+    createExportJobs,
+    resolveFolders,
+    LOCK_EXTENSION_INTERVAL,
+    MAX_THROTTLE_WAIT,
+    THROTTLE_WAIT_MARGIN,
+    MESSAGE_FETCH_BATCH_SIZE,
+    IMAP_MESSAGE_MAX_RETRIES
+} = require('../lib/export-worker');
 const { createMockLogger } = require('./helpers/mock-logger');
 const { forAll, gen } = require('./helpers/property');
 
@@ -151,6 +159,10 @@ function createHarness({ account = {}, settingsValues = {}, clock = createClock(
 
 const exportData = (extra = {}) => Object.assign({ exportId: EXPORT_ID, folders: '[]', startDate: '0', endDate: String(Date.now() + 3600 * 1000) }, extra);
 
+// What the API answers for an IMAP account that is held after the mail server throttled it
+const heldError = (retryAfter = 120) => Object.assign(new Error('Throttled'), { code: 'ETHROTTLE', statusCode: 429, retryAfter });
+const total = values => values.reduce((sum, value) => sum + value, 0);
+
 test('resolveFolders', async t => {
     const mailboxes = [
         { path: 'INBOX', specialUse: '\\Inbox' },
@@ -257,6 +269,31 @@ test('indexMessages', async t => {
         assert.deepStrictEqual(sleeps, [1000, 2000]);
     });
 
+    await t.test('waits a throttled account out, however often it is throttled', async () => {
+        let listings = 0;
+        let folderListings = 0;
+        const { jobs, store, job, sleeps } = createHarness({
+            account: {
+                async listMailboxes() {
+                    if (++folderListings === 1) {
+                        throw heldError();
+                    }
+                    return [{ path: 'INBOX', specialUse: '\\Inbox' }];
+                },
+                async listMessages() {
+                    // more often than the retries of a folder allow
+                    if (++listings <= 4) {
+                        throw heldError();
+                    }
+                    return { messages: page(1, 1) };
+                }
+            }
+        });
+        await jobs.indexMessages(job, exportData());
+        assert.strictEqual(store.queue.length, 1);
+        assert.strictEqual(total(sleeps), 5 * (120 * 1000 + THROTTLE_WAIT_MARGIN));
+    });
+
     await t.test('a permanent failure fails the export naming the folder', async () => {
         const { jobs, job } = createHarness({
             account: {
@@ -353,6 +390,80 @@ test('exportMessages', async t => {
         assert.strictEqual(store.counters.messagesSkipped, 1);
         assert.strictEqual(store.counters.messagesExported, 2);
         assert.deepStrictEqual(sleeps, [2000]);
+    });
+
+    await t.test('waits a throttled account out and keeps the job lock meanwhile', async () => {
+        const clock = createClock();
+        const { jobs, store, job, output, sleeps } = createHarness({
+            clock,
+            account: imapAccount({
+                m2: attempt => {
+                    if (attempt <= IMAP_MESSAGE_MAX_RETRIES + 1) {
+                        clock.advance(LOCK_EXTENSION_INTERVAL + 1);
+                        throw heldError(600);
+                    }
+                    return { id: 'm2' };
+                }
+            })
+        });
+        store.queue.push(...entries(3));
+        await jobs.exportMessages(job, exportData());
+        assert.deepStrictEqual(
+            output.lines.map(line => line.id),
+            ['m1', 'm2', 'm3']
+        );
+        assert.strictEqual(total(sleeps), (IMAP_MESSAGE_MAX_RETRIES + 1) * (600 * 1000 + THROTTLE_WAIT_MARGIN));
+        assert.ok(job.locks >= IMAP_MESSAGE_MAX_RETRIES + 1);
+    });
+
+    await t.test('stops waiting after an hour in total, and fails', async () => {
+        const { jobs, store, job, sleeps } = createHarness({
+            account: imapAccount({
+                m1: () => {
+                    throw heldError(600);
+                }
+            })
+        });
+        store.queue.push(...entries(1));
+        await assert.rejects(jobs.exportMessages(job, exportData()), err => err.code === 'ETHROTTLE');
+        const waited = total(sleeps);
+        assert.ok(waited <= MAX_THROTTLE_WAIT + 10 * 1000 && waited > MAX_THROTTLE_WAIT - 11 * 60 * 1000, `waited ${waited}`);
+    });
+
+    await t.test('a wait ends when the export is cancelled', async () => {
+        const { jobs, store, job, sleeps } = createHarness({
+            account: imapAccount({
+                m1: () => {
+                    store.cancelled = true;
+                    throw heldError(600);
+                }
+            })
+        });
+        store.queue.push(...entries(1));
+        await assert.rejects(jobs.exportMessages(job, exportData()), err => err.code === 'ExportCancelled');
+        assert.strictEqual(sleeps.length, 1);
+    });
+
+    await t.test('an attachment refused by throttling is read after the wait, not left out', async () => {
+        let reads = 0;
+        const { jobs, store, job, output } = createHarness({
+            account: Object.assign(imapAccount({ m1: () => ({ id: 'm1', attachments: [{ id: 'a1' }, { id: 'a2' }] }) }), {
+                async getAttachment(id) {
+                    if (id === 'a2') {
+                        throw new Error('Broken');
+                    }
+                    if (++reads === 1) {
+                        throw heldError();
+                    }
+                    return [Buffer.from('content')];
+                }
+            })
+        });
+        store.queue.push(...entries(1));
+        await jobs.exportMessages(job, exportData({ includeAttachments: '1' }));
+        const [first, second] = output.lines[0].attachments;
+        assert.deepStrictEqual(first, { id: 'a1', content: Buffer.from('content').toString('base64') });
+        assert.deepStrictEqual(second, { id: 'a2', contentError: 'Broken' });
     });
 
     await t.test('a permanent fetch failure fails the export after closing the file', async () => {

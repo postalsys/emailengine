@@ -136,6 +136,7 @@ The export worker (`workers/export.js`) processes bulk email export jobs via Bul
 **Retry configuration:**
 - IMAP messages: 3 retries with 2s base delay (exponential backoff)
 - API batch requests: 5 retries for rate limits (429) with 5s base delay
+- A failure that names a wait (429 with `retryAfter`: a throttled IMAP account that is being held, Gmail or Graph) is waited out instead of counted as a retry, for messages, attachments and folder listings (`waitOutThrottling()` in `lib/export-worker.js`). One run waits for an hour in total, extending its job lock and looking for a cancelled export every 30 seconds; after that the usual retries apply and the export fails. The wait holds the worker's export slot, so other exports queue behind it. The API batch path (`fetchApiChunk()`) keeps its own backoff
 - Folder indexing: 3 retries with 1s base delay
 
 ## SMTP Server
