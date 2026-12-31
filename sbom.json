@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-186984ef-48a8-4f70-9483-79b1ab102632",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-801dc680-99c4-436a-801c-91148f87b516",
   "creationInfo": {
-    "created": "2026-12-31T07:21:47.807Z",
+    "created": "2026-12-31T11:42:22.436Z",
     "creators": [
       "Tool: npm/cli-11.21.3"
     ]
@@ -2026,11 +2026,11 @@
     },
     {
       "name": "bullmq",
-      "SPDXID": "SPDXRef-Package-bullmq-6.9.11",
-      "versionInfo": "6.9.11",
+      "SPDXID": "SPDXRef-Package-bullmq-6.9.13",
+      "versionInfo": "6.9.13",
       "packageFileName": "node_modules/bullmq",
       "description": "Queue for messages and jobs based on Redis",
-      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.11.tgz",
+      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.13.tgz",
       "filesAnalyzed": false,
       "homepage": "https://bullmq.io/",
       "licenseDeclared": "MIT",
@@ -2038,13 +2038,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/bullmq@6.9.11"
+          "referenceLocator": "pkg:npm/bullmq@6.9.13"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "77de1abb045ab59715b24488f66b82a11a4f3956be85846df28034ba8b1f6a92d676628d78fee7ed1a78422afb8fff25e0572b791388870534a0c579398e49b7"
+          "checksumValue": "98c43be12c787dce6f2c44ab1ec8a47bcd54efb604b0d2f2759a9270cf7fc636aa06bc27215a6720803fc783795f48272dbf3af2121d4e86d61cc207867d2a49"
         }
       ]
     },
@@ -2554,11 +2554,11 @@
     },
     {
       "name": "imapflow",
-      "SPDXID": "SPDXRef-Package-imapflow-2.15.3",
-      "versionInfo": "2.15.3",
+      "SPDXID": "SPDXRef-Package-imapflow-2.16.0",
+      "versionInfo": "2.16.0",
       "packageFileName": "node_modules/imapflow",
       "description": "IMAP Client for Node",
-      "downloadLocation": "https://registry.npmjs.org/imapflow/-/imapflow-2.15.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/imapflow/-/imapflow-2.16.0.tgz",
       "filesAnalyzed": false,
       "homepage": "https://imapflow.com/",
       "licenseDeclared": "MIT",
@@ -2566,13 +2566,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/imapflow@2.15.3"
+          "referenceLocator": "pkg:npm/imapflow@2.16.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c604db096fc0def05c0d52b13439a505ff942f19212d7eb9c208c75979225878708a0e703cb102269edc689d331bb804eb7ff12986cfcac7b14b398accfd03ae"
+          "checksumValue": "ce19450c26d30f9a362340ceb990f0d3b76990e24898e0bbdec6ca46a62df74344fd1dab61ec80e3533d2e85995a04ac1a4ccfa69951bf9f4a66f4cffff3f22f"
         }
       ]
     },
@@ -4307,7 +4307,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-bullmq-6.9.11",
+      "spdxElementId": "SPDXRef-Package-bullmq-6.9.13",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -4337,7 +4337,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-imapflow-2.15.3",
+      "spdxElementId": "SPDXRef-Package-imapflow-2.16.0",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5553,32 +5553,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cron-parser-5.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpackr-2.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-abort-controller-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -5728,42 +5728,42 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-zone-eu.mailsplit-5.4.34",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-encoding-japanese-2.5.0",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-iconv-lite-0.7.4",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libbase64-1.4.1",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libmime-5.6.6",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-libqp-3.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-pino-10.3.1",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-socks-2.8.11",
-      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.15.3",
+      "relatedSpdxElement": "SPDXRef-Package-imapflow-2.16.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
