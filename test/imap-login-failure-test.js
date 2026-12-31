@@ -15,7 +15,7 @@ const assert = require('node:assert').strict;
 const fs = require('fs');
 const path = require('path');
 
-const { isRefusedImapLogin, imapResponseText } = require('../lib/email-client/imap/login-failure');
+const { isRefusedImapLogin, imapResponseText, imapThrottleText } = require('../lib/email-client/imap/login-failure');
 
 // What ImapFlow throws for a failed AUTHENTICATE: the flag, the response line and its text, and the
 // bracketed code when the server sent one
@@ -69,6 +69,23 @@ test('isRefusedImapLogin', async t => {
         assert.equal(isRefusedImapLogin(loginError({ response: 'User is authenticated but not connected.' })), false);
     });
 
+    await t.test('Gmail throttling the account is not', () => {
+        // Sent for a token that was fine, next to an OAuth challenge that says invalid_request
+        assert.equal(
+            isRefusedImapLogin(
+                loginError({
+                    serverResponseCode: 'ALERT',
+                    response: '3 NO [ALERT] Account exceeded command or bandwidth limits. (Failure)',
+                    responseText: 'Account exceeded command or bandwidth limits. (Failure)',
+                    oauthError: { status: 'invalid_request', scope: 'https://mail.google.com/' }
+                })
+            ),
+            false
+        );
+        // ALERT alone says nothing about the reason
+        assert.equal(isRefusedImapLogin(loginError({ serverResponseCode: 'ALERT', response: '3 NO [ALERT] Invalid credentials (Failure)' })), true);
+    });
+
     await t.test('a failure ImapFlow did not flag is not a refusal either', () => {
         assert.equal(isRefusedImapLogin(Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })), false);
         assert.equal(isRefusedImapLogin(Object.assign(new Error('Command failed'), { response: '3 NO AUTHENTICATE failed.' })), false);
@@ -88,6 +105,18 @@ test('imapResponseText', () => {
     assert.equal(imapResponseText({ response: { status: 'NO' }, responseText: 'Server error' }), 'Server error');
     assert.equal(imapResponseText(new Error('read ECONNRESET')), undefined);
     assert.equal(imapResponseText(null), undefined);
+});
+
+test('imapThrottleText', () => {
+    const text = 'Account exceeded command or bandwidth limits.';
+    assert.equal(imapThrottleText({ response: `3 NO [ALERT] ${text} (Failure)` }), `3 NO [ALERT] ${text} (Failure)`);
+    assert.equal(imapThrottleText({ response: { command: 'NO' }, responseText: text }), text);
+    // the text of the BYE that ended the session, on the error or on the client itself
+    assert.equal(imapThrottleText(Object.assign(new Error('Connection not available'), { code: 'NoConnection', reason: text })), text);
+    assert.equal(imapThrottleText({ reason: 'Too many simultaneous connections' }), null);
+    assert.equal(imapThrottleText({ reason: undefined }), null);
+    assert.equal(imapThrottleText({ response: { command: 'NO' } }), null);
+    assert.equal(imapThrottleText(null), null);
 });
 
 test('the IMAP clients decide a failed login through isRefusedImapLogin()', () => {

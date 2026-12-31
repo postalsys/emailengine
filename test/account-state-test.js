@@ -106,6 +106,32 @@ test('Account State tests', async t => {
         assert.doesNotThrow(() => validateAccountState(accountData));
     });
 
+    await t.test('validateAccountState() answers 429 while a throttled account is held', async () => {
+        const answerFor = (state, throttledUntil) => {
+            try {
+                validateAccountState({ state }, throttledUntil);
+            } catch (err) {
+                return err.output;
+            }
+        };
+        const later = new Date(Date.now() + 90 * 1000).toISOString();
+
+        const held = answerFor(ACCOUNT_STATES.CONNECT_ERROR, later);
+        assert.strictEqual(held.statusCode, 429);
+        assert.strictEqual(held.payload.code, 'ETHROTTLE');
+        assert.strictEqual(held.payload.state, ACCOUNT_STATES.CONNECT_ERROR);
+        assert.ok(held.headers['Retry-After'] > 80 && held.headers['Retry-After'] <= 90);
+
+        // the field is not removed when the hold passes, and says nothing about other states
+        const passed = answerFor(ACCOUNT_STATES.CONNECT_ERROR, new Date(Date.now() - 1000).toISOString());
+        assert.strictEqual(passed.statusCode, 503);
+        assert.strictEqual(passed.payload.code, 'ConnectionError');
+        assert.strictEqual(passed.headers['Retry-After'], undefined);
+        assert.strictEqual(answerFor(ACCOUNT_STATES.CONNECT_ERROR, 'garbage').statusCode, 503);
+        assert.strictEqual(answerFor(ACCOUNT_STATES.AUTHENTICATION_ERROR, later).statusCode, 503);
+        assert.strictEqual(answerFor(ACCOUNT_STATES.CONNECTED, later), undefined);
+    });
+
     await t.test('validateAccountState() throws for INIT state', async () => {
         const accountData = { state: ACCOUNT_STATES.INIT };
 

@@ -60,6 +60,8 @@ function makeSubconnection({ getImapConfig } = {}) {
         getAccountKey: () => 'iad:test-account',
         // Mirrors IMAPClient.untrackConnection() - subconnections delegate
         // their connection-count bookkeeping to the parent
+        assertNotThrottled: () => {},
+        holdForThrottling: async () => null,
         untrackConnection: async imapClient => {
             if (parent.connections.delete(imapClient)) {
                 await parent.redis.hSetExists(parent.getAccountKey(), 'connections', parent.connections.size.toString());

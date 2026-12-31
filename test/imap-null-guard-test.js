@@ -113,6 +113,7 @@ function createBaseUploadCtx(overrides) {
         state: 'connected',
         syncing: false,
         checkIMAPConnection: IMAPClient.prototype.checkIMAPConnection,
+        assertNotThrottled: () => {},
         prepareRawMessage: async () => ({
             raw: Buffer.from('test message'),
             messageId: '<test@example.com>',
@@ -281,6 +282,7 @@ test('IMAP null guard tests', async t => {
             isClosed: false,
             isConnected: () => false,
             checkIMAPConnection: IMAPClient.prototype.checkIMAPConnection,
+            assertNotThrottled: () => {},
             getImapConnection: IMAPClient.prototype.getImapConnection
         };
 
@@ -311,6 +313,7 @@ test('IMAP null guard tests', async t => {
             isClosed: false,
             isConnected: () => false,
             checkIMAPConnection: IMAPClient.prototype.checkIMAPConnection,
+            assertNotThrottled: () => {},
             getImapConnection: async () => mockConnectionClient,
             accountObject: {
                 loadAccountData: async () => ({ imap: {} })
@@ -348,6 +351,7 @@ test('IMAP null guard tests', async t => {
             isClosed: false,
             isConnected: () => true,
             checkIMAPConnection: IMAPClient.prototype.checkIMAPConnection,
+            assertNotThrottled: () => {},
             getImapConnection: async () => mockConnectionClient,
             accountObject: {
                 loadAccountData: async () => ({ imap: {} })

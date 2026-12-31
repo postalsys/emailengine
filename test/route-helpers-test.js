@@ -87,6 +87,20 @@ test('handleError status mapping', async t => {
         }
     });
 
+    await t.test('tells a throttled client how long to wait', () => {
+        const headersFor = fields => {
+            try {
+                handleError(fakeRequest, Object.assign(new Error('Throttled'), fields));
+            } catch (boomErr) {
+                return boomErr.output.headers;
+            }
+            assert.fail('should have thrown');
+        };
+        assert.equal(headersFor({ statusCode: 429, retryAfter: 90.2 })['Retry-After'], 91);
+        assert.equal(headersFor({ statusCode: 429 })['Retry-After'], undefined);
+        assert.equal(headersFor({ statusCode: 500, retryAfter: 90 })['Retry-After'], undefined);
+    });
+
     await t.test('passes Boom errors through unchanged', () => {
         let boom = Boom.notFound('nope');
         try {

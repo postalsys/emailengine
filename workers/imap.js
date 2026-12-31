@@ -590,6 +590,8 @@ class ConnectionHandler {
                 });
 
                 accountObject.connection.stopPim();
+                // the new client would go on with the hold of a throttled IMAP account
+                await accountObject.connection.releaseThrottleHold?.();
                 try {
                     await accountObject.connection.close();
                 } catch (err) {

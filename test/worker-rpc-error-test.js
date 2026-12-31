@@ -36,6 +36,11 @@ test('worker RPC error serialization', async t => {
         assert.strictEqual(rebuilt.statusCode, 450);
     });
 
+    await t.test('a round-trip preserves retryAfter (the Retry-After header of the API answer)', () => {
+        let err = Object.assign(new Error('Throttled'), { code: 'ETHROTTLE', statusCode: 429, retryAfter: 120 });
+        assert.strictEqual(unpackRpcError(packRpcError(err)).retryAfter, 120);
+    });
+
     await t.test('omits absent fields rather than serializing undefined', () => {
         let err = new Error('No active handler');
         err.statusCode = 503;

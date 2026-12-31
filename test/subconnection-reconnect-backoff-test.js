@@ -245,7 +245,9 @@ test('Subconnection error listener after the client was let go', async t => {
                 connections: new Set(),
                 redis: { hSetExists: async () => {} },
                 getAccountKey: () => 'iad:test-account',
-                untrackConnection: async () => {}
+                untrackConnection: async () => {},
+                assertNotThrottled: () => {},
+                holdForThrottling: async () => null
             },
             account: 'test-account',
             mailbox: { path: 'Shared Folders/team' },
