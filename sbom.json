@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "emailengine-app",
-  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-939e716b-8799-4d29-8b18-8043ea2916f6",
+  "documentNamespace": "http://spdx.org/spdxdocs/emailengine-app-186984ef-48a8-4f70-9483-79b1ab102632",
   "creationInfo": {
-    "created": "2026-12-30T16:30:12.830Z",
+    "created": "2026-12-31T07:21:47.807Z",
     "creators": [
       "Tool: npm/cli-11.21.3"
     ]
@@ -2026,11 +2026,11 @@
     },
     {
       "name": "bullmq",
-      "SPDXID": "SPDXRef-Package-bullmq-6.9.10",
-      "versionInfo": "6.9.10",
+      "SPDXID": "SPDXRef-Package-bullmq-6.9.11",
+      "versionInfo": "6.9.11",
       "packageFileName": "node_modules/bullmq",
       "description": "Queue for messages and jobs based on Redis",
-      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.10.tgz",
+      "downloadLocation": "https://registry.npmjs.org/bullmq/-/bullmq-6.9.11.tgz",
       "filesAnalyzed": false,
       "homepage": "https://bullmq.io/",
       "licenseDeclared": "MIT",
@@ -2038,13 +2038,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/bullmq@6.9.10"
+          "referenceLocator": "pkg:npm/bullmq@6.9.11"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "a4962e99729e110020ba74673373edea4a8483377233e0f11f4ea8fd501373654a51a1a85741479a688b2b4e3b1e669a00734c6b55e2c486ea36c16d37fb78e4"
+          "checksumValue": "77de1abb045ab59715b24488f66b82a11a4f3956be85846df28034ba8b1f6a92d676628d78fee7ed1a78422afb8fff25e0572b791388870534a0c579398e49b7"
         }
       ]
     },
@@ -4307,7 +4307,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-bullmq-6.9.10",
+      "spdxElementId": "SPDXRef-Package-bullmq-6.9.11",
       "relatedSpdxElement": "SPDXRef-Package-emailengine-app",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -5553,32 +5553,32 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-ioredis-6.2.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cron-parser-5.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-msgpackr-2.1.4",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-abort-controller-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-tslib-2.9.1",
-      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.10",
+      "relatedSpdxElement": "SPDXRef-Package-bullmq-6.9.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {

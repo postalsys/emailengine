@@ -94,7 +94,7 @@
         "@simplewebauthn/server": "14.2.1",
         "@zone-eu/mailsplit": "5.4.34",
         "@zone-eu/wild-config": "1.7.11",
-        "bullmq": "6.9.10",
+        "bullmq": "6.9.11",
         "fast-xml-parser": "5.12.2",
         "handlebars": "4.7.10",
         "he": "1.2.0",
