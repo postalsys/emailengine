@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.102.0](https://github.com/postalsys/emailengine/compare/v2.101.0...v2.102.0) (2027-01-02)
+
+
+### Features
+
+* start a trial over the API with POST /v1/license/trial ([1eaec08](https://github.com/postalsys/emailengine/commit/1eaec08d6522e61a23af01b9092ea7d928cdfcdc))
+
+
+### Bug Fixes
+
+* hold an IMAP account the mail server throttled, instead of reporting bad credentials ([80e4d08](https://github.com/postalsys/emailengine/commit/80e4d0842bd1ad4105b268535cf534545c8dd476))
+* let an export wait for a throttled account instead of failing ([dec1636](https://github.com/postalsys/emailengine/commit/dec163695efe19517543d9279479d41b5d6a2009))
+* read the text of an IMAP message with one command ([76914f3](https://github.com/postalsys/emailengine/commit/76914f319ba90ae032cb679f25c021b0c153f460))
+* update dependencies ([52c3b03](https://github.com/postalsys/emailengine/commit/52c3b0325ff5dde544d865baf6c5cd444783383f))
+* update dependencies ([ab89771](https://github.com/postalsys/emailengine/commit/ab8977153f1f7376474f1215b70539d44bd6f8ca))
+
 ## [2.101.0](https://github.com/postalsys/emailengine/compare/v2.100.2...v2.101.0) (2026-12-30)
 
 
