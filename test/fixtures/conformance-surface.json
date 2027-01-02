@@ -2011,6 +2011,12 @@
             "surface": "api"
         },
         {
+            "method": "POST",
+            "path": "/v1/license/trial",
+            "auth": "api-token/required",
+            "surface": "api"
+        },
+        {
             "method": "DELETE",
             "path": "/v1/logs/{account}",
             "auth": "api-token/required",

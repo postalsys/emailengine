@@ -69,6 +69,7 @@ const AUTH_REQUIRED_ROUTES = [
     // license-routes.js
     ['get', '/v1/license'],
     ['post', '/v1/license'],
+    ['post', '/v1/license/trial'],
     ['delete', '/v1/license'],
 
     // outbox-routes.js

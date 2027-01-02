@@ -109,6 +109,7 @@ test('applySetup()', async t => {
         ['an unknown time zone', { settings: { timezone: 'Mars/Olympus' } }, 'InvalidSetting'],
         ['an unknown language', { settings: { locale: 'xx' } }, 'InvalidSetting'],
         ['a license key that is none', { license: 'nonsense' }],
+        ['a trial without the address of the server', { trial: true }, 'MissingServiceURLSetup'],
         [
             'a trial that can not be requested',
             {

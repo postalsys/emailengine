@@ -133,6 +133,7 @@ const GOLDEN_ROUTES = [
     'POST /v1/gateway',
     'POST /v1/gateway/{gateway}/verify',
     'POST /v1/license',
+    'POST /v1/license/trial',
     'POST /v1/oauth2',
     'POST /v1/oauth2/{app}/verify',
     'POST /v1/outbox/{queueId}/promote',
